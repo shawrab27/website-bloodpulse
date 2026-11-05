@@ -50,10 +50,41 @@
             <clipPath id="phone-screen-clip">
               <rect x="14" y="14" width="396" height="890" rx="38" />
             </clipPath>
+            <!-- Depth Filters (Static, Transform-Only) -->
+            <filter id="shadow-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" /></filter>
+            <filter id="far-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16" /></filter>
+            <filter id="fg-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28" /></filter>
+
+            <!-- 3D Phone Gradients -->
+            <linearGradient id="glass-gloss" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32" />
+              <stop offset="42%" stop-color="#FFFFFF" stop-opacity="0.08" />
+              <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="bezel-highlight" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="#4A1A22" stop-opacity="0.2" />
+            </linearGradient>
+            <radialGradient id="phone-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFE0DC" stop-opacity="0.7" />
+              <stop offset="70%" stop-color="#FFF0EE" stop-opacity="0.2" />
+              <stop offset="100%" stop-color="#FFF0EE" stop-opacity="0" />
+            </radialGradient>
           </defs>
 
           <!-- Full-Bleed Mood Tint Overlay (starts transparent, fades subtly in Scene 2) -->
           <rect id="stage-bg-rect" x="-2000" y="-1000" width="6000" height="3000" fill="#F4DCD9" opacity="0" pointer-events="none" />
+
+          <!-- Far Parallax Layer (0.2x speed) -->
+          <g id="parallax-far" class="parallax-far" pointer-events="none">
+            <circle cx="280" cy="320" r="130" fill="#E89DA2" opacity="0.14" filter="url(#far-blur)" />
+            <circle cx="1640" cy="260" r="170" fill="#F5B8BC" opacity="0.16" filter="url(#far-blur)" />
+            <circle cx="1120" cy="680" r="150" fill="#E89DA2" opacity="0.12" filter="url(#far-blur)" />
+            <circle cx="700" cy="180" r="110" fill="#F5B8BC" opacity="0.12" filter="url(#far-blur)" />
+          </g>
+
+          <!-- Scene 5 Warm Glow behind phone -->
+          <circle id="phone-backdrop-glow" cx="1160" cy="540" r="520" fill="url(#phone-glow)" opacity="0" pointer-events="none" />
 
           <!-- Thin Street Ground Line (y=900) -->
                     <!-- Road Surface & Lane Markings (Midground Layer) -->
@@ -144,6 +175,7 @@
           <!-- Butterfly 1 (Victim: ~300px wide, starts at 960, 540) -->
           <g id="butterfly-1" class="butterfly-container">
             <g class="butterfly-float">
+              <ellipse id="b1-shadow" cx="0" cy="130" rx="55" ry="14" fill="#2E0E14" opacity="0.15" filter="url(#shadow-blur)" />
               <svg class="butterfly-art" viewBox="0 0 200 180" width="480" height="432" x="-240" y="-240" overflow="visible">
                 <g id="b1-hw-L" class="hw-L"><use href="#hwR" transform="matrix(-1 0 0 1 200 0)"/></g>
                 <g id="b1-hw-R" class="hw-R"><use href="#hwR"/></g>
@@ -156,12 +188,19 @@
                   <ellipse cx="100" cy="97" rx="6.5" ry="11" fill="#4A1A22"/>
                   <circle cx="100" cy="84" r="5.5" fill="#4A1A22"/>
                 </g>
-              </svg>
+                <!-- Foreground Parallax Layer (1.4x speed, drifting in front of subjects) -->
+          <g id="parallax-fg" class="parallax-fg" pointer-events="none">
+            <circle cx="1860" cy="980" r="130" fill="#E89DA2" opacity="0.18" filter="url(#fg-blur)" />
+            <circle cx="80" cy="160" r="95" fill="#C30121" opacity="0.09" filter="url(#fg-blur)" />
+          </g>
+        </svg>
             </g>
           </g>
 
-          <!-- Scene 5: Smartphone Frame & Screen (Center-right, rises from y=1200) -->
+                    <!-- Scene 5: Smartphone Frame & Screen (Center-right, rises from y=1200) -->
           <g id="phone-container" class="phone-container" style="transform: translate(948px, 1200px);">
+            <!-- Contact Shadow Ellipse beneath phone -->
+            <ellipse id="phone-contact-shadow" cx="212" cy="936" rx="210" ry="26" fill="#2E0E14" opacity="0" filter="url(#shadow-blur)" />
             <!-- Outer Phone Body (Dark Maroon #2A0E13) -->
             <rect x="2" y="2" width="424" height="918" rx="48" fill="#2A0E13" stroke="#4A1A22" stroke-width="3" />
             <rect x="8" y="8" width="412" height="906" rx="42" fill="#1A070B" />
@@ -180,6 +219,10 @@
               />
             </g>
 
+                        <!-- Screen Glass Gloss & Bezel Chamfer -->
+            <path d="M 14,14 L 410,14 L 14,540 Z" fill="url(#glass-gloss)" clip-path="url(#phone-screen-clip)" pointer-events="none" />
+            <rect x="13" y="13" width="398" height="892" rx="38" fill="none" stroke="url(#bezel-highlight)" stroke-width="1.5" pointer-events="none" />
+
             <!-- Notch / Dynamic Island -->
             <rect x="167" y="24" width="90" height="24" rx="12" fill="#1A070B" />
             <circle cx="225" cy="36" r="5" fill="#2A0E13" />
@@ -194,6 +237,7 @@
           <!-- Butterfly 2 (Witness: arrives in Scene 4, hovers in front of phone in Scene 5) -->
           <g id="butterfly-2" class="butterfly-container" style="opacity: 0;">
             <g class="butterfly-float">
+              <ellipse id="b2-shadow" cx="0" cy="130" rx="55" ry="14" fill="#2E0E14" opacity="0.15" filter="url(#shadow-blur)" />
               <svg class="butterfly-art" viewBox="0 0 200 180" width="480" height="432" x="-240" y="-240" overflow="visible">
                 <g id="b2-hw-L" class="hw-L"><use href="#hwR" transform="matrix(-1 0 0 1 200 0)"/></g>
                 <g id="b2-hw-R" class="hw-R"><use href="#hwR"/></g>
@@ -210,6 +254,22 @@
             </g>
           </g>
         </svg>
+
+        <!-- 12 Ambient Blood-Cell Particles (CSS transform-only drift) -->
+        <div id="particles-container" class="particles-container" aria-hidden="true">
+          <div class="particle-cell p-1"></div>
+          <div class="particle-cell p-2"></div>
+          <div class="particle-cell p-3"></div>
+          <div class="particle-cell p-4"></div>
+          <div class="particle-cell p-5"></div>
+          <div class="particle-cell p-6"></div>
+          <div class="particle-cell p-7"></div>
+          <div class="particle-cell p-8"></div>
+          <div class="particle-cell p-9"></div>
+          <div class="particle-cell p-10"></div>
+          <div class="particle-cell p-11"></div>
+          <div class="particle-cell p-12"></div>
+        </div>
 
         <!-- Scene 1 Hero Overlay (HTML layer scaled inside canvas-stage) -->
         <div id="scene-01-hero" class="scene-01-hero">

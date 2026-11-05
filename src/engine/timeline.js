@@ -50,6 +50,16 @@ export function initMasterTimeline() {
     invalidateOnRefresh: true,
   });
 
+  // Parallax Layers: Far (0.2x speed) and Foreground (1.4x speed)
+  const farLayer = document.getElementById('parallax-far');
+  const fgLayer = document.getElementById('parallax-fg');
+  if (farLayer) {
+    masterTimeline.to(farLayer, { y: -160, ease: 'none', duration: TOTAL_TIMELINE_DURATION }, 0);
+  }
+  if (fgLayer) {
+    masterTimeline.to(fgLayer, { y: -450, x: -120, ease: 'none', duration: TOTAL_TIMELINE_DURATION }, 0);
+  }
+
   return masterTimeline;
 }
 

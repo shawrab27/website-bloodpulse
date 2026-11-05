@@ -6,81 +6,116 @@ import { getButterfly2 } from '../engine/wings.js';
  * NAMED ADJUSTABLE CONSTANTS:
  * Coordinates where Butterfly 2 hovers in front of the phone next to the "Search for Donor" card.
  * Phone left edge is x=948.
- * Butterfly 2 width is ~300px (wingspan +-145px).
- * At x=760, right wingtip reaches x=905, leaving a clean 43px margin outside the phone bezel.
+ * Butterfly 2 width is ~480px (wingspan +-240px).
+ * At x=690, right wingtip reaches x=930, leaving a clean margin outside the phone bezel.
  */
 export const SEARCH_DONOR_HOVER_X = 690;
 export const SEARCH_DONOR_HOVER_Y = 480;
-export const SEARCH_DONOR_ROTATION = 12;
+export const SEARCH_DONOR_ROTATION = 10;
 
 /**
  * Initializes Scene 05 (The Digital Lifeline):
  * - Start frame: Butterfly 1 bottom-left (360, 885), Butterfly 2 near it (445, 805).
- * - Smartphone chassis elevates from below the stage (y: 1200 -> 110) to center-right.
+ * - Smartphone chassis elevates with 3D perspective from below stage (y: 1200 -> 81) to center-right.
  * - Screen shows the real app WebP (BloodPulse top bar & 3 segments: Search for Donor, Emergency Blood, Blood Campaigns).
  * - Butterfly 2 ascends in front of the phone, positioning beside the "Search for Donor" card outside the phone edge.
  * - Butterfly 1 remains visible lying on the ground in bottom-left.
+ * - Contact shadow and warm radial backdrop glow fade in with phone arrival.
  *
  * @param {gsap.core.Timeline} timeline - The global master timeline.
  */
 export function initScene05(timeline) {
   const phone = document.getElementById('phone-container');
   const butterfly2 = document.getElementById('butterfly-2');
+  const phoneShadow = document.getElementById('phone-contact-shadow');
+  const phoneGlow = document.getElementById('phone-backdrop-glow');
 
   // Ensure image is loaded
   preloadScreenBloodhub();
 
-  // Set initial position of phone below the canvas
+  // Set initial position and 3D tilt of phone below the canvas
   if (phone) {
-    gsap.set(phone, { x: 948, y: 1200, opacity: 1 });
+    gsap.set(phone, {
+      x: 948,
+      y: 1200,
+      rotateY: -10,
+      rotateX: 4,
+      transformOrigin: 'center center',
+      opacity: 1,
+    });
   }
 
-  // 1. Phone rises from below the stage to center-right (center x=1148, height=860)
+  if (phoneShadow) {
+    gsap.set(phoneShadow, { scaleX: 0.3, opacity: 0, transformOrigin: 'center center' });
+  }
+
+  if (phoneGlow) {
+    gsap.set(phoneGlow, { opacity: 0 });
+  }
+
+  // 1. Phone rises with 3D tilt settling into center-right (center x=1160, height=918)
   if (phone) {
     timeline.to(
       phone,
       {
         y: 81,
-        duration: 0.7,
+        rotateY: 0,
+        rotateX: 0,
+        duration: 0.8,
         ease: 'power2.out',
       },
       's5'
     );
   }
 
-  // 2. Butterfly 2 ascends in front of the phone, positioning beside the "Search for Donor" card
+  // 2. Contact shadow and warm backdrop glow beneath phone
+  if (phoneShadow) {
+    timeline.to(
+      phoneShadow,
+      {
+        scaleX: 1,
+        opacity: 0.35,
+        duration: 0.8,
+        ease: 'power2.out',
+      },
+      's5'
+    );
+  }
+
+  if (phoneGlow) {
+    timeline.to(
+      phoneGlow,
+      {
+        opacity: 0.85,
+        duration: 0.8,
+        ease: 'power1.out',
+      },
+      's5'
+    );
+  }
+
+  // 3. Butterfly 2 ascends in front of the phone, positioning beside the "Search for Donor" card
   if (butterfly2) {
     timeline.to(
       butterfly2,
       {
         x: SEARCH_DONOR_HOVER_X,
         y: SEARCH_DONOR_HOVER_Y,
-        duration: 0.75,
+        duration: 0.85,
         ease: 'sine.inOut',
       },
-      's5+=0.2'
+      's5'
     );
 
-    // Subtle gentle hovering drift beside the card through the end of s5
+    // Gently align head rotation toward phone
     timeline.to(
       butterfly2,
       {
-        y: '+=6',
-        duration: 0.25,
-        ease: 'sine.inOut',
+        rotation: SEARCH_DONOR_ROTATION,
+        duration: 0.35,
+        ease: 'power1.out',
       },
-      's5+=0.75'
-    );
-
-    // Update resting hover orientation to SEARCH_DONOR_ROTATION (12deg)
-    timeline.to(
-      {},
-      {
-        duration: 0.01,
-        onStart: () => getButterfly2()?.setBaseRotation(SEARCH_DONOR_ROTATION),
-        onReverseComplete: () => getButterfly2()?.setBaseRotation(-30),
-      },
-      's5+=0.75'
+      's5+=0.5'
     );
   }
 }
