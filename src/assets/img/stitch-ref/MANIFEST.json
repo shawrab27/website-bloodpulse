@@ -1,0 +1,53 @@
+{
+  "status": "REFERENCE ONLY - replace with real device screenshots before launch",
+  "screens": [
+    {
+      "file": "stitch-donors.png",
+      "stitchScreenId": "bb9adea82b094b0abff770e6c66863ff",
+      "title": "Donor Search with Live Map View",
+      "widthxheight": "585x1231"
+    },
+    {
+      "file": "stitch-tracking.png",
+      "stitchScreenId": "ed3286ed67bc4736bdf630230acaae3f",
+      "title": "Live Dispatch & Step Tracking (Refined Journey Header)",
+      "widthxheight": "585x1951"
+    },
+    {
+      "file": "stitch-standby.png",
+      "stitchScreenId": "71c8321f139342d5acb06c0f9cfa5509",
+      "title": "Live Dispatch Tracking - Failure Report & Standby Alert",
+      "widthxheight": "585x1602"
+    },
+    {
+      "file": "stitch-feed.png",
+      "stitchScreenId": "944bc3e0a9bc4c70b0b134e362b8c38a",
+      "title": "Social Newsfeed",
+      "widthxheight": "585x2976"
+    },
+    {
+      "file": "stitch-healthhub.png",
+      "stitchScreenId": "8b78385103a7437189984b21b2fd2ce3",
+      "title": "Health Hub - Simplified Dashboard",
+      "widthxheight": "585x1656"
+    },
+    {
+      "file": "stitch-community.png",
+      "stitchScreenId": "f946528a7a484aceab09fb63406200c7",
+      "title": "Local Communities with Area Guides",
+      "widthxheight": "487x1950"
+    },
+    {
+      "file": "stitch-profile.png",
+      "stitchScreenId": "2650fe75f4054c7f97c2bfe450145517",
+      "title": "BloodPulse Profile — Refined Hero & One-Row Layout",
+      "widthxheight": "585x2494"
+    },
+    {
+      "file": "stitch-poster.png",
+      "stitchScreenId": "d1cfb79d8514414391f8a32f65f9cc29",
+      "title": "Poster Editor — Canva-like Studio",
+      "widthxheight": "780x1768"
+    }
+  ]
+}
