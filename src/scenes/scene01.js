@@ -16,6 +16,7 @@ export function initScene01(timeline) {
   const butterfly1 = document.getElementById('butterfly-1');
   const heroOverlay = document.getElementById('scene-01-hero');
   const groundLine = document.getElementById('ground-line');
+  const roadGroup = document.getElementById('road-group');
   const stageBg = document.getElementById('stage-bg-rect');
   const ambulance = document.getElementById('ambulance');
 
@@ -28,7 +29,7 @@ export function initScene01(timeline) {
 
   if (ambulance) {
     // Hidden beyond stage left before Scene 2 entry
-    gsap.set(ambulance, { x: -600, y: 726, opacity: 1 });
+    gsap.set(ambulance, { x: -900, y: 639, opacity: 1 });
   }
 
   if (heroOverlay) {
@@ -36,7 +37,7 @@ export function initScene01(timeline) {
   }
 
   if (groundLine) {
-    gsap.set(groundLine, { opacity: 0 });
+    gsap.set([groundLine, roadGroup], { opacity: 0 });
   }
 
   // 1. On first scroll, logo and CTA buttons fade out (opacity only)
@@ -66,7 +67,7 @@ export function initScene01(timeline) {
   // 3. Ground line fades in as perspective shifts toward street level
   if (groundLine) {
     timeline.to(
-      groundLine,
+      [groundLine, roadGroup],
       {
         opacity: 0.45,
         duration: 0.5,

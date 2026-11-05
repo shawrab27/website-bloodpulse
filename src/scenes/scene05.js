@@ -9,8 +9,8 @@ import { getButterfly2 } from '../engine/wings.js';
  * Butterfly 2 width is ~300px (wingspan +-145px).
  * At x=760, right wingtip reaches x=905, leaving a clean 43px margin outside the phone bezel.
  */
-export const SEARCH_DONOR_HOVER_X = 760;
-export const SEARCH_DONOR_HOVER_Y = 470;
+export const SEARCH_DONOR_HOVER_X = 690;
+export const SEARCH_DONOR_HOVER_Y = 480;
 export const SEARCH_DONOR_ROTATION = 12;
 
 /**
@@ -40,7 +40,7 @@ export function initScene05(timeline) {
     timeline.to(
       phone,
       {
-        y: 110,
+        y: 81,
         duration: 0.7,
         ease: 'power2.out',
       },

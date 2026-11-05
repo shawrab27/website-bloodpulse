@@ -48,7 +48,7 @@
 
             <!-- Screen Clip Path matching inner phone screen with rounded corners -->
             <clipPath id="phone-screen-clip">
-              <rect x="14" y="14" width="376" height="832" rx="32" />
+              <rect x="14" y="14" width="396" height="890" rx="38" />
             </clipPath>
           </defs>
 
@@ -56,13 +56,20 @@
           <rect id="stage-bg-rect" x="-2000" y="-1000" width="6000" height="3000" fill="#F4DCD9" opacity="0" pointer-events="none" />
 
           <!-- Thin Street Ground Line (y=900) -->
-          <line id="ground-line" x1="-1000" y1="900" x2="3000" y2="900" stroke="#B5B0AE" stroke-width="2" opacity="0" />
+                    <!-- Road Surface & Lane Markings (Midground Layer) -->
+          <g id="road-group" opacity="0">
+            <rect id="road-surface" x="-1000" y="900" width="4000" height="180" fill="#2E0E14" opacity="0.18" />
+            <line id="road-lane-line" x1="-1000" y1="990" x2="3000" y2="990" stroke="#FFF8F7" stroke-width="4" stroke-dasharray="50 40" opacity="0.35" />
+          </g>
+          <!-- Street Ground Line (y=900) -->
+          <line id="ground-line" x1="-1000" y1="900" x2="3000" y2="900" stroke="#B5B0AE" stroke-width="3" opacity="0" />
 
           <!-- Scene 2 Impact Flash Aura -->
           <circle id="impact-flash" cx="840" cy="780" r="80" fill="#C30121" opacity="0" style="transform-origin: 840px 780px;" />
 
           <!-- Ambulance (Facing Right, starts off-screen at x=-600) -->
-          <g id="ambulance" class="ambulance-container" style="transform: translate(-600px, 726px);">
+          <g id="ambulance" class="ambulance-container" style="transform: translate(-900px, 639px);">
+            <g id="ambulance-art-scale" transform="scale(1.5)">
             <!-- Siren Light on Roof (Group for pulsing opacity) -->
             <g id="siren" class="siren">
               <rect x="300" y="38" width="22" height="6" rx="2" fill="#3D141B" />
@@ -132,11 +139,12 @@
               <circle cx="145" cy="174" r="3" fill="#FFF8F7" />
             </g>
           </g>
+            </g>
 
           <!-- Butterfly 1 (Victim: ~300px wide, starts at 960, 540) -->
           <g id="butterfly-1" class="butterfly-container">
             <g class="butterfly-float">
-              <svg class="butterfly-art" viewBox="0 0 200 180" width="300" height="270" x="-150" y="-150" overflow="visible">
+              <svg class="butterfly-art" viewBox="0 0 200 180" width="480" height="432" x="-240" y="-240" overflow="visible">
                 <g id="b1-hw-L" class="hw-L"><use href="#hwR" transform="matrix(-1 0 0 1 200 0)"/></g>
                 <g id="b1-hw-R" class="hw-R"><use href="#hwR"/></g>
                 <g id="b1-fw-L" class="fw-L"><use href="#fwR" transform="matrix(-1 0 0 1 200 0)"/></g>
@@ -155,30 +163,30 @@
           <!-- Scene 5: Smartphone Frame & Screen (Center-right, rises from y=1200) -->
           <g id="phone-container" class="phone-container" style="transform: translate(948px, 1200px);">
             <!-- Outer Phone Body (Dark Maroon #2A0E13) -->
-            <rect x="2" y="2" width="400" height="856" rx="44" fill="#2A0E13" stroke="#4A1A22" stroke-width="3" />
-            <rect x="8" y="8" width="388" height="844" rx="38" fill="#1A070B" />
+            <rect x="2" y="2" width="424" height="918" rx="48" fill="#2A0E13" stroke="#4A1A22" stroke-width="3" />
+            <rect x="8" y="8" width="412" height="906" rx="42" fill="#1A070B" />
 
             <!-- Screen Area with Real App Screenshot WebP clipped -->
             <g clip-path="url(#phone-screen-clip)">
-              <rect x="14" y="14" width="376" height="832" fill="#FFF8F7" />
+              <rect x="14" y="14" width="396" height="890" fill="#FFF8F7" />
               <image
                 id="phone-screen-image"
                 x="14"
                 y="14"
-                width="376"
-                height="832"
+                width="396"
+                height="890"
                 preserveAspectRatio="xMidYMid slice"
                 href=""
               />
             </g>
 
             <!-- Notch / Dynamic Island -->
-            <rect x="157" y="24" width="90" height="24" rx="12" fill="#1A070B" />
+            <rect x="167" y="24" width="90" height="24" rx="12" fill="#1A070B" />
             <circle cx="225" cy="36" r="5" fill="#2A0E13" />
             <circle cx="225" cy="36" r="2.5" fill="#3D141B" />
 
             <!-- Side Buttons -->
-            <rect x="401" y="220" width="3" height="70" rx="1.5" fill="#4A1A22" />
+            <rect x="425" y="240" width="3" height="75" rx="1.5" fill="#4A1A22" />
             <rect x="0" y="180" width="3" height="50" rx="1.5" fill="#4A1A22" />
             <rect x="0" y="245" width="3" height="50" rx="1.5" fill="#4A1A22" />
           </g>
@@ -186,7 +194,7 @@
           <!-- Butterfly 2 (Witness: arrives in Scene 4, hovers in front of phone in Scene 5) -->
           <g id="butterfly-2" class="butterfly-container" style="opacity: 0;">
             <g class="butterfly-float">
-              <svg class="butterfly-art" viewBox="0 0 200 180" width="300" height="270" x="-150" y="-150" overflow="visible">
+              <svg class="butterfly-art" viewBox="0 0 200 180" width="480" height="432" x="-240" y="-240" overflow="visible">
                 <g id="b2-hw-L" class="hw-L"><use href="#hwR" transform="matrix(-1 0 0 1 200 0)"/></g>
                 <g id="b2-hw-R" class="hw-R"><use href="#hwR"/></g>
                 <g id="b2-fw-L" class="fw-L"><use href="#fwR" transform="matrix(-1 0 0 1 200 0)"/></g>

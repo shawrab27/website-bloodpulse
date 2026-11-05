@@ -89,10 +89,10 @@ export function initScene02(timeline) {
   // 2. Ambulance rushes in from the LEFT (x: -600 to x: 440)
   timeline.fromTo(
     ambulance,
-    { x: -600, y: 726 },
+    { x: -900, y: 639 },
     {
-      x: 440,
-      y: 726,
+      x: 380,
+      y: 639,
       duration: 0.65,
       ease: 'power1.in',
     },
