@@ -8,7 +8,8 @@
 }
 
 html {
-  background-color: var(--bg);
+  background: linear-gradient(180deg, #FFF8F7 0%, #FBE9E7 100%);
+  background-attachment: fixed;
   color: var(--maroon);
   font-family: var(--font-body);
   font-size: 16px;
@@ -41,7 +42,8 @@ html.lenis body {
 
 body {
   min-height: 100vh;
-  background-color: var(--bg);
+  background: linear-gradient(180deg, #FFF8F7 0%, #FBE9E7 100%);
+  background-attachment: fixed;
   overflow-x: hidden;
 }
 

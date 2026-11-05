@@ -19,11 +19,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--bg);
+  background: linear-gradient(180deg, #FFF8F7 0%, #FBE9E7 100%);
   z-index: var(--z-stage);
 }
 
-/* Letterboxed 1920x1080 canvas */
+/* Full-bleed 1920x1080 canvas (scaled to fit, overflow visible for off-stage actors) */
 #canvas-stage {
   position: relative;
   width: 1920px;
@@ -31,9 +31,9 @@
   flex-shrink: 0;
   transform-origin: center center;
   transform: scale(var(--stage-scale, 1));
-  overflow: hidden;
-  background-color: var(--bg);
-  border: 1px dashed rgba(74, 26, 34, 0.15); /* Visible stage boundary marker for development */
+  overflow: visible;
+  background: transparent;
+  border: none;
 }
 
 /* Master SVG Layer */
@@ -41,6 +41,7 @@
   width: 100%;
   height: 100%;
   display: block;
+  overflow: visible;
 }
 
 /* Persistent Floating CTA (Top-Right, always visible, not in timeline) */

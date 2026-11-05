@@ -1,4 +1,7 @@
 import gsap from 'gsap';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+
+gsap.registerPlugin(MotionPathPlugin);
 
 let sirenTween = null;
 
@@ -26,17 +29,17 @@ export function initSirenPulse() {
   });
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  motionQuery.addEventListener('change', (event) => {
+  motionQuery.addEventListener('change', () => {
     initSirenPulse();
   });
 }
 
 /**
  * Initializes Scene 02 (Accident):
- * - Butterfly 1 descends toward the ground line near y=900.
+ * - Butterfly 1 continues curved S-glide down toward street level before the strike.
  * - Ambulance enters from the LEFT with siren light pulsing.
  * - Ambulance reaches butterfly and strikes it.
- * - Butterfly tilts, is pushed forward, then falls to ground.
+ * - Butterfly tilts, tumbles, and falls to ground.
  *
  * @param {gsap.core.Timeline} timeline - The global master timeline.
  */
@@ -50,20 +53,40 @@ export function initScene02(timeline) {
   // Initialize un-scrolled siren pulse
   initSirenPulse();
 
-  // 1. Butterfly 1 descends further toward street level before the strike
-  timeline.to(
-    butterfly1,
-    {
-      x: 880,
-      y: 770,
-      rotation: 2,
-      duration: 0.5,
-      ease: 'sine.inOut',
-    },
-    's2'
-  );
+  // 1. Butterfly 1 continues curved S-glide down toward street level (s2 to s2+=0.65)
+  if (butterfly1) {
+    if (prefersReducedMotion) {
+      timeline.to(
+        butterfly1,
+        {
+          x: 840,
+          y: 780,
+          duration: 0.65,
+          ease: 'power1.out',
+        },
+        's2'
+      );
+    } else {
+      timeline.to(
+        butterfly1,
+        {
+          motionPath: {
+            path: [
+              { x: 990, y: 710 },
+              { x: 930, y: 755 },
+              { x: 840, y: 780 },
+            ],
+            curviness: 1.2,
+          },
+          duration: 0.65,
+          ease: 'sine.inOut',
+        },
+        's2'
+      );
+    }
+  }
 
-  // 2. Ambulance rushes in from the LEFT (x < 0 to x: 440)
+  // 2. Ambulance rushes in from the LEFT (x: -600 to x: 440)
   timeline.fromTo(
     ambulance,
     { x: -600, y: 726 },
@@ -93,26 +116,26 @@ export function initScene02(timeline) {
     );
   }
 
-  // - Butterfly tilts and is pushed forward (gentle tilt in reduced-motion, no violent shake)
+  // Butterfly is struck and knocked forward
   timeline.to(
     butterfly1,
     {
-      x: prefersReducedMotion ? 780 : 740,
+      x: 740,
       y: 750,
-      rotation: prefersReducedMotion ? -12 : -40,
+      rotation: prefersReducedMotion ? 25 : 45,
       duration: 0.12,
       ease: 'power2.out',
     },
     's2+=0.65'
   );
 
-  // - Butterfly tumbles down toward the ground
+  // Butterfly tumbles down toward the ground line near y=900
   timeline.to(
     butterfly1,
     {
       x: 560,
-      y: 880,
-      rotation: prefersReducedMotion ? 25 : 55,
+      y: 885,
+      rotation: prefersReducedMotion ? 65 : 85,
       duration: 0.23,
       ease: 'power2.in',
     },

@@ -15,6 +15,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [0.4.2] - Visual Fix: Butterfly Art, Kinematic Heading Rule & Stage Full-Bleed
+### Added
+- **4-Wing Articulated Vector Butterfly Asset (`src/assets/svg/butterfly.svg`)**:
+  - Re-engineered vector butterfly artwork (< 7 KB, viewBox `-150 -105 300 225`, ~300px wide in design space).
+  - 4 distinct wings: large pointed forewings and smaller rounded hindwings with delicate swallowtail projections.
+  - Colors: Crimson `#C30121` with radial gradients (`#wing-grad-left`, `#wing-grad-right`) transitioning from dark maroon `#8E0016` at wing roots to vivid outer red.
+  - Anatomy: Maroon `#4A1A22` outlines and structural vein lines, submarginal edge light spots (`#FFF8F7`), slim segmented body with head, crimson eyes, and long curved antennae with clubbed ends.
+- **Dynamic Heading Controller (`src/engine/wings.js`)**:
+  - Butterfly rotation dynamically tracks direction of travel: computes heading from smoothed motion vector `(dx, dy)`.
+  - Heading formula: `rotation = atan2(dy, dx) + 90deg`, clamped to $\pm 60^\circ$ from upright.
+  - When moving downward (`dy > 0`), clamped within $\pm 60^\circ$ from straight down ($[120^\circ, 240^\circ]$), guaranteeing head always leads and never moves downward with head pointing up.
+  - Blends smoothly back to resting orientation (`0deg` / `baseRotation`) when moving slowly or standing.
+  - Implemented centrally in the butterfly controller so all butterflies adhere to it automatically.
+- **Natural 4-Wing Flap Mechanics**:
+  - `scaleX` flapping restricted to `1.0` to `0.35` (never near 0, no sliver artifacts), centered at body line hinge (`0px 0px`), eased with `sine.inOut`.
+  - Hindwings flap with an aerodynamic $0.04\text{s}$ phase offset behind forewings.
+- **Injured Kinematics**:
+  - In Scene 3 aftermath, Butterfly 1 rests on the ground on its side (`rotation: 90deg`, between 80-100deg).
+  - One wing is half-folded (`scaleX: 0.50`), and the other wing maintains faint, fragile spasms (`scaleX: 0.40` to `0.55`) at `0.10x` speed. Wings never freeze.
+- **Full-Bleed Stage Background**:
+  - HTML body, `#stage-viewport`, and SVG stage share the same vertical gradient (`linear-gradient(180deg, #FFF8F7 0%, #FBE9E7 100%)`).
+  - Letterbox strips eliminated at any screen aspect ratio.
+  - `#canvas-stage` and `#stage-svg` have `overflow: visible`, allowing ambulance to enter from $x < 0$ and exit to $x > 1920$ without clipping.
+- **Curved S-Shaped Flight Paths**:
+  - In Scene 1 to 2, replaced straight vertical descent with an organic S-shaped glide using `MotionPathPlugin`.
+  - In Scene 4, Butterfly 2 swoops down from top along an organic curve with head leading.
+- **Scene 5 Hover Constants**:
+  - Butterfly 2 hovers next to the "Search for Donor" card outside the phone edge without overlapping the bezel.
+  - Position exported as named constants: `SEARCH_DONOR_HOVER_X = 760`, `SEARCH_DONOR_HOVER_Y = 470`, `SEARCH_DONOR_ROTATION = 12`.
+
+---
+
 ## [0.4.1] - Bug Fix: Autoplay on Prefers-Reduced-Motion & Reduced-Motion Polish
 ### Fixed
 - **Timeline Autoplay Bug**:

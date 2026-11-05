@@ -17,7 +17,7 @@ let isTickerInitialized = false;
 
 /**
  * Initializes the single shared GSAP ticker callback for all butterflies.
- * Primary velocity source is lenis.velocity, smoothed with a lerp.
+ * Governs wing flap acceleration and the dynamic Heading Rule for all active butterflies.
  */
 function ensureSharedTicker() {
   if (isTickerInitialized) return;
@@ -28,14 +28,14 @@ function ensureSharedTicker() {
   gsap.ticker.add(() => {
     const isReducedMotion = motionQuery.matches;
 
+    // 1. Calculate synchronized wing flapping timeScale
     if (isReducedMotion) {
       currentTimeScale = IDLE_TIMESCALE;
     } else {
       const lenis = getLenis();
-      // Primary source: lenis.velocity
       const rawVelocity = Math.abs(lenis ? lenis.velocity : 0);
 
-      // Responsive lerp to smooth out frame-by-frame spikes
+      // Smooth velocity with responsive lerp
       smoothedVelocity += (rawVelocity - smoothedVelocity) * 0.12;
 
       // Map smoothed velocity to timeScale (0.3 idle up to 1.8 peak)
@@ -44,26 +44,36 @@ function ensureSharedTicker() {
         Math.max(IDLE_TIMESCALE, IDLE_TIMESCALE + smoothedVelocity * 0.12)
       );
 
-      // Smooth damping back to idle when scrolling stops
+      // Smooth damping back to idle when scrolling pauses
       const dampFactor = targetTimeScale < currentTimeScale ? 0.08 : 0.16;
       currentTimeScale += (targetTimeScale - currentTimeScale) * dampFactor;
     }
 
-    // Apply the synchronized timeScale to all registered active butterflies
+    // 2. Update each butterfly: wing speed & HEADING DIRECTION RULE
     for (const butterfly of registeredButterflies) {
+      // Sync wing flapping frequency
       if (butterfly.state === 'normal') {
         butterfly.wingTimeline.timeScale(currentTimeScale);
       } else if (butterfly.state === 'injured') {
         // Slow weak spasms, wings NEVER fully stop, no scroll-speed boost
         butterfly.wingTimeline.timeScale(INJURED_TIMESCALE);
       }
+
+      // Update heading rotation (follows travel direction, head leading)
+      butterfly.updateHeading();
     }
   });
 }
 
 /**
- * Creates and registers an articulated butterfly instance.
- * Uses scaleX only for wing flaps. Animate only transform and opacity.
+ * Creates and registers an articulated 4-wing butterfly controller instance.
+ *
+ * Requirements:
+ * - 4 wings: forewings and hindwings with small phase offset on flap.
+ * - scaleX range 1.0 to 0.35 (never near 0, no slivers), origin at body line (0, 0), ease sine.inOut.
+ * - Heading Rule: rotation follows travel direction from motion vector (dx, dy), head leading,
+ *   clamped to +-60deg from upright, blending to 0 (head up) when stationary. Never moves downward with head pointing up.
+ * - Injured state: butterfly 1 lies on ground (80-100deg), one wing half-folded, faint tremors, wings never stop.
  *
  * @param {Element|string} rootElement - SVG group element of the butterfly
  * @param {Object} options - Configuration options
@@ -78,35 +88,50 @@ export function createButterfly(rootElement, options = {}) {
 
   ensureSharedTicker();
 
-  const leftWing = root.querySelector('.wing-left') || root.querySelector('#wing-left');
-  const rightWing = root.querySelector('.wing-right') || root.querySelector('#wing-right');
+  // Query 4 distinct wings
+  const forewings = root.querySelectorAll('.forewing-left, .forewing-right');
+  const hindwings = root.querySelectorAll('.hindwing-left, .hindwing-right');
+  const leftWings = root.querySelectorAll('.forewing-left, .hindwing-left');
+  const rightWings = root.querySelectorAll('.forewing-right, .hindwing-right');
   const floatGroup = root.querySelector('.butterfly-float') || root;
 
-  // Set transform origins at body hinge axis (0, 0)
-  if (leftWing) gsap.set(leftWing, { transformOrigin: '0px 0px' });
-  if (rightWing) gsap.set(rightWing, { transformOrigin: '0px 0px' });
+  // Set transform origins at central body line hinge (0, 0)
+  gsap.set([forewings, hindwings, leftWings, rightWings], { transformOrigin: '0px 0px' });
 
-  // 1. Wing flap animation using scaleX only (no 3D, no filters)
+  // 1. Natural flapping timeline (scaleX 1.0 to 0.35, ease sine.inOut)
   const wingTimeline = gsap.timeline({
     repeat: -1,
     yoyo: true,
   });
 
-  if (leftWing && rightWing) {
-    wingTimeline.to([leftWing, rightWing], {
-      scaleX: 0.18,
-      duration: 0.3,
+  // Forewings flap: scaleX 1.0 -> 0.35
+  wingTimeline.to(
+    forewings,
+    {
+      scaleX: 0.35,
+      duration: 0.28,
       ease: 'sine.inOut',
-    });
-  }
+    },
+    0
+  );
+
+  // Hindwings flap with slight aerodynamic phase offset (0.04s later)
+  wingTimeline.to(
+    hindwings,
+    {
+      scaleX: 0.35,
+      duration: 0.28,
+      ease: 'sine.inOut',
+    },
+    0.04
+  );
 
   wingTimeline.timeScale(IDLE_TIMESCALE);
 
-  // 2. Gentle idle float (small y and rotation sine drift, transform only)
-  // Runs continuously even when user is not scrolling
+  // 2. Gentle idle hovering float (subtle y and rotation drift, transform only)
   const floatTween = gsap.to(floatGroup, {
-    y: '+=10',
-    rotation: 3,
+    y: '+=8',
+    rotation: 2.5,
     duration: 2.2,
     ease: 'sine.inOut',
     repeat: -1,
@@ -115,39 +140,169 @@ export function createButterfly(rootElement, options = {}) {
 
   const butterflyRecord = {
     root,
-    leftWing,
-    rightWing,
+    forewings,
+    hindwings,
+    leftWings,
+    rightWings,
     floatGroup,
     wingTimeline,
     floatTween,
     state: 'normal',
+    baseRotation: options.baseRotation || 0,
+
+    // Motion vector & heading state
+    lastX: undefined,
+    lastY: undefined,
+    smoothDx: 0,
+    smoothDy: 0,
+    currentRotation: 0,
+    targetRotation: 0,
+
+    /**
+     * Updates butterfly heading based on direction of travel (Head Leading).
+     * Rule:
+     * - Vector dx, dy smoothed with a lerp.
+     * - rotation = atan2(dy, dx) + 90deg.
+     * - Clamped to +-60deg from upright axis.
+     *   When moving downward (dy > 0), vertical is 180deg; clamped between 120deg and 240deg.
+     *   It NEVER moves downward with its head pointing up.
+     * - Blends back to baseRotation (0 = head up) when moving slowly or standing.
+     */
+    updateHeading() {
+      if (this.state === 'injured') {
+        // Lying injured on the ground: preserve scene's injured orientation (80-100deg)
+        return;
+      }
+
+      const currentX = gsap.getProperty(this.root, 'x');
+      const currentY = gsap.getProperty(this.root, 'y');
+
+      if (this.lastX === undefined) {
+        this.lastX = currentX;
+        this.lastY = currentY;
+        this.currentRotation = gsap.getProperty(this.root, 'rotation') || 0;
+        return;
+      }
+
+      const dx = currentX - this.lastX;
+      const dy = currentY - this.lastY;
+      this.lastX = currentX;
+      this.lastY = currentY;
+
+      // Smooth the motion vector with a responsive lerp
+      const lerpFactor = 0.22;
+      this.smoothDx += (dx - this.smoothDx) * lerpFactor;
+      this.smoothDy += (dy - this.smoothDy) * lerpFactor;
+
+      const speed = Math.hypot(this.smoothDx, this.smoothDy);
+
+      if (speed > 0.15) {
+        // Compute heading: atan2(dy, dx) in degrees + 90deg (SVG 0deg is head pointing UP)
+        const rawAngleRad = Math.atan2(this.smoothDy, this.smoothDx);
+        let headingDeg = (rawAngleRad * 180) / Math.PI + 90;
+
+        // Normalize to [-180, 180]
+        while (headingDeg > 180) headingDeg -= 360;
+        while (headingDeg < -180) headingDeg += 360;
+
+        let targetAngle;
+        if (this.smoothDy > 0.05) {
+          // MOVING DOWNWARD: Head leads downward!
+          // Clamped to +-60deg from straight down (180deg / -180deg).
+          // Guaranteed range: [120deg, 180deg] or [-180deg, -120deg].
+          // Never moves downward with head pointing up!
+          if (headingDeg >= 0) {
+            targetAngle = Math.max(120, Math.min(180, headingDeg));
+          } else {
+            targetAngle = Math.min(-120, Math.max(-180, headingDeg));
+          }
+        } else {
+          // MOVING UPWARD OR HORIZONTAL: Upright is 0deg (head up).
+          // Clamped to +-60deg from upright ([-60deg, 60deg]).
+          targetAngle = Math.max(-60, Math.min(60, headingDeg));
+        }
+
+        // Blend smoothly back to baseRotation when speed is slow
+        const blend = Math.min(1, Math.max(0, (speed - 0.15) / 1.5));
+        const base = this.baseRotation || 0;
+        this.targetRotation = targetAngle * blend + base * (1 - blend);
+      } else {
+        // Standing or moving slowly: blend back to base orientation (0 = head up)
+        this.targetRotation = this.baseRotation || 0;
+      }
+
+      // Smooth angular interpolation
+      const rotDiff = ((this.targetRotation - this.currentRotation + 540) % 360) - 180;
+      this.currentRotation += rotDiff * 0.18;
+
+      gsap.set(this.root, { rotation: this.currentRotation });
+    },
+
+    /**
+     * Sets the base resting rotation when stationary or hovering.
+     */
+    setBaseRotation(rot) {
+      this.baseRotation = rot;
+    },
+
+    /**
+     * Switches between 'normal' flight and 'injured' aftermath.
+     */
     setState(newState) {
       if (this.state === newState) return;
       this.state = newState;
+
       if (newState === 'injured') {
-        // Weak spasms: wings never fully stop, reduced amplitude, fixed slow speed
+        // Injured: butterfly lies on its side (rotation 80-100deg on ground).
+        // One wing half folded (scaleX ~0.50), other wing has faint slow spasms.
+        // Wings NEVER fully stop.
+        wingTimeline.clear();
         wingTimeline.timeScale(INJURED_TIMESCALE);
-        if (leftWing && rightWing) {
-          gsap.to([leftWing, rightWing], {
-            scaleX: 0.65,
-            duration: 0.4,
-            ease: 'power1.out',
-          });
-        }
+
+        // Fold left wing halfway
+        gsap.to(leftWings, {
+          scaleX: 0.50,
+          duration: 0.4,
+          ease: 'power1.out',
+        });
+
+        // Right wings keep faint, fragile tremors (scaleX 0.40 to 0.55)
+        wingTimeline.to(rightWings, {
+          scaleX: 0.40,
+          duration: 0.5,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        });
+
         floatTween.pause();
       } else {
-        // Normal flight: full wing flap amplitude, velocity coupled, float active
-        if (leftWing && rightWing) {
-          gsap.to([leftWing, rightWing], {
-            scaleX: 0.18,
-            duration: 0.4,
-            ease: 'power1.out',
-          });
-        }
+        // Restore normal flight: 4-wing synchronized flapping with 0.04s hindwing offset
+        wingTimeline.clear();
+        wingTimeline.to(
+          forewings,
+          {
+            scaleX: 0.35,
+            duration: 0.28,
+            ease: 'sine.inOut',
+          },
+          0
+        );
+        wingTimeline.to(
+          hindwings,
+          {
+            scaleX: 0.35,
+            duration: 0.28,
+            ease: 'sine.inOut',
+          },
+          0.04
+        );
+        wingTimeline.repeat(-1).yoyo(true);
         wingTimeline.timeScale(currentTimeScale);
         floatTween.play();
       }
     },
+
     destroy() {
       wingTimeline.kill();
       floatTween.kill();
@@ -165,6 +320,14 @@ export function createButterfly(rootElement, options = {}) {
 export function registerNamedButterfly(name, instance) {
   if (name === 'butterfly1') butterfly1Instance = instance;
   if (name === 'butterfly2') butterfly2Instance = instance;
+}
+
+export function getButterfly1() {
+  return butterfly1Instance;
+}
+
+export function getButterfly2() {
+  return butterfly2Instance;
 }
 
 /**

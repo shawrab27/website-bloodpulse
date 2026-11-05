@@ -3,9 +3,10 @@ import gsap from 'gsap';
 /**
  * Initializes Scene 03 (Aftermath):
  * - Ambulance keeps driving and exits off-stage to the RIGHT (x > 1920).
- * - Butterfly 1 ends lying on the ground in the BOTTOM-LEFT area (x: 360, y: 885).
- * - Butterfly is tilted with wings moving very weakly (injured state).
- * - Final frame: calm empty street with butterfly 1 lying down (ready for Scene 4).
+ * - Butterfly 1 slides and settles into bottom-left corner of the stage (x: 360, y: 885).
+ * - Butterfly 1 lies on its side on the ground (rotated 90deg, between 80-100deg).
+ * - One wing is half folded, weak slow wing movement, wings never fully stop.
+ * - Final frame: calm empty street ready for Scene 4.
  *
  * @param {gsap.core.Timeline} timeline - The global master timeline.
  */
@@ -15,11 +16,11 @@ export function initScene03(timeline) {
   const sirenRing = document.getElementById('siren-ring');
   const butterfly1 = document.getElementById('butterfly-1');
 
-  // 1. Ambulance speeds off to the RIGHT, exiting the 1920x1080 stage completely
+  // 1. Ambulance speeds off to the RIGHT, exiting beyond the stage completely (x: 2400)
   timeline.to(
     ambulance,
     {
-      x: 2200,
+      x: 2400,
       duration: 1.0,
       ease: 'power1.out',
     },
@@ -37,13 +38,13 @@ export function initScene03(timeline) {
     's3'
   );
 
-  // 3. Butterfly 1 slides and settles into the bottom-left corner of the stage
+  // 3. Butterfly 1 slides and settles onto its side on the ground (rotation: 90deg)
   timeline.to(
     butterfly1,
     {
       x: 360,
       y: 885,
-      rotation: 70,
+      rotation: 90,
       duration: 0.45,
       ease: 'power1.out',
     },
