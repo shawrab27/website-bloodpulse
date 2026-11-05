@@ -44,6 +44,14 @@
   overflow: visible;
 }
 
+/* Butterfly Wing Flap Transforms (Transform origin on body hinge at 100, 100) */
+.fw-L, .fw-R, .hw-L, .hw-R,
+#b1-fw-L, #b1-fw-R, #b1-hw-L, #b1-hw-R,
+#b2-fw-L, #b2-fw-R, #b2-hw-L, #b2-hw-R {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+}
+
 /* Persistent Floating CTA (Top-Right, always visible, not in timeline) */
 .floating-cta {
   position: fixed;

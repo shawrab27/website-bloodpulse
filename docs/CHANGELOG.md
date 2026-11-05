@@ -15,6 +15,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [0.4.3] - Butterfly Art v2: Flap Hinge Alignment & ViewBox 200x180
+### Changed
+- **Butterfly Art Swap (`src/assets/svg/butterfly.svg` & `index.html`)**:
+  - Adopted user-supplied 4-wing vector art in compact 200x180 viewBox (< 3.2 KB).
+  - Wing components defined in `<defs>` (`#fwR`, `#hwR`) and instanced with `<use>` and mirroring matrices (`matrix(-1 0 0 1 200 0)`), guaranteeing symmetric flap origin at $(100, 100)$.
+  - Scaled to 300px wide in design space (`width="300" height="270" x="-150" y="-150"`).
+- **Flap Targets & Range Tuning (`src/engine/wings.js` & `src/styles/stage.css`)**:
+  - Animated targets: `#fw-L`, `#fw-R` (forewings) and `#hw-L`, `#hw-R` (hindwings).
+  - Hindwings start $\sim 0.08\text{s}$ after forewings.
+  - Flap amplitude updated: `scaleX` ranges from `1.0` down to `0.5` (preventing wings from looking thin or sliver-like).
+  - Configured `transform-box: view-box; transform-origin: 100px 100px;` and GSAP `svgOrigin: "100 100"`, locking wing roots securely to the body without detachment.
+- **Maintained Architectural Invariants**:
+  - `#body` never scales.
+  - Heading rotation remains strictly on the outer container wrapper.
+  - Injured pose and Scene 5 hover position verified with new art.
+
+---
+
 ## [0.4.2] - Visual Fix: Butterfly Art, Kinematic Heading Rule & Stage Full-Bleed
 ### Added
 - **4-Wing Articulated Vector Butterfly Asset (`src/assets/svg/butterfly.svg`)**:

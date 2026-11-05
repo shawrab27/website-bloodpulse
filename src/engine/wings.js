@@ -69,11 +69,14 @@ function ensureSharedTicker() {
  * Creates and registers an articulated 4-wing butterfly controller instance.
  *
  * Requirements:
- * - 4 wings: forewings and hindwings with small phase offset on flap.
- * - scaleX range 1.0 to 0.35 (never near 0, no slivers), origin at body line (0, 0), ease sine.inOut.
+ * - 4 wings: forewings (#fw-L, #fw-R) and hindwings (#hw-L, #hw-R).
+ * - Hindwings flap ~0.08s after forewings.
+ * - Animate ONLY scaleX 1.0 -> 0.5, ease sine.inOut.
+ * - Transform origin at (100, 100) (GSAP svgOrigin: "100 100", transform-box: view-box).
+ * - Mirroring is already handled by inner matrix(-1 0 0 1 200 0), never mirror on animated group.
+ * - #body never scales.
  * - Heading Rule: rotation follows travel direction from motion vector (dx, dy), head leading,
  *   clamped to +-60deg from upright, blending to 0 (head up) when stationary. Never moves downward with head pointing up.
- * - Injured state: butterfly 1 lies on ground (80-100deg), one wing half-folded, faint tremors, wings never stop.
  *
  * @param {Element|string} rootElement - SVG group element of the butterfly
  * @param {Object} options - Configuration options
@@ -88,42 +91,54 @@ export function createButterfly(rootElement, options = {}) {
 
   ensureSharedTicker();
 
-  // Query 4 distinct wings
-  const forewings = root.querySelectorAll('.forewing-left, .forewing-right');
-  const hindwings = root.querySelectorAll('.hindwing-left, .hindwing-right');
-  const leftWings = root.querySelectorAll('.forewing-left, .hindwing-left');
-  const rightWings = root.querySelectorAll('.forewing-right, .hindwing-right');
+  // Query 4 distinct wings (supports both id and class patterns)
+  const fwL = root.querySelector('#fw-L, .fw-L, [id$="fw-L"]');
+  const fwR = root.querySelector('#fw-R, .fw-R, [id$="fw-R"]');
+  const hwL = root.querySelector('#hw-L, .hw-L, [id$="hw-L"]');
+  const hwR = root.querySelector('#hw-R, .hw-R, [id$="hw-R"]');
   const floatGroup = root.querySelector('.butterfly-float') || root;
 
-  // Set transform origins at central body line hinge (0, 0)
-  gsap.set([forewings, hindwings, leftWings, rightWings], { transformOrigin: '0px 0px' });
+  const forewings = [fwL, fwR].filter(Boolean);
+  const hindwings = [hwL, hwR].filter(Boolean);
+  const leftWings = [fwL, hwL].filter(Boolean);
+  const rightWings = [fwR, hwR].filter(Boolean);
+  const allWings = [...forewings, ...hindwings];
 
-  // 1. Natural flapping timeline (scaleX 1.0 to 0.35, ease sine.inOut)
+  // Set transform origin on body hinge (100, 100 in 200x180 viewBox)
+  gsap.set(allWings, {
+    transformBox: 'view-box',
+    transformOrigin: '100px 100px',
+    svgOrigin: '100 100',
+  });
+
+  // 1. Natural flapping timeline (scaleX 1.0 -> 0.5, ease sine.inOut)
   const wingTimeline = gsap.timeline({
     repeat: -1,
     yoyo: true,
   });
 
-  // Forewings flap: scaleX 1.0 -> 0.35
+  // Forewings flap: scaleX 1.0 -> 0.5
   wingTimeline.to(
     forewings,
     {
-      scaleX: 0.35,
+      scaleX: 0.5,
       duration: 0.28,
       ease: 'sine.inOut',
+      svgOrigin: '100 100',
     },
     0
   );
 
-  // Hindwings flap with slight aerodynamic phase offset (0.04s later)
+  // Hindwings flap with ~0.08s phase offset after forewings
   wingTimeline.to(
     hindwings,
     {
-      scaleX: 0.35,
+      scaleX: 0.5,
       duration: 0.28,
       ease: 'sine.inOut',
+      svgOrigin: '100 100',
     },
-    0.04
+    0.08
   );
 
   wingTimeline.timeScale(IDLE_TIMESCALE);
@@ -160,13 +175,6 @@ export function createButterfly(rootElement, options = {}) {
 
     /**
      * Updates butterfly heading based on direction of travel (Head Leading).
-     * Rule:
-     * - Vector dx, dy smoothed with a lerp.
-     * - rotation = atan2(dy, dx) + 90deg.
-     * - Clamped to +-60deg from upright axis.
-     *   When moving downward (dy > 0), vertical is 180deg; clamped between 120deg and 240deg.
-     *   It NEVER moves downward with its head pointing up.
-     * - Blends back to baseRotation (0 = head up) when moving slowly or standing.
      */
     updateHeading() {
       if (this.state === 'injured') {
@@ -254,48 +262,52 @@ export function createButterfly(rootElement, options = {}) {
 
       if (newState === 'injured') {
         // Injured: butterfly lies on its side (rotation 80-100deg on ground).
-        // One wing half folded (scaleX ~0.50), other wing has faint slow spasms.
+        // One wing half folded (scaleX ~0.65), other wing has faint slow spasms.
         // Wings NEVER fully stop.
         wingTimeline.clear();
         wingTimeline.timeScale(INJURED_TIMESCALE);
 
-        // Fold left wing halfway
+        // Fold left wings halfway
         gsap.to(leftWings, {
-          scaleX: 0.50,
+          scaleX: 0.65,
           duration: 0.4,
           ease: 'power1.out',
+          svgOrigin: '100 100',
         });
 
-        // Right wings keep faint, fragile tremors (scaleX 0.40 to 0.55)
+        // Right wings keep faint, fragile tremors (scaleX 0.55 to 0.70)
         wingTimeline.to(rightWings, {
-          scaleX: 0.40,
+          scaleX: 0.55,
           duration: 0.5,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
+          svgOrigin: '100 100',
         });
 
         floatTween.pause();
       } else {
-        // Restore normal flight: 4-wing synchronized flapping with 0.04s hindwing offset
+        // Restore normal flight: 4-wing synchronized flapping with 0.08s hindwing offset
         wingTimeline.clear();
         wingTimeline.to(
           forewings,
           {
-            scaleX: 0.35,
+            scaleX: 0.5,
             duration: 0.28,
             ease: 'sine.inOut',
+            svgOrigin: '100 100',
           },
           0
         );
         wingTimeline.to(
           hindwings,
           {
-            scaleX: 0.35,
+            scaleX: 0.5,
             duration: 0.28,
             ease: 'sine.inOut',
+            svgOrigin: '100 100',
           },
-          0.04
+          0.08
         );
         wingTimeline.repeat(-1).yoyo(true);
         wingTimeline.timeScale(currentTimeScale);
