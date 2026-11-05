@@ -15,6 +15,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [0.4.4] - Butterfly Art v3: Wing Path Refinement, 0.8 Flap Range & Natural Tilt
+### Changed
+- **Wing Path Update (`src/assets/svg/butterfly.svg` & `index.html`)**:
+  - Replaced `<g id="fwR">` and `<g id="hwR">` paths with updated refined vector contours (3.08 KB).
+  - Retained all `<defs>` gradients, `#body`, mirror `<use>` matrices, and `200 180` viewBox.
+- **Flap Range Adjustment (`src/engine/wings.js`)**:
+  - `scaleX` flap range adjusted from `1.0 -> 0.5` to `1.0 -> 0.8` for a fuller, broader wing stroke that never compresses excessively.
+  - Hindwings flap delay retained at `0.08s` with `sine.inOut` easing around `svgOrigin: "100 100"`.
+- **Natural Flap Tilt**:
+  - Added synchronous dynamic tilt to forewings: right forewing rotates `-5deg` while left forewing rotates `+5deg` around `svgOrigin: "100 100"`.
+  - Transform only; preserves smooth hinge alignment.
+- **Preserved Invariants**:
+  - Injured butterfly lying pose in Scene 3 (`rotation: 90deg`) and Scene 5 hover next to "Search for Donor" card verified.
+
+---
+
 ## [0.4.3] - Butterfly Art v2: Flap Hinge Alignment & ViewBox 200x180
 ### Changed
 - **Butterfly Art Swap (`src/assets/svg/butterfly.svg` & `index.html`)**:

@@ -66,12 +66,70 @@ function ensureSharedTicker() {
 }
 
 /**
+ * Applies normal 4-wing synchronized flapping with natural tilt:
+ * - scaleX 1.0 -> 0.8 (never thin or sliver-like).
+ * - Forewings rotate +/-5deg around svgOrigin "100 100" in sync with flap (left wing opposite sign of right).
+ * - Hindwings delay ~0.08s after forewings.
+ * - Eased with sine.inOut.
+ */
+function applyNormalFlap(timeline, fwL, fwR, hindwings) {
+  timeline.clear();
+
+  // Forewing Right: scaleX 0.8, tilt -5deg
+  if (fwR) {
+    timeline.to(
+      fwR,
+      {
+        scaleX: 0.8,
+        rotation: -5,
+        duration: 0.28,
+        ease: 'sine.inOut',
+        svgOrigin: '100 100',
+      },
+      0
+    );
+  }
+
+  // Forewing Left: scaleX 0.8, tilt +5deg (mirrored opposite sign)
+  if (fwL) {
+    timeline.to(
+      fwL,
+      {
+        scaleX: 0.8,
+        rotation: 5,
+        duration: 0.28,
+        ease: 'sine.inOut',
+        svgOrigin: '100 100',
+      },
+      0
+    );
+  }
+
+  // Hindwings flap with ~0.08s phase offset
+  if (hindwings.length > 0) {
+    timeline.to(
+      hindwings,
+      {
+        scaleX: 0.8,
+        duration: 0.28,
+        ease: 'sine.inOut',
+        svgOrigin: '100 100',
+      },
+      0.08
+    );
+  }
+
+  timeline.repeat(-1).yoyo(true);
+}
+
+/**
  * Creates and registers an articulated 4-wing butterfly controller instance.
  *
  * Requirements:
  * - 4 wings: forewings (#fw-L, #fw-R) and hindwings (#hw-L, #hw-R).
  * - Hindwings flap ~0.08s after forewings.
- * - Animate ONLY scaleX 1.0 -> 0.5, ease sine.inOut.
+ * - Animate ONLY scaleX 1.0 -> 0.8, ease sine.inOut.
+ * - Forewings rotate +/-5deg around svgOrigin "100 100" in sync with flap.
  * - Transform origin at (100, 100) (GSAP svgOrigin: "100 100", transform-box: view-box).
  * - Mirroring is already handled by inner matrix(-1 0 0 1 200 0), never mirror on animated group.
  * - #body never scales.
@@ -111,36 +169,9 @@ export function createButterfly(rootElement, options = {}) {
     svgOrigin: '100 100',
   });
 
-  // 1. Natural flapping timeline (scaleX 1.0 -> 0.5, ease sine.inOut)
-  const wingTimeline = gsap.timeline({
-    repeat: -1,
-    yoyo: true,
-  });
-
-  // Forewings flap: scaleX 1.0 -> 0.5
-  wingTimeline.to(
-    forewings,
-    {
-      scaleX: 0.5,
-      duration: 0.28,
-      ease: 'sine.inOut',
-      svgOrigin: '100 100',
-    },
-    0
-  );
-
-  // Hindwings flap with ~0.08s phase offset after forewings
-  wingTimeline.to(
-    hindwings,
-    {
-      scaleX: 0.5,
-      duration: 0.28,
-      ease: 'sine.inOut',
-      svgOrigin: '100 100',
-    },
-    0.08
-  );
-
+  // 1. Natural flapping timeline (scaleX 1.0 -> 0.8, tilt +/-5deg, ease sine.inOut)
+  const wingTimeline = gsap.timeline();
+  applyNormalFlap(wingTimeline, fwL, fwR, hindwings);
   wingTimeline.timeScale(IDLE_TIMESCALE);
 
   // 2. Gentle idle hovering float (subtle y and rotation drift, transform only)
@@ -155,6 +186,8 @@ export function createButterfly(rootElement, options = {}) {
 
   const butterflyRecord = {
     root,
+    fwL,
+    fwR,
     forewings,
     hindwings,
     leftWings,
@@ -262,22 +295,23 @@ export function createButterfly(rootElement, options = {}) {
 
       if (newState === 'injured') {
         // Injured: butterfly lies on its side (rotation 80-100deg on ground).
-        // One wing half folded (scaleX ~0.65), other wing has faint slow spasms.
+        // One wing half folded (scaleX ~0.85), other wing has faint slow spasms.
         // Wings NEVER fully stop.
         wingTimeline.clear();
         wingTimeline.timeScale(INJURED_TIMESCALE);
 
         // Fold left wings halfway
         gsap.to(leftWings, {
-          scaleX: 0.65,
+          scaleX: 0.85,
+          rotation: 0,
           duration: 0.4,
           ease: 'power1.out',
           svgOrigin: '100 100',
         });
 
-        // Right wings keep faint, fragile tremors (scaleX 0.55 to 0.70)
+        // Right wings keep faint, fragile tremors (scaleX 0.82 to 0.92)
         wingTimeline.to(rightWings, {
-          scaleX: 0.55,
+          scaleX: 0.82,
           duration: 0.5,
           repeat: -1,
           yoyo: true,
@@ -287,29 +321,8 @@ export function createButterfly(rootElement, options = {}) {
 
         floatTween.pause();
       } else {
-        // Restore normal flight: 4-wing synchronized flapping with 0.08s hindwing offset
-        wingTimeline.clear();
-        wingTimeline.to(
-          forewings,
-          {
-            scaleX: 0.5,
-            duration: 0.28,
-            ease: 'sine.inOut',
-            svgOrigin: '100 100',
-          },
-          0
-        );
-        wingTimeline.to(
-          hindwings,
-          {
-            scaleX: 0.5,
-            duration: 0.28,
-            ease: 'sine.inOut',
-            svgOrigin: '100 100',
-          },
-          0.08
-        );
-        wingTimeline.repeat(-1).yoyo(true);
+        // Restore normal flight: scaleX 1.0 -> 0.8 with +/-5deg tilt and 0.08s hindwing offset
+        applyNormalFlap(wingTimeline, fwL, fwR, hindwings);
         wingTimeline.timeScale(currentTimeScale);
         floatTween.play();
       }
