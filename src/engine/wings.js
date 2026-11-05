@@ -15,6 +15,38 @@ let smoothedVelocity = 0;
 let currentTimeScale = IDLE_TIMESCALE;
 let isTickerInitialized = false;
 
+// Debug telemetry overlay element
+let debugOverlayEl = null;
+
+function getOrCreateDebugOverlay() {
+  if (debugOverlayEl) return debugOverlayEl;
+  if (typeof document === 'undefined') return null;
+
+  debugOverlayEl = document.getElementById('debug-telemetry-overlay');
+  if (!debugOverlayEl) {
+    debugOverlayEl = document.createElement('div');
+    debugOverlayEl.id = 'debug-telemetry-overlay';
+    debugOverlayEl.style.cssText = `
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      background: rgba(10, 8, 12, 0.88);
+      color: #00ff88;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      z-index: 99999;
+      pointer-events: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    `;
+    document.body.appendChild(debugOverlayEl);
+  }
+  return debugOverlayEl;
+}
+
 /**
  * Initializes the single shared GSAP ticker callback for all butterflies.
  * Governs wing flap acceleration and the dynamic Heading Rule for all active butterflies.
@@ -24,9 +56,11 @@ function ensureSharedTicker() {
   isTickerInitialized = true;
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const isDebugMode = typeof window !== 'undefined' && window.location.search.includes('debug=1');
 
-  gsap.ticker.add(() => {
+  gsap.ticker.add((time, deltaTime) => {
     const isReducedMotion = motionQuery.matches;
+    const dt = Math.min(0.1, (deltaTime || 16.6) / 1000);
 
     // 1. Calculate synchronized wing flapping timeScale
     if (isReducedMotion) {
@@ -59,8 +93,35 @@ function ensureSharedTicker() {
         butterfly.wingTimeline.timeScale(INJURED_TIMESCALE);
       }
 
-      // Update heading rotation (follows travel direction, head leading)
-      butterfly.updateHeading();
+      // Update heading rotation (tangent of base curve, upright +-35deg, max 90deg/s)
+      butterfly.updateHeading(dt);
+    }
+
+    // 3. Render telemetry if ?debug=1 active
+    if (isDebugMode) {
+      const overlay = getOrCreateDebugOverlay();
+      if (overlay) {
+        const scrollPercent = (
+          (window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)) *
+          100
+        ).toFixed(1);
+
+        const b1 = butterfly1Instance;
+        const b2 = butterfly2Instance;
+
+        const b1Angle = b1 ? b1.currentHeading.toFixed(1) : 'N/A';
+        const b1Clamp = b1 ? (b1.isClamped ? '<span style="color:#ff4466">CLAMPED</span>' : '<span style="color:#00ff88">OK</span>') : 'N/A';
+        const b2Angle = b2 ? b2.currentHeading.toFixed(1) : 'N/A';
+        const b2Clamp = b2 ? (b2.isClamped ? '<span style="color:#ff4466">CLAMPED</span>' : '<span style="color:#00ff88">OK</span>') : 'N/A';
+
+        overlay.innerHTML = `
+          <div style="font-weight:bold; color:#ffffff; margin-bottom:4px;">BloodPulse Telemetry (?debug=1)</div>
+          <div>Scroll: ${scrollPercent}%</div>
+          <div>B1 Heading: ${b1Angle}&deg; [${b1Clamp}]</div>
+          <div>B2 Heading: ${b2Angle}&deg; [${b2Clamp}]</div>
+          <div>Wing Scale: ${currentTimeScale.toFixed(2)}x</div>
+        `;
+      }
     }
   });
 }
@@ -131,10 +192,9 @@ function applyNormalFlap(timeline, fwL, fwR, hindwings) {
  * - Animate ONLY scaleX 1.0 -> 0.8, ease sine.inOut.
  * - Forewings rotate +/-5deg around svgOrigin "100 100" in sync with flap.
  * - Transform origin at (100, 100) (GSAP svgOrigin: "100 100", transform-box: view-box).
- * - Mirroring is already handled by inner matrix(-1 0 0 1 200 0), never mirror on animated group.
- * - #body never scales.
- * - Heading Rule: rotation follows travel direction from motion vector (dx, dy), head leading,
- *   clamped to +-60deg from upright, blending to 0 (head up) when stationary. Never moves downward with head pointing up.
+ * - Heading Rule: tangent of base curve ONLY (sway excluded), unwrapped, low-pass filter (0.08),
+ *   clamped to +-35deg from upright (0deg = straight up), max angular speed 90deg/s,
+ *   blends to 0deg when moving slowly (< 20px/s) or standing.
  *
  * @param {Element|string} rootElement - SVG group element of the butterfly
  * @param {Object} options - Configuration options
@@ -201,17 +261,19 @@ export function createButterfly(rootElement, options = {}) {
     // Motion vector & heading state
     lastX: undefined,
     lastY: undefined,
-    smoothDx: 0,
-    smoothDy: 0,
-    currentRotation: 0,
-    targetRotation: 0,
+    currentHeading: 0,
+    isClamped: false,
 
     /**
      * Updates butterfly heading based on direction of travel (Head Leading).
+     * Follows tangent of base curve ONLY (sway excluded).
+     * Clamped to +-35deg from upright (0deg = straight up).
+     * Angular speed clamped to max 90deg/s.
+     * Blends back to 0deg when moving slowly (< 20px/s) or standing.
      */
-    updateHeading() {
+    updateHeading(dt = 0.016) {
       if (this.state === 'injured') {
-        // Lying injured on the ground: preserve scene's injured orientation (80-100deg)
+        // Lying injured on the ground: preserve scene's injured orientation (~90deg)
         return;
       }
 
@@ -221,7 +283,7 @@ export function createButterfly(rootElement, options = {}) {
       if (this.lastX === undefined) {
         this.lastX = currentX;
         this.lastY = currentY;
-        this.currentRotation = gsap.getProperty(this.root, 'rotation') || 0;
+        this.currentHeading = gsap.getProperty(this.root, 'rotation') || 0;
         return;
       }
 
@@ -230,53 +292,62 @@ export function createButterfly(rootElement, options = {}) {
       this.lastX = currentX;
       this.lastY = currentY;
 
-      // Smooth the motion vector with a responsive lerp
-      const lerpFactor = 0.22;
-      this.smoothDx += (dx - this.smoothDx) * lerpFactor;
-      this.smoothDy += (dy - this.smoothDy) * lerpFactor;
+      const effectiveDt = Math.max(0.001, dt);
+      const speedPxPerSec = Math.hypot(dx, dy) / effectiveDt;
 
-      const speed = Math.hypot(this.smoothDx, this.smoothDy);
+      let targetHeading = 0;
+      let isClamped = false;
 
-      if (speed > 0.15) {
-        // Compute heading: atan2(dy, dx) in degrees + 90deg (SVG 0deg is head pointing UP)
-        const rawAngleRad = Math.atan2(this.smoothDy, this.smoothDx);
-        let headingDeg = (rawAngleRad * 180) / Math.PI + 90;
+      if (speedPxPerSec >= 20) {
+        // Tangent angle relative to upright: lateral banking direction
+        // dx > 0 banks right (+), dx < 0 banks left (-), forwardProgression maps forward travel
+        const forwardProgression = Math.max(15, Math.abs(dy));
+        const rawAngle = (Math.atan2(dx, forwardProgression) * 180) / Math.PI;
 
-        // Normalize to [-180, 180]
-        while (headingDeg > 180) headingDeg -= 360;
-        while (headingDeg < -180) headingDeg += 360;
-
-        let targetAngle;
-        if (this.smoothDy > 0.05) {
-          // MOVING DOWNWARD: Head leads downward!
-          // Clamped to +-60deg from straight down (180deg / -180deg).
-          // Guaranteed range: [120deg, 180deg] or [-180deg, -120deg].
-          // Never moves downward with head pointing up!
-          if (headingDeg >= 0) {
-            targetAngle = Math.max(120, Math.min(180, headingDeg));
-          } else {
-            targetAngle = Math.min(-120, Math.max(-180, headingDeg));
-          }
+        if (rawAngle > 35) {
+          console.warn(`[Wings] Clamp exceeded: ${rawAngle.toFixed(1)}deg`);
+          targetHeading = 35;
+          isClamped = true;
+        } else if (rawAngle < -35) {
+          console.warn(`[Wings] Clamp exceeded: ${rawAngle.toFixed(1)}deg`);
+          targetHeading = -35;
+          isClamped = true;
         } else {
-          // MOVING UPWARD OR HORIZONTAL: Upright is 0deg (head up).
-          // Clamped to +-60deg from upright ([-60deg, 60deg]).
-          targetAngle = Math.max(-60, Math.min(60, headingDeg));
+          targetHeading = rawAngle;
         }
 
-        // Blend smoothly back to baseRotation when speed is slow
-        const blend = Math.min(1, Math.max(0, (speed - 0.15) / 1.5));
-        const base = this.baseRotation || 0;
-        this.targetRotation = targetAngle * blend + base * (1 - blend);
+        // Blend smoothly back to 0deg for lower speeds (20 to 50 px/s)
+        if (speedPxPerSec < 50) {
+          const blendFactor = (speedPxPerSec - 20) / 30;
+          targetHeading = targetHeading * blendFactor;
+        }
       } else {
-        // Standing or moving slowly: blend back to base orientation (0 = head up)
-        this.targetRotation = this.baseRotation || 0;
+        // Stationary or moving slowly (< 20px/s): blend back to 0deg (upright)
+        targetHeading = 0;
       }
 
-      // Smooth angular interpolation
-      const rotDiff = ((this.targetRotation - this.currentRotation + 540) % 360) - 180;
-      this.currentRotation += rotDiff * 0.18;
+      this.isClamped = isClamped;
 
-      gsap.set(this.root, { rotation: this.currentRotation });
+      // Unwrap angle delta: if delta > 180, -360; if < -180, +360
+      let delta = targetHeading - this.currentHeading;
+      while (delta > 180) delta -= 360;
+      while (delta < -180) delta += 360;
+
+      // Low-pass filter (lerp 0.08)
+      let angularStep = delta * 0.08;
+
+      // Clamp angular speed to max 90deg/s
+      const maxStep = 90 * effectiveDt;
+      if (angularStep > maxStep) angularStep = maxStep;
+      if (angularStep < -maxStep) angularStep = -maxStep;
+
+      this.currentHeading += angularStep;
+
+      // Strict bound to [-35, 35]
+      if (this.currentHeading > 35) this.currentHeading = 35;
+      if (this.currentHeading < -35) this.currentHeading = -35;
+
+      gsap.set(this.root, { rotation: this.currentHeading });
     },
 
     /**
@@ -294,7 +365,7 @@ export function createButterfly(rootElement, options = {}) {
       this.state = newState;
 
       if (newState === 'injured') {
-        // Injured: butterfly lies on its side (rotation 80-100deg on ground).
+        // Injured: butterfly lies on its side (rotation ~90deg on ground).
         // One wing half folded (scaleX ~0.85), other wing has faint slow spasms.
         // Wings NEVER fully stop.
         wingTimeline.clear();
