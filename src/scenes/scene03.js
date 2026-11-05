@@ -21,7 +21,7 @@ export function initScene03(timeline) {
     ambulance,
     {
       x: 2400,
-      duration: 1.0,
+      duration: 0.9,
       ease: 'power1.out',
     },
     's3'

@@ -32,6 +32,6 @@
   /* Stage and Scroll Configuration */
   --design-width: 1920px;
   --design-height: 1080px;
-  --scroll-height: 1200vh;
+  --scroll-height: 500vh;
   --stage-scale: 1;
 }

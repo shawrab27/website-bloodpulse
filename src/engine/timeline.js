@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SCENE_PACING, TOTAL_SCROLL_VH_S1_S5 } from '../config/pacing.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,15 +15,21 @@ export const masterTimeline = gsap.timeline({
   },
 });
 
-export const SCENE_LABELS = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'];
+export const SCENE_LABELS = ['s1', 's2', 's3', 's4', 's5'];
 
-// Add labels s1..s9 at equal intervals (0 to 8)
-SCENE_LABELS.forEach((label, index) => {
-  masterTimeline.addLabel(label, index);
+// Position scene labels proportionally to pacing budget
+export const LABEL_TIMES = {};
+let cumulativeTime = 0;
+SCENE_LABELS.forEach((label) => {
+  LABEL_TIMES[label] = cumulativeTime;
+  masterTimeline.addLabel(label, cumulativeTime);
+  const vh = SCENE_PACING[label] || 100;
+  cumulativeTime += vh / 100;
 });
 
-// Spacer tween maintains timeline duration until scenes add tweens
-masterTimeline.to({}, { duration: SCENE_LABELS.length - 1 }, 0);
+export const TOTAL_TIMELINE_DURATION = cumulativeTime;
+// Maintain timeline duration
+masterTimeline.to({}, { duration: TOTAL_TIMELINE_DURATION }, 0);
 
 let masterScrollTrigger = null;
 
@@ -31,12 +38,15 @@ let masterScrollTrigger = null;
  * ALWAYS uses scrub: true so progress is 100% tied to scroll distance in all modes.
  */
 export function initMasterTimeline() {
+  // Sync scroll height to pacing configuration
+  document.documentElement.style.setProperty('--scroll-height', `${TOTAL_SCROLL_VH_S1_S5}vh`);
+
   masterScrollTrigger = ScrollTrigger.create({
     animation: masterTimeline,
     trigger: '#scroll-track',
     start: 'top top',
     end: 'bottom bottom',
-    scrub: true, // Always true in every mode — never false, never autoplay
+    scrub: true,
     invalidateOnRefresh: true,
   });
 
@@ -49,8 +59,9 @@ export function initMasterTimeline() {
 export function getCurrentLabel() {
   const time = masterTimeline.time();
   for (let i = SCENE_LABELS.length - 1; i >= 0; i--) {
-    if (time >= i - 0.05) {
-      return SCENE_LABELS[i];
+    const label = SCENE_LABELS[i];
+    if (time >= LABEL_TIMES[label] - 0.05) {
+      return label;
     }
   }
   return SCENE_LABELS[0];
