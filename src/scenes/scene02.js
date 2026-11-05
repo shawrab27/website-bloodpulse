@@ -38,6 +38,8 @@ export function initSirenPulse() {
  * Initializes Scene 02 (Accident):
  * - Butterfly 1 continues curved S-glide down toward street level before the strike.
  * - Ambulance enters from the LEFT with siren light pulsing.
+ * - Two-tone background crossfades from CALM to EMERGENCY.
+ * - Soft light halo surrounds butterfly on dark background.
  * - Ambulance reaches butterfly and strikes it.
  * - Butterfly tilts, tumbles, and falls to ground.
  *
@@ -47,11 +49,25 @@ export function initScene02(timeline) {
   const ambulance = document.getElementById('ambulance');
   const butterfly1 = document.getElementById('butterfly-1');
   const impactFlash = document.getElementById('impact-flash');
+  const bgCalm = document.getElementById('bg-calm');
+  const bgEmergency = document.getElementById('bg-emergency');
+  const b1Halo = document.getElementById('b1-halo');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Initialize un-scrolled siren pulse
   initSirenPulse();
+
+  // Crossfade to dark emergency background & soft light halo around butterfly
+  if (bgEmergency) {
+    timeline.to(bgEmergency, { opacity: 1, duration: 0.65, ease: 'power1.in' }, 's2');
+  }
+  if (bgCalm) {
+    timeline.to(bgCalm, { opacity: 0, duration: 0.65, ease: 'power1.in' }, 's2');
+  }
+  if (b1Halo) {
+    timeline.to(b1Halo, { opacity: 0.25, duration: 0.65, ease: 'power1.in' }, 's2');
+  }
 
   // 1. Butterfly 1 continues curved S-glide down toward street level (s2 to s2+=0.65)
   if (butterfly1) {
@@ -86,7 +102,7 @@ export function initScene02(timeline) {
     }
   }
 
-  // 2. Ambulance rushes in from the LEFT (x: -600 to x: 440)
+  // 2. Ambulance rushes in from the LEFT (x: -900 to x: 380)
   timeline.fromTo(
     ambulance,
     { x: -900, y: 639 },

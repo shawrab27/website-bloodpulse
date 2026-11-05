@@ -22,6 +22,7 @@ export function preloadScreenBloodhub() {
 /**
  * Initializes Scene 04 (Witness Arrival):
  * - Start frame: Empty calm street, Butterfly 1 lying injured on its side in bottom-left (360, 885).
+ * - Background fades back from EMERGENCY to CALM.
  * - Butterfly 2 enters from the TOP (y < 0) along a smooth curved swoop (head leading).
  * - Decelerates and hovers gently near Butterfly 1, tilting toward it in concern (-30deg).
  * - Butterfly 1 remains resting on the ground with weak spasms.
@@ -32,6 +33,10 @@ export function initScene04(timeline) {
   const butterfly2 = document.getElementById('butterfly-2');
   if (!butterfly2) return;
 
+  const bgCalm = document.getElementById('bg-calm');
+  const bgEmergency = document.getElementById('bg-emergency');
+  const b1Halo = document.getElementById('b1-halo');
+
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Initial offscreen position above the stage
@@ -40,7 +45,18 @@ export function initScene04(timeline) {
   // 1. Lazy-load WebP screenshot when approaching Scene 4
   timeline.call(preloadScreenBloodhub, null, 's4-=0.2');
 
-  // 2. Butterfly 2 opacity fades in
+  // 2. Background crossfades back from EMERGENCY to CALM
+  if (bgEmergency) {
+    timeline.to(bgEmergency, { opacity: 0, duration: 0.7, ease: 'power1.out' }, 's4');
+  }
+  if (bgCalm) {
+    timeline.to(bgCalm, { opacity: 1, duration: 0.7, ease: 'power1.out' }, 's4');
+  }
+  if (b1Halo) {
+    timeline.to(b1Halo, { opacity: 0, duration: 0.7, ease: 'power1.out' }, 's4');
+  }
+
+  // 3. Butterfly 2 opacity fades in
   timeline.to(
     butterfly2,
     {
@@ -51,7 +67,7 @@ export function initScene04(timeline) {
     's4'
   );
 
-  // 3. Butterfly 2 swoops down along a smooth curved path
+  // 4. Butterfly 2 swoops down along a smooth curved path
   if (prefersReducedMotion) {
     timeline.to(
       butterfly2,
@@ -83,7 +99,7 @@ export function initScene04(timeline) {
     );
   }
 
-  // 4. Decelerates, hovers gently close to Butterfly 1, tilting head toward it
+  // 5. Decelerates, hovers gently close to Butterfly 1, tilting head toward it
   timeline.to(
     butterfly2,
     {
