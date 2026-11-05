@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [0.5.1] - Track A: TASK A.0 (Screen Placeholders & Asset Gatekeeper)
+- **WebP Placeholders**: Converted 8 Stitch PNG screenshots to optimized WebP (`<= 200 KB`, width 585) in `src/assets/screens/placeholder/`.
+- **Screens Resolver (`src/config/screens.js`)**: Single source of truth for all 10 app screens. Resolves to real screen in `src/assets/screens/screen-<name>.webp` if present, else placeholder with `isPlaceholder: true`.
+- **PulseAI Screen**: Configured with labeled `TODO-ASSET` screen (`isPlaceholder: true`).
+- **Blood Hub Screen**: Verified real production asset `screen-bloodhub.webp` (`isPlaceholder: false`).
+- **Release Gatekeeper (`tools/check-release.mjs`)**: Added `npm run check:release` script to enforce that no placeholders or mock data strings reach release.
+- **Debug Badge**: Dynamic `PLACEHOLDER` badge attached to phone container when `?debug=1`.
+
+---
+
 ## [0.5.0] - STAGE A: Foundation v2 & Amendment 2
 ### Overrides & Architectural Upgrades
 - **OVERRIDE: Caption System (`src/content/captions.js`)**:

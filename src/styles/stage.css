@@ -169,11 +169,11 @@
   border: 1.5px solid var(--maroon);
 }
 
-.hero-btn-secondary:hover {
-  background-color: rgba(74, 26, 34, 0.05);
-  transform: translateY(-2px);
-}
-
+.hero-btn-secondary:hover {
+  background-color: rgba(74, 26, 34, 0.05);
+  transform: translateY(-2px);
+}
+
 .hero-chip-disabled {
   display: inline-flex;
   align-items: center;
@@ -258,6 +258,11 @@
   transform-style: preserve-3d;
   filter: drop-shadow(0 20px 35px rgba(74, 26, 34, 0.28)) drop-shadow(0 40px 70px rgba(0, 0, 0, 0.22));
   will-change: transform;
+}
+
+#phone-screen-image {
+  object-fit: cover;
+  object-position: top;
 }
 
 /* 12 Ambient Blood-Cell Particles (Pure CSS GPU transform drift) */

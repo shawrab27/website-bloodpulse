@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { getButterfly2 } from '../engine/wings.js';
-import screenBloodhubUrl from '../assets/img/screen-bloodhub.webp';
+import { setPhoneScreen } from '../config/screens.js';
 
 gsap.registerPlugin(MotionPathPlugin);
 
@@ -12,11 +12,8 @@ let isImagePreloaded = false;
  */
 export function preloadScreenBloodhub() {
   if (isImagePreloaded) return;
-  const imageElement = document.getElementById('phone-screen-image');
-  if (imageElement) {
-    imageElement.setAttribute('href', screenBloodhubUrl);
-    isImagePreloaded = true;
-  }
+  setPhoneScreen('bloodhub');
+  isImagePreloaded = true;
 }
 
 /**
