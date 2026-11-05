@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BloodPulse — Track B Info Sections Harness</title>
+  <link rel="stylesheet" href="./src/styles/tokens.css">
+  <link rel="stylesheet" href="./src/styles/base.css">
+  <link rel="stylesheet" href="./src/styles/sections.css">
+</head>
+<body class="info-harness-body">
+  <header style="background: #3A0A14; color: #FFF; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #C30121;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <span style="font-family: Georgia, serif; font-size: 1.25rem; font-weight: 700; color: #FFF;">BloodPulse</span>
+      <span style="background: rgba(195, 1, 33, 0.4); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">Track B Harness</span>
+    </div>
+    <div style="font-size: 0.8125rem; opacity: 0.8;">Port 5174 · QA Verification</div>
+  </header>
+
+  <main id="info-root"></main>
+
+  <script type="module">
+    import { mountInfoSections } from './src/sections/index.js';
+    const root = document.getElementById('info-root');
+    const cleanup = mountInfoSections(root);
+    window.__infoCleanup = cleanup;
+  </script>
+</body>
+</html>
