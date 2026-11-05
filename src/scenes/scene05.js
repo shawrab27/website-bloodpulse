@@ -21,6 +21,7 @@ export const SEARCH_DONOR_ROTATION = 10;
  * - Butterfly 2 ascends in front of the phone, positioning beside the "Search for Donor" card outside the phone edge.
  * - Butterfly 1 remains visible lying on the ground in bottom-left.
  * - Contact shadow and warm radial backdrop glow fade in with phone arrival.
+ * - Scene 5 Caption fades in on the left half of the stage.
  *
  * @param {gsap.core.Timeline} timeline - The global master timeline.
  */
@@ -29,6 +30,7 @@ export function initScene05(timeline) {
   const butterfly2 = document.getElementById('butterfly-2');
   const phoneShadow = document.getElementById('phone-contact-shadow');
   const phoneGlow = document.getElementById('phone-backdrop-glow');
+  const captionS5 = document.getElementById('caption-s5');
 
   // Ensure image is loaded
   preloadScreenBloodhub();
@@ -117,5 +119,10 @@ export function initScene05(timeline) {
       },
       's5+=0.5'
     );
+  }
+
+  // 4. Scene 5 Caption: fades in on the left half of the stage
+  if (captionS5) {
+    timeline.to(captionS5, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 's5+=0.2');
   }
 }

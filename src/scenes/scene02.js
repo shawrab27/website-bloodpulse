@@ -168,4 +168,11 @@ export function initScene02(timeline) {
     },
     's2+=0.65'
   );
+
+  // 5. Scene 2 Caption: fades in, then fades out before Scene 3
+  const captionS2 = document.getElementById('caption-s2');
+  if (captionS2) {
+    timeline.to(captionS2, { opacity: 1, duration: 0.35, ease: 'power1.out' }, 's2+=0.1');
+    timeline.to(captionS2, { opacity: 0, duration: 0.2, ease: 'power1.out' }, 's2+=0.7');
+  }
 }

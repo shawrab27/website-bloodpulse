@@ -281,10 +281,31 @@
           <div class="particle-cell p-12"></div>
         </div>
 
+        <!-- Semantic Captions Layer (Split-Screen Composition, Contrast >= 4.5:1) -->
+        <div id="captions-layer" class="captions-layer" aria-live="polite">
+          <div id="caption-s2" class="scene-caption caption-top-right caption-dark-theme" style="opacity: 0;">
+            <h2>It takes one second.</h2>
+            <p>Life can change in a moment.</p>
+          </div>
+          <div id="caption-s3" class="scene-caption caption-top-right caption-dark-theme" style="opacity: 0;">
+            <h2>Someone needs blood now.</h2>
+            <p>Every minute matters.</p>
+          </div>
+          <div id="caption-s4" class="scene-caption caption-top-right caption-light-theme" style="opacity: 0;">
+            <h2>Somewhere, a stranger is ready.</h2>
+            <p>BloodPulse connects people who can help.</p>
+          </div>
+          <div id="caption-s5" class="scene-caption caption-mid-left caption-light-theme" style="opacity: 0;">
+            <h2>Blood Hub</h2>
+            <p>Search for a donor, send an emergency request, or join a campaign.</p>
+          </div>
+        </div>
+
         <!-- Scene 1 Hero Overlay (HTML layer scaled inside canvas-stage) -->
         <div id="scene-01-hero" class="scene-01-hero">
           <div class="hero-brand">
             <h1 class="hero-title">BloodPulse</h1>
+            <p class="hero-tagline">You give today. They live today.</p>
           </div>
           <div class="hero-buttons">
             <a href="#webapp" class="hero-btn hero-btn-primary" target="_blank" rel="noopener noreferrer">Open Web App</a>

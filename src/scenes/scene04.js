@@ -26,6 +26,7 @@ export function preloadScreenBloodhub() {
  * - Butterfly 2 enters from the TOP (y < 0) along a smooth curved swoop (head leading).
  * - Decelerates and hovers gently near Butterfly 1, tilting toward it in concern (-30deg).
  * - Butterfly 1 remains resting on the ground with weak spasms.
+ * - Scene 4 Caption fades in, then fades out before Scene 5.
  *
  * @param {gsap.core.Timeline} timeline - The global master timeline.
  */
@@ -36,6 +37,7 @@ export function initScene04(timeline) {
   const bgCalm = document.getElementById('bg-calm');
   const bgEmergency = document.getElementById('bg-emergency');
   const b1Halo = document.getElementById('b1-halo');
+  const captionS4 = document.getElementById('caption-s4');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -121,4 +123,10 @@ export function initScene04(timeline) {
     },
     's4+=0.75'
   );
+
+  // 6. Scene 4 Caption: fades in, then fades out before Scene 5
+  if (captionS4) {
+    timeline.to(captionS4, { opacity: 1, duration: 0.35, ease: 'power1.out' }, 's4+=0.1');
+    timeline.to(captionS4, { opacity: 0, duration: 0.2, ease: 'power1.out' }, 's4+=0.8');
+  }
 }
