@@ -50,7 +50,25 @@ The color scheme reflects blood, warmth, medical precision, and human care.
 ## 2. Pinned 1920x1080 Stage Rules
 
 1. **Immutable Coordinate Grid**: The virtual design space is strictly $1920\text{px} \times 1080\text{px}$ (`viewBox="0 0 1920 1080"`). Center origin is coordinate $(960, 540)$.
-2. **Letterbox Guarantee**: On screens with aspect ratios wider than $16:9$ (e.g., $21:9$ ultra-wides), horizontal pillarboxing occurs automatically. On screens taller than $16:9$ (e.g., tablets or vertical monitors), vertical letterboxing occurs.
+2. **Seamless Full-Bleed Background (Override)**: `#stage-viewport` and `body` share matching two-tone gradient backgrounds (CALM and EMERGENCY), eliminating letterboxing seams entirely.
+3. **Cinematic Scale Hierarchy (Stage A Upgrade)**:
+   - Butterfly: ~480px width (wingspan +-240px).
+   - Smartphone: height 918px (85% of stage height), width 424px.
+   - Ambulance: length 720px (2.6:1 ratio, height 277px), wheels touch street line at y=900 (y=623).
+   - Road surface with dashed white lane markings at y=990.
+4. **Depth & 3D Layering**:
+   - Far parallax layer (0.2x speed) with soft bokeh circles.
+   - Midground props (road, street ground line).
+   - Near subject layer (1x speed: butterfly, smartphone, ambulance).
+   - Foreground parallax layer (1.4x speed) with out-of-focus drifting shapes.
+   - 3D CSS perspective on phone (perspective: 1200px), rotateY(-10deg) rotateX(4deg) easing to 0deg, layered soft shadows, glass-gloss overlay, bezel chamfer.
+   - 12 ambient blood-cell particles drifting via GPU transform keyframes.
+5. **Split-Screen Rule & Captions (Override)**:
+   - Subject lives in one half of the stage; semantic HTML captions (h2 max 6 words + p max 14 words) live in the opposite half.
+   - No scene is > 50% empty without a depth element.
+   - High contrast guarantee: >= 4.5:1 (>= 7:1 achieved: #4A1A22 on CALM, #FFF1EF on EMERGENCY).
+6. **No Dynamic Geometry**: All coordinate geometry is fixed SVG units relative to 1920x1080.
+7. **CSS Centering**: `#canvas-stage` is centered in `#stage-viewport` via flexbox with `transform-origin: center center; transform: scale(var(--stage-scale))`.
 3. **No Dynamic Geometry**: SVG artwork must never calculate fluid percentages (`width="50%"`) inside child vectors; all coordinate geometry must be fixed SVG integers relative to $1920 \times 1080$.
 4. **CSS Centering**: `#canvas-stage` is centered in `#stage-viewport` via flexbox with `transform-origin: center center; transform: scale(var(--stage-scale))`.
 

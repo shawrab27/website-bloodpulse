@@ -169,9 +169,27 @@
   border: 1.5px solid var(--maroon);
 }
 
-.hero-btn-secondary:hover {
-  background-color: rgba(74, 26, 34, 0.05);
-  transform: translateY(-2px);
+.hero-btn-secondary:hover {
+  background-color: rgba(74, 26, 34, 0.05);
+  transform: translateY(-2px);
+}
+
+.hero-chip-disabled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 28px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 999px;
+  background-color: rgba(74, 26, 34, 0.06);
+  color: #7A5B60;
+  border: 1.5px dashed rgba(74, 26, 34, 0.3);
+  cursor: not-allowed;
+  user-select: none;
+  opacity: 0.8;
+  letter-spacing: 0.01em;
 }
 
 /* Debug HUD (Pinned Top-Left) */

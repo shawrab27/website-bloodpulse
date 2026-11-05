@@ -5,6 +5,43 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [0.5.0] - STAGE A: Foundation v2 & Amendment 2
+### Overrides & Architectural Upgrades
+- **OVERRIDE: Caption System (`src/content/captions.js`)**:
+  - Overrode the earlier "no text in story scenes" rule with semantic `<h2>` (max 6 words) + `<p>` (max 14 words) subtitles for scenes.
+  - Implemented Amendment 2 exact approved copy block. Strictly eliminated exaggerated claims, speculative user counts, and "saved"/"within minutes" phrasing.
+  - Positioned captions in the opposite frame half according to split-screen composition rules with WCAG AAA contrast (>= 7:1).
+- **A1. Scroll Pacing (`src/config/pacing.js`)**:
+  - Pacing budget tightened from 1200vh to 500vh for scenes 1-5 (S1: 100vh, S2: 90vh, S3: 90vh, S4: 100vh, S5: 120vh; ~40% reduction).
+  - Eliminated holds > 10vh and dead zones > 15vh.
+- **A2. Butterfly Heading Stability (`src/engine/wings.js`)**:
+  - Heading angle derived strictly from tangent of base motion curve, excluding idle sway contamination.
+  - Unwrapped angle delta, low-pass filter (0.08 lerp), hard clamped to +-35deg from upright (0deg).
+  - Angular velocity clamped to max 90deg/s, smoothly blending to 0deg when moving slowly (< 20px/s) or stationary.
+  - Injured butterfly 1 (Scene 3) preserves fixed ~90deg ground orientation without heading flips.
+  - Added telemetry overlay on `?debug=1` tracking scroll %, heading angles, clamp status, and console warnings on clamp violation.
+- **A3. Cinematic Scale & Composition**:
+  - Butterfly upscaled to ~480px width (was ~260px).
+  - Phone container upscaled to 918px height (85% of 1080 stage).
+  - Street ground line at y=900 with visible road surface and dashed white lane markings.
+- **A4. Depth Layers & 3D Perspective**:
+  - 3 parallax layers: Far bokeh (0.2x speed), Midground road/props, Near subjects (1x speed), and Foreground out-of-focus shapes (1.4x speed).
+  - Phone container given 3D CSS perspective (1200px), rotateY(-10deg) rotateX(4deg) easing to 0deg, dual layered drop-shadow, contact shadow ellipse, glass-gloss overlay, and bezel chamfer.
+  - Butterfly contact shadow and 12 ambient blood-cell particles with GPU transform-only CSS drift.
+- **A5. Two-Tone Full-Bleed Background**:
+  - Pinned viewport background layers crossfaded via opacity: CALM (`135deg #FFF4F2 -> #F5B8BC`) and EMERGENCY (`135deg #3A0A14 -> #C30121`, Scenes 2-3).
+  - Fades back to CALM in Scene 4 with a warm radial glow behind the phone in Scene 5.
+  - Soft light halo behind butterfly on dark emergency background.
+- **A7. Modern Boxy Ambulance Redraw (`src/assets/svg/ambulance.svg`)**:
+  - Redrawn modern boxy van silhouette (720x277, 2.6:1 ratio, 5.4 KB).
+  - White body (#FFF8F7), bold red stripe (#C30121), medical Star of Life / red cross, tinted patient/cab windows with gloss reflections.
+  - Roof light bar with alternating blue/red blinking via opacity.
+  - Wheels with hubs and lug nuts aligned to touch ground line at y=900 (ambulance y=623).
+- **Amendment 2 Map Stub**:
+  - Added `src/assets/svg/bangladesh.stub.svg`, `src/config/districts.stub.js`, and `docs/TODO-USER-MAP.md`. No synthetic map geometry invented.
+
+---
+
 ## [Unreleased]
 ### Planned
 - **Phase 4**: Implementation of Scene 06 through Scene 09 (national map, matching, standby fail-safe).
@@ -12,6 +49,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Phase 6**: Implementation of Scene 12 (swarm convergence, logo lockup, footer CTAs).
 - **Phase 7**: Responsive tablet and mobile layouts, strict node capping, reduced-motion audit.
 - **Phase 8**: Production performance audit, cross-browser verification, and Nginx deployment pipeline.
+
+---
+
+## [0.4.5] - AMENDMENT 1: Real App Source of Truth Alignment
+### Added
+- **Features Data Source (`src/content/features.js`)**:
+  - Authored the six core app features (Feed, Blood Hub, Health Hub, Community, PulseAI, Profile) with 3-4 bullets each matching the authentic Flutter app architecture.
+  - Marked PulseAI voice input and travel-fare estimate as `TODO_CONFIRM` (planned, not confirmed) and excluded them from rendering.
+- **User Roles Module (`src/content/roles.js`)**:
+  - Codified the three verified platform cards: "Donate & Request", "Only Request Blood", and "Community or Club".
+  - Explicitly eliminated generic hospital/organization role definitions.
+- **Safety & FAQ Claims (`src/content/safetyFaq.js`)**:
+  - Restricted safety claims strictly to: limited pre-accept card info, hidden contact details until accept, one-time email code for emergencies, and fake-account detection.
+  - Marked each claim `TODO_CONFIRM` and framed as "How it is designed to work".
+  - Explicitly avoided defining blood donation intervals in days as medical guidance (`TODO_SOURCE`).
+- **Download Configuration (`src/content/download.js`) & Index Update**:
+  - Configured download action band to render only "Open Web App".
+  - Marked Google Play and App Store buttons as `TODO_CONFIRM` and replaced active store buttons with disabled "Coming soon" chips.
+- **Wording Standards (`src/content/wording.js`)**:
+  - Enforced approved terminology ("Donations completed" and "Requests supported").
+  - Strictly banned "Life saved" / "Successfully transfused" and hyperbolic user claims.
+  - Standardized geographic scope to all 64 districts of Bangladesh without single university attribution.
+- **Compatibility Matrix (`src/content/compatibility.js`)**:
+  - Preserved clinical ABO/Rh compatibility matrix and selector definitions.
 
 ---
 

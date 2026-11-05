@@ -100,6 +100,23 @@ Development is strictly partitioned into linear, verifiable phases. No subsequen
 
 ---
 
+## Stage A: Foundation v2 (Pacing, Heading, Scale, Depth, Background & Captions)
+- **Status**: [x] Completed
+- **Deliverables**:
+  - [x] **A1. Pacing (`src/config/pacing.js`)**: Total scroll height 500vh for Scenes 1-5 (S1: 100vh, S2: 90vh, S3: 90vh, S4: 100vh, S5: 120vh; ~40% reduction). No holds > 10vh, no dead zones > 15vh.
+  - [x] **A2. Butterfly Heading Stability (`src/engine/wings.js`)**: Heading angle derived from base curve tangent only (idle sway excluded). Unwrapped angle delta, low-pass filter (0.08 lerp), hard clamp to +-35deg from upright (0deg), max angular speed 90deg/s, blending to 0deg when < 20px/s or stopped. Forewing +-5deg tilt on wing groups only. Telemetry HUD on `?debug=1`.
+  - [x] **A3. Scale & Composition**: Butterfly ~480px width, phone container 918px height (85% of 1080 stage), ambulance ~720px length (2.6:1 ratio), ground line at y=900 with visible road surface and dashed white lane markings. Split-screen framing rule.
+  - [x] **A4. Depth Layers & 3D Perspective**: 3 parallax layers (far 0.2x speed, midground props, near 1x speed, foreground 1.4x speed), phone 3D perspective (1200px, -10deg/4deg tilt), contact shadow ellipse, glass-gloss overlay, bezel chamfer, butterfly contact shadow, 12 ambient blood-cell particles with GPU transform drift.
+  - [x] **A5. Two-Tone Full-Bleed Background**: Pinned CALM (`135deg #FFF4F2 -> #F5B8BC`) and EMERGENCY (`135deg #3A0A14 -> #C30121`, Scenes 2-3) crossfading via opacity. Fades back to CALM in Scene 4 with warm radial glow behind phone in Scene 5. Soft light halo behind butterfly on dark.
+  - [x] **A6. Captions System (`src/content/captions.js`)**: Semantic HTML subtitles (`<h2>` max 6 words + `<p>` max 14 words), opposite frame half, WCAG AAA contrast >= 7:1.
+  - [x] **A7. Modern Boxy Ambulance Redraw (`src/assets/svg/ambulance.svg`)**: 720x277 silhouette (2.6:1 ratio, 5.4 KB), white body, red stripe & Star of Life cross, roof light bar with alternating blue/red blinking via opacity, wheels touching y=900.
+  - [x] **Amendment 2 Map Stubs**: Added `src/assets/svg/bangladesh.stub.svg`, `src/config/districts.stub.js`, and `docs/TODO-USER-MAP.md`. No synthetic geometry invented.
+- **Acceptance Criteria**:
+  - `npm run build` passes cleanly with 0 errors.
+  - Full screenshot suite captured at 0%, 10%, 20%, ..., 100% into `docs/qa/b522f0c/`.
+
+---
+
 ## Phase 4: Scenes 6–9 (Dispatch, Map Beacon, Match & Standby)
 - **Status**: [ ] Pending
 - **Deliverables**:

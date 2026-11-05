@@ -15,15 +15,18 @@ The website delivers an emotional, visual-first narrative without dialogue or te
 
 ---
 
-## 3. Target User Personas
+## 3. Platform Roles & User Personas (Amendment 1)
 
-| Persona | Role / Description | Primary Motivation | Key On-Site Action |
+The platform supports strictly three user roles. There is no hospital or corporate organization role.
+
+| Role Card | Description | Scope / Capabilities | Key On-Site Action |
 | :--- | :--- | :--- | :--- |
-| **Voluntary Donors** | Healthy individuals (aged 18–55) across divisions of Bangladesh. | Desire to save lives, track personal donation history, join community blood drives. | Click "Google Play" or "App Store" button to register as an active donor. |
-| **Patients' Families** | Relatives or caregivers under extreme stress seeking urgent blood/platelets. | Fast response time, verified donors, zero extortion or broker interference. | Click "Open Web App" for immediate emergency donor search. |
-| **Hospitals & Blood Banks** | Medical directors, transfusion medicine officers, and emergency ward staff. | Systematic request tracking, bulk emergency coordination, verification badges. | Explore feature ecosystem; reach out for organizational integration. |
-| **Institutional Partners** | NGOs, Red Crescent, university clubs, corporate CSR programs. | Collaborative campaigns, nationwide reach, verifiable donation transparency. | Scroll to footer; contact partnership desk. |
-| **Researchers / Public Health** | Data analysts, healthcare journalists, policy advocates. | Understanding geographic blood shortages, donation trends, digital health impact. | Review features (AI reports, dispatch network); download app. |
+| **Donate & Request** | Active voluntary donor who can also request blood when in need. | Responds to local/national emergency requests, tracks donation records, and broadcasts blood requests. | Click "Open Web App" to access donor hub. |
+| **Only Request Blood** | Patient, relative, or caregiver seeking urgent blood or platelets. | Direct search for matching donors by area and blood group, broadcast requests without donor registration. | Click "Open Web App" for emergency requests. |
+| **Community or Club** | Blood donation communities, volunteer groups, or local clubs. | Join an existing club, register a local club, and organize collaborative donation drives across Bangladesh. | Click "Open Web App" to explore community clubs. |
+
+> [!IMPORTANT]
+> **Source of Truth Constraint**: No hospital or corporate organization role exists on the platform. All institutional directory listings (hospitals and blood banks) exist strictly within the Community feature directory as reference contacts.
 
 ---
 
@@ -133,3 +136,38 @@ The website delivers an emotional, visual-first narrative without dialogue or te
 | **Image Asset Bloat from 19 Screenshots** | Medium | High | Convert all UI screenshots to WebP/AVIF with responsive `srcset` and lazy decode before entering phone viewport. |
 | **Scale Letterbox Distortion on Ultra-Wide or Mobile** | Medium | Low | Stage relies on mathematical aspect-ratio letterboxing (`Math.min(vw/1920, vh/1080)`) with pinned center origin. |
 | **Premature SVG Complexity** | Medium | Medium | Consolidate common SVG nodes via `<defs>` and `<use>` elements to keep DOM tree lightweight. |
+
+
+---
+
+## 10. Amendment 1 — Real App Source of Truth (Tech Lead Mandate)
+
+1. **Roles Section**: Strictly three cards:
+   - `Donate & Request` (donor who can also request)
+   - `Only Request Blood` (patients, relatives, caregivers)
+   - `Community or Club` (join a club, or register one)
+   - *Strictly prohibited*: No individual hospital or corporate organization role.
+2. **Six Core Features (`src/content/features.js`)**:
+   - **Feed**: Post/story creator, react, comment, repost to profile archive; community updates.
+   - **Blood Hub**: Search for Donor (filter by blood group and area, request all), Emergency Blood (national and personal requests), Blood Campaigns.
+   - **Health Hub**: AI blood report analysis, BMI/weight tracker, blood science, compatibility matrix, donation guide/FAQ, resources (hospitals/hotlines), recovery/aftercare.
+   - **Community**: National blood donation communities, hospital partners and blood banks, local clubs and personal contacts, each with its own search.
+   - **PulseAI**: Q&A about blood and the platform, guided help. Voice input and travel-fare estimate marked `TODO_CONFIRM` (planned, not confirmed) and **not rendered**.
+   - **Profile**: Donation history, platform rank badge, next-donation countdown, rating and XP.
+3. **Wording Standards**:
+   - Approved metrics: *"Donations completed"* and *"Requests supported"*.
+   - Strictly forbidden: *"Life saved"*, *"Lives saved"*, *"Successfully transfused"*.
+   - No *"millions of donors"* style hyperbolic claims.
+   - Scope is all of Bangladesh (national, 64 districts); do not mention any single university.
+4. **Download Band**:
+   - Render ONLY *"Open Web App"*.
+   - Google Play and App Store buttons are `TODO_CONFIRM` and not rendered (show a disabled *"Coming soon"* chip instead).
+5. **Safety and FAQ Claims**:
+   - Only the following 4 claims are permitted:
+     1. Donor cards show limited info before accept.
+     2. Contact details stay hidden until a donor accepts.
+     3. A one-time email code confirms emergency requests.
+     4. Fake-account detection exists.
+   - Mark each `TODO_CONFIRM` (not yet verified end to end) in the data file and render them framed as *"How it is designed to work"*.
+   - Do NOT state donation interval in days as medical guidance (`TODO_SOURCE`).
+6. **Compatibility Selector**: Stays as specified (8-type ABO/Rh matrix and interactive selector).
