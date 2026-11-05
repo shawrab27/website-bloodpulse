@@ -1,0 +1,45 @@
+# Track B Changelog — Marketing & Information Sections
+
+All notable changes and deliverables implemented within the Track B worktree (`branch: track-b-info-sections`).
+
+---
+
+## [Unreleased] - 2026-11-06
+
+### Added
+- **Content Single Source of Truth (`src/content/`)**:
+  - `locale.js`: Localization accessor with fallback support.
+  - `wording.js`: Editorial validation rules ("Donations completed", "Requests supported", no single university mentions).
+  - `impact.js`: 4 stat cards with source notes, null values defaulting to em dashes (`—`), and `TODO_SOURCE` status flags.
+  - `howItWorks.js`: 4-step process mirroring narrative progression (Search, Request, Match, Track).
+  - `roles.js`: Exactly 3 user roles (Donate & Request, Only Request Blood, Community or Club).
+  - `features.js`: 6 core feature rows with confirmed bullets, `bestFor` targets, and `TODO-ASSET` screen identifiers; unconfirmed PulseAI voice/fare bullets flagged `TODO_CONFIRM` and unrendered.
+  - `compatibility.js`: Red blood cell compatibility matrix with `deriveCanReceiveFrom()` programmatic derivation and self-executing dev-time unit assertions.
+  - `safety.js`: "How it is designed to work" framework with 4 `TODO_CONFIRM` claims and 4 anti-fraud guidelines.
+  - `faq.js`: 8 clinical and operational questions with verified source notes; clinical donation interval guidance without days.
+  - `stories.js`: Strict `SHOW_STORIES = false` feature flag preventing unverified testimonials.
+  - `download.js`: Two-tone CTA configuration rendering only "Open Web App" and disabled "Coming soon" store chips.
+  - `footer.js`: Multi-column site navigation, emergency hotlines (16263, 999), and non-profit disclaimer.
+  - `index.js`: Clean single-entry re-export of all content modules.
+
+- **Sections Styling & Harness**:
+  - `src/styles/sections.css`: Scoped `.info` CSS tokens, alternating section backgrounds (blush, white, deep maroon band), 3D phone tilt with hover flattening, GPU-composited scroll reveal, responsive layouts for 1024px and 640px tiers, and full `prefers-reduced-motion` overrides.
+  - `info.html`: Standalone dev harness verifying all 10 sections on isolated port 5174.
+
+- **Modular Section Components (`src/sections/`)**:
+  - `impact.js`: `createImpactSection()`
+  - `howItWorks.js`: `createHowItWorksSection()`
+  - `roles.js`: `createRolesSection()`
+  - `features.js`: `createFeaturesSection()`
+  - `compatibility.js`: `createCompatibilitySection()`
+  - `safety.js`: `createSafetySection()`
+  - `stories.js`: `createStoriesSection()` (clean null-return under flag)
+  - `faq.js`: `createFaqSection()`
+  - `download.js`: `createDownloadSection()`
+  - `footer.js`: `createFooterSection()`
+  - `index.js`: `mountInfoSections(root, options)` public API with automatic IntersectionObserver scroll reveal and cleanup return.
+
+- **Documentation & QA**:
+  - `docs/info-sections.md`: Comprehensive integration guide, single mount API spec, configuration tables, and placeholder asset map.
+  - `docs/qa/track-b/desktop-1440.png`: Visual verification screenshot captured at 1440px desktop width.
+  - `docs/qa/track-b/mobile-390.png`: Visual verification screenshot captured at 390px mobile width.
