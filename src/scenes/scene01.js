@@ -29,7 +29,7 @@ export function initScene01(timeline) {
 
   if (ambulance) {
     // Hidden beyond stage left before Scene 2 entry
-    gsap.set(ambulance, { x: -900, y: 639, opacity: 1 });
+    gsap.set(ambulance, { x: -900, y: 623, opacity: 1 });
   }
 
   if (heroOverlay) {

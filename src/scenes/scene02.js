@@ -7,26 +7,29 @@ let sirenTween = null;
 
 /**
  * Initializes continuous siren pulse animation (allowed un-scrolled animation).
+ * Roof light bar: two lights (left blue, right red), alternating blinking via opacity.
  * Respects prefers-reduced-motion: flashes no faster than 1 per second.
  */
 export function initSirenPulse() {
-  const sirenGlow = document.getElementById('siren-glow');
-  const sirenRing = document.getElementById('siren-ring');
-  if (!sirenGlow || !sirenRing) return;
+  const sirenLeft = document.getElementById('siren-light-left');
+  const sirenRight = document.getElementById('siren-light-right');
+  if (!sirenLeft || !sirenRight) return;
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Under reduced-motion: <= 1 pulse per second (duration 0.6s each way = 1.2s cycle)
-  const pulseDuration = prefersReducedMotion ? 0.6 : 0.2;
+  const pulseDuration = prefersReducedMotion ? 0.6 : 0.22;
 
   if (sirenTween) sirenTween.kill();
 
-  sirenTween = gsap.to([sirenGlow, sirenRing], {
-    opacity: 0.9,
-    duration: pulseDuration,
-    repeat: -1,
-    yoyo: true,
-    ease: 'power1.inOut',
-  });
+  gsap.set(sirenLeft, { opacity: 1 });
+  gsap.set(sirenRight, { opacity: 0.15 });
+
+  sirenTween = gsap.timeline({ repeat: -1 });
+  sirenTween
+    .to(sirenLeft, { opacity: 0.15, duration: pulseDuration, ease: 'power1.inOut' }, 0)
+    .to(sirenRight, { opacity: 1, duration: pulseDuration, ease: 'power1.inOut' }, 0)
+    .to(sirenLeft, { opacity: 1, duration: pulseDuration, ease: 'power1.inOut' }, pulseDuration)
+    .to(sirenRight, { opacity: 0.15, duration: pulseDuration, ease: 'power1.inOut' }, pulseDuration);
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   motionQuery.addEventListener('change', () => {
@@ -42,6 +45,7 @@ export function initSirenPulse() {
  * - Soft light halo surrounds butterfly on dark background.
  * - Ambulance reaches butterfly and strikes it.
  * - Butterfly tilts, tumbles, and falls to ground.
+ * - Scene 2 Caption fades in, then fades out before Scene 3.
  *
  * @param {gsap.core.Timeline} timeline - The global master timeline.
  */
@@ -52,6 +56,7 @@ export function initScene02(timeline) {
   const bgCalm = document.getElementById('bg-calm');
   const bgEmergency = document.getElementById('bg-emergency');
   const b1Halo = document.getElementById('b1-halo');
+  const captionS2 = document.getElementById('caption-s2');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -102,13 +107,13 @@ export function initScene02(timeline) {
     }
   }
 
-  // 2. Ambulance rushes in from the LEFT (x: -900 to x: 380)
+  // 2. Ambulance rushes in from the LEFT (x: -900 to x: 380, wheels touch y=900 at y=623)
   timeline.fromTo(
     ambulance,
-    { x: -900, y: 639 },
+    { x: -900, y: 623 },
     {
       x: 380,
-      y: 639,
+      y: 623,
       duration: 0.65,
       ease: 'power1.in',
     },
@@ -170,7 +175,6 @@ export function initScene02(timeline) {
   );
 
   // 5. Scene 2 Caption: fades in, then fades out before Scene 3
-  const captionS2 = document.getElementById('caption-s2');
   if (captionS2) {
     timeline.to(captionS2, { opacity: 1, duration: 0.35, ease: 'power1.out' }, 's2+=0.1');
     timeline.to(captionS2, { opacity: 0, duration: 0.2, ease: 'power1.out' }, 's2+=0.7');

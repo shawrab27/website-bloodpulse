@@ -31,7 +31,7 @@ export function initScene03(timeline) {
 
   // 2. Siren light fades out into the distance
   timeline.to(
-    [sirenGlow, sirenRing],
+    ['#siren-light-left', '#siren-light-right'],
     {
       opacity: 0,
       duration: 0.4,
