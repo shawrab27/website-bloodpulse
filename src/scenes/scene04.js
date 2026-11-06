@@ -33,6 +33,7 @@ export function initScene04(timeline) {
 
   const bgCalm = document.getElementById('bg-calm');
   const bgEmergency = document.getElementById('bg-emergency');
+  const bgVignette = document.getElementById('bg-vignette');
   const b1Halo = document.getElementById('b1-halo');
   const captionS4 = document.getElementById('caption-s4');
 
@@ -50,6 +51,9 @@ export function initScene04(timeline) {
   }
   if (bgCalm) {
     timeline.to(bgCalm, { opacity: 1, duration: 0.7, ease: 'power1.out' }, 's4');
+  }
+  if (bgVignette) {
+    timeline.to(bgVignette, { opacity: 0, duration: 0.7, ease: 'power1.out' }, 's4');
   }
   if (b1Halo) {
     timeline.to(b1Halo, { opacity: 0, duration: 0.7, ease: 'power1.out' }, 's4');

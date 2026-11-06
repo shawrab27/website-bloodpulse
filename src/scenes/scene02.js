@@ -55,6 +55,7 @@ export function initScene02(timeline) {
   const impactFlash = document.getElementById('impact-flash');
   const bgCalm = document.getElementById('bg-calm');
   const bgEmergency = document.getElementById('bg-emergency');
+  const bgVignette = document.getElementById('bg-vignette');
   const b1Halo = document.getElementById('b1-halo');
   const captionS2 = document.getElementById('caption-s2');
 
@@ -63,15 +64,20 @@ export function initScene02(timeline) {
   // Initialize un-scrolled siren pulse
   initSirenPulse();
 
-  // Crossfade to dark emergency background & soft light halo around butterfly
+  // Crossfade to dark emergency background & vignette: strictly <= 10vh (0.10s)
+  // Completes BEFORE the ambulance enters
+  const crossfadeDuration = 0.10;
   if (bgEmergency) {
-    timeline.to(bgEmergency, { opacity: 1, duration: 0.65, ease: 'power1.in' }, 's2');
+    timeline.to(bgEmergency, { opacity: 1, duration: crossfadeDuration, ease: 'power1.out' }, 's2');
   }
   if (bgCalm) {
-    timeline.to(bgCalm, { opacity: 0, duration: 0.65, ease: 'power1.in' }, 's2');
+    timeline.to(bgCalm, { opacity: 0, duration: crossfadeDuration, ease: 'power1.out' }, 's2');
+  }
+  if (bgVignette) {
+    timeline.to(bgVignette, { opacity: 0.85, duration: crossfadeDuration, ease: 'power1.out' }, 's2');
   }
   if (b1Halo) {
-    timeline.to(b1Halo, { opacity: 0.25, duration: 0.65, ease: 'power1.in' }, 's2');
+    timeline.to(b1Halo, { opacity: 0.28, duration: crossfadeDuration, ease: 'power1.out' }, 's2');
   }
 
   // 1. Butterfly 1 continues curved S-glide down toward street level (s2 to s2+=0.65)
