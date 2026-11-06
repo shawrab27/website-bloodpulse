@@ -33,3 +33,32 @@
   - Formal attribution and licensing documentation for geoBoundaries ADM0 (CC0 1.0) and BBS/OCHA ROAP ADM2 (CC BY 3.0 IGO).
 - **`docs/qa/track-c/map-preview.png`**:
   - Visual QA screenshot of the rendered preview harness.
+
+### Added (Task C.2 - Deploy & Release Pack)
+- **`deploy/nginx/bloodpulse.conf`**:
+  - Isolated Nginx server configuration engineered for shared VPS coexistence with Porjotok+.
+  - HTTP to HTTPS redirection (Port 80 to Port 443) with dedicated ACME webroot challenge support.
+  - Implements immutable 1-year caching for content-hashed Vite assets (`/assets/*`), `no-cache` for `index.html`, and 7-day caching for metadata.
+  - Hardened security headers: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `Content-Security-Policy-Report-Only` (pre-configured for self-hosted scripts, styles, SVGs, and system fonts).
+  - Explicitly restricts HTTP verbs to `GET` and `HEAD`, denies access to hidden dotfiles and `.map` source maps.
+- **`deploy/server/deploy.sh` & `deploy/server/rollback.sh`**:
+  - Automated bash deployment and rollback utilities (`set -euo pipefail`).
+  - Strict SHA-256 integrity verification of release archives prior to extraction.
+  - Atomic directory switching via `current` symlink.
+  - Automated Nginx syntax testing (`nginx -t`) and service reloading.
+  - Post-deployment HTTP health check confirming HTTP 200 and page title marker ("BloodPulse").
+  - Automated trap rollback upon any deployment failure.
+  - Release retention pruning keeping the 5 most recent versions.
+- **`tools/deploy/pack-release.mjs`**:
+  - Cross-platform release packager with automated quality gate.
+  - Verifies presence of `check:release` script in `package.json` (with loud warning if missing).
+  - Deep-scans `dist/` for forbidden artifacts (`stitch-ref`, `placeholder/`, `Sarah Jenkins`, `Tanvir`, `Rahman Kabir`, `tools/data`, `.map` files, `.env` files).
+  - Computes per-file SHA-256 hashes and emits `dist-manifest.json`.
+  - Produces timestamped release archive `release-<timestamp>.tar.gz` and companion `.sha256` checksum file using system tar.
+  - Implements optional `--skip-release-check` flag with loud warning.
+- **`docs/deploy.md`**:
+  - Comprehensive operations runbook covering prerequisites, DNS configuration, Certbot TLS automation, UFW firewall configuration, first deploy, routine updates, rollback procedures, pre-launch checklist, and architectural questions for the Tech Lead.
+- **`public/robots.txt`, `public/sitemap.xml`, `public/site.webmanifest`**:
+  - Production SEO and web application metadata using approved project copy and `__DOMAIN__` placeholders.
+- **`docs/seo-head-snippet.html`**:
+  - Turnkey `<head>` snippet for the Tech Lead containing Open Graph, Twitter card, canonical URL, and theme-color meta tags.
