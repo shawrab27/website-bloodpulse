@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 3. Bind butterfly 1 injured/normal state transitions to timeline scrubbing
   if (butterfly1) {
-    bindButterflyToTimeline(butterfly1, masterTimeline, 1.65);
+    bindButterflyToTimeline(butterfly1, masterTimeline, 1.60);
   }
 
   console.log('BloodPulse website engine initialized [Phase 3: Scenes 4-5]. Press "D" to toggle Debug HUD.');

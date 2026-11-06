@@ -1,5 +1,15 @@
 import gsap from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+import {
+  B1_S1_DESCENT_END,
+  HIT_X,
+  HIT_Y,
+  B1_KNOCKBACK_POS,
+  AMBULANCE_START_X,
+  AMBULANCE_Y,
+  AMBULANCE_HIT_X,
+  AMBULANCE_POST_HIT_X,
+} from '../config/choreo.js';
 
 gsap.registerPlugin(MotionPathPlugin);
 
@@ -16,7 +26,6 @@ export function initSirenPulse() {
   if (!sirenLeft || !sirenRight) return;
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Under reduced-motion: <= 1 pulse per second (duration 0.6s each way = 1.2s cycle)
   const pulseDuration = prefersReducedMotion ? 0.6 : 0.22;
 
   if (sirenTween) sirenTween.kill();
@@ -38,13 +47,18 @@ export function initSirenPulse() {
 }
 
 /**
- * Initializes Scene 02 (Accident):
- * - Butterfly 1 continues curved S-glide down toward street level before the strike.
- * - Ambulance enters from the LEFT with siren light pulsing.
- * - Two-tone background crossfades from CALM to EMERGENCY.
- * - Soft light halo surrounds butterfly on dark background.
- * - Ambulance reaches butterfly and strikes it.
- * - Butterfly tilts, tumbles, and falls to ground.
+ * Initializes Scene 02 (The Accident):
+ * - Background crossfades from CALM to EMERGENCY (<= 10vh, finishes before ambulance entry).
+ * - Ambulance enters from the LEFT.
+ * - Butterfly 1 completes descent arriving at road contact point (HIT_X, HIT_Y).
+ * - Contact Beat at s2+=0.60:
+ *     - 2-frame hold (0.04s)
+ *     - Impact ring expands & fades (350ms, transform/opacity only)
+ *     - 8 spark particles burst outward (350ms, transform/opacity only)
+ *     - Stage shake <= 6px for 250ms (transform only)
+ *     - Butterfly 1 knocked back and slightly up, rotation overshoot then settles.
+ *     - Drawn BEHIND ambulance front so it is clearly struck, not overlapped.
+ *     - Ambulance rolls forward through contact point.
  * - Scene 2 Caption fades in, then fades out before Scene 3.
  *
  * @param {gsap.core.Timeline} timeline - The global master timeline.
@@ -52,7 +66,10 @@ export function initSirenPulse() {
 export function initScene02(timeline) {
   const ambulance = document.getElementById('ambulance');
   const butterfly1 = document.getElementById('butterfly-1');
+  const impactRing = document.getElementById('impact-ring');
   const impactFlash = document.getElementById('impact-flash');
+  const impactSparks = document.querySelectorAll('.impact-spark');
+  const canvasStage = document.getElementById('canvas-stage');
   const bgCalm = document.getElementById('bg-calm');
   const bgEmergency = document.getElementById('bg-emergency');
   const bgVignette = document.getElementById('bg-vignette');
@@ -61,11 +78,10 @@ export function initScene02(timeline) {
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Initialize un-scrolled siren pulse
   initSirenPulse();
 
-  // Crossfade to dark emergency background & vignette: strictly <= 10vh (0.10s)
-  // Completes BEFORE the ambulance enters
+  // 1. Crossfade to dark emergency background & vignette <= 10vh (0.10s)
+  // Must finish completely BEFORE ambulance enters
   const crossfadeDuration = 0.10;
   if (bgEmergency) {
     timeline.to(bgEmergency, { opacity: 1, duration: crossfadeDuration, ease: 'power1.out' }, 's2');
@@ -80,109 +96,161 @@ export function initScene02(timeline) {
     timeline.to(b1Halo, { opacity: 0.28, duration: crossfadeDuration, ease: 'power1.out' }, 's2');
   }
 
-  // 1. Butterfly 1 continues curved S-glide down toward street level (s2 to s2+=0.65)
+  // 2. Convergence toward impact point (s2+=0.10 to s2+=0.60, duration 0.50s)
+  // Butterfly 1 descends to (HIT_X, HIT_Y)
   if (butterfly1) {
-    if (prefersReducedMotion) {
-      timeline.to(
-        butterfly1,
-        {
-          x: 840,
-          y: 780,
-          duration: 0.65,
-          ease: 'power1.out',
-        },
-        's2'
-      );
-    } else {
-      timeline.to(
-        butterfly1,
-        {
-          motionPath: {
-            path: [
-              { x: 990, y: 710 },
-              { x: 930, y: 755 },
-              { x: 840, y: 780 },
-            ],
-            curviness: 1.2,
-          },
-          duration: 0.65,
-          ease: 'sine.inOut',
-        },
-        's2'
-      );
-    }
+    timeline.to(
+      butterfly1,
+      {
+        x: HIT_X,
+        y: HIT_Y,
+        rotation: 165,
+        duration: 0.50,
+        ease: 'power1.in',
+      },
+      's2+=0.10'
+    );
   }
 
-  // 2. Ambulance rushes in from the LEFT (x: -900 to x: 380, wheels touch y=900 at y=623)
-  timeline.fromTo(
-    ambulance,
-    { x: -900, y: 623 },
-    {
-      x: 380,
-      y: 623,
-      duration: 0.65,
-      ease: 'power1.in',
-    },
-    's2'
-  );
+  // Ambulance enters from the LEFT and reaches contact point at s2+=0.60
+  if (ambulance) {
+    timeline.fromTo(
+      ambulance,
+      { x: AMBULANCE_START_X, y: AMBULANCE_Y },
+      {
+        x: AMBULANCE_HIT_X,
+        y: AMBULANCE_Y,
+        duration: 0.50,
+        ease: 'power1.in',
+      },
+      's2+=0.10'
+    );
+  }
 
-  // 3. Impact at s2+=0.65:
+  // 3. Contact Beat at s2+=0.60:
+  const contactTime = 's2+=0.60';
+
+  // 2-frame hold (0.04s)
+  timeline.to({}, { duration: 0.04 }, contactTime);
+
+  // Impact Flash Aura
   if (impactFlash) {
     timeline.fromTo(
       impactFlash,
-      { opacity: 0, scale: 0.8 },
+      { opacity: 0, scale: 0.5 },
       {
-        opacity: prefersReducedMotion ? 0.3 : 0.6,
-        scale: prefersReducedMotion ? 1.0 : 1.2,
-        duration: 0.08,
+        opacity: prefersReducedMotion ? 0.35 : 0.8,
+        scale: 1.3,
+        duration: 0.14,
         yoyo: true,
         repeat: 1,
         ease: 'power2.out',
       },
-      's2+=0.65'
+      contactTime
     );
   }
 
-  // Butterfly is struck and knocked forward
-  timeline.to(
-    butterfly1,
-    {
-      x: 740,
-      y: 750,
-      rotation: prefersReducedMotion ? 25 : 45,
-      duration: 0.12,
-      ease: 'power2.out',
-    },
-    's2+=0.65'
-  );
+  // Impact Ring expansion (350ms, transform/opacity only)
+  if (impactRing) {
+    timeline.fromTo(
+      impactRing,
+      { scale: 0.2, opacity: 1 },
+      {
+        scale: prefersReducedMotion ? 1.5 : 2.8,
+        opacity: 0,
+        duration: 0.35,
+        ease: 'power2.out',
+      },
+      contactTime
+    );
+  }
 
-  // Butterfly tumbles down toward the ground line near y=900
-  timeline.to(
-    butterfly1,
-    {
-      x: 560,
-      y: 885,
-      rotation: prefersReducedMotion ? 65 : 85,
-      duration: 0.23,
-      ease: 'power2.in',
-    },
-    's2+=0.77'
-  );
+  // 8 Spark / Feather particles (350ms, transform/opacity only)
+  if (impactSparks && impactSparks.length > 0 && !prefersReducedMotion) {
+    const sparkVectors = [
+      { x: -65, y: -50 },
+      { x: -85, y: -20 },
+      { x: -40, y: -80 },
+      { x: -70, y: 30 },
+      { x: -95, y: -65 },
+      { x: -50, y: -35 },
+      { x: -80, y: -75 },
+      { x: -30, y: 40 },
+    ];
 
-  // 4. Ambulance continues rolling through the impact
-  timeline.to(
-    ambulance,
-    {
-      x: 600,
-      duration: 0.35,
-      ease: 'none',
-    },
-    's2+=0.65'
-  );
+    impactSparks.forEach((spark, idx) => {
+      const vec = sparkVectors[idx % sparkVectors.length];
+      timeline.fromTo(
+        spark,
+        { x: 0, y: 0, opacity: 1, scale: 1 },
+        {
+          x: vec.x,
+          y: vec.y,
+          opacity: 0,
+          scale: 0.3,
+          duration: 0.35,
+          ease: 'power2.out',
+        },
+        contactTime
+      );
+    });
+  }
 
-  // 5. Scene 2 Caption: fades in, then fades out before Scene 3
+  // Stage Shake: <= 6px for 250ms (transform only)
+  if (canvasStage && !prefersReducedMotion) {
+    timeline
+      .to(canvasStage, { x: -5, y: 4, duration: 0.05, ease: 'none' }, contactTime)
+      .to(canvasStage, { x: 6, y: -3, duration: 0.06, ease: 'none' }, 's2+=0.65')
+      .to(canvasStage, { x: -3, y: 2, duration: 0.06, ease: 'none' }, 's2+=0.71')
+      .to(canvasStage, { x: 2, y: -1, duration: 0.05, ease: 'none' }, 's2+=0.77')
+      .to(canvasStage, { x: 0, y: 0, duration: 0.04, ease: 'none' }, 's2+=0.82');
+  }
+
+  // Butterfly 1 reaction: knocked back and slightly up, rotation overshoot then settles
+  if (butterfly1) {
+    // Knocked back and up with overshoot rotation (195 deg)
+    timeline.to(
+      butterfly1,
+      {
+        x: B1_KNOCKBACK_POS.x,
+        y: B1_KNOCKBACK_POS.y,
+        rotation: prefersReducedMotion ? 175 : B1_KNOCKBACK_POS.rotationOvershoot,
+        duration: 0.14,
+        ease: 'power2.out',
+      },
+      's2+=0.64'
+    );
+
+    // Rotation settles to 160 deg
+    timeline.to(
+      butterfly1,
+      {
+        x: B1_KNOCKBACK_POS.x - 10,
+        y: B1_KNOCKBACK_POS.y + 10,
+        rotation: B1_KNOCKBACK_POS.rotationSettle,
+        duration: 0.12,
+        ease: 'power1.inOut',
+      },
+      's2+=0.78'
+    );
+  }
+
+  // Ambulance continues rolling forward through contact point
+  if (ambulance) {
+    timeline.to(
+      ambulance,
+      {
+        x: AMBULANCE_POST_HIT_X,
+        duration: 0.26,
+        ease: 'none',
+      },
+      's2+=0.64'
+    );
+  }
+
+  // Scene 2 Caption: fades in, then fades out before Scene 3
   if (captionS2) {
-    timeline.to(captionS2, { opacity: 1, duration: 0.35, ease: 'power1.out' }, 's2+=0.1');
-    timeline.to(captionS2, { opacity: 0, duration: 0.2, ease: 'power1.out' }, 's2+=0.7');
+    timeline.to(captionS2, { opacity: 1, duration: 0.30, ease: 'power1.out' }, 's2+=0.15');
+    timeline.to(captionS2, { opacity: 0, duration: 0.18, ease: 'power1.out' }, 's2+=0.72');
   }
 }
