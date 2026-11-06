@@ -38,6 +38,10 @@ let masterScrollTrigger = null;
  * ALWAYS uses scrub: true so progress is 100% tied to scroll distance in all modes.
  */
 export function initMasterTimeline() {
+  if (typeof window !== 'undefined') {
+    window.__timeline = masterTimeline;
+    window.__ScrollTrigger = ScrollTrigger;
+  }
   // Sync scroll height to pacing configuration
   document.documentElement.style.setProperty('--scroll-height', `${TOTAL_SCROLL_VH_S1_S5}vh`);
 

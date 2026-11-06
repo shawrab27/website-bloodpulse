@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { getLenis } from './scroll.js';
+import { masterTimeline } from './timeline.js';
 import { HEADING_MODES, CHOREO_LIMITS } from '../config/choreo.js';
 
 // Kinematic scale boundaries
@@ -62,6 +63,24 @@ function ensureSharedTicker() {
   gsap.ticker.add((time, deltaTime) => {
     const isReducedMotion = motionQuery.matches;
     const dt = Math.min(0.1, (deltaTime || 16.6) / 1000);
+
+    // 0. Sync Butterfly 1 with masterTimeline if present
+    if (butterfly1Instance && masterTimeline) {
+      const t = masterTimeline.time();
+      if (t < 0.1) {
+        butterfly1Instance.setState('normal');
+        butterfly1Instance.setHeadingMode(HEADING_MODES.FREE_FLIGHT);
+      } else if (t < 1.60) {
+        butterfly1Instance.setState('normal');
+        butterfly1Instance.setHeadingMode(HEADING_MODES.TUMBLE);
+      } else if (t < 2.45) {
+        butterfly1Instance.setState('injured');
+        butterfly1Instance.setHeadingMode(HEADING_MODES.TUMBLE);
+      } else {
+        butterfly1Instance.setState('injured');
+        butterfly1Instance.setHeadingMode(HEADING_MODES.INJURED);
+      }
+    }
 
     // 1. Calculate synchronized wing flapping timeScale
     if (isReducedMotion) {
@@ -299,7 +318,7 @@ export function createButterfly(rootElement, options = {}) {
       }
 
       // MODE 2: INJURED (Scripted ground lying pose ~90 deg)
-      if (this.headingMode === HEADING_MODES.INJURED || this.state === 'injured') {
+      if (this.headingMode === HEADING_MODES.INJURED) {
         const currentRot = gsap.getProperty(this.root, 'rotation') || 0;
         this.currentHeading = currentRot;
 
@@ -398,7 +417,6 @@ export function createButterfly(rootElement, options = {}) {
       this.state = newState;
 
       if (newState === 'injured') {
-        this.setHeadingMode(HEADING_MODES.INJURED);
         wingTimeline.clear();
         wingTimeline.timeScale(INJURED_TIMESCALE);
 
@@ -471,7 +489,7 @@ export function getWingTimeScale() {
  * Binds Butterfly 1 modes and state to the master timeline.
  * Ensures bidirectional scrubbing restores exact modes and states.
  */
-export function bindButterflyToTimeline(butterflyInstance, masterTimeline, impactTime = 1.65) {
+export function bindButterflyToTimeline(butterflyInstance, masterTimeline, impactTime = 1.60, settleTime = 2.45) {
   masterTimeline.eventCallback('onUpdate', () => {
     const t = masterTimeline.time();
     if (t < 0.1) {
@@ -479,6 +497,9 @@ export function bindButterflyToTimeline(butterflyInstance, masterTimeline, impac
       butterflyInstance.setHeadingMode(HEADING_MODES.FREE_FLIGHT);
     } else if (t < impactTime) {
       butterflyInstance.setState('normal');
+      butterflyInstance.setHeadingMode(HEADING_MODES.TUMBLE);
+    } else if (t < settleTime) {
+      butterflyInstance.setState('injured');
       butterflyInstance.setHeadingMode(HEADING_MODES.TUMBLE);
     } else {
       butterflyInstance.setState('injured');

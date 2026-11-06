@@ -37,9 +37,17 @@ export function initScroll() {
     }
   });
 
+  if (typeof window !== 'undefined') {
+    window.__lenis = lenisInstance;
+  }
+
   return lenisInstance;
 }
 
 export function getLenis() {
+  if (typeof window !== 'undefined') {
+    window.__lenis = lenisInstance;
+  }
+
   return lenisInstance;
 }
