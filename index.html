@@ -80,6 +80,11 @@
               <stop offset="100%" stop-color="#FFE0DC" stop-opacity="0" />
             </radialGradient>
             <!-- Ambulance Shaders -->
+            <linearGradient id="amb-glass-shine" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9" />
+              <stop offset="60%" stop-color="#FFF8F7" stop-opacity="0.8" />
+              <stop offset="100%" stop-color="#E5DCDA" stop-opacity="0.7" />
+            </linearGradient>
             <linearGradient id="amb-glass" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#4A1A22" />
               <stop offset="100%" stop-color="#260C11" />
@@ -137,13 +142,13 @@
             <path d="M 30,237 L 135,237 A 65,65 0 0,1 265,237 L 475,237 A 65,65 0 0,1 605,237 L 690,237 L 690,248 L 30,248 Z" fill="#2E0E14" />
 
             <!-- Main Body Silhouette (White #FFF8F7, modern boxy van, high roof, sloped cab) -->
-            <path d="M 35,50 C 35,40 45,34 60,34 L 505,34 C 520,34 532,42 542,56 L 588,118 C 594,126 605,130 618,130 L 680,130 C 692,130 698,138 698,150 L 698,235 L 610,235 A 65,65 0 0,0 470,235 L 270,235 A 65,65 0 0,0 130,235 L 35,235 Z" fill="#FFF8F7" stroke="#E5DCDA" stroke-width="2" />
+            <path d="M 35,50 C 35,40 45,34 60,34 L 505,34 C 520,34 532,42 542,56 L 588,118 C 594,126 605,130 618,130 L 680,130 C 692,130 698,138 698,150 L 698,235 L 610,235 A 65,65 0 0,0 470,235 L 270,235 A 65,65 0 0,0 130,235 L 35,235 Z" fill="#4A1A22" stroke="#3D141B" stroke-width="1.5" />
 
             <!-- Bold Red Emergency Stripe (#C30121) -->
             <path d="M 35,142 L 590,142 L 582,176 L 35,176 Z" fill="#C30121" />
 
             <!-- Front Cab Bumper & Grille Accent -->
-            <path d="M 670,176 L 698,176 L 698,232 L 670,232 Z" fill="#C30121" />
+            <path d="M 670,176 L 698,176 L 698,232 L 670,232 Z" fill="#2E0E14" />
             <rect x="696" y="180" width="8" height="42" rx="3" fill="#2E0E14" />
             <rect x="28" y="210" width="10" height="24" rx="2" fill="#2E0E14" />
 
@@ -152,9 +157,9 @@
             <polygon points="698,148 780,120 780,210 698,170" fill="#FFE5D9" opacity="0.12" />
 
             <!-- Windows (Tinted Glass #4A1A22) -->
-            <path d="M 510,48 L 535,48 C 544,48 552,54 558,64 L 585,116 C 588,122 584,126 578,126 L 510,126 C 504,126 500,122 500,116 L 500,58 C 500,52 504,48 510,48 Z" fill="url(#amb-glass)" />
-            <rect x="290" y="52" width="180" height="68" rx="8" fill="url(#amb-glass)" />
-            <rect x="75" y="52" width="180" height="68" rx="8" fill="url(#amb-glass)" />
+            <path d="M 510,48 L 535,48 C 544,48 552,54 558,64 L 585,116 C 588,122 584,126 578,126 L 510,126 C 504,126 500,122 500,116 L 500,58 C 500,52 504,48 510,48 Z" fill="url(#amb-glass-shine)" />
+            <rect x="290" y="52" width="180" height="68" rx="8" fill="url(#amb-glass-shine)" />
+            <rect x="75" y="52" width="180" height="68" rx="8" fill="url(#amb-glass-shine)" />
 
             <!-- Window Gloss Reflection -->
             <path d="M 75,52 L 255,52 L 75,120 Z" fill="url(#amb-shine)" />
@@ -171,10 +176,10 @@
             </g>
 
             <!-- Door Outline Grooves & Handles -->
-            <line x1="495" y1="36" x2="495" y2="234" stroke="#D1C4C2" stroke-width="2" />
-            <line x1="275" y1="36" x2="275" y2="234" stroke="#D1C4C2" stroke-width="2" />
-            <rect x="475" y="146" width="14" height="5" rx="2" fill="#4A1A22" />
-            <rect x="255" y="146" width="14" height="5" rx="2" fill="#4A1A22" />
+            <line x1="495" y1="36" x2="495" y2="234" stroke="#3D141B" stroke-width="1.5" />
+            <line x1="275" y1="36" x2="275" y2="234" stroke="#3D141B" stroke-width="1.5" />
+            <rect x="475" y="146" width="14" height="5" rx="2" fill="#2E0E14" />
+            <rect x="255" y="146" width="14" height="5" rx="2" fill="#2E0E14" />
 
             <!-- Rear Wheel (cy=237, r=40 -> bottom at y=277) -->
             <g class="wheel rear-wheel">
