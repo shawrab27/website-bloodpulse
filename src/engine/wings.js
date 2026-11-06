@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { getLenis } from './scroll.js';
+import { HEADING_MODES, CHOREO_LIMITS } from '../config/choreo.js';
 
 // Kinematic scale boundaries
 const IDLE_TIMESCALE = 0.3;
@@ -30,14 +31,14 @@ function getOrCreateDebugOverlay() {
       position: fixed;
       bottom: 16px;
       left: 16px;
-      background: rgba(10, 8, 12, 0.88);
+      background: rgba(10, 8, 12, 0.90);
       color: #00ff88;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
       line-height: 1.5;
       padding: 10px 14px;
       border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       z-index: 99999;
       pointer-events: none;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
@@ -49,7 +50,7 @@ function getOrCreateDebugOverlay() {
 
 /**
  * Initializes the single shared GSAP ticker callback for all butterflies.
- * Governs wing flap acceleration and the dynamic Heading Rule for all active butterflies.
+ * Governs wing flap acceleration and dynamic Heading Rule / Modes.
  */
 function ensureSharedTicker() {
   if (isTickerInitialized) return;
@@ -83,7 +84,7 @@ function ensureSharedTicker() {
       currentTimeScale += (targetTimeScale - currentTimeScale) * dampFactor;
     }
 
-    // 2. Update each butterfly: wing speed & HEADING DIRECTION RULE
+    // 2. Update each butterfly: wing speed & HEADING MODES
     for (const butterfly of registeredButterflies) {
       // Sync wing flapping frequency
       if (butterfly.state === 'normal') {
@@ -93,7 +94,7 @@ function ensureSharedTicker() {
         butterfly.wingTimeline.timeScale(INJURED_TIMESCALE);
       }
 
-      // Update heading rotation (tangent of base curve, upright +-35deg, max 90deg/s)
+      // Update heading according to current mode
       butterfly.updateHeading(dt);
     }
 
@@ -109,16 +110,27 @@ function ensureSharedTicker() {
         const b1 = butterfly1Instance;
         const b2 = butterfly2Instance;
 
+        const b1Mode = b1 ? b1.headingMode : 'N/A';
         const b1Angle = b1 ? b1.currentHeading.toFixed(1) : 'N/A';
-        const b1Clamp = b1 ? (b1.isClamped ? '<span style="color:#ff4466">CLAMPED</span>' : '<span style="color:#00ff88">OK</span>') : 'N/A';
+        const b1Clamp = b1
+          ? b1.isClamped
+            ? '<span style="color:#ff4466">CLAMPED/EXCEEDED</span>'
+            : '<span style="color:#00ff88">OK</span>'
+          : 'N/A';
+
+        const b2Mode = b2 ? b2.headingMode : 'N/A';
         const b2Angle = b2 ? b2.currentHeading.toFixed(1) : 'N/A';
-        const b2Clamp = b2 ? (b2.isClamped ? '<span style="color:#ff4466">CLAMPED</span>' : '<span style="color:#00ff88">OK</span>') : 'N/A';
+        const b2Clamp = b2
+          ? b2.isClamped
+            ? '<span style="color:#ff4466">CLAMPED/EXCEEDED</span>'
+            : '<span style="color:#00ff88">OK</span>'
+          : 'N/A';
 
         overlay.innerHTML = `
-          <div style="font-weight:bold; color:#ffffff; margin-bottom:4px;">BloodPulse Telemetry (?debug=1)</div>
+          <div style="font-weight:bold; color:#ffffff; margin-bottom:4px;">BloodPulse Choreo (?debug=1)</div>
           <div>Scroll: ${scrollPercent}%</div>
-          <div>B1 Heading: ${b1Angle}&deg; [${b1Clamp}]</div>
-          <div>B2 Heading: ${b2Angle}&deg; [${b2Clamp}]</div>
+          <div>B1: <span style="color:#ffcc00">${b1Mode}</span> | ${b1Angle}&deg; [${b1Clamp}]</div>
+          <div>B2: <span style="color:#ffcc00">${b2Mode}</span> | ${b2Angle}&deg; [${b2Clamp}]</div>
           <div>Wing Scale: ${currentTimeScale.toFixed(2)}x</div>
         `;
       }
@@ -129,7 +141,7 @@ function ensureSharedTicker() {
 /**
  * Applies normal 4-wing synchronized flapping with natural tilt:
  * - scaleX 1.0 -> 0.8 (never thin or sliver-like).
- * - Forewings rotate +/-5deg around svgOrigin "100 100" in sync with flap (left wing opposite sign of right).
+ * - Forewings rotate +/-5deg around svgOrigin "100 100" in sync with flap.
  * - Hindwings delay ~0.08s after forewings.
  * - Eased with sine.inOut.
  */
@@ -151,7 +163,7 @@ function applyNormalFlap(timeline, fwL, fwR, hindwings) {
     );
   }
 
-  // Forewing Left: scaleX 0.8, tilt +5deg (mirrored opposite sign)
+  // Forewing Left: scaleX 0.8, tilt +5deg
   if (fwL) {
     timeline.to(
       fwL,
@@ -187,14 +199,12 @@ function applyNormalFlap(timeline, fwL, fwR, hindwings) {
  * Creates and registers an articulated 4-wing butterfly controller instance.
  *
  * Requirements:
- * - 4 wings: forewings (#fw-L, #fw-R) and hindwings (#hw-L, #hw-R).
- * - Hindwings flap ~0.08s after forewings.
- * - Animate ONLY scaleX 1.0 -> 0.8, ease sine.inOut.
- * - Forewings rotate +/-5deg around svgOrigin "100 100" in sync with flap.
- * - Transform origin at (100, 100) (GSAP svgOrigin: "100 100", transform-box: view-box).
- * - Heading Rule: tangent of base curve ONLY (sway excluded), unwrapped, low-pass filter (0.08),
- *   clamped to +-35deg from upright (0deg = straight up), max angular speed 90deg/s,
- *   blends to 0deg when moving slowly (< 20px/s) or standing.
+ * - 4 wings: forewings and hindwings.
+ * - Flap range: scaleX 1.0 -> 0.8.
+ * - Heading Modes:
+ *     FREE_FLIGHT: tangent heading, clamped to [-35, 35] deg.
+ *     TUMBLE: scripted keyframe rotation [0, 180] deg, no clamp interference.
+ *     INJURED: scripted lying pose ~90 deg.
  *
  * @param {Element|string} rootElement - SVG group element of the butterfly
  * @param {Object} options - Configuration options
@@ -209,7 +219,7 @@ export function createButterfly(rootElement, options = {}) {
 
   ensureSharedTicker();
 
-  // Query 4 distinct wings (supports both id and class patterns)
+  // Query 4 distinct wings
   const fwL = root.querySelector('#fw-L, .fw-L, [id$="fw-L"]');
   const fwR = root.querySelector('#fw-R, .fw-R, [id$="fw-R"]');
   const hwL = root.querySelector('#hw-L, .hw-L, [id$="hw-L"]');
@@ -248,14 +258,13 @@ export function createButterfly(rootElement, options = {}) {
     root,
     fwL,
     fwR,
-    forewings,
-    hindwings,
-    leftWings,
-    rightWings,
+    hwL,
+    hwR,
     floatGroup,
     wingTimeline,
     floatTween,
     state: 'normal',
+    headingMode: options.headingMode || HEADING_MODES.FREE_FLIGHT,
     baseRotation: options.baseRotation || 0,
 
     // Motion vector & heading state
@@ -264,19 +273,47 @@ export function createButterfly(rootElement, options = {}) {
     currentHeading: 0,
     isClamped: false,
 
+    setHeadingMode(mode) {
+      if (this.headingMode === mode) return;
+      this.headingMode = mode;
+      this.isClamped = false;
+    },
+
     /**
-     * Updates butterfly heading based on direction of travel (Head Leading).
-     * Follows tangent of base curve ONLY (sway excluded).
-     * Clamped to +-35deg from upright (0deg = straight up).
-     * Angular speed clamped to max 90deg/s.
-     * Blends back to 0deg when moving slowly (< 20px/s) or standing.
+     * Updates butterfly heading according to active HEADING MODE.
      */
     updateHeading(dt = 0.016) {
-      if (this.state === 'injured') {
-        // Lying injured on the ground: preserve scene's injured orientation (~90deg)
+      // MODE 1: TUMBLE (Scripted rotation keyframes on timeline)
+      if (this.headingMode === HEADING_MODES.TUMBLE) {
+        const currentRot = gsap.getProperty(this.root, 'rotation') || 0;
+        this.currentHeading = currentRot;
+
+        // Warn only if declared TUMBLE limits are exceeded
+        if (currentRot < CHOREO_LIMITS.TUMBLE_MIN || currentRot > CHOREO_LIMITS.TUMBLE_MAX) {
+          console.warn(`[Wings] TUMBLE mode range exceeded: ${currentRot.toFixed(1)}deg`);
+          this.isClamped = true;
+        } else {
+          this.isClamped = false;
+        }
         return;
       }
 
+      // MODE 2: INJURED (Scripted ground lying pose ~90 deg)
+      if (this.headingMode === HEADING_MODES.INJURED || this.state === 'injured') {
+        const currentRot = gsap.getProperty(this.root, 'rotation') || 0;
+        this.currentHeading = currentRot;
+
+        // Warn only if declared INJURED limits are exceeded
+        if (currentRot < CHOREO_LIMITS.INJURED_MIN || currentRot > CHOREO_LIMITS.INJURED_MAX) {
+          console.warn(`[Wings] INJURED mode range exceeded: ${currentRot.toFixed(1)}deg`);
+          this.isClamped = true;
+        } else {
+          this.isClamped = false;
+        }
+        return;
+      }
+
+      // MODE 3: FREE_FLIGHT (Tangent heading, clamped to [-35, 35] deg)
       const currentX = gsap.getProperty(this.root, 'x');
       const currentY = gsap.getProperty(this.root, 'y');
 
@@ -299,18 +336,16 @@ export function createButterfly(rootElement, options = {}) {
       let isClamped = false;
 
       if (speedPxPerSec >= 20) {
-        // Tangent angle relative to upright: lateral banking direction
-        // dx > 0 banks right (+), dx < 0 banks left (-), forwardProgression maps forward travel
         const forwardProgression = Math.max(15, Math.abs(dy));
         const rawAngle = (Math.atan2(dx, forwardProgression) * 180) / Math.PI;
 
-        if (rawAngle > 35) {
-          console.warn(`[Wings] Clamp exceeded: ${rawAngle.toFixed(1)}deg`);
-          targetHeading = 35;
+        if (rawAngle > CHOREO_LIMITS.FREE_FLIGHT_MAX) {
+          console.warn(`[Wings] FREE_FLIGHT clamp exceeded: ${rawAngle.toFixed(1)}deg`);
+          targetHeading = CHOREO_LIMITS.FREE_FLIGHT_MAX;
           isClamped = true;
-        } else if (rawAngle < -35) {
-          console.warn(`[Wings] Clamp exceeded: ${rawAngle.toFixed(1)}deg`);
-          targetHeading = -35;
+        } else if (rawAngle < CHOREO_LIMITS.FREE_FLIGHT_MIN) {
+          console.warn(`[Wings] FREE_FLIGHT clamp exceeded: ${rawAngle.toFixed(1)}deg`);
+          targetHeading = CHOREO_LIMITS.FREE_FLIGHT_MIN;
           isClamped = true;
         } else {
           targetHeading = rawAngle;
@@ -328,7 +363,7 @@ export function createButterfly(rootElement, options = {}) {
 
       this.isClamped = isClamped;
 
-      // Unwrap angle delta: if delta > 180, -360; if < -180, +360
+      // Unwrap angle delta
       let delta = targetHeading - this.currentHeading;
       while (delta > 180) delta -= 360;
       while (delta < -180) delta += 360;
@@ -344,30 +379,26 @@ export function createButterfly(rootElement, options = {}) {
       this.currentHeading += angularStep;
 
       // Strict bound to [-35, 35]
-      if (this.currentHeading > 35) this.currentHeading = 35;
-      if (this.currentHeading < -35) this.currentHeading = -35;
+      if (this.currentHeading > CHOREO_LIMITS.FREE_FLIGHT_MAX) {
+        this.currentHeading = CHOREO_LIMITS.FREE_FLIGHT_MAX;
+      }
+      if (this.currentHeading < CHOREO_LIMITS.FREE_FLIGHT_MIN) {
+        this.currentHeading = CHOREO_LIMITS.FREE_FLIGHT_MIN;
+      }
 
       gsap.set(this.root, { rotation: this.currentHeading });
     },
 
-    /**
-     * Sets the base resting rotation when stationary or hovering.
-     */
     setBaseRotation(rot) {
       this.baseRotation = rot;
     },
 
-    /**
-     * Switches between 'normal' flight and 'injured' aftermath.
-     */
     setState(newState) {
       if (this.state === newState) return;
       this.state = newState;
 
       if (newState === 'injured') {
-        // Injured: butterfly lies on its side (rotation ~90deg on ground).
-        // One wing half folded (scaleX ~0.85), other wing has faint slow spasms.
-        // Wings NEVER fully stop.
+        this.setHeadingMode(HEADING_MODES.INJURED);
         wingTimeline.clear();
         wingTimeline.timeScale(INJURED_TIMESCALE);
 
@@ -380,7 +411,7 @@ export function createButterfly(rootElement, options = {}) {
           svgOrigin: '100 100',
         });
 
-        // Right wings keep faint, fragile tremors (scaleX 0.82 to 0.92)
+        // Right wings keep faint, fragile tremors
         wingTimeline.to(rightWings, {
           scaleX: 0.82,
           duration: 0.5,
@@ -392,7 +423,6 @@ export function createButterfly(rootElement, options = {}) {
 
         floatTween.pause();
       } else {
-        // Restore normal flight: scaleX 1.0 -> 0.8 with +/-5deg tilt and 0.08s hindwing offset
         applyNormalFlap(wingTimeline, fwL, fwR, hindwings);
         wingTimeline.timeScale(currentTimeScale);
         floatTween.play();
@@ -410,9 +440,6 @@ export function createButterfly(rootElement, options = {}) {
   return butterflyRecord;
 }
 
-/**
- * Assigns named references for telemetry tracking.
- */
 export function registerNamedButterfly(name, instance) {
   if (name === 'butterfly1') butterfly1Instance = instance;
   if (name === 'butterfly2') butterfly2Instance = instance;
@@ -426,40 +453,36 @@ export function getButterfly2() {
   return butterfly2Instance;
 }
 
-/**
- * Returns current wing timeScale for Butterfly 1.
- */
 export function getWing1TimeScale() {
   if (!butterfly1Instance) return currentTimeScale;
   return butterfly1Instance.state === 'injured' ? INJURED_TIMESCALE : currentTimeScale;
 }
 
-/**
- * Returns current wing timeScale for Butterfly 2.
- */
 export function getWing2TimeScale() {
   if (!butterfly2Instance) return IDLE_TIMESCALE;
   return butterfly2Instance.state === 'injured' ? INJURED_TIMESCALE : currentTimeScale;
 }
 
-/**
- * Legacy compatibility export for single HUD readout.
- */
 export function getWingTimeScale() {
   return currentTimeScale;
 }
 
 /**
- * Binds a butterfly's state (normal vs injured) to timeline position.
- * Bidirectional: scrubbing backward restores 'normal' state.
+ * Binds Butterfly 1 modes and state to the master timeline.
+ * Ensures bidirectional scrubbing restores exact modes and states.
  */
 export function bindButterflyToTimeline(butterflyInstance, masterTimeline, impactTime = 1.65) {
   masterTimeline.eventCallback('onUpdate', () => {
     const t = masterTimeline.time();
-    if (t < impactTime) {
+    if (t < 0.1) {
       butterflyInstance.setState('normal');
+      butterflyInstance.setHeadingMode(HEADING_MODES.FREE_FLIGHT);
+    } else if (t < impactTime) {
+      butterflyInstance.setState('normal');
+      butterflyInstance.setHeadingMode(HEADING_MODES.TUMBLE);
     } else {
       butterflyInstance.setState('injured');
+      butterflyInstance.setHeadingMode(HEADING_MODES.INJURED);
     }
   });
 }
