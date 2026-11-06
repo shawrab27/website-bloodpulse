@@ -359,11 +359,9 @@ export function createButterfly(rootElement, options = {}) {
         const rawAngle = (Math.atan2(dx, forwardProgression) * 180) / Math.PI;
 
         if (rawAngle > CHOREO_LIMITS.FREE_FLIGHT_MAX) {
-          console.warn(`[Wings] FREE_FLIGHT clamp exceeded: ${rawAngle.toFixed(1)}deg`);
           targetHeading = CHOREO_LIMITS.FREE_FLIGHT_MAX;
           isClamped = true;
         } else if (rawAngle < CHOREO_LIMITS.FREE_FLIGHT_MIN) {
-          console.warn(`[Wings] FREE_FLIGHT clamp exceeded: ${rawAngle.toFixed(1)}deg`);
           targetHeading = CHOREO_LIMITS.FREE_FLIGHT_MIN;
           isClamped = true;
         } else {
