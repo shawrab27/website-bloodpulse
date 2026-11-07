@@ -15,6 +15,7 @@ let butterfly2Instance = null;
 
 let smoothedVelocity = 0;
 let currentTimeScale = IDLE_TIMESCALE;
+let b1ReverseBlend = 0;
 let isTickerInitialized = false;
 
 // Debug telemetry overlay element
@@ -103,6 +104,42 @@ function ensureSharedTicker() {
       currentTimeScale += (targetTimeScale - currentTimeScale) * dampFactor;
     }
 
+        // Direction-aware heading for Butterfly 1 before contact (t < 1.60s)
+    if (butterfly1Instance && masterTimeline) {
+      const t = masterTimeline.time();
+      if (t < 1.60) {
+        const lenis = getLenis();
+        let targetBlend = 0;
+        if (lenis && lenis.direction === -1) {
+          targetBlend = 1;
+        } else if (lenis && lenis.direction === 1) {
+          targetBlend = 0;
+        } else if (t <= 0.005) {
+          targetBlend = 1; // Settle at scroll=0 head up
+        } else {
+          targetBlend = b1ReverseBlend;
+        }
+
+        // Blend within 250ms along shortest arc
+        const blendStep = dt / 0.25;
+        if (b1ReverseBlend < targetBlend) {
+          b1ReverseBlend = Math.min(targetBlend, b1ReverseBlend + blendStep);
+        } else if (b1ReverseBlend > targetBlend) {
+          b1ReverseBlend = Math.max(targetBlend, b1ReverseBlend - blendStep);
+        }
+
+        if (b1ReverseBlend > 0) {
+          const currentRot = gsap.getProperty(butterfly1Instance.root, 'rotation') || 0;
+          // Interpolate towards 0 deg along shortest arc
+          const blendedAngle = currentRot * (1 - b1ReverseBlend);
+          gsap.set(butterfly1Instance.root, { rotation: blendedAngle });
+          butterfly1Instance.currentHeading = blendedAngle;
+        }
+      } else {
+        b1ReverseBlend = 0;
+      }
+    }
+
     // 2. Update each butterfly: wing speed & HEADING MODES
     for (const butterfly of registeredButterflies) {
       // Sync wing flapping frequency
@@ -172,7 +209,7 @@ function applyNormalFlap(timeline, fwL, fwR, hindwings) {
     timeline.to(
       fwR,
       {
-        scaleX: 0.8,
+        scaleX: 0.5,
         rotation: -5,
         duration: 0.28,
         ease: 'sine.inOut',
@@ -187,7 +224,7 @@ function applyNormalFlap(timeline, fwL, fwR, hindwings) {
     timeline.to(
       fwL,
       {
-        scaleX: 0.8,
+        scaleX: 0.5,
         rotation: 5,
         duration: 0.28,
         ease: 'sine.inOut',
@@ -202,7 +239,7 @@ function applyNormalFlap(timeline, fwL, fwR, hindwings) {
     timeline.to(
       hindwings,
       {
-        scaleX: 0.8,
+        scaleX: 0.5,
         duration: 0.28,
         ease: 'sine.inOut',
         svgOrigin: '100 100',
@@ -237,6 +274,7 @@ export function createButterfly(rootElement, options = {}) {
   }
 
   ensureSharedTicker();
+  gsap.set(root, { transformOrigin: '50% 50%' });
 
   // Query 4 distinct wings
   const fwL = root.querySelector('#fw-L, .fw-L, [id$="fw-L"]');

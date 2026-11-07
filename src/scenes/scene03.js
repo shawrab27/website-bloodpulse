@@ -1,15 +1,11 @@
 import gsap from 'gsap';
-import {
-  B1_INJURED_POS,
-  AMBULANCE_POST_HIT_X,
-  AMBULANCE_EXIT_X,
-} from '../config/choreo.js';
+import { getSceneActorCoordinates } from '../config/layout.js';
 
 /**
  * Initializes Scene 03 (Aftermath):
- * - Ambulance keeps driving and exits fully off-stage to the RIGHT (x: 2400).
- * - Butterfly 1 slides and drops to the bottom-left corner of the stage (x: 360, y: 885).
- * - Butterfly 1 lies on its side on the ground (INJURED mode, about 90 deg, one wing group folded, weak slow flap, never fully still).
+ * - Ambulance keeps driving and exits fully off-stage to the RIGHT (ambulanceExitX).
+ * - Butterfly 1 slides and drops to b1Injured (safe.left + 160, GROUND_Y - 15, 90 deg, 80px margin, never clipped).
+ * - Butterfly 1 lies on its side on the ground (INJURED mode, 90 deg, one wing folded, weak slow flap, never fully still).
  * - Siren light fades out into the distance.
  * - Scene 3 Caption fades in, then fades out before Scene 4.
  *
@@ -20,13 +16,16 @@ export function initScene03(timeline) {
   const butterfly1 = document.getElementById('butterfly-1');
   const captionS3 = document.getElementById('caption-s3');
 
+  const coords = getSceneActorCoordinates();
+  const { ambulancePostHitX, ambulanceExitX, b1Injured } = coords;
+
   // 1. Ambulance speeds off to the RIGHT, exiting beyond the stage completely
   if (ambulance) {
     timeline.fromTo(
       ambulance,
-      { x: AMBULANCE_POST_HIT_X },
+      { x: ambulancePostHitX },
       {
-        x: AMBULANCE_EXIT_X,
+        x: ambulanceExitX,
         duration: 0.65,
         ease: 'power1.out',
       },
@@ -45,14 +44,14 @@ export function initScene03(timeline) {
     's3'
   );
 
-  // 3. Butterfly 1 slides and drops to the ground into INJURED lying pose (rotation: 90deg)
+  // 3. Butterfly 1 drops to b1Injured (safe.left + 160, GROUND_Y - 15, 90 deg, 80px margin, never clipped)
   if (butterfly1) {
     timeline.to(
       butterfly1,
       {
-        x: B1_INJURED_POS.x,
-        y: B1_INJURED_POS.y,
-        rotation: B1_INJURED_POS.rotation,
+        x: b1Injured.x,
+        y: b1Injured.y,
+        rotation: b1Injured.rotation,
         duration: 0.55,
         ease: 'power2.out',
       },

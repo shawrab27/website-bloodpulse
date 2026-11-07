@@ -1,15 +1,6 @@
 import gsap from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
-import {
-  B1_S1_DESCENT_END,
-  HIT_X,
-  HIT_Y,
-  B1_KNOCKBACK_POS,
-  AMBULANCE_START_X,
-  AMBULANCE_Y,
-  AMBULANCE_HIT_X,
-  AMBULANCE_POST_HIT_X,
-} from '../config/choreo.js';
+import { getSceneActorCoordinates } from '../config/layout.js';
 
 gsap.registerPlugin(MotionPathPlugin);
 
@@ -49,15 +40,14 @@ export function initSirenPulse() {
 /**
  * Initializes Scene 02 (The Accident):
  * - Background crossfades from CALM to EMERGENCY (<= 10vh, finishes before ambulance entry).
- * - Ambulance enters from the LEFT.
- * - Butterfly 1 completes descent arriving at road contact point (HIT_X, HIT_Y).
+ * - Ambulance enters from the LEFT (ambulanceStartX).
+ * - Butterfly 1 completes descent arriving at road contact point (contactX, contactY).
  * - Contact Beat at s2+=0.60:
  *     - 2-frame hold (0.04s)
- *     - Impact ring expands & fades (350ms, transform/opacity only)
- *     - 8 spark particles burst outward (350ms, transform/opacity only)
+ *     - Impact ring / feather fx
  *     - Stage shake <= 6px for 250ms (transform only)
- *     - Butterfly 1 knocked back and slightly up, rotation overshoot then settles.
- *     - Drawn BEHIND ambulance front so it is clearly struck, not overlapped.
+ *     - Front bumper intersects butterfly by >= 30px
+ *     - Butterfly 1 knocked back to left (b1Knockback), drawn behind ambulance front.
  *     - Ambulance rolls forward through contact point.
  * - Scene 2 Caption fades in, then fades out before Scene 3.
  *
@@ -77,6 +67,16 @@ export function initScene02(timeline) {
   const captionS2 = document.getElementById('caption-s2');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coords = getSceneActorCoordinates();
+  const {
+    contactX,
+    contactY,
+    ambulanceStartX,
+    ambulanceY,
+    ambulanceContactX,
+    ambulancePostHitX,
+    b1Knockback,
+  } = coords;
 
   initSirenPulse();
 
@@ -97,14 +97,14 @@ export function initScene02(timeline) {
   }
 
   // 2. Convergence toward impact point (s2+=0.10 to s2+=0.60, duration 0.50s)
-  // Butterfly 1 descends to (HIT_X, HIT_Y)
+  // Butterfly 1 descends to (contactX, contactY) with orientation staying strictly 180 deg
   if (butterfly1) {
     timeline.to(
       butterfly1,
       {
-        x: HIT_X,
-        y: HIT_Y,
-        rotation: 165,
+        x: contactX,
+        y: contactY,
+        rotation: 180,
         duration: 0.50,
         ease: 'power1.in',
       },
@@ -116,10 +116,10 @@ export function initScene02(timeline) {
   if (ambulance) {
     timeline.fromTo(
       ambulance,
-      { x: AMBULANCE_START_X, y: AMBULANCE_Y, opacity: 1 },
+      { x: ambulanceStartX, y: ambulanceY, opacity: 1 },
       {
-        x: AMBULANCE_HIT_X,
-        y: AMBULANCE_Y,
+        x: ambulanceContactX,
+        y: ambulanceY,
         opacity: 1,
         duration: 0.50,
         ease: 'power1.in',
@@ -199,59 +199,63 @@ export function initScene02(timeline) {
 
   // Stage Shake: <= 6px for 250ms (transform only)
   if (canvasStage && !prefersReducedMotion) {
+    const shakeTime = 's2+=0.60';
     timeline
-      .to(canvasStage, { x: -5, y: 4, duration: 0.05, ease: 'none' }, contactTime)
-      .to(canvasStage, { x: 6, y: -3, duration: 0.06, ease: 'none' }, 's2+=0.65')
-      .to(canvasStage, { x: -3, y: 2, duration: 0.06, ease: 'none' }, 's2+=0.71')
-      .to(canvasStage, { x: 2, y: -1, duration: 0.05, ease: 'none' }, 's2+=0.77')
-      .to(canvasStage, { x: 0, y: 0, duration: 0.04, ease: 'none' }, 's2+=0.82');
+      .to(canvasStage, { x: -5, y: 3, duration: 0.05, ease: 'power1.inOut' }, shakeTime)
+      .to(canvasStage, { x: 6, y: -4, duration: 0.05, ease: 'power1.inOut' }, `${shakeTime}+=0.05`)
+      .to(canvasStage, { x: -3, y: 2, duration: 0.05, ease: 'power1.inOut' }, `${shakeTime}+=0.10`)
+      .to(canvasStage, { x: 2, y: -1, duration: 0.05, ease: 'power1.inOut' }, `${shakeTime}+=0.15`)
+      .to(canvasStage, { x: 0, y: 0, duration: 0.05, ease: 'power1.out' }, `${shakeTime}+=0.20`);
   }
 
-  // Butterfly 1 reaction: knocked back and slightly up, rotation overshoot then settles
+  // Butterfly 1 Knockback to left, drawn behind ambulance front
   if (butterfly1) {
-    // Knocked back and up with overshoot rotation (195 deg)
     timeline.to(
       butterfly1,
       {
-        x: B1_KNOCKBACK_POS.x,
-        y: B1_KNOCKBACK_POS.y,
-        rotation: prefersReducedMotion ? 175 : B1_KNOCKBACK_POS.rotationOvershoot,
-        duration: 0.14,
+        x: b1Knockback.x,
+        y: b1Knockback.y,
+        duration: 0.16,
         ease: 'power2.out',
       },
       's2+=0.64'
     );
-
-    // Rotation settles to 160 deg
     timeline.to(
       butterfly1,
       {
-        x: B1_KNOCKBACK_POS.x - 10,
-        y: B1_KNOCKBACK_POS.y + 10,
-        rotation: B1_KNOCKBACK_POS.rotationSettle,
-        duration: 0.12,
-        ease: 'power1.inOut',
+        rotation: b1Knockback.rotationOvershoot,
+        duration: 0.10,
+        ease: 'power2.out',
       },
-      's2+=0.78'
+      's2+=0.64'
+    );
+    timeline.to(
+      butterfly1,
+      {
+        rotation: b1Knockback.rotationSettle,
+        duration: 0.12,
+        ease: 'sine.inOut',
+      },
+      's2+=0.74'
     );
   }
 
-  // Ambulance continues rolling forward through contact point
+  // Ambulance rolls forward through contact point
   if (ambulance) {
     timeline.to(
       ambulance,
       {
-        x: AMBULANCE_POST_HIT_X,
-        duration: 0.26,
-        ease: 'none',
+        x: ambulancePostHitX,
+        duration: 0.22,
+        ease: 'power1.out',
       },
       's2+=0.64'
     );
   }
 
-  // Scene 2 Caption: fades in, then fades out before Scene 3
+  // 4. Scene 2 Caption: fades in, then fades out before Scene 3
   if (captionS2) {
-    timeline.to(captionS2, { opacity: 1, duration: 0.30, ease: 'power1.out' }, 's2+=0.15');
-    timeline.to(captionS2, { opacity: 0, duration: 0.18, ease: 'power1.out' }, 's2+=0.72');
+    timeline.to(captionS2, { opacity: 1, duration: 0.35, ease: 'power1.out' }, 's2+=0.15');
+    timeline.to(captionS2, { opacity: 0, duration: 0.20, ease: 'power1.out' }, 's2+=0.70');
   }
 }

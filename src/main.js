@@ -1,3 +1,4 @@
+import gsap from 'gsap';
 import { initQAHarness } from './dev/qa.js';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -26,6 +27,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 // Initialize core engine and modular scenes
 document.addEventListener('DOMContentLoaded', () => {
+  if (typeof window !== 'undefined') window.gsap = gsap;
   initScroll();
   initMasterTimeline();
   initDeviceBreakpoints();

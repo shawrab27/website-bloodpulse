@@ -27,6 +27,3 @@ export function initDeviceBreakpoints() {
 
   return mm;
 }
-
-  return mm;
-}

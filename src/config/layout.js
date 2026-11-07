@@ -134,24 +134,31 @@ export function getSceneActorCoordinates(vw, vh) {
   const zones = getLayoutZones(vw, vh);
   const { visible, safe, isPortrait, GROUND_Y } = zones;
 
-  // Butterfly 1 Start: Right-most position of SAFE_RECT, upper third, head up
+  // Butterfly 1 Start: Right-most position of SAFE_RECT, upper third, head up (>40px clear of hero overlay)
   const b1Start = {
-    x: isPortrait ? safe.right - 100 : safe.right - 140,
-    y: safe.top + safe.height * 0.22,
+    x: isPortrait ? safe.right - 140 : safe.right - 200,
+    y: safe.top + Math.max(165, safe.height * 0.25),
     rotation: 0,
   };
 
-  // Ambulance geometry: height=277, length=720. Bumper front ~ x + 680, mid-height ~ y + 138
+  // Ambulance geometry: height=277, length=720. Bumper front ~ x + 704
   const ambulanceY = GROUND_Y - 277;
-  const ambulanceStartX = visible.left - 750;
+  const ambulanceStartX = visible.left - 800;
   const ambulanceExitX = visible.right + 300;
 
   // Contact Point: where butterfly meets ambulance front
   const contactX = isPortrait ? safe.left + safe.width * 0.40 : safe.left + safe.width * 0.42;
   const contactY = GROUND_Y - 110;
 
-  // Ambulance stops briefly where its bumper front reaches contactX + 30
-  const ambulanceContactX = contactX - 650;
+  // Ambulance bumper intersects butterfly by >= 30px (bumper front at x + 704)
+  const ambulanceContactX = contactX + 30 - 704;
+  const ambulancePostHitX = ambulanceContactX + 180;
+
+  // S1 Descent End (waypoint before contact beat in S2)
+  const b1S1End = {
+    x: b1Start.x + (contactX - b1Start.x) * 0.65,
+    y: b1Start.y + (contactY - b1Start.y) * 0.60,
+  };
 
   const b1Knockback = {
     x: contactX - 110,
@@ -160,10 +167,10 @@ export function getSceneActorCoordinates(vw, vh) {
     rotationSettle: 160,
   };
 
-  // Butterfly 1 Injured Pose in bottom-left of SAFE_RECT
+  // Butterfly 1 Injured Pose in bottom-left of SAFE_RECT (margin >= 80px, never clipped)
   const b1Injured = {
-    x: isPortrait ? safe.left + 100 : safe.left + 140,
-    y: GROUND_Y - 15,
+    x: isPortrait ? safe.left + 175 : safe.left + 175,
+    y: Math.min(GROUND_Y - 15, safe.bottom - 175),
     rotation: 90,
   };
 
@@ -194,9 +201,11 @@ export function getSceneActorCoordinates(vw, vh) {
     isPortrait,
     GROUND_Y,
     b1Start,
+    b1S1End,
     ambulanceY,
     ambulanceStartX,
     ambulanceContactX,
+    ambulancePostHitX,
     ambulanceExitX,
     contactX,
     contactY,
