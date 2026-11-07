@@ -17,6 +17,10 @@ import { initScene02 } from './scenes/scene02.js';
 import { initScene03 } from './scenes/scene03.js';
 import { initScene04 } from './scenes/scene04.js';
 import { initScene05 } from './scenes/scene05.js';
+import { initScene06 } from './scenes/scene06.js';
+import { initScene07 } from './scenes/scene07.js';
+import { initScene08 } from './scenes/scene08.js';
+import { initScene09 } from './scenes/scene09.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 // Initialize core engine and modular scenes
@@ -39,6 +43,10 @@ document.addEventListener('DOMContentLoaded', () => {
   initScene03(masterTimeline);
   initScene04(masterTimeline);
   initScene05(masterTimeline);
+  initScene06(masterTimeline);
+  initScene07(masterTimeline);
+  initScene08(masterTimeline);
+  initScene09(masterTimeline);
 
   // 3. Bind butterfly 1 injured/normal state transitions to timeline scrubbing
   if (butterfly1) {
@@ -46,5 +54,5 @@ document.addEventListener('DOMContentLoaded', () => {
     ScrollTrigger.refresh();
   }
 
-  console.log('BloodPulse website engine initialized [Phase 3: Scenes 4-5]. Press "D" to toggle Debug HUD.');
+  console.log('BloodPulse website engine initialized [Phase 4: Scenes 6-9]. Press "D" to toggle Debug HUD.');
 });
