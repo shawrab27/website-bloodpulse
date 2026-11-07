@@ -1,3 +1,4 @@
+import { initQAHarness } from './dev/qa.js';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/stage.css';
@@ -29,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMasterTimeline();
   initDeviceBreakpoints();
   initDebugHud();
+  initQAHarness();
 
   // 1. Initialize Butterfly 1 (Victim) and Butterfly 2 (Witness)
   const butterfly1 = createButterfly('#butterfly-1');

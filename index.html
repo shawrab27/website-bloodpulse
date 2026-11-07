@@ -8,7 +8,7 @@
   </head>
   <body>
     <!-- Persistent Floating Action Button (Top-Right, high z-index, outside timeline) -->
-    <a id="floating-webapp-btn" href="#webapp" class="floating-cta" target="_blank" rel="noopener noreferrer">
+    <a id="floating-webapp-btn" data-qa="ui-target" href="#webapp" class="floating-cta" target="_blank" rel="noopener noreferrer">
       Open Web App
     </a>
 
@@ -125,7 +125,7 @@
 
                               <!-- Butterfly 1 (Victim: ~480px wingspan, starts at 960, 320) -->
           <!-- Placed before ambulance so after contact it is drawn BEHIND the ambulance front -->
-          <g id="butterfly-1" class="butterfly-container">
+          <g id="butterfly-1" class="butterfly-container" data-qa="butterfly">
             <circle id="b1-halo" cx="0" cy="0" r="160" fill="url(#butterfly-halo)" opacity="0" pointer-events="none" />
             <g class="butterfly-float">
               <ellipse id="b1-shadow" cx="0" cy="130" rx="55" ry="14" fill="#2E0E14" opacity="0.15" filter="url(#shadow-blur)" />
@@ -146,7 +146,7 @@
           </g>
 
           <!-- Ambulance (Facing Right, length 720px, modern boxy van, wheels touch y=900 at y=623) -->
-          <g id="ambulance" class="ambulance-container" style="transform: translate(-900px, 623px);">
+          <g id="ambulance" class="ambulance-container" data-qa="subject" style="transform: translate(-900px, 623px);">
             <!-- Roof Light Bar (Two lights: left blue, right red, alternating blinking) -->
             <g id="siren" class="siren">
               <rect x="440" y="22" width="70" height="12" rx="4" fill="#2E0E14" />
@@ -235,11 +235,11 @@
           </g>
 
           <!-- Scene 2 Impact Beat Elements (Contact at HIT_X=820, HIT_Y=790) -->
-          <circle id="impact-ring" cx="820" cy="790" r="16" fill="none" stroke="#FFF8F7" stroke-width="3" opacity="0" style="transform-origin: 820px 790px;" pointer-events="none" />
-          <circle id="impact-flash" cx="820" cy="790" r="90" fill="#C30121" opacity="0" style="transform-origin: 820px 790px;" pointer-events="none" />
+          <circle id="impact-ring" data-qa="fx" cx="820" cy="790" r="16" fill="none" stroke="#FFF8F7" stroke-width="3" opacity="0" style="transform-origin: 820px 790px;" pointer-events="none" />
+          <circle id="impact-flash" data-qa="fx" cx="820" cy="790" r="90" fill="#C30121" opacity="0" style="transform-origin: 820px 790px;" pointer-events="none" />
 
           <!-- 8 Feather/Spark Particles (Dispersing outward on impact beat) -->
-          <g id="impact-particles" style="transform: translate(820px, 790px); pointer-events: none;">
+          <g id="impact-particles" data-qa="fx" style="transform: translate(820px, 790px); pointer-events: none;">
             <circle class="impact-spark spark-1" cx="0" cy="0" r="3.5" fill="#FFE5D9" opacity="0" />
             <circle class="impact-spark spark-2" cx="0" cy="0" r="2.5" fill="#FF5252" opacity="0" />
             <circle class="impact-spark spark-3" cx="0" cy="0" r="3.0" fill="#FFF8F7" opacity="0" />
@@ -259,7 +259,7 @@
           
 
                     <!-- Scene 5: Smartphone Frame & Screen (Center-right, rises from y=1200) -->
-          <g id="phone-container" class="phone-container" style="transform: translate(948px, 1200px);">
+          <g id="phone-container" class="phone-container" data-qa="subject" style="transform: translate(948px, 1200px);">
             <!-- Contact Shadow Ellipse beneath phone -->
             <ellipse id="phone-contact-shadow" cx="212" cy="936" rx="210" ry="26" fill="#2E0E14" opacity="0" filter="url(#shadow-blur)" />
             <!-- Outer Phone Body (Dark Maroon #2A0E13) -->
@@ -297,7 +297,7 @@
           </g>
 
           <!-- Butterfly 2 (Witness: arrives in Scene 4, hovers in front of phone in Scene 5) -->
-          <g id="butterfly-2" class="butterfly-container" style="opacity: 0;">
+          <g id="butterfly-2" class="butterfly-container" data-qa="butterfly" style="opacity: 0;">
             <g class="butterfly-float">
               <ellipse id="b2-shadow" cx="0" cy="130" rx="55" ry="14" fill="#2E0E14" opacity="0.15" filter="url(#shadow-blur)" />
               <svg class="butterfly-art" viewBox="0 0 200 180" width="480" height="432" x="-240" y="-240" overflow="visible">
@@ -503,15 +503,15 @@
 
         <!-- Semantic Captions Layer (Split-Screen Composition, Contrast >= 4.5:1) -->
         <div id="captions-layer" class="captions-layer" aria-live="polite">
-          <div id="caption-s2" class="scene-caption caption-top-right caption-dark-theme" style="opacity: 0;">
+          <div id="caption-s2" data-qa="caption" class="scene-caption caption-top-right caption-dark-theme" style="opacity: 0;">
             <h2>It takes one second.</h2>
             <p>Life can change in a moment.</p>
           </div>
-          <div id="caption-s3" class="scene-caption caption-top-right caption-dark-theme" style="opacity: 0;">
+          <div id="caption-s3" data-qa="caption" class="scene-caption caption-top-right caption-dark-theme" style="opacity: 0;">
             <h2>Someone needs blood now.</h2>
             <p>Every minute matters.</p>
           </div>
-          <div id="caption-s4" class="scene-caption caption-top-right caption-light-theme" style="opacity: 0;">
+          <div id="caption-s4" data-qa="caption" class="scene-caption caption-top-right caption-light-theme" style="opacity: 0;">
             <h2>Somewhere, a stranger is ready.</h2>
             <p>BloodPulse connects people who can help.</p>
           </div>
@@ -542,13 +542,13 @@
         </div>
 
         <!-- Scene 1 Hero Overlay (HTML layer scaled inside canvas-stage) -->
-        <div id="scene-01-hero" class="scene-01-hero">
+        <div id="scene-01-hero" class="scene-01-hero" data-qa="caption">
           <div class="hero-brand">
             <h1 class="hero-title">BloodPulse</h1>
             <p class="hero-tagline">You give today. They live today.</p>
           </div>
           <div class="hero-buttons">
-            <a href="#webapp" class="hero-btn hero-btn-primary" target="_blank" rel="noopener noreferrer">Open Web App</a>
+            <a href="#webapp" class="hero-btn hero-btn-primary" data-qa="ui-target" target="_blank" rel="noopener noreferrer">Open Web App</a>
             <span class="hero-chip-disabled" aria-disabled="true">Coming soon</span>
           </div>
         </div>

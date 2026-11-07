@@ -1,0 +1,371 @@
+import gsap from 'gsap';
+import { masterTimeline } from '../engine/timeline.js';
+import { getSafeRect, getVisibleRect, CANVAS_WIDTH, CANVAS_HEIGHT } from '../config/layout.js';
+
+/**
+ * QA Harness & Layout Guard (Dev-Only, ?debug=1)
+ *
+ * Implements automated validation of visual composition, safe bounds,
+ * caption plateaus, ghost opacity, collision distance, and scrub reversibility.
+ */
+
+const S4_END_TIME = 3.8; // End of Scene 4 in seconds
+const TOTAL_TIME = 9.5;  // Total timeline duration in seconds
+const S4_END_PROGRESS = S4_END_TIME / TOTAL_TIME; // ~0.40
+
+// Scene time boundaries for captions in seconds
+const SCENE_WINDOWS = {
+  'caption-s1': { start: 0, end: 1.0 },
+  'caption-s2': { start: 1.0, end: 1.9 },
+  'caption-s3': { start: 1.9, end: 2.8 },
+  'caption-s4': { start: 2.8, end: 3.8 },
+};
+
+// Declared contact window in Scene 2 (in timeline seconds)
+const CONTACT_TIME_START = 1.55;
+const CONTACT_TIME_END = 1.75;
+
+const WINGSPAN = 480;
+const MIN_BUTTERFLY_DISTANCE = 1.2 * WINGSPAN; // 576px
+
+/**
+ * Extracts element bounding box in 1920x1080 canvas coordinates.
+ */
+function getCanvasBBox(element) {
+  if (!element) return null;
+  const stage = document.getElementById('canvas-stage');
+  if (!stage) return null;
+
+  const stageRect = stage.getBoundingClientRect();
+  const elRect = element.getBoundingClientRect();
+  const scale = stageRect.width / CANVAS_WIDTH;
+
+  if (scale <= 0) return null;
+
+  const left = (elRect.left - stageRect.left) / scale;
+  const top = (elRect.top - stageRect.top) / scale;
+  const width = elRect.width / scale;
+  const height = elRect.height / scale;
+
+  return {
+    left,
+    top,
+    right: left + width,
+    bottom: top + height,
+    width,
+    height,
+    centerX: left + width / 2,
+    centerY: top + height / 2,
+  };
+}
+
+/**
+ * Checks whether two boxes intersect.
+ */
+function boxesIntersect(a, b, margin = 0) {
+  if (!a || !b) return false;
+  return !(
+    a.right - margin < b.left ||
+    a.left + margin > b.right ||
+    a.bottom - margin < b.top ||
+    a.top + margin > b.bottom
+  );
+}
+
+/**
+ * Runs layout and state checks at master timeline progress p (0..1).
+ * @param {number} p - Progress between 0 and 1
+ * @param {number} [vw=window.innerWidth] - Viewport width
+ * @param {number} [vh=window.innerHeight] - Viewport height
+ * @returns {Array<{ type: string, message: string, element?: string, progress: number }>}
+ */
+export function runQACheck(p, vw, vh) {
+  const violations = [];
+  const safe = getSafeRect(vw, vh);
+  const vis = getVisibleRect(vw, vh);
+
+  // Set timeline progress
+  masterTimeline.progress(p);
+  const t = masterTimeline.time();
+
+  // 1. Check Captions: Opacity, plateaus, and overlapping visibility
+  const captions = Array.from(document.querySelectorAll('[data-qa="caption"], .scene-caption, #scene-01-hero'));
+  const visibleCaptions = [];
+
+  for (const caption of captions) {
+    const opacity = parseFloat(window.getComputedStyle(caption).opacity || '0');
+    const id = caption.id || caption.className;
+
+    // Check ghosts (opacity between 0.02 and 0.15 when meant hidden)
+    const windowDef = SCENE_WINDOWS[id];
+    if (windowDef && (t < windowDef.start - 0.15 || t > windowDef.end + 0.15)) {
+      if (opacity > 0.02 && opacity < 0.15) {
+        violations.push({
+          type: 'GHOST_OPACITY',
+          message: `Caption ${id} has ghost opacity (${opacity.toFixed(3)}) outside its scene window.`,
+          element: id,
+          progress: p,
+        });
+      }
+    }
+
+    if (opacity > 0.05) {
+      visibleCaptions.push({ id, element: caption, opacity });
+    }
+
+    // Check caption plateau (must be >= 0.9 during middle 40% of its scene)
+    if (windowDef) {
+      const sceneLen = windowDef.end - windowDef.start;
+      const plateauStart = windowDef.start + sceneLen * 0.30;
+      const plateauEnd = windowDef.start + sceneLen * 0.70;
+      if (t >= plateauStart && t <= plateauEnd) {
+        if (opacity < 0.90) {
+          violations.push({
+            type: 'CAPTION_PLATEAU',
+            message: `Caption ${id} opacity (${opacity.toFixed(2)}) below 0.90 during plateau [${plateauStart.toFixed(2)}s - ${plateauEnd.toFixed(2)}s] (t=${t.toFixed(2)}s).`,
+            element: id,
+            progress: p,
+          });
+        }
+      }
+    }
+  }
+
+  // Check: Two captions visible at once
+  if (visibleCaptions.length > 1) {
+    violations.push({
+      type: 'MULTIPLE_CAPTIONS',
+      message: `Multiple captions visible simultaneously at progress ${p.toFixed(3)}: ${visibleCaptions.map((c) => `${c.id} (${c.opacity.toFixed(2)})`).join(', ')}.`,
+      progress: p,
+    });
+  }
+
+  // 2. Check Butterflies
+  const b1 = document.getElementById('butterfly-1');
+  const b2 = document.getElementById('butterfly-2');
+
+  const b1Box = b1 ? getCanvasBBox(b1) : null;
+  const b2Box = b2 ? getCanvasBBox(b2) : null;
+
+  const b1Opacity = b1 ? parseFloat(window.getComputedStyle(b1).opacity || '1') : 0;
+  const b2Opacity = b2 ? parseFloat(window.getComputedStyle(b2).opacity || '0') : 0;
+
+  // Check Butterfly 1 bounds in SAFE_RECT (when active in Scenes 1-4)
+  if (b1 && b1Box && b1Opacity > 0.1 && t <= S4_END_TIME) {
+    // If not offstage or knocked
+    if (b1Box.left < safe.left - 20 || b1Box.right > safe.right + 20 || b1Box.top < safe.top - 20 || b1Box.bottom > safe.bottom + 20) {
+      violations.push({
+        type: 'OUTSIDE_SAFE_RECT',
+        message: `Butterfly 1 bounds [L:${b1Box.left.toFixed(0)}, R:${b1Box.right.toFixed(0)}, T:${b1Box.top.toFixed(0)}, B:${b1Box.bottom.toFixed(0)}] exceed SAFE_RECT [L:${safe.left.toFixed(0)}, R:${safe.right.toFixed(0)}, T:${safe.top.toFixed(0)}, B:${safe.bottom.toFixed(0)}].`,
+        element: 'butterfly-1',
+        progress: p,
+      });
+    }
+
+    // Check collision with visible captions
+    for (const cap of visibleCaptions) {
+      const capBox = getCanvasBBox(cap.element);
+      if (capBox && boxesIntersect(b1Box, capBox, 20)) {
+        violations.push({
+          type: 'BUTTERFLY_CAPTION_COLLISION',
+          message: `Butterfly 1 intersects caption ${cap.id}.`,
+          element: 'butterfly-1',
+          progress: p,
+        });
+      }
+    }
+  }
+
+  // Check Butterfly 2 bounds & ghosting
+  if (b2 && b2Opacity > 0.02) {
+    // Before Scene 4 entry: must not have ghost opacity
+    if (t < 2.7) {
+      violations.push({
+        type: 'GHOST_OPACITY',
+        message: `Butterfly 2 visible (opacity=${b2Opacity.toFixed(3)}) before Scene 4 entry.`,
+        element: 'butterfly-2',
+        progress: p,
+      });
+    }
+
+    // Check collision with visible captions
+    if (b2Box) {
+      for (const cap of visibleCaptions) {
+        const capBox = getCanvasBBox(cap.element);
+        if (capBox && boxesIntersect(b2Box, capBox, 20)) {
+          violations.push({
+            type: 'BUTTERFLY_CAPTION_COLLISION',
+            message: `Butterfly 2 intersects caption ${cap.id}.`,
+            element: 'butterfly-2',
+            progress: p,
+          });
+        }
+      }
+    }
+  }
+
+  // Check distance between Butterfly 1 and Butterfly 2
+  if (b1Box && b2Box && b1Opacity > 0.2 && b2Opacity > 0.2 && t > 2.8 && t <= S4_END_TIME) {
+    const isDeclaredContact = t >= CONTACT_TIME_START && t <= CONTACT_TIME_END;
+    if (!isDeclaredContact) {
+      const dist = Math.hypot(b1Box.centerX - b2Box.centerX, b1Box.centerY - b2Box.centerY);
+      if (dist < MIN_BUTTERFLY_DISTANCE) {
+        violations.push({
+          type: 'BUTTERFLY_PROXIMITY',
+          message: `Centre distance between butterflies (${dist.toFixed(0)}px) < 1.2x wingspan (${MIN_BUTTERFLY_DISTANCE.toFixed(0)}px).`,
+          progress: p,
+        });
+      }
+    }
+  }
+
+  // 3. Check FX Layer for forbidden circle or ring elements
+  const fxElements = Array.from(document.querySelectorAll('[data-qa="fx"], #impact-particles, #impact-ring, #impact-flash'));
+  for (const fx of fxElements) {
+    const circles = fx.querySelectorAll('circle, ellipse');
+    if (circles.length > 0) {
+      violations.push({
+        type: 'FORBIDDEN_FX_SHAPE',
+        message: `FX layer contains ${circles.length} circle/ellipse element(s) (rings/circles forbidden in FX).`,
+        element: fx.id || fx.tagName,
+        progress: p,
+      });
+    }
+  }
+
+  return violations;
+}
+
+/**
+ * Sweeps progress forward and backward, comparing state signatures.
+ * @param {number} [stepPercent=2] - Step increment in percent
+ * @param {number} [vw]
+ * @param {number} [vh]
+ */
+export function sweepQACheck(stepPercent = 2, vw, vh) {
+  const step = stepPercent / 100;
+  const forwardSignatures = [];
+  const backwardSignatures = [];
+  const allViolations = [];
+  const signatureMismatches = [];
+
+  const b1 = document.getElementById('butterfly-1');
+  const b2 = document.getElementById('butterfly-2');
+
+  function captureSignature(p) {
+    const t = masterTimeline.time();
+    const sig = { p, t };
+
+    // Captions opacity
+    const captions = Array.from(document.querySelectorAll('[data-qa="caption"], .scene-caption'));
+    sig.captions = captions.map((c) => ({ id: c.id, opacity: parseFloat(window.getComputedStyle(c).opacity).toFixed(3) }));
+
+    // FX layers opacity
+    const fx = Array.from(document.querySelectorAll('[data-qa="fx"]'));
+    sig.fx = fx.map((f) => ({ id: f.id, opacity: parseFloat(window.getComputedStyle(f).opacity).toFixed(3) }));
+
+    // Background layers opacity
+    const bgs = ['bg-calm', 'bg-dusk', 'bg-emergency', 'bg-vignette', 'siren-lights', 'spotlight-layer'];
+    sig.bgs = bgs.map((id) => {
+      const el = document.getElementById(id);
+      return { id, opacity: el ? parseFloat(window.getComputedStyle(el).opacity).toFixed(3) : 'null' };
+    });
+
+    // Butterfly 1 position (x, y only — orientation excluded as direction-aware by design)
+    if (b1) {
+      sig.b1Pos = {
+        x: parseFloat(gsap.getProperty(b1, 'x') || '0').toFixed(1),
+        y: parseFloat(gsap.getProperty(b1, 'y') || '0').toFixed(1),
+      };
+    }
+
+    // Butterfly 2 position and orientation
+    if (b2) {
+      sig.b2Pos = {
+        x: parseFloat(gsap.getProperty(b2, 'x') || '0').toFixed(1),
+        y: parseFloat(gsap.getProperty(b2, 'y') || '0').toFixed(1),
+        rotation: parseFloat(gsap.getProperty(b2, 'rotation') || '0').toFixed(1),
+      };
+    }
+
+    return sig;
+  }
+
+  // 1. Forward sweep from 0 to S4_END_PROGRESS
+  for (let p = 0; p <= S4_END_PROGRESS + 0.001; p += step) {
+    const clampedP = Math.min(S4_END_PROGRESS, Math.max(0, p));
+    const violations = runQACheck(clampedP, vw, vh);
+    if (violations.length > 0) {
+      allViolations.push(...violations);
+    }
+    forwardSignatures.push(captureSignature(clampedP));
+  }
+
+  // 2. Backward sweep from S4_END_PROGRESS to 0
+  for (let p = S4_END_PROGRESS; p >= -0.001; p -= step) {
+    const clampedP = Math.min(S4_END_PROGRESS, Math.max(0, p));
+    masterTimeline.progress(clampedP);
+    backwardSignatures.push(captureSignature(clampedP));
+  }
+
+  // 3. Compare forward and backward state signatures (by matching p)
+  for (const fSig of forwardSignatures) {
+    const bSig = backwardSignatures.find((b) => Math.abs(b.p - fSig.p) < 0.001);
+    if (bSig) {
+      // Check butterfly 1 position match
+      if (fSig.b1Pos && bSig.b1Pos) {
+        const dx = Math.abs(parseFloat(fSig.b1Pos.x) - parseFloat(bSig.b1Pos.x));
+        const dy = Math.abs(parseFloat(fSig.b1Pos.y) - parseFloat(bSig.b1Pos.y));
+        if (dx > 2 || dy > 2) {
+          signatureMismatches.push({
+            type: 'POSITION_HYSTERESIS',
+            p: fSig.p,
+            element: 'butterfly-1',
+            forward: fSig.b1Pos,
+            backward: bSig.b1Pos,
+          });
+        }
+      }
+
+      // Check caption opacity match
+      fSig.captions.forEach((fCap, idx) => {
+        const bCap = bSig.captions[idx];
+        if (bCap && Math.abs(parseFloat(fCap.opacity) - parseFloat(bCap.opacity)) > 0.05) {
+          signatureMismatches.push({
+            type: 'CAPTION_OPACITY_MISMATCH',
+            p: fSig.p,
+            id: fCap.id,
+            forward: fCap.opacity,
+            backward: bCap.opacity,
+          });
+        }
+      });
+    }
+  }
+
+  return {
+    violations: allViolations,
+    signatureMismatches,
+    totalViolations: allViolations.length,
+    totalMismatches: signatureMismatches.length,
+    pass: allViolations.length === 0 && signatureMismatches.length === 0,
+  };
+}
+
+/**
+ * Initializes QA Harness on window.__qa when ?debug=1 is active.
+ */
+export function initQAHarness() {
+  if (typeof window === 'undefined') return;
+  const isDebug = window.location.search.includes('debug=1');
+  if (!isDebug) return;
+
+  window.__qa = {
+    run: (p, vw, vh) => runQACheck(p, vw, vh),
+    sweep: (step = 2, vw, vh) => sweepQACheck(step, vw, vh),
+    getSafeRect: (vw, vh) => getSafeRect(vw, vh),
+    getVisibleRect: (vw, vh) => getVisibleRect(vw, vh),
+  };
+
+  console.log('[QA] Layout Guard Harness active (window.__qa ready)');
+}
