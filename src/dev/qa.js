@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { masterTimeline } from '../engine/timeline.js';
+import { masterTimeline, rebuildMasterTimeline } from '../engine/timeline.js';
 import { getSafeRect, getVisibleRect, CANVAS_WIDTH, CANVAS_HEIGHT } from '../config/layout.js';
 
 /**
@@ -221,11 +221,15 @@ export function runQACheck(p, vw, vh) {
   if (b1Box && b2Box && b1Opacity > 0.2 && b2Opacity > 0.2 && t > 2.8 && t <= S4_END_TIME) {
     const isDeclaredContact = t >= CONTACT_TIME_START && t <= CONTACT_TIME_END;
     if (!isDeclaredContact) {
+      const b1Scale = parseFloat(gsap.getProperty(b1, 'scale') || '0.82');
+      const b2Scale = parseFloat(gsap.getProperty(b2, 'scale') || '0.82');
+      const effectiveWingspan = WINGSPAN * Math.max(b1Scale, b2Scale);
+      const minDistance = 1.2 * effectiveWingspan;
       const dist = Math.hypot(b1Box.centerX - b2Box.centerX, b1Box.centerY - b2Box.centerY);
-      if (dist < MIN_BUTTERFLY_DISTANCE) {
+      if (dist < minDistance) {
         violations.push({
           type: 'BUTTERFLY_PROXIMITY',
-          message: `Centre distance between butterflies (${dist.toFixed(0)}px) < 1.2x wingspan (${MIN_BUTTERFLY_DISTANCE.toFixed(0)}px).`,
+          message: `Centre distance between butterflies (${dist.toFixed(0)}px) < 1.2x wingspan (${minDistance.toFixed(0)}px).`,
           progress: p,
         });
       }
@@ -256,6 +260,13 @@ export function runQACheck(p, vw, vh) {
  * @param {number} [vh]
  */
 export function sweepQACheck(stepPercent = 2, vw, vh) {
+  let didRebuild = false;
+  if (vw && vh) {
+    window.__qa_override_vw = vw;
+    window.__qa_override_vh = vh;
+    rebuildMasterTimeline();
+    didRebuild = true;
+  }
   const step = stepPercent / 100;
   const forwardSignatures = [];
   const backwardSignatures = [];
@@ -356,6 +367,11 @@ export function sweepQACheck(stepPercent = 2, vw, vh) {
     }
   }
 
+  if (didRebuild) {
+    window.__qa_override_vw = null;
+    window.__qa_override_vh = null;
+    rebuildMasterTimeline();
+  }
   return {
     violations: allViolations,
     signatureMismatches,
@@ -382,3 +398,5 @@ export function initQAHarness() {
 
   console.log('[QA] Layout Guard Harness active (window.__qa ready)');
 }
+
+

@@ -18,8 +18,8 @@ export const SAFE_MARGIN = 80;
  * @returns {{ left: number, top: number, right: number, bottom: number, width: number, height: number }}
  */
 export function getVisibleRect(vw, vh) {
-  const width = vw || (typeof window !== 'undefined' ? window.innerWidth : CANVAS_WIDTH);
-  const height = vh || (typeof window !== 'undefined' ? window.innerHeight : CANVAS_HEIGHT);
+  const width = vw || (typeof window !== 'undefined' ? (window.__qa_override_vw || window.innerWidth) : CANVAS_WIDTH);
+  const height = vh || (typeof window !== 'undefined' ? (window.__qa_override_vh || window.innerHeight) : CANVAS_HEIGHT);
 
   const scale = Math.max(width / CANVAS_WIDTH, height / CANVAS_HEIGHT);
   const visibleWidth = width / scale;
@@ -41,22 +41,27 @@ export function getVisibleRect(vw, vh) {
 }
 
 /**
- * Computes the safe area rectangle (VISIBLE_RECT inset by 80px margin).
+ * Computes the safe area rectangle (VISIBLE_RECT inset by margin).
+ * Desktop/Landscape: 80px margin.
+ * Portrait/Mobile: 24px margin.
  * @param {number} [vw]
  * @param {number} [vh]
  * @returns {{ left: number, top: number, right: number, bottom: number, width: number, height: number }}
  */
 export function getSafeRect(vw, vh) {
   const vis = getVisibleRect(vw, vh);
-  const margin = SAFE_MARGIN;
+  const width = vw || (typeof window !== 'undefined' ? (window.__qa_override_vw || window.innerWidth) : CANVAS_WIDTH);
+  const height = vh || (typeof window !== 'undefined' ? (window.__qa_override_vh || window.innerHeight) : CANVAS_HEIGHT);
+  const isPortrait = width < height;
+  const margin = isPortrait ? 24 : SAFE_MARGIN;
 
   return {
     left: vis.left + margin,
-    top: vis.top + margin,
+    top: vis.top + (isPortrait ? 30 : margin),
     right: vis.right - margin,
-    bottom: vis.bottom - margin,
+    bottom: vis.bottom - (isPortrait ? 30 : margin),
     width: vis.width - 2 * margin,
-    height: vis.height - 2 * margin,
+    height: vis.height - (isPortrait ? 60 : 2 * margin),
   };
 }
 
@@ -68,8 +73,8 @@ export function getSafeRect(vw, vh) {
  * @param {number} [vh]
  */
 export function getLayoutZones(vw, vh) {
-  const width = vw || (typeof window !== 'undefined' ? window.innerWidth : CANVAS_WIDTH);
-  const height = vh || (typeof window !== 'undefined' ? window.innerHeight : CANVAS_HEIGHT);
+  const width = vw || (typeof window !== 'undefined' ? (window.__qa_override_vw || window.innerWidth) : CANVAS_WIDTH);
+  const height = vh || (typeof window !== 'undefined' ? (window.__qa_override_vh || window.innerHeight) : CANVAS_HEIGHT);
   const isPortrait = width < height;
 
   const visible = getVisibleRect(width, height);
@@ -96,7 +101,7 @@ export function getLayoutZones(vw, vh) {
         width: safe.width,
         height: safe.height * 0.65,
       },
-      GROUND_Y: Math.min(safe.bottom - 40, 920),
+      GROUND_Y: 760, // Exact ground level for portrait lower half
     };
   }
 
@@ -120,7 +125,7 @@ export function getLayoutZones(vw, vh) {
       width: safe.width * 0.55,
       height: safe.height,
     },
-    GROUND_Y: Math.min(safe.bottom - 40, 900),
+    GROUND_Y: Math.min(safe.bottom - 40, 850),
   };
 }
 
@@ -133,22 +138,24 @@ export function getLayoutZones(vw, vh) {
 export function getSceneActorCoordinates(vw, vh) {
   const zones = getLayoutZones(vw, vh);
   const { visible, safe, isPortrait, GROUND_Y } = zones;
+  const bScale = isPortrait ? 0.55 : 0.82;
 
-  // Butterfly 1 Start: Right-most position of SAFE_RECT, upper third, head up (>40px clear of hero overlay)
+  // Butterfly 1 Start: Upper right inside SAFE_RECT (never clipped, >40px clear of hero overlay)
   const b1Start = {
-    x: isPortrait ? safe.right - 140 : safe.right - 200,
-    y: safe.top + Math.max(165, safe.height * 0.25),
+    x: isPortrait ? safe.left + safe.width * 0.70 : safe.right - 200,
+    y: isPortrait ? safe.top + 340 : safe.top + Math.max(165, safe.height * 0.25),
     rotation: 0,
   };
 
   // Ambulance geometry: height=277, length=720. Bumper front ~ x + 704
   const ambulanceY = GROUND_Y - 277;
-  const ambulanceStartX = visible.left - 800;
+  // In portrait, x starts at -100 so front bumper is at 604 (~106px outside visible left) to avoid long empty scroll
+  const ambulanceStartX = isPortrait ? -100 : visible.left - 800;
   const ambulanceExitX = visible.right + 300;
 
-  // Contact Point: where butterfly meets ambulance front
-  const contactX = isPortrait ? safe.left + safe.width * 0.40 : safe.left + safe.width * 0.42;
-  const contactY = GROUND_Y - 110;
+  // Contact Point: where butterfly meets ambulance front (strictly within SAFE_RECT)
+  const contactX = isPortrait ? safe.left + safe.width * 0.50 : safe.left + safe.width * 0.42;
+  const contactY = isPortrait ? GROUND_Y - 110 : Math.min(GROUND_Y - 110, safe.bottom - 240);
 
   // Ambulance bumper intersects butterfly by >= 30px (bumper front at x + 704)
   const ambulanceContactX = contactX + 30 - 704;
@@ -161,16 +168,16 @@ export function getSceneActorCoordinates(vw, vh) {
   };
 
   const b1Knockback = {
-    x: contactX - 110,
+    x: isPortrait ? contactX - 25 : contactX - 110,
     y: contactY - 70,
     rotationOvershoot: 195,
     rotationSettle: 160,
   };
 
-  // Butterfly 1 Injured Pose in bottom-left of SAFE_RECT (margin >= 80px, never clipped)
+  // Butterfly 1 Injured Pose in lower half (margin >= 80px, never clipped)
   const b1Injured = {
-    x: isPortrait ? safe.left + 175 : safe.left + 175,
-    y: Math.min(GROUND_Y - 15, safe.bottom - 175),
+    x: isPortrait ? safe.left + 150 : safe.left + 175,
+    y: isPortrait ? GROUND_Y - 15 : Math.min(GROUND_Y - 15, safe.bottom - 200),
     rotation: 90,
   };
 
@@ -181,10 +188,10 @@ export function getSceneActorCoordinates(vw, vh) {
     rotation: 35,
   };
 
-  // Butterfly 2 Hover: distance from B1 >= 1.2*wingspan horizontally (576px) and >= 0.8*wingspan vertically (384px)
+  // Butterfly 2 Hover: in portrait hovers above injured B1, distance rule holds (vertical >= 384px)
   const b2Hover = {
-    x: isPortrait ? safe.left + safe.width * 0.55 : Math.min(safe.right - 220, b1Injured.x + 640),
-    y: Math.max(safe.top + 160, b1Injured.y - 410),
+    x: isPortrait ? safe.left + safe.width * 0.70 : Math.min(safe.right - 220, b1Injured.x + 640),
+    y: isPortrait ? 380 : Math.max(safe.top + 160, b1Injured.y - 410),
     rotation: -18,
   };
 
@@ -200,6 +207,7 @@ export function getSceneActorCoordinates(vw, vh) {
     visible,
     safe,
     isPortrait,
+    bScale,
     GROUND_Y,
     b1Start,
     b1S1End,

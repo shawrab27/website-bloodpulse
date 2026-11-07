@@ -76,6 +76,7 @@ export function initScene02(timeline) {
     ambulanceContactX,
     ambulancePostHitX,
     b1Knockback,
+    bScale,
   } = coords;
 
   initSirenPulse();
@@ -150,14 +151,14 @@ export function initScene02(timeline) {
   }
 
   // Squash-and-stretch on Butterfly 1:
-  // scaleX: 1.15, scaleY: 0.70 then scaleX: 0.85, scaleY: 1.20 then scale: 0.82
+  // scaleX: 1.15, scaleY: 0.70 then scaleX: 0.85, scaleY: 1.20 then scale: bScale
   if (butterfly1) {
     timeline
       .to(
         butterfly1,
         {
-          scaleX: 1.15 * 0.82,
-          scaleY: 0.70 * 0.82,
+          scaleX: 1.15 * bScale,
+          scaleY: 0.70 * bScale,
           duration: 0.05,
           ease: 'power2.out',
         },
@@ -166,8 +167,8 @@ export function initScene02(timeline) {
       .to(
         butterfly1,
         {
-          scaleX: 0.85 * 0.82,
-          scaleY: 1.20 * 0.82,
+          scaleX: 0.85 * bScale,
+          scaleY: 1.20 * bScale,
           duration: 0.08,
           ease: 'power1.out',
         },
@@ -176,8 +177,8 @@ export function initScene02(timeline) {
       .to(
         butterfly1,
         {
-          scaleX: 0.82,
-          scaleY: 0.82,
+          scaleX: bScale,
+          scaleY: bScale,
           duration: 0.10,
           ease: 'sine.inOut',
         },

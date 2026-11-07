@@ -32,6 +32,39 @@ export const TOTAL_TIMELINE_DURATION = cumulativeTime;
 masterTimeline.to({}, { duration: TOTAL_TIMELINE_DURATION }, 0);
 
 let masterScrollTrigger = null;
+let sceneInitializers = [];
+
+export function registerSceneInitializers(inits) {
+  sceneInitializers = inits;
+}
+
+/**
+ * Rebuilds the master timeline with updated responsive coordinates.
+ */
+export function rebuildMasterTimeline() {
+  masterTimeline.progress(0);
+  masterTimeline.clear();
+  gsap.set('.scene-caption', { opacity: 0 });
+  SCENE_LABELS.forEach((label) => {
+    masterTimeline.addLabel(label, LABEL_TIMES[label]);
+  });
+  masterTimeline.to({}, { duration: TOTAL_TIMELINE_DURATION }, 0);
+
+  const farLayer = document.getElementById('parallax-far');
+  const fgLayer = document.getElementById('parallax-fg');
+  if (farLayer) {
+    masterTimeline.to(farLayer, { y: -160, ease: 'none', duration: TOTAL_TIMELINE_DURATION }, 0);
+  }
+  if (fgLayer) {
+    masterTimeline.to(fgLayer, { y: -450, x: -120, ease: 'none', duration: TOTAL_TIMELINE_DURATION }, 0);
+  }
+
+  for (const init of sceneInitializers) {
+    init(masterTimeline);
+  }
+
+  ScrollTrigger.refresh();
+}
 
 /**
  * Initializes ScrollTrigger scrub for the master timeline.

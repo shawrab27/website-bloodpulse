@@ -39,7 +39,7 @@ export function initScene04(timeline) {
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coords = getSceneActorCoordinates();
-  const { b2Start, b2Hover, b2Exit, b1Injured, safe } = coords;
+  const { b2Start, b2Hover, b2Exit, b1Injured, safe, bScale, isPortrait } = coords;
 
   // Initial offscreen state before Scene 4: opacity strictly 0 (no ghost)
   gsap.set(butterfly2, {
@@ -47,7 +47,7 @@ export function initScene04(timeline) {
     x: b2Start.x,
     y: b2Start.y,
     rotation: b2Start.rotation,
-    scale: 0.82,
+    scale: bScale,
     opacity: 0,
   });
 
@@ -97,9 +97,9 @@ export function initScene04(timeline) {
       's4'
     );
   } else {
-    // S-curve glide: head leading, arcing high and right to keep distance >= 1.2 x wingspan (576px)
-    const midX = b1Injured.x + 640;
-    const midY = safe.top + 20;
+    // S-curve glide: head leading, arcing high and right to keep distance >= 1.2 x wingspan
+    const midX = isPortrait ? safe.left + safe.width * 0.45 : b1Injured.x + 640;
+    const midY = isPortrait ? safe.top + 280 : safe.top + 20;
     const midRot = (b2Start.rotation + b2Hover.rotation) / 2;
 
     timeline

@@ -454,24 +454,51 @@
   opacity: 0.9;
 }
 
-/* Portrait Layout Zones (Captions on top, subjects below) */
+/* Lite Mode: disable heavy filters/blur, cap DPR overhead */
+.lite-mode filter,
+.lite-mode * {
+  backdrop-filter: none !important;
+}
+.lite-mode feGaussianBlur {
+  stdDeviation: 0 !important;
+}
+.lite-mode #b1-shadow,
+.lite-mode #b2-shadow {
+  filter: none !important;
+  opacity: 0.1 !important;
+}
+
+/* Portrait Layout Zones (Captions on top, subjects below, margin 16px min inside SAFE_RECT) */
 @media (orientation: portrait), (max-aspect-ratio: 1/1) {
   .scene-caption {
-    top: 100px !important;
+    top: 80px !important;
     left: 50% !important;
     right: auto !important;
     transform: translateX(-50%) !important;
     text-align: center !important;
-    max-width: 85% !important;
+    width: 90% !important;
+    max-width: 420px !important;
+    padding: 0 16px !important;
+    box-sizing: border-box !important;
   }
   .caption-top-right,
   .caption-mid-left,
   .caption-top-left {
-    top: 100px !important;
+    top: 80px !important;
     left: 50% !important;
     right: auto !important;
     transform: translateX(-50%) !important;
     text-align: center !important;
+    width: 90% !important;
+    max-width: 420px !important;
+    padding: 0 16px !important;
+  }
+  .scene-caption h2 {
+    font-size: 32px !important;
+    margin-bottom: 8px !important;
+  }
+  .scene-caption p {
+    font-size: 16px !important;
   }
 }
 

@@ -5,7 +5,7 @@ import './styles/base.css';
 import './styles/stage.css';
 
 import { initScroll } from './engine/scroll.js';
-import { initMasterTimeline, masterTimeline } from './engine/timeline.js';
+import { initMasterTimeline, masterTimeline, registerSceneInitializers } from './engine/timeline.js';
 import { initDeviceBreakpoints } from './engine/device.js';
 import { initDebugHud } from './engine/hud.js';
 import {
@@ -42,15 +42,19 @@ document.addEventListener('DOMContentLoaded', () => {
   registerNamedButterfly('butterfly2', butterfly2);
 
   // 2. Attach modular scene animations to the master timeline
-  initScene01(masterTimeline);
-  initScene02(masterTimeline);
-  initScene03(masterTimeline);
-  initScene04(masterTimeline);
-  initScene05(masterTimeline);
-  initScene06(masterTimeline);
-  initScene07(masterTimeline);
-  initScene08(masterTimeline);
-  initScene09(masterTimeline);
+  const sceneInits = [
+    initScene01,
+    initScene02,
+    initScene03,
+    initScene04,
+    initScene05,
+    initScene06,
+    initScene07,
+    initScene08,
+    initScene09,
+  ];
+  registerSceneInitializers(sceneInits);
+  sceneInits.forEach((init) => init(masterTimeline));
 
   // 3. Bind butterfly 1 injured/normal state transitions to timeline scrubbing
   if (butterfly1) {

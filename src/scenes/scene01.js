@@ -21,7 +21,7 @@ export function initScene01(timeline) {
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coords = getSceneActorCoordinates();
-  const { b1Start, b1S1End, ambulanceStartX, ambulanceY } = coords;
+  const { b1Start, b1S1End, ambulanceStartX, ambulanceY, bScale } = coords;
 
   // Set initial spatial coordinates with 50% 50% transform origin for clean in-place rotation
   if (butterfly1) {
@@ -30,7 +30,7 @@ export function initScene01(timeline) {
       x: b1Start.x,
       y: b1Start.y,
       rotation: b1Start.rotation,
-      scale: 0.82,
+      scale: bScale,
       opacity: 1,
     });
   }
