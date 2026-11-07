@@ -14,6 +14,7 @@ const ADM0_LOCAL = path.join(DATA_DIR, 'geoBoundaries-BGD-ADM0.geojson');
 const ADM2_LOCAL = path.join(DATA_DIR, 'geoBoundaries-BGD-ADM2_simplified.geojson');
 
 const SVG_OUTPUT = path.join(ROOT, 'src', 'assets', 'geo', 'bangladesh.svg');
+const DISTRICTS_SVG_OUTPUT = path.join(ROOT, 'src', 'assets', 'geo', 'districts.svg');
 const DISTRICTS_OUTPUT = path.join(ROOT, 'src', 'config', 'districts.js');
 
 // Metadata mapping for all 64 districts with verified official spellings and BBS divisions
@@ -326,26 +327,122 @@ async function build() {
       nameBn: item.nameBn,
       division: item.division,
       x: normX,
-      y: normY
+      y: normY,
+      lat: Number(lat.toFixed(4)),
+      lon: Number(lon.toFixed(4))
     });
   }
 
   districts.sort((a, b) => a.id.localeCompare(b.id));
 
+  // Build division lookup lists
+  const divisions = {
+    Barishal: [],
+    Chattogram: [],
+    Dhaka: [],
+    Khulna: [],
+    Mymensingh: [],
+    Rajshahi: [],
+    Rangpur: [],
+    Sylhet: []
+  };
+  for (const d of districts) {
+    divisions[d.division].push(d.id);
+  }
+  for (const div of Object.keys(divisions)) {
+    divisions[div].sort();
+  }
+
   const jsContent = `/**
  * Bangladesh 64 Districts Configuration.
  * Coordinates (x, y) normalized [0..1] inside the 1000 x 1200 SVG viewBox.
+ * Latitude and Longitude (lat, lon) in decimal degrees (WGS84).
  * Source: geoBoundaries ADM2 (CC BY 3.0 IGO BBS / OCHA ROAP).
  */
 
 export const DHAKA_ID = '${dhakaId}';
 
 export const DISTRICTS = ${JSON.stringify(districts, null, 2)};
+
+const DISTRICT_MAP = new Map(DISTRICTS.map(d => [d.id, d]));
+
+/**
+ * Calculates the great-circle Haversine distance in kilometers between two district centroids.
+ * @param {string} idA - District ID of first district.
+ * @param {string} idB - District ID of second district.
+ * @returns {number} Distance in kilometers rounded to 1 decimal place.
+ */
+export function distanceKm(idA, idB) {
+  const dA = DISTRICT_MAP.get(idA);
+  const dB = DISTRICT_MAP.get(idB);
+  if (!dA || !dB) {
+    throw new Error(\`Invalid district id: \${!dA ? idA : idB}\`);
+  }
+  if (idA === idB) return 0.0;
+  const R = 6371; // Earth's mean radius in km
+  const toRad = deg => (deg * Math.PI) / 180;
+  const dLat = toRad(dB.lat - dA.lat);
+  const dLon = toRad(dB.lon - dA.lon);
+  const lat1 = toRad(dA.lat);
+  const lat2 = toRad(dB.lat);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Number((R * c).toFixed(1));
+}
+
+export const DIVISIONS = ${JSON.stringify(divisions, null, 2)};
 `;
 
   fs.mkdirSync(path.dirname(DISTRICTS_OUTPUT), { recursive: true });
   fs.writeFileSync(DISTRICTS_OUTPUT, jsContent, 'utf8');
   console.log(`Wrote districts config (${districts.length} districts) to: ${path.relative(ROOT, DISTRICTS_OUTPUT)}`);
+
+  // 5. Generate Simplified District Boundary Paths SVG
+  // Tolerance in SVG pixels (viewBox space): 1.6 px produces ~85.8 KB raw (< 90 KB budget)
+  // Zero bbox clipping, clean visual fidelity when styled individually from outside.
+  const SIMPLIFY_TOLERANCE_DISTRICTS_PX = 1.6;
+  const sqTolDistricts = SIMPLIFY_TOLERANCE_DISTRICTS_PX * SIMPLIFY_TOLERANCE_DISTRICTS_PX;
+
+  const districtSvgPaths = [];
+  for (const d of districts) {
+    const item = DISTRICT_CATALOG.find(c => c.id === d.id);
+    const feat = shapeMap.get(item.shapeName);
+    const geom = feat.geometry;
+    const rawPolys = geom.type === 'MultiPolygon' ? geom.coordinates : [geom.coordinates];
+    let pathD = '';
+
+    for (const poly of rawPolys) {
+      for (const ring of poly) {
+        const projected = ring.map(projectLonLat);
+        const simplified = simplifyDouglasPeucker(projected, sqTolDistricts);
+        if (simplified.length < 3) continue;
+
+        const ringCmd = simplified.map((p, idx) => {
+          const x = p[0].toFixed(1);
+          const y = p[1].toFixed(1);
+          return idx === 0 ? `M${x} ${y}` : `L${x} ${y}`;
+        }).join(' ') + ' Z';
+
+        pathD += (pathD ? ' ' : '') + ringCmd;
+      }
+    }
+
+    districtSvgPaths.push(`  <path id="${d.id}" d="${pathD}" fill="currentColor" />`);
+  }
+
+  const districtsSvgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEWBOX_W} ${VIEWBOX_H}">\n${districtSvgPaths.join('\n')}\n</svg>\n`;
+  const districtsSvgBytes = Buffer.byteLength(districtsSvgContent, 'utf8');
+
+  console.log(`Generated Districts SVG: 64 paths, size = ${(districtsSvgBytes / 1024).toFixed(2)} KB (${districtsSvgBytes} bytes) [tolerance = ${SIMPLIFY_TOLERANCE_DISTRICTS_PX}px]`);
+  if (districtsSvgBytes > 90 * 1024) {
+    throw new Error(`Districts SVG size ${districtsSvgBytes} bytes exceeds 90 KB limit!`);
+  }
+
+  fs.mkdirSync(path.dirname(DISTRICTS_SVG_OUTPUT), { recursive: true });
+  fs.writeFileSync(DISTRICTS_SVG_OUTPUT, districtsSvgContent, 'utf8');
+  console.log(`Wrote districts SVG to: ${path.relative(ROOT, DISTRICTS_SVG_OUTPUT)}`);
   console.log('Build complete successfully.');
 }
 
