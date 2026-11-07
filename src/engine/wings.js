@@ -195,22 +195,22 @@ function ensureSharedTicker() {
 }
 
 /**
- * Applies normal 4-wing synchronized flapping with natural tilt:
- * - scaleX 1.0 -> 0.8 (never thin or sliver-like).
- * - Forewings rotate +/-5deg around svgOrigin "100 100" in sync with flap.
+ * Applies normal 4-wing synchronized flapping (no forewing tilt):
+ * - scaleX 1.0 -> 0.5 flap range.
+ * - Forewings remain upright (rotation 0) in sync with flap.
  * - Hindwings delay ~0.08s after forewings.
  * - Eased with sine.inOut.
  */
 function applyNormalFlap(timeline, fwL, fwR, hindwings) {
   timeline.clear();
 
-  // Forewing Right: scaleX 0.8, tilt -5deg
+  // Forewing Right: scaleX 0.5, no tilt
   if (fwR) {
     timeline.to(
       fwR,
       {
         scaleX: 0.5,
-        rotation: -5,
+        rotation: 0,
         duration: 0.28,
         ease: 'sine.inOut',
         svgOrigin: '100 100',
@@ -219,13 +219,13 @@ function applyNormalFlap(timeline, fwL, fwR, hindwings) {
     );
   }
 
-  // Forewing Left: scaleX 0.8, tilt +5deg
+  // Forewing Left: scaleX 0.5, no tilt
   if (fwL) {
     timeline.to(
       fwL,
       {
         scaleX: 0.5,
-        rotation: 5,
+        rotation: 0,
         duration: 0.28,
         ease: 'sine.inOut',
         svgOrigin: '100 100',

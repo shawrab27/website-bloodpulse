@@ -18,8 +18,8 @@
     </g>
   </defs>
 
-  <g id="hw-L"><use href="#hwR" transform="matrix(-1 0 0 1 200 0)"/></g>
-  <g id="hw-R"><use href="#hwR"/></g>
+  <g id="hw-L" transform="translate(0, -6)"><use href="#hwR" transform="matrix(-1 0 0 1 200 0)"/></g>
+  <g id="hw-R" transform="translate(0, -6)"><use href="#hwR"/></g>
   <g id="fw-L"><use href="#fwR" transform="matrix(-1 0 0 1 200 0)"/></g>
   <g id="fw-R"><use href="#fwR"/></g>
 
