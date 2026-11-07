@@ -88,6 +88,7 @@ The feature rows and download band use structured CSS vector phone mockups with 
 | Feature: Community | `screen-community` | `TODO-ASSET: screen-community` | $390 \times 844\text{px}$ WebP ($\le 200\text{KB}$) |
 | Feature: PulseAI | `screen-pulseai` | `TODO-ASSET: screen-pulseai` | $390 \times 844\text{px}$ WebP ($\le 200\text{KB}$) |
 | Feature: Profile | `screen-profile` | `TODO-ASSET: screen-profile` | $390 \times 844\text{px}$ WebP ($\le 200\text{KB}$) |
+| Feature: Standby Donor | `screen-standby` | `TODO-ASSET: screen-standby` | $390 \times 844\text{px}$ WebP ($\le 200\text{KB}$) |
 | Download Section | `phone-preview` | `TODO-ASSET: phone-preview` | $390 \times 844\text{px}$ WebP ($\le 200\text{KB}$) |
 
 ### 4.1 Feature Screens & Track A Resolution
@@ -98,6 +99,7 @@ Every feature in `src/content/features.js` specifies `screen` as a plain string 
 - `"community"`
 - `"pulseai"`
 - `"profile"`
+- `"standby"`
 
 Integration resolves these plain keys through Track A's SCREENS resolver (`src/config/screens.js`). In accordance with Track B isolation and boundary rules, Track B modules do not import anything from Track A files.
 

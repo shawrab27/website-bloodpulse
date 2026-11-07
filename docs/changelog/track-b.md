@@ -93,3 +93,17 @@ All notable changes and deliverables implemented within the Track B worktree (`b
   - Updated to strictly: "Bangladesh's national blood network."
 - **UTF-8 Proof**:
   - Verified `src/content/footer.js` byte-level UTF-8 encoding (`0xC2 0xA9` for `©`).
+
+---
+
+## [B.4 Features] - 2026-11-07
+
+### Added & Updated
+- **Standby Donor Feature**:
+  - Added "Standby Donor" as a confirmed platform feature module in `src/content/features.js` with `screen: 'standby'`.
+  - Neutral wording, zero numbers, zero time claims: "When an accepted donor cannot complete the donation, the platform can alert a standby donor."
+- **PulseAI Feature Wording**:
+  - Updated headline and bullets to explicitly highlight "guided help".
+  - Marked roadmap capabilities (voice input and travel-fare estimates) as `TODO_CONFIRM` (`rendered: false`) pending Tech Lead confirmation.
+- **Donor Search Guardrails**:
+  - Preserved strict boundary against mentioning unconfirmed or unimplemented donor search steps.

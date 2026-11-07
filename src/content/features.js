@@ -2,11 +2,14 @@
  * Features Data - Single Source of Truth
  *
  * Rules:
- * - Exactly six rows: Feed, Blood Hub, Health Hub, Community, PulseAI, Profile.
+ * - Modules: Feed, Blood Hub, Health Hub, Community, PulseAI, Profile, Standby Donor.
  * - Object shape: { id, name, headline, bullets, bestFor, screen }
- * - Every feature's `screen` is the plain string key ("feed", "bloodhub", "healthhub", "community", "pulseai", "profile")
+ * - Every feature's `screen` is the plain string key ("feed", "bloodhub", "healthhub", "community", "pulseai", "profile", "standby")
  *   so that integration can resolve it through Track A's SCREENS resolver (src/config/screens.js).
- * - PulseAI: Voice input and travel-fare estimate are TODO_CONFIRM and not rendered.
+ * - PulseAI: Q&A about blood and the platform, guided help. The roadmap wording gets TODO_CONFIRM and is not rendered.
+ * - Standby Donor: Confirmed platform feature (not part of the story). When an accepted donor cannot complete the donation,
+ *   the platform can alert a standby donor. Neutral wording, no numbers, no time claims.
+ * - Do not mention any donor search steps that the app does not have yet.
  * - Keyed by locale ({ en: ..., bn: '' }).
  */
 
@@ -20,7 +23,7 @@ export const FEATURES_CONTENT = {
     bn: '',
   },
   sectionSubtitle: {
-    en: 'Six specialized modules designed for donors, families, and community networks.',
+    en: 'Specialized modules designed for donors, families, and community networks.',
     bn: '',
   },
   features: [
@@ -215,18 +218,18 @@ export const FEATURES_CONTENT = {
         bn: '',
       },
       headline: {
-        en: 'Intelligent assistant for blood inquiries and platform navigation',
+        en: 'Intelligent assistant for blood inquiries and guided help',
         bn: '',
       },
       bestFor: {
-        en: 'Immediate answers to donation questions and guided assistance',
+        en: 'Immediate answers to donation questions and guided help',
         bn: '',
       },
       screen: 'pulseai',
       bullets: [
         {
           text: {
-            en: 'Q&A about blood science and platform navigation',
+            en: 'Q&A about blood and the platform',
             bn: '',
           },
           status: 'CONFIRMED',
@@ -234,16 +237,16 @@ export const FEATURES_CONTENT = {
         },
         {
           text: {
-            en: 'Guided step-by-step help for urgent requests',
+            en: 'Guided help for platform requests and navigation',
             bn: '',
           },
           status: 'CONFIRMED',
           rendered: true,
         },
-        // TODO_CONFIRM: Planned features not yet confirmed; MUST NOT be rendered
+        // TODO_CONFIRM: Roadmap features under development; MUST NOT be rendered until confirmed
         {
           text: {
-            en: 'Voice input assistant for hands-free queries',
+            en: 'Roadmap: voice input assistant for hands-free queries',
             bn: '',
           },
           status: 'TODO_CONFIRM',
@@ -251,7 +254,7 @@ export const FEATURES_CONTENT = {
         },
         {
           text: {
-            en: 'Travel-fare and route estimate to destination hospital',
+            en: 'Roadmap: travel-fare and route estimate to destination hospital',
             bn: '',
           },
           status: 'TODO_CONFIRM',
@@ -302,6 +305,40 @@ export const FEATURES_CONTENT = {
         {
           text: {
             en: 'Donor rating and XP progression system',
+            bn: '',
+          },
+          status: 'CONFIRMED',
+          rendered: true,
+        },
+      ],
+    },
+    {
+      id: 'standby-donor',
+      name: {
+        en: 'Standby Donor',
+        bn: '',
+      },
+      headline: {
+        en: 'Backup donor alerts for active blood requests',
+        bn: '',
+      },
+      bestFor: {
+        en: 'Maintaining continuous coverage if an accepted donor cannot attend',
+        bn: '',
+      },
+      screen: 'standby',
+      bullets: [
+        {
+          text: {
+            en: 'When an accepted donor cannot complete the donation, the platform can alert a standby donor.',
+            bn: '',
+          },
+          status: 'CONFIRMED',
+          rendered: true,
+        },
+        {
+          text: {
+            en: 'Maintains backup donor availability without restarting the search request.',
             bn: '',
           },
           status: 'CONFIRMED',
