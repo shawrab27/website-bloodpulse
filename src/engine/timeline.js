@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SCENE_PACING, TOTAL_SCROLL_VH_S1_S5 } from '../config/pacing.js';
+import { SCENE_PACING, TOTAL_SCROLL_VH } from '../config/pacing.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,7 +15,7 @@ export const masterTimeline = gsap.timeline({
   },
 });
 
-export const SCENE_LABELS = ['s1', 's2', 's3', 's4', 's5'];
+export const SCENE_LABELS = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'];
 
 // Position scene labels proportionally to pacing budget
 export const LABEL_TIMES = {};
@@ -43,7 +43,7 @@ export function initMasterTimeline() {
     window.__ScrollTrigger = ScrollTrigger;
   }
   // Sync scroll height to pacing configuration
-  document.documentElement.style.setProperty('--scroll-height', `${TOTAL_SCROLL_VH_S1_S5}vh`);
+  document.documentElement.style.setProperty('--scroll-height', `${TOTAL_SCROLL_VH}vh`);
 
   masterScrollTrigger = ScrollTrigger.create({
     animation: masterTimeline,

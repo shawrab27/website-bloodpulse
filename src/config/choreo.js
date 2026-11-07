@@ -68,6 +68,37 @@ export const B2_SCENE5_HOVER = {
 // Ambulance movement coordinates (van length 720, wheels touch y=900 at y=623)
 export const AMBULANCE_START_X = -900;
 export const AMBULANCE_Y = 623;
+
+// Scene 6: Interactive Tap Targets & Broadcast Center
+export const TAP_FIND_NOW = { x: 1160, y: 510 };
+export const TAP_REQUEST_ALL = { x: 1160, y: 820 };
+export const BROADCAST_CENTER = { x: 1160, y: 540 };
+
+// Scene 7: National Map Coordinates & Blood Group Donors (Approximate, Illustrative)
+export const PHONE_ASIDE_POS = { x: 1750, y: 200, opacity: 0.1 };
+export const DHAKA_CENTROID = { x: 960, y: 520 };
+export const BLOOD_GROUP_DONORS = [
+  { id: 'donor-op', bloodGroup: 'O+', x: 960, y: 500 },
+  { id: 'donor-ap', bloodGroup: 'A+', x: 1160, y: 650 },
+  { id: 'donor-bp', bloodGroup: 'B+', x: 1140, y: 380, isMatch: true },
+  { id: 'donor-abp', bloodGroup: 'AB+', x: 770, y: 430 },
+  { id: 'donor-on', bloodGroup: 'O-', x: 800, y: 310 },
+  { id: 'donor-an', bloodGroup: 'A-', x: 830, y: 670 },
+  { id: 'donor-bn', bloodGroup: 'B-', x: 970, y: 720 },
+  { id: 'donor-abn', bloodGroup: 'AB-', x: 980, y: 370 },
+];
+
+// Scene 8: Matched Donor Coordinates
+export const MATCHED_DONOR_POS = { x: 1140, y: 380 };
+export const REQUESTER_POS = { x: 960, y: 520 };
+export const MATCHED_BADGE_POS = { x: 960, y: 440 };
+
+// Scene 9: Tracking, Standby & Route
+export const PHONE_TRACKING_POS = { x: 948, y: 81 };
+export const ETA_CHIP_POS = { x: 1160, y: 220 };
+export const STANDBY_DONOR_1 = { x: 860, y: 420 };
+export const STANDBY_DONOR_2 = { x: 1040, y: 600 };
+
 // When bumper (local x=698) reaches HIT_X (820):
 export const AMBULANCE_HIT_X = HIT_X - 690; // 130
 export const AMBULANCE_POST_HIT_X = 600;

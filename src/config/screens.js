@@ -10,6 +10,8 @@
  * bloodhub is already real.
  */
 
+import gsap from 'gsap';
+
 // Eager glob imports for Vite
 const realScreens = import.meta.glob('../assets/screens/screen-*.webp', { eager: true, import: 'default' });
 const placeholderScreens = import.meta.glob('../assets/screens/placeholder/stitch-*.webp', { eager: true, import: 'default' });
@@ -159,6 +161,38 @@ export function setPhoneScreen(key) {
   const imageElement = document.getElementById('phone-screen-image');
   if (imageElement) {
     imageElement.setAttribute('href', screen.src);
+    gsap.set(imageElement, { opacity: 1 });
   }
+  updatePlaceholderBadge(screen);
+}
+
+/**
+ * Smoothly crossfades between current phone screen and new target screen.
+ * @param {string} key - Target screen key from SCREENS
+ * @param {number} duration - Transition duration in seconds
+ */
+export function crossfadePhoneScreen(key, duration = 0.4) {
+  const screen = SCREENS[key];
+  if (!screen) return;
+
+  const currentImg = document.getElementById('phone-screen-image');
+  const prevImg = document.getElementById('phone-screen-image-prev');
+
+  if (currentImg && prevImg) {
+    const currentSrc = currentImg.getAttribute('href');
+    if (currentSrc && currentSrc !== screen.src) {
+      prevImg.setAttribute('href', currentSrc);
+      gsap.set(prevImg, { opacity: 1 });
+      currentImg.setAttribute('href', screen.src);
+      gsap.fromTo(currentImg, { opacity: 0 }, { opacity: 1, duration, ease: 'power1.out' });
+      gsap.to(prevImg, { opacity: 0, duration, ease: 'power1.out' });
+    } else {
+      currentImg.setAttribute('href', screen.src);
+      gsap.set(currentImg, { opacity: 1 });
+    }
+  } else if (currentImg) {
+    currentImg.setAttribute('href', screen.src);
+  }
+
   updatePlaceholderBadge(screen);
 }

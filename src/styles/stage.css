@@ -341,6 +341,12 @@
   text-align: right;
 }
 
+.caption-top-left {
+  top: 140px;
+  left: 140px;
+  text-align: left;
+}
+
 .caption-mid-left {
   top: 380px;
   left: 140px;
