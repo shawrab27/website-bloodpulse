@@ -1,8 +1,5 @@
 import gsap from 'gsap';
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { getSceneActorCoordinates } from '../config/layout.js';
-
-gsap.registerPlugin(MotionPathPlugin);
 
 let sirenTween = null;
 
@@ -44,7 +41,8 @@ export function initSirenPulse() {
  * - Butterfly 1 completes descent arriving at road contact point (contactX, contactY).
  * - Contact Beat at s2+=0.60:
  *     - 2-frame hold (0.04s)
- *     - Impact ring / feather fx
+ *     - Squash-and-stretch on Butterfly 1 (scaleX: 1.15, scaleY: 0.70 then scaleX: 0.85, scaleY: 1.20 then scale: 0.82)
+ *     - 10 Feather / wing-scale particles burst outward (transform/opacity only)
  *     - Stage shake <= 6px for 250ms (transform only)
  *     - Front bumper intersects butterfly by >= 30px
  *     - Butterfly 1 knocked back to left (b1Knockback), drawn behind ambulance front.
@@ -58,6 +56,7 @@ export function initScene02(timeline) {
   const butterfly1 = document.getElementById('butterfly-1');
   const impactRing = document.getElementById('impact-ring');
   const impactFlash = document.getElementById('impact-flash');
+  const impactParticles = document.getElementById('impact-particles');
   const impactSparks = document.querySelectorAll('.impact-spark');
   const canvasStage = document.getElementById('canvas-stage');
   const bgCalm = document.getElementById('bg-calm');
@@ -79,6 +78,17 @@ export function initScene02(timeline) {
   } = coords;
 
   initSirenPulse();
+
+  // Position impact FX at exact contact point
+  if (impactParticles) {
+    gsap.set(impactParticles, { x: contactX, y: contactY });
+  }
+  if (impactRing) {
+    gsap.set(impactRing, { x: contactX, y: contactY, transformOrigin: '50% 50%' });
+  }
+  if (impactFlash) {
+    gsap.set(impactFlash, { x: contactX, y: contactY, transformOrigin: '50% 50%' });
+  }
 
   // 1. Crossfade to dark emergency background & vignette <= 10vh (0.10s)
   // Must finish completely BEFORE ambulance enters
@@ -134,14 +144,50 @@ export function initScene02(timeline) {
   // 2-frame hold (0.04s)
   timeline.to({}, { duration: 0.04 }, contactTime);
 
-  // Impact Flash Aura
+  // Squash-and-stretch on Butterfly 1:
+  // scaleX: 1.15, scaleY: 0.70 then scaleX: 0.85, scaleY: 1.20 then scale: 0.82
+  if (butterfly1) {
+    timeline
+      .to(
+        butterfly1,
+        {
+          scaleX: 1.15 * 0.82,
+          scaleY: 0.70 * 0.82,
+          duration: 0.05,
+          ease: 'power2.out',
+        },
+        contactTime
+      )
+      .to(
+        butterfly1,
+        {
+          scaleX: 0.85 * 0.82,
+          scaleY: 1.20 * 0.82,
+          duration: 0.08,
+          ease: 'power1.out',
+        },
+        `${contactTime}+=0.05`
+      )
+      .to(
+        butterfly1,
+        {
+          scaleX: 0.82,
+          scaleY: 0.82,
+          duration: 0.10,
+          ease: 'sine.inOut',
+        },
+        `${contactTime}+=0.13`
+      );
+  }
+
+  // Impact Flash Aura (path feather starburst)
   if (impactFlash) {
     timeline.fromTo(
       impactFlash,
-      { opacity: 0, scale: 0.5 },
+      { opacity: 0, scale: 0.3 },
       {
         opacity: prefersReducedMotion ? 0.35 : 0.8,
-        scale: 1.3,
+        scale: 1.4,
         duration: 0.14,
         yoyo: true,
         repeat: 1,
@@ -151,13 +197,13 @@ export function initScene02(timeline) {
     );
   }
 
-  // Impact Ring expansion (350ms, transform/opacity only)
+  // Impact Ring expansion (path diamond ring, 350ms, transform/opacity only)
   if (impactRing) {
     timeline.fromTo(
       impactRing,
-      { scale: 0.2, opacity: 1 },
+      { scale: 0.3, opacity: 0.9 },
       {
-        scale: prefersReducedMotion ? 1.5 : 2.8,
+        scale: prefersReducedMotion ? 1.5 : 2.5,
         opacity: 0,
         duration: 0.35,
         ease: 'power2.out',
@@ -166,27 +212,30 @@ export function initScene02(timeline) {
     );
   }
 
-  // 8 Spark / Feather particles (350ms, transform/opacity only)
+  // 10 Feather / Wing-Scale Particles (350ms, transform/opacity only, alternating maroon and red)
   if (impactSparks && impactSparks.length > 0 && !prefersReducedMotion) {
     const sparkVectors = [
-      { x: -65, y: -50 },
-      { x: -85, y: -20 },
-      { x: -40, y: -80 },
-      { x: -70, y: 30 },
-      { x: -95, y: -65 },
-      { x: -50, y: -35 },
-      { x: -80, y: -75 },
-      { x: -30, y: 40 },
+      { x: -75, y: -50, rot: -45 },
+      { x: -95, y: -20, rot: -15 },
+      { x: -45, y: -80, rot: -60 },
+      { x: -80, y: 35, rot: 30 },
+      { x: -110, y: -60, rot: -30 },
+      { x: -60, y: -35, rot: -10 },
+      { x: -90, y: -85, rot: -75 },
+      { x: -40, y: 45, rot: 50 },
+      { x: -120, y: 10, rot: 10 },
+      { x: -70, y: -100, rot: -90 },
     ];
 
     impactSparks.forEach((spark, idx) => {
       const vec = sparkVectors[idx % sparkVectors.length];
       timeline.fromTo(
         spark,
-        { x: 0, y: 0, opacity: 1, scale: 1 },
+        { x: 0, y: 0, rotation: 0, opacity: 1, scale: 1 },
         {
           x: vec.x,
           y: vec.y,
+          rotation: vec.rot,
           opacity: 0,
           scale: 0.3,
           duration: 0.35,
@@ -199,12 +248,12 @@ export function initScene02(timeline) {
 
   // Stage Shake: <= 6px for 250ms (transform only)
   if (canvasStage && !prefersReducedMotion) {
-    const shakeTime = 's2+=0.60';
+    const shakeTime = contactTime;
     timeline
       .to(canvasStage, { x: -5, y: 3, duration: 0.05, ease: 'power1.inOut' }, shakeTime)
       .to(canvasStage, { x: 6, y: -4, duration: 0.05, ease: 'power1.inOut' }, `${shakeTime}+=0.05`)
-      .to(canvasStage, { x: -3, y: 2, duration: 0.05, ease: 'power1.inOut' }, `${shakeTime}+=0.10`)
-      .to(canvasStage, { x: 2, y: -1, duration: 0.05, ease: 'power1.inOut' }, `${shakeTime}+=0.15`)
+      .to(canvasStage, { x: -4, y: 2, duration: 0.05, ease: 'power1.inOut' }, `${shakeTime}+=0.10`)
+      .to(canvasStage, { x: 3, y: -2, duration: 0.05, ease: 'power1.inOut' }, `${shakeTime}+=0.15`)
       .to(canvasStage, { x: 0, y: 0, duration: 0.05, ease: 'power1.out' }, `${shakeTime}+=0.20`);
   }
 
