@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { PHONE_ASIDE_POS, BLOOD_GROUP_DONORS } from '../config/choreo.js';
+import { PHONE_ASIDE_POS, BLOOD_GROUP_DONORS, B2_SCENE7_OBSERVE } from '../config/choreo.js';
 
 /**
  * Initializes Scene 07 (National Map & 64 Districts Broadcast):
@@ -13,6 +13,7 @@ import { PHONE_ASIDE_POS, BLOOD_GROUP_DONORS } from '../config/choreo.js';
  */
 export function initScene07(timeline) {
   const phone = document.getElementById('phone-container');
+  const butterfly2 = document.getElementById('butterfly-2');
   const mapStage = document.getElementById('map-stage');
   const pulse1 = document.getElementById('dhaka-pulse-1');
   const pulse2 = document.getElementById('dhaka-pulse-2');
@@ -32,6 +33,22 @@ export function initScene07(timeline) {
         scale: 0.85,
         duration: 0.5,
         ease: 'power2.inOut',
+      },
+      's7'
+    );
+  }
+
+  // 1b. Butterfly 2 flies to left observer perch outside the map
+  if (butterfly2) {
+    timeline.to(
+      butterfly2,
+      {
+        x: B2_SCENE7_OBSERVE.x,
+        y: B2_SCENE7_OBSERVE.y,
+        scale: B2_SCENE7_OBSERVE.scale,
+        rotation: B2_SCENE7_OBSERVE.rotation,
+        duration: 0.6,
+        ease: 'power2.out',
       },
       's7'
     );

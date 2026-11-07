@@ -36,13 +36,14 @@ export function initScene01(timeline) {
       x: B1_START_POS.x,
       y: B1_START_POS.y,
       rotation: B1_START_POS.rotation,
+      scale: 0.82,
       opacity: 1,
     });
   }
 
   if (ambulance) {
-    // Hidden beyond stage left before Scene 2 entry
-    gsap.set(ambulance, { x: AMBULANCE_START_X, y: AMBULANCE_Y, opacity: 1 });
+    // Hidden beyond stage left before Scene 2 entry with opacity 0 to guarantee zero peeking
+    gsap.set(ambulance, { x: AMBULANCE_START_X, y: AMBULANCE_Y, opacity: 0 });
   }
 
   if (heroOverlay) {

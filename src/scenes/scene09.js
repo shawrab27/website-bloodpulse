@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { crossfadePhoneScreen } from '../config/screens.js';
+import { B2_SCENE9_HOVER } from '../config/choreo.js';
 
 gsap.registerPlugin(MotionPathPlugin);
 
@@ -20,6 +21,7 @@ gsap.registerPlugin(MotionPathPlugin);
  */
 export function initScene09(timeline) {
   const phone = document.getElementById('phone-container');
+  const butterfly2 = document.getElementById('butterfly-2');
   const mapStage = document.getElementById('map-stage');
   const trackingStage = document.getElementById('tracking-stage');
   const etaChip = document.getElementById('eta-chip');
@@ -46,6 +48,22 @@ export function initScene09(timeline) {
         scale: 1,
         opacity: 1,
         duration: 0.5,
+        ease: 'power2.out',
+      },
+      's9'
+    );
+  }
+
+  // 1b. Butterfly 2 returns to hover cleanly beside phone (outside bezel)
+  if (butterfly2) {
+    timeline.to(
+      butterfly2,
+      {
+        x: B2_SCENE9_HOVER.x,
+        y: B2_SCENE9_HOVER.y,
+        scale: B2_SCENE9_HOVER.scale,
+        rotation: B2_SCENE9_HOVER.rotation,
+        duration: 0.55,
         ease: 'power2.out',
       },
       's9'

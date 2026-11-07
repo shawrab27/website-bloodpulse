@@ -116,10 +116,11 @@ export function initScene02(timeline) {
   if (ambulance) {
     timeline.fromTo(
       ambulance,
-      { x: AMBULANCE_START_X, y: AMBULANCE_Y },
+      { x: AMBULANCE_START_X, y: AMBULANCE_Y, opacity: 1 },
       {
         x: AMBULANCE_HIT_X,
         y: AMBULANCE_Y,
+        opacity: 1,
         duration: 0.50,
         ease: 'power1.in',
       },

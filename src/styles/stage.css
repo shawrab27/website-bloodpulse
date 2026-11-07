@@ -393,3 +393,21 @@
   font-weight: 500;
   opacity: 0.9;
 }
+
+/* Authentic Bangladesh Map Stage Styles */
+.country-outline {
+  fill: #FFF8F7;
+  stroke: #C30121;
+  stroke-width: 2.2;
+  stroke-opacity: 0.45;
+  filter: drop-shadow(0 4px 16px rgba(195, 1, 33, 0.08));
+}
+
+.district-dot {
+  fill: #C30121;
+  opacity: 0.70;
+}
+
+.map-donor-butterfly {
+  filter: drop-shadow(0 4px 8px rgba(74, 26, 34, 0.18));
+}

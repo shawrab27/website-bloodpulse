@@ -23,14 +23,15 @@ export function initScene06(timeline) {
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 1. Butterfly 2 moves to "Find Now" button on phone
+  // 1. Butterfly 2 moves to gesture at "Find Now" button on phone
   if (butterfly2) {
     timeline.to(
       butterfly2,
       {
         x: TAP_FIND_NOW.x,
         y: TAP_FIND_NOW.y,
-        rotation: -5,
+        scale: 0.65,
+        rotation: -10,
         duration: 0.35,
         ease: 'power2.out',
       },
@@ -38,9 +39,9 @@ export function initScene06(timeline) {
     );
   }
 
-  // 2. First tap beat at "Find Now"
+  // 2. First tap beat at "Find Now" (screen local coordinates cx: 216, cy: 290)
   if (tapRipple) {
-    timeline.set(tapRipple, { cx: 212, cy: 430, scale: 0.5, opacity: 0 }, 's6+=0.34');
+    timeline.set(tapRipple, { cx: 216, cy: 290, scale: 0.5, opacity: 0 }, 's6+=0.34');
     timeline.to(
       tapRipple,
       {
@@ -63,16 +64,17 @@ export function initScene06(timeline) {
     );
   }
 
-  // 3. Screen crossfades to screen-donors
+  // 3. Screen crossfades to authentic screen-donors
   timeline.call(() => crossfadePhoneScreen('donors', 0.30), null, 's6+=0.38');
 
-  // 4. Butterfly 2 glides down to "Request to All" button
+  // 4. Butterfly 2 glides to "Request to All" action button
   if (butterfly2) {
     timeline.to(
       butterfly2,
       {
         x: TAP_REQUEST_ALL.x,
         y: TAP_REQUEST_ALL.y,
+        scale: 0.62,
         rotation: 8,
         duration: 0.35,
         ease: 'power1.inOut',
@@ -81,9 +83,9 @@ export function initScene06(timeline) {
     );
   }
 
-  // 5. Second tap beat at "Request to All"
+  // 5. Second tap beat at "Request to All" (screen local coordinates cx: 284, cy: 261)
   if (tapRipple) {
-    timeline.set(tapRipple, { cx: 212, cy: 740, scale: 0.5, opacity: 0 }, 's6+=0.82');
+    timeline.set(tapRipple, { cx: 284, cy: 261, scale: 0.5, opacity: 0 }, 's6+=0.82');
     timeline.to(
       tapRipple,
       {

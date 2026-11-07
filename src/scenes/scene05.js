@@ -9,9 +9,9 @@ import { getButterfly2 } from '../engine/wings.js';
  * Butterfly 2 width is ~480px (wingspan +-240px).
  * At x=690, right wingtip reaches x=930, leaving a clean margin outside the phone bezel.
  */
-export const SEARCH_DONOR_HOVER_X = 690;
-export const SEARCH_DONOR_HOVER_Y = 480;
-export const SEARCH_DONOR_ROTATION = 10;
+export const SEARCH_DONOR_HOVER_X = 720;
+export const SEARCH_DONOR_HOVER_Y = 440;
+export const SEARCH_DONOR_ROTATION = -14;
 
 /**
  * Initializes Scene 05 (The Digital Lifeline):
@@ -103,6 +103,7 @@ export function initScene05(timeline) {
       {
         x: SEARCH_DONOR_HOVER_X,
         y: SEARCH_DONOR_HOVER_Y,
+        scale: 0.65,
         duration: 0.85,
         ease: 'sine.inOut',
       },
@@ -121,8 +122,9 @@ export function initScene05(timeline) {
     );
   }
 
-  // 4. Scene 5 Caption: fades in on the left half of the stage
+  // 4. Scene 5 Caption: fades in on the left half of the stage, then fades out before Scene 6
   if (captionS5) {
-    timeline.to(captionS5, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 's5+=0.2');
+    timeline.to(captionS5, { opacity: 1, duration: 0.4, ease: 'power1.out' }, 's5+=0.2');
+    timeline.to(captionS5, { opacity: 0, duration: 0.25, ease: 'power1.out' }, 's5+=0.85');
   }
 }
