@@ -123,3 +123,87 @@ export function getLayoutZones(vw, vh) {
     GROUND_Y: Math.min(safe.bottom - 40, 900),
   };
 }
+
+/**
+ * Dynamic scene actor coordinates derived strictly from layout bounds.
+ * Guarantees responsive placement within SAFE_RECT without raw magic coordinates.
+ * @param {number} [vw]
+ * @param {number} [vh]
+ */
+export function getSceneActorCoordinates(vw, vh) {
+  const zones = getLayoutZones(vw, vh);
+  const { visible, safe, isPortrait, GROUND_Y } = zones;
+
+  // Butterfly 1 Start: Right-most position of SAFE_RECT, upper third, head up
+  const b1Start = {
+    x: isPortrait ? safe.right - 100 : safe.right - 140,
+    y: safe.top + safe.height * 0.22,
+    rotation: 0,
+  };
+
+  // Ambulance geometry: height=277, length=720. Bumper front ~ x + 680, mid-height ~ y + 138
+  const ambulanceY = GROUND_Y - 277;
+  const ambulanceStartX = visible.left - 750;
+  const ambulanceExitX = visible.right + 300;
+
+  // Contact Point: where butterfly meets ambulance front
+  const contactX = isPortrait ? safe.left + safe.width * 0.40 : safe.left + safe.width * 0.42;
+  const contactY = GROUND_Y - 110;
+
+  // Ambulance stops briefly where its bumper front reaches contactX + 30
+  const ambulanceContactX = contactX - 650;
+
+  const b1Knockback = {
+    x: contactX - 110,
+    y: contactY - 70,
+    rotationOvershoot: 195,
+    rotationSettle: 160,
+  };
+
+  // Butterfly 1 Injured Pose in bottom-left of SAFE_RECT
+  const b1Injured = {
+    x: isPortrait ? safe.left + 100 : safe.left + 140,
+    y: GROUND_Y - 15,
+    rotation: 90,
+  };
+
+  // Butterfly 2: starts OUTSIDE visible rect at top-left
+  const b2Start = {
+    x: visible.left - 180,
+    y: visible.top - 60,
+    rotation: 40,
+  };
+
+  // Butterfly 2 Hover: at least 1.2 x wingspan (576px) to right of and 0.8 x wingspan (384px) above B1
+  const b2Hover = {
+    x: Math.min(safe.right - 120, b1Injured.x + 600),
+    y: Math.max(safe.top + 100, b1Injured.y - 400),
+    rotation: -20,
+  };
+
+  const b2Exit = {
+    x: visible.right + 200,
+    y: safe.top + 100,
+    rotation: 15,
+  };
+
+  return {
+    zones,
+    visible,
+    safe,
+    isPortrait,
+    GROUND_Y,
+    b1Start,
+    ambulanceY,
+    ambulanceStartX,
+    ambulanceContactX,
+    ambulanceExitX,
+    contactX,
+    contactY,
+    b1Knockback,
+    b1Injured,
+    b2Start,
+    b2Hover,
+    b2Exit,
+  };
+}

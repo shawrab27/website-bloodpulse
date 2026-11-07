@@ -394,6 +394,27 @@
   opacity: 0.9;
 }
 
+/* Portrait Layout Zones (Captions on top, subjects below) */
+@media (orientation: portrait), (max-aspect-ratio: 1/1) {
+  .scene-caption {
+    top: 100px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    text-align: center !important;
+    max-width: 85% !important;
+  }
+  .caption-top-right,
+  .caption-mid-left,
+  .caption-top-left {
+    top: 100px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    text-align: center !important;
+  }
+}
+
 /* Authentic Bangladesh Map Stage Styles */
 .country-outline {
   fill: #FFF8F7;
