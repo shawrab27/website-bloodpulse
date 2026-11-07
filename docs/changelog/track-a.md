@@ -99,6 +99,33 @@ Resolved the root-cause heading lock from Stage A2 where physical heading logic 
 - Telemetry confirmed all modes remain strictly within bounds with 0 clamp warnings across all scroll points.
 - Production build passes with 0 errors (`npm run build`). Release check gatekeeper verified (`npm run check:release`).
 
+## [TASK A.2v3] - Global Systems & Scenes 1–4 Perfection
+**Date:** 2026-11-07  
+**Commits:**
+- `f2a539b test: layout guard` (WP0)
+- `8f5e728 fix: safe area and zones` (WP1)
+- `a412ffb feat: butterfly 1 motion v3` (WP2)
+- `7a5ed34 fix: butterfly 2 entry` (WP3)
+- `d1fb33f fix: impact fx` (WP4)
+- `d66f1f1 feat: dusk and siren background` (WP5)
+- `12f29d5 fix: wing overlap` (WP6)
+- `c630ac9 fix: scrubbed states` (WP7)
+- `c639b68 feat: lite mode` (WP8)
+
+### Summary
+Comprehensive architectural hardening and visual perfection across global layout systems and Scenes 1–4:
+- **WP0 (Layout Guard)**: Built dev-only automated QA validation harness (`src/dev/qa.js`) accessible via `window.__qa` on `?debug=1`. Validates safe boundaries, caption plateaus, ghosts, multiple simultaneous captions, butterfly collisions, and scrub reversibility across forward and backward sweeps.
+- **WP1 (Safe Area & Zones)**: Implemented mathematical layout calculations in `src/config/layout.js` computing `VISIBLE_RECT` and `SAFE_RECT` dynamically under CSS cover scaling (`Math.max(vw/1920, vh/1080)`). Defined distinct portrait (top-caption / bottom-subject) and landscape (split-screen) zones with zero raw magic coordinates.
+- **WP2 (Butterfly 1 Motion v3)**: Scripted exact S1-S3 choreography: initial position at `b1Start` (`safe.right - 200`, upper third, >40px clear of hero overlay); first 4vh single U-turn `0 -> 180 deg` (`power2.inOut`); monotonic descent in y along horizontal S-curve with heading strictly 180 deg; ambulance contact beat with >= 30px front bumper overlap; knockback behind ambulance front; drop to `b1Injured` on ground (`safe.left + 175, GROUND_Y - 15, 90 deg`, margin >= 80px). Implemented direction-aware heading blending back to 0 deg on scroll up.
+- **WP3 (Butterfly 2 Entry)**: Butterfly 2 starts strictly offstage (`b2Start.x, b2Start.y`) with opacity 0 (zero ghost opacity in S1-S3). Becomes fully opaque at frame 1 of Scene 4 (`timeline.set(butterfly2, { opacity: 1 }, 's4')`), glides along arced S-curve head-leading to `b2Hover`, maintaining distance >= 1.2x wingspan horizontally and >= 0.8x wingspan vertically. Exits toward right (`b2Exit`) without overlapping Butterfly 1 or any caption.
+- **WP4 (Impact FX)**: Completely eliminated all `<circle>` and `<ellipse>` elements from FX layers. Replaced with 10 directional feather / wing-scale `<path>` particles in maroon `#4A1A22` and red `#C30121`. Added 2-frame hold (0.04s), stage shake <= 6px for 250ms, and squash-and-stretch on Butterfly 1 (`scaleX: 1.15, scaleY: 0.70` -> `scaleX: 0.85, scaleY: 1.20` -> `scale: bScale`), all scrubbed on master timeline.
+- **WP5 (Dusk & Siren Background)**: Removed all bokeh/bubble circles. Implemented multi-layered background system: CALM (`#FFF4F2 -> #F5B8BC`), DUSK (`#1B2140 -> #3B1D33`), PEACH (`#FFD9C9`), SIREN (alternating red `#C30121` and soft blue `#6FA8FF` radials at 1.25 Hz), SPOTLIGHT (warm `#FFE9D6` at 25%), and VIGNETTE. Built `tools/qa-colors.mjs` verifying all 20 transition samples exceed the 20% saturation threshold.
+- **WP6 (Wing Art & Flap)**: Translated hindwings up 6 units (`transform="translate(0, -6)"`), removed forewing tilt, and ensured fore and hind wings visually overlap at every flap state (`scaleX: 1.0 -> 0.5`) with the red body visible between them. Generated 5-pose sheet (`docs/qa/wing-poses.png`) confirming poses at 0, 30, 90, 165 deg and injured.
+- **WP7 (Scrubbed States)**: Scrubbed all captions, FX, and backgrounds 100% on master timeline. Ensured all captions have a clear plateau (opacity >= 0.90 for >= 40% of scene budget) and reach opacity 0 with a >= 12vh gap before the next scene starts. Fast scrubbing forward and reverse leaves zero ghosts or state hysteresis.
+- **WP8 (Phones & Lite Mode)**: Enabled Lite Mode when `hardwareConcurrency <= 4` or `deviceMemory <= 4` or `?lite=1` (fewer particles, DPR capped at 1.5, blur/filters disabled). Completely unblocked phone screens by removing mobile fallback barrier. Responsive portrait layout rules place Butterfly 1 at upper right unclipped, ambulance entering lower half (`x starts at -100`, `ground at y=760`), Butterfly 2 entering top-left, and captions centered at top with >= 16px safe margin.
+- **QA Sweep Acceptance**: `window.__qa.sweep(2)` achieved **0 violations across all 7 viewports** (`1918x820`, `1366x657`, `1536x730`, `1920x940`, `2560x1080`, `390x844`, `412x915`). Captured 16 viewport screenshots into `docs/qa/1918x820/` and `docs/qa/390x844/`. Production build succeeds with 0 errors.
+
+
 ## [STAGE B] - Phase 4: Scenes 6-9 (Scroll-Driven Phones & National Map)
 **Date:** 2026-11-07  
 **Commits:**
