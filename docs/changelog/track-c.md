@@ -62,3 +62,26 @@
   - Production SEO and web application metadata using approved project copy and `__DOMAIN__` placeholders.
 - **`docs/seo-head-snippet.html`**:
   - Turnkey `<head>` snippet for the Tech Lead containing Open Graph, Twitter card, canonical URL, and theme-color meta tags.
+
+### Added (Task C.3 - District Boundary Paths & Geodesic Distances)
+- **`src/assets/geo/districts.svg`**:
+  - 64 discrete `<path>` elements mapped to each district's unique ID (`id = DISTRICTS id`).
+  - Strict SVG coordinate space matching `viewBox="0 0 1000 1200"`.
+  - Native `fill="currentColor"` with zero inline stroke attributes, allowing external programmatic styling.
+  - Derived from cached geoBoundaries ADM2 dataset and simplified using Douglas-Peucker algorithm ($\epsilon = 1.6\text{px}$).
+  - Raw file size: **85.81 KB** (87,867 bytes, well under the 90 KB budget).
+- **`src/config/districts.js`**:
+  - Added decimal degree coordinates (`lat`, `lon`) for all 64 districts derived from polygon centroids.
+  - Exported `distanceKm(idA, idB)` computing great-circle Haversine distances in kilometers rounded to 1 decimal place.
+  - Exported `DIVISIONS = { divisionName: [districtIds] }` grouping all 64 districts under their 8 respective divisions.
+  - Maintained all existing exports (`DISTRICTS`, `DHAKA_ID`) and field structures.
+- **`tools/build-bd-map.mjs`**:
+  - Extended to generate both `bangladesh.svg` and `districts.svg` alongside the extended `districts.js` configuration.
+- **`tools/verify-bd-map.mjs`**:
+  - Extended verification suite: asserts 64 `<path>` elements, size $\le 90\text{ KB}$, no stroke attributes, each path's bounding box strictly contains the district's $(x, y)$ coordinate, lat/lon within Bangladesh boundaries, sum of division lists is 64, and prints approximate Haversine distance between Chattogram and Dhaka (~223.2 km).
+- **`map-preview.html`**:
+  - Updated preview harness displaying country with no stroke, Chattogram district highlighted with a 2px red stroke and light fill (`#FFE0E3`), and a dashed red geodesic line between Dhaka and Chattogram with a distance badge (`223.2 km`).
+- **`docs/qa/track-c/map-preview.webp`**:
+  - High-resolution, lightweight WebP visual QA screenshot (35.13 KB).
+- **`docs/ATTRIBUTION.md`**:
+  - Documented derivation and simplification tolerance ($\epsilon = 1.6\text{px}$) of district boundary paths.
