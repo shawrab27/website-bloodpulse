@@ -63,7 +63,6 @@ All copy, labels, URLs, and states live in `src/content/*.js` keyed by `{ en: st
 | File | Primary Exports | Description |
 | :--- | :--- | :--- |
 | `src/content/locale.js` | `t(str, locale)` | Localization accessor returning string for given locale. |
-| `src/content/wording.js` | `APPROVED_METRICS`, `FORBIDDEN_WORDS` | Enforces editorial standards ("Donations completed", "Requests supported"). |
 | `src/content/impact.js` | `IMPACT_CONTENT` | Stat card metrics, null placeholders, and source notes. |
 | `src/content/howItWorks.js` | `HOW_IT_WORKS_CONTENT` | 4 narrative step definitions with numbers and descriptions. |
 | `src/content/roles.js` | `ROLES_CONTENT` | 3 role card configurations with external app deep-links. |
@@ -90,6 +89,17 @@ The feature rows and download band use structured CSS vector phone mockups with 
 | Feature: PulseAI | `screen-pulseai` | `TODO-ASSET: screen-pulseai` | $390 \times 844\text{px}$ WebP ($\le 200\text{KB}$) |
 | Feature: Profile | `screen-profile` | `TODO-ASSET: screen-profile` | $390 \times 844\text{px}$ WebP ($\le 200\text{KB}$) |
 | Download Section | `phone-preview` | `TODO-ASSET: phone-preview` | $390 \times 844\text{px}$ WebP ($\le 200\text{KB}$) |
+
+### 4.1 Feature Screens & Track A Resolution
+Every feature in `src/content/features.js` specifies `screen` as a plain string key:
+- `"feed"`
+- `"bloodhub"`
+- `"healthhub"`
+- `"community"`
+- `"pulseai"`
+- `"profile"`
+
+Integration resolves these plain keys through Track A's SCREENS resolver (`src/config/screens.js`). In accordance with Track B isolation and boundary rules, Track B modules do not import anything from Track A files.
 
 ---
 

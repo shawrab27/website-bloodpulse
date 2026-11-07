@@ -4,8 +4,9 @@
  * Rules:
  * - Exactly six rows: Feed, Blood Hub, Health Hub, Community, PulseAI, Profile.
  * - Object shape: { id, name, headline, bullets, bestFor, screen }
+ * - Every feature's `screen` is the plain string key ("feed", "bloodhub", "healthhub", "community", "pulseai", "profile")
+ *   so that integration can resolve it through Track A's SCREENS resolver (src/config/screens.js).
  * - PulseAI: Voice input and travel-fare estimate are TODO_CONFIRM and not rendered.
- * - Screens: labeled placeholders (TODO-ASSET) for subsequent asset swap.
  * - Keyed by locale ({ en: ..., bn: '' }).
  */
 
@@ -37,11 +38,7 @@ export const FEATURES_CONTENT = {
         en: 'Sharing voluntary stories, alerts, and community announcements',
         bn: '',
       },
-      screen: {
-        id: 'screen-feed',
-        assetKey: 'TODO-ASSET',
-        placeholderLabel: 'Feed Screen Mockup',
-      },
+      screen: 'feed',
       bullets: [
         {
           text: {
@@ -83,11 +80,7 @@ export const FEATURES_CONTENT = {
         en: 'Rapid donor discovery and verified emergency broadcasts',
         bn: '',
       },
-      screen: {
-        id: 'screen-bloodhub',
-        assetKey: 'TODO-ASSET',
-        placeholderLabel: 'Blood Hub Screen Mockup',
-      },
+      screen: 'bloodhub',
       bullets: [
         {
           text: {
@@ -129,11 +122,7 @@ export const FEATURES_CONTENT = {
         en: 'Tracking vital health statistics and donation readiness',
         bn: '',
       },
-      screen: {
-        id: 'screen-healthhub',
-        assetKey: 'TODO-ASSET',
-        placeholderLabel: 'Health Hub Screen Mockup',
-      },
+      screen: 'healthhub',
       bullets: [
         {
           text: {
@@ -183,11 +172,7 @@ export const FEATURES_CONTENT = {
         en: 'Connecting with local volunteer organizations and hospital networks',
         bn: '',
       },
-      screen: {
-        id: 'screen-community',
-        assetKey: 'TODO-ASSET',
-        placeholderLabel: 'Community Screen Mockup',
-      },
+      screen: 'community',
       bullets: [
         {
           text: {
@@ -237,11 +222,7 @@ export const FEATURES_CONTENT = {
         en: 'Immediate answers to donation questions and guided assistance',
         bn: '',
       },
-      screen: {
-        id: 'screen-pulseai',
-        assetKey: 'TODO-ASSET',
-        placeholderLabel: 'PulseAI Screen Mockup',
-      },
+      screen: 'pulseai',
       bullets: [
         {
           text: {
@@ -292,11 +273,7 @@ export const FEATURES_CONTENT = {
         en: 'Celebrating voluntary donor milestones and rank progression',
         bn: '',
       },
-      screen: {
-        id: 'screen-profile',
-        assetKey: 'TODO-ASSET',
-        placeholderLabel: 'Profile Screen Mockup',
-      },
+      screen: 'profile',
       bullets: [
         {
           text: {

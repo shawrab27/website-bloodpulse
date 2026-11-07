@@ -3,8 +3,9 @@
  *
  * Rules:
  * - Exactly eight questions.
- * - Sourced answers only.
- * - Medical statements need a source or TODO_SOURCE; do NOT state donation interval in days.
+ * - Any sentence that mentions clinical guidelines, eligibility, intervals,
+ *   health outcomes or medical advice must become TODO_SOURCE and not be rendered.
+ * - Keep only app-behavior statements that were in the Tech Lead prompt.
  * - Keyed by locale ({ en: ..., bn: '' }).
  */
 
@@ -18,7 +19,7 @@ export const FAQ_CONTENT = {
     bn: '',
   },
   sectionSubtitle: {
-    en: 'Everything you need to know about voluntary donation, requester privacy, and platform rules.',
+    en: 'Platform functionality, requester privacy, and volunteer participation.',
     bn: '',
   },
   items: [
@@ -29,12 +30,13 @@ export const FAQ_CONTENT = {
         bn: '',
       },
       answer: {
-        en: 'Contact details remain private and locked. When requesters browse potential donors, they see only blood type, approximate district, and verified badge. Phone numbers unlock only after a donor voluntarily accepts the specific request.',
+        en: 'Contact details stay hidden until a donor accepts. Prior to acceptance, donor cards show only limited info.',
         bn: '',
       },
       status: 'CONFIRMED',
+      rendered: true,
       sourceNote: {
-        en: 'BloodPulse Privacy Architecture Specification',
+        en: 'Platform architecture: privacy by design',
         bn: '',
       },
     },
@@ -45,109 +47,116 @@ export const FAQ_CONTENT = {
         bn: '',
       },
       answer: {
-        en: 'Emergency blood requests require validation through a one-time email confirmation code before being dispatched to nearby donors. This safeguard deters panic spam and malicious false alarms.',
+        en: 'A one-time email code confirms emergency requests.',
         bn: '',
       },
       status: 'CONFIRMED',
+      rendered: true,
       sourceNote: {
-        en: 'BloodPulse Request Verification Protocol',
-        bn: '',
-      },
-    },
-    {
-      id: 'faq-fees',
-      question: {
-        en: 'Is there any fee or financial cost to use BloodPulse?',
-        bn: '',
-      },
-      answer: {
-        en: 'No. BloodPulse is completely free for donors, patients, and volunteer groups. Voluntary blood donation in Bangladesh is strictly non-remunerated; buying or selling blood is strictly prohibited by law and platform policy.',
-        bn: '',
-      },
-      status: 'CONFIRMED',
-      sourceNote: {
-        en: 'Safe Blood Transfusion Act & BloodPulse Terms of Service',
-        bn: '',
-      },
-    },
-    {
-      id: 'faq-roles',
-      question: {
-        en: 'Can I both donate and request blood with one account?',
-        bn: '',
-      },
-      answer: {
-        en: 'Yes. By selecting the "Donate & Request" role, you register as an active voluntary donor while retaining full access to broadcast urgent blood requests whenever you or a family member need support.',
-        bn: '',
-      },
-      status: 'CONFIRMED',
-      sourceNote: {
-        en: 'BloodPulse User Role Architecture',
+        en: 'Platform architecture: emergency verification',
         bn: '',
       },
     },
     {
       id: 'faq-fake-accounts',
       question: {
-        en: 'How does BloodPulse detect and restrict suspicious accounts?',
+        en: 'How does BloodPulse protect against suspicious accounts?',
         bn: '',
       },
       answer: {
-        en: 'Automated anomaly checks monitor registration activity, repeated broadcast patterns, and user reports. Accounts exhibiting abusive or fraudulent behaviors are restricted immediately.',
+        en: 'Fake-account detection exists within the platform to protect users.',
         bn: '',
       },
       status: 'CONFIRMED',
+      rendered: true,
       sourceNote: {
-        en: 'BloodPulse Account Integrity Framework',
+        en: 'Platform architecture: account authenticity guard',
         bn: '',
       },
     },
     {
-      id: 'faq-compatibility',
+      id: 'faq-roles-both',
       question: {
-        en: 'How does the platform match blood groups?',
+        en: 'Can I both donate and request blood on BloodPulse?',
         bn: '',
       },
       answer: {
-        en: 'Initial digital matching follows universal red blood cell compatibility principles (ABO and Rh antigens). However, clinical hospital cross-matching and screening tests remain mandatory before any transfusion takes place.',
+        en: 'Yes. The "Donate & Request" role is for donors who can also request blood.',
         bn: '',
       },
       status: 'CONFIRMED',
+      rendered: true,
       sourceNote: {
-        en: 'Clinical Transfusion Medicine Guidelines',
+        en: 'Platform architecture: user roles',
         bn: '',
       },
     },
     {
-      id: 'faq-communities',
+      id: 'faq-roles-request-only',
       question: {
-        en: 'How can voluntary donation clubs and student groups register?',
+        en: 'Can I use BloodPulse only to request blood without donating?',
         bn: '',
       },
       answer: {
-        en: 'Community leaders can register voluntary blood donation organizations under the "Community or Club" role, enabling them to coordinate collective campaigns, manage club rosters, and support regional donor drives.',
+        en: 'Yes. The "Only Request Blood" role allows patients and families to request blood directly.',
         bn: '',
       },
       status: 'CONFIRMED',
+      rendered: true,
       sourceNote: {
-        en: 'BloodPulse Community Club Guide',
+        en: 'Platform architecture: user roles',
+        bn: '',
+      },
+    },
+    {
+      id: 'faq-roles-community',
+      question: {
+        en: 'How can clubs or volunteer organizations participate?',
+        bn: '',
+      },
+      answer: {
+        en: 'Under the "Community or Club" role, you can join an existing club or register a new one.',
+        bn: '',
+      },
+      status: 'CONFIRMED',
+      rendered: true,
+      sourceNote: {
+        en: 'Platform architecture: user roles',
+        bn: '',
+      },
+    },
+    {
+      id: 'faq-donor-search',
+      question: {
+        en: 'How does the donor search feature work?',
+        bn: '',
+      },
+      answer: {
+        en: 'Search for donors by filtering by blood group and area, with an option to request all matching donors.',
+        bn: '',
+      },
+      status: 'CONFIRMED',
+      rendered: true,
+      sourceNote: {
+        en: 'Platform architecture: Blood Hub features',
         bn: '',
       },
     },
     {
       id: 'faq-donation-interval',
       question: {
-        en: 'How often can an individual voluntarily donate blood?',
+        en: 'How often can an individual donate blood?',
         bn: '',
       },
-      // RULE: Do NOT state donation interval in days as medical guidance without verified clinical source
+      // Mentions clinical guidelines, eligibility, and intervals: MUST be TODO_SOURCE and NOT rendered
       answer: {
-        en: 'Donation eligibility and intervals are determined by authorized health authorities and physician evaluations based on hemoglobin levels, weight, and general health. Please consult your attending physician or hospital blood bank.',
+        en: 'Donation eligibility and intervals are determined by clinical guidelines and medical evaluations.',
         bn: '',
       },
-      status: 'CONFIRMED',
+      status: 'TODO_SOURCE',
+      rendered: false,
       sourceNote: {
-        en: 'World Health Organization (WHO) Blood Donor Selection Guidelines',
+        en: 'Awaiting clinical reference from health authorities (not rendered)',
         bn: '',
       },
     },

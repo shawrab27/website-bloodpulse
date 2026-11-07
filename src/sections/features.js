@@ -111,12 +111,14 @@ export function createFeaturesSection(options = {}) {
     const phoneStage = document.createElement('div');
     phoneStage.className = 'info-phone-stage';
 
+    const screenKey = typeof feature.screen === 'string' ? feature.screen : feature.screen?.id || feature.id;
+
     const phoneMock = document.createElement('div');
     phoneMock.className = 'info-phone-mock';
     phoneMock.setAttribute('role', 'img');
     phoneMock.setAttribute(
       'aria-label',
-      `${t(feature.name, locale)} interface mockup (${feature.screen.placeholderLabel})`
+      `${t(feature.name, locale)} interface mockup (${screenKey})`
     );
 
     const chassis = document.createElement('div');
@@ -130,7 +132,7 @@ export function createFeaturesSection(options = {}) {
 
     const badge = document.createElement('span');
     badge.className = 'info-phone-placeholder-badge';
-    badge.textContent = `[${feature.screen.assetKey}: ${feature.screen.id}]`;
+    badge.textContent = `[TODO-ASSET: ${screenKey}]`;
 
     const screenTitle = document.createElement('div');
     screenTitle.className = 'info-phone-screen-title';
@@ -140,7 +142,7 @@ export function createFeaturesSection(options = {}) {
     screenSubtitle.style.fontSize = '0.8125rem';
     screenSubtitle.style.color = '#5E313A';
     screenSubtitle.style.marginTop = '4px';
-    screenSubtitle.textContent = feature.screen.placeholderLabel;
+    screenSubtitle.textContent = `Screen Key: "${screenKey}"`;
 
     screenContent.appendChild(badge);
     screenContent.appendChild(screenTitle);

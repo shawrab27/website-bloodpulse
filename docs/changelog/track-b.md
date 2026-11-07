@@ -41,5 +41,28 @@ All notable changes and deliverables implemented within the Track B worktree (`b
 
 - **Documentation & QA**:
   - `docs/info-sections.md`: Comprehensive integration guide, single mount API spec, configuration tables, and placeholder asset map.
-  - `docs/qa/track-b/desktop-1440.png`: Visual verification screenshot captured at 1440px desktop width.
-  - `docs/qa/track-b/mobile-390.png`: Visual verification screenshot captured at 390px mobile width.
+  - `docs/qa/track-b/desktop-1440.webp`: Visual verification screenshot captured at 1440px desktop width (<600 KB).
+  - `docs/qa/track-b/mobile-390.webp`: Visual verification screenshot captured at 390px mobile width (<350 KB).
+
+---
+
+## [B.1 Fixes] - 2026-11-07
+
+### Changed & Fixed
+- **Footer**:
+  - Emergency hotline numbers (16263, 999) marked `TODO_CONFIRM` (`rendered: false`) and excluded from DOM.
+  - Non-profit and medical disclaimer marked `TODO_CONFIRM` (`rendered: false`) and excluded from DOM.
+  - Retained confirmed brand and placeholder navigation links.
+- **FAQ & Safety**:
+  - Clinical interval question marked `TODO_SOURCE` (`rendered: false`) and excluded from rendering in `faq.js`.
+  - Exactly 7 confirmed app-behavior FAQ questions rendered via `<details>/<summary>`.
+  - 4 architectural safety claims retained and flagged with visible `TODO_CONFIRM` badges.
+- **Dead Code Cleanup**:
+  - Removed unused files `src/content/safetyFaq.js` and `src/content/wording.js`.
+  - Cleaned up exports in `src/content/index.js`.
+- **Feature Screen Keys**:
+  - Standardized every `features[].screen` as a plain string key (`feed`, `bloodhub`, `healthhub`, `community`, `pulseai`, `profile`).
+  - Documented Track A resolver integration contract in `docs/info-sections.md`.
+- **QA Assets**:
+  - Converted QA screenshots to optimized WebP format (`desktop-1440.webp` @ 586 KB, `mobile-390.webp` @ 328 KB, both well under 800 KB).
+  - Removed bloated PNG originals.

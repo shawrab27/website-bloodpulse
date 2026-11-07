@@ -3,7 +3,6 @@
  */
 
 export * from './locale.js';
-export * from './wording.js';
 export * from './impact.js';
 export * from './howItWorks.js';
 export * from './roles.js';

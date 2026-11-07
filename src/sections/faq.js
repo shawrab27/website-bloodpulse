@@ -51,8 +51,8 @@ export function createFaqSection(options = {}) {
   list.className = 'info-faq-list';
 
   for (const item of FAQ_CONTENT.items) {
-    // If an item has medical statements marked TODO_SOURCE without confirmed source, skip rendering
-    if (item.status === 'TODO_SOURCE') {
+    // If an item has medical statements marked TODO_SOURCE or rendered: false, skip rendering
+    if (item.status === 'TODO_SOURCE' || item.rendered === false) {
       continue;
     }
 
