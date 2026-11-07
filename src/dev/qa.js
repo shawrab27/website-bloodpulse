@@ -15,7 +15,6 @@ const S4_END_PROGRESS = S4_END_TIME / TOTAL_TIME; // ~0.40
 
 // Scene time boundaries for captions in seconds
 const SCENE_WINDOWS = {
-  'caption-s1': { start: 0, end: 1.0 },
   'caption-s2': { start: 1.0, end: 1.9 },
   'caption-s3': { start: 1.9, end: 2.8 },
   'caption-s4': { start: 2.8, end: 3.8 },
@@ -60,6 +59,20 @@ function getCanvasBBox(element) {
 }
 
 /**
+ * Computes effective cumulative opacity considering parent element cascade.
+ */
+function getEffectiveOpacity(element) {
+  let cur = element;
+  let op = 1;
+  while (cur && cur !== document.body && cur !== document.documentElement) {
+    const o = parseFloat(window.getComputedStyle(cur).opacity || '1');
+    op *= o;
+    cur = cur.parentElement;
+  }
+  return op;
+}
+
+/**
  * Checks whether two boxes intersect.
  */
 function boxesIntersect(a, b, margin = 0) {
@@ -89,11 +102,11 @@ export function runQACheck(p, vw, vh) {
   const t = masterTimeline.time();
 
   // 1. Check Captions: Opacity, plateaus, and overlapping visibility
-  const captions = Array.from(document.querySelectorAll('[data-qa="caption"], .scene-caption, #scene-01-hero'));
+  const captions = Array.from(document.querySelectorAll('.scene-caption, .hero-brand'));
   const visibleCaptions = [];
 
   for (const caption of captions) {
-    const opacity = parseFloat(window.getComputedStyle(caption).opacity || '0');
+    const opacity = getEffectiveOpacity(caption);
     const id = caption.id || caption.className;
 
     // Check ghosts (opacity between 0.02 and 0.15 when meant hidden)
@@ -257,8 +270,8 @@ export function sweepQACheck(stepPercent = 2, vw, vh) {
     const sig = { p, t };
 
     // Captions opacity
-    const captions = Array.from(document.querySelectorAll('[data-qa="caption"], .scene-caption'));
-    sig.captions = captions.map((c) => ({ id: c.id, opacity: parseFloat(window.getComputedStyle(c).opacity).toFixed(3) }));
+    const captions = Array.from(document.querySelectorAll('.scene-caption, .hero-brand'));
+    sig.captions = captions.map((c) => ({ id: c.id || c.className, opacity: getEffectiveOpacity(c).toFixed(3) }));
 
     // FX layers opacity
     const fx = Array.from(document.querySelectorAll('[data-qa="fx"]'));

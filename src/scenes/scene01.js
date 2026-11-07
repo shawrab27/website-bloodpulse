@@ -48,9 +48,11 @@ export function initScene01(timeline) {
     gsap.set([groundLine, roadGroup], { opacity: 0 });
   }
 
+  const heroBrand = document.querySelector('.hero-brand');
+
   // 1. From the very first scroll, logo and CTA buttons fade out
   timeline.to(
-    heroOverlay,
+    [heroOverlay, heroBrand],
     {
       opacity: 0,
       duration: 0.35,

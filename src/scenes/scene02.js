@@ -307,9 +307,9 @@ export function initScene02(timeline) {
     );
   }
 
-  // 4. Scene 2 Caption: fades in, then fades out before Scene 3
+  // 4. Scene 2 Caption: fades in, plateau >= 40%, fades out before Scene 3 (gap >= 3vh)
   if (captionS2) {
-    timeline.to(captionS2, { opacity: 1, duration: 0.35, ease: 'power1.out' }, 's2+=0.15');
-    timeline.to(captionS2, { opacity: 0, duration: 0.20, ease: 'power1.out' }, 's2+=0.70');
+    timeline.to(captionS2, { opacity: 1, duration: 0.08, ease: 'power1.out' }, 's2+=0.08');
+    timeline.to(captionS2, { opacity: 0, duration: 0.10, ease: 'power1.out' }, 's2+=0.68');
   }
 }
