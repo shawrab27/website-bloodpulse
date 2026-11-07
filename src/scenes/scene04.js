@@ -1,13 +1,6 @@
 import gsap from 'gsap';
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
-import { getButterfly2 } from '../engine/wings.js';
 import { setPhoneScreen } from '../config/screens.js';
-import {
-  B2_START_POS,
-  B2_HOVER_NEAR_B1,
-} from '../config/choreo.js';
-
-gsap.registerPlugin(MotionPathPlugin);
+import { getSceneActorCoordinates } from '../config/layout.js';
 
 let isImagePreloaded = false;
 
@@ -22,13 +15,13 @@ export function preloadScreenBloodhub() {
 
 /**
  * Initializes Scene 04 (Witness Arrival):
- * - Start frame: Empty calm street, Butterfly 1 lying injured on its side in bottom-left (360, 885).
- * - Background fades back from EMERGENCY to CALM (and vignette fades out).
- * - Butterfly 2 enters from the LEFT edge along a curved path (FREE_FLIGHT, head leading) toward Butterfly 1.
- * - Hovers near Butterfly 1 in concern (-25deg tilt).
- * - Butterfly 1 remains resting on the ground with weak spasms.
- * - Toward the end of S4, Butterfly 2 lifts and turns toward the right as the phone rises for Scene 5.
- * - Scene 4 Caption fades in, then fades out before Scene 5.
+ * - Butterfly 2 starts OUTSIDE visible rect at top-left (b2Start.x, b2Start.y).
+ * - Fully opaque from the very first frame of Scene 4 (opacity: 1, no fade-in, zero ghost opacity in S1-S3).
+ * - Glides along S-curve head leading to b2Hover:
+ *     - Distance from Butterfly 1: >= 1.2 x wingspan horizontally (576px), >= 0.8 x wingspan vertically (384px).
+ * - Hovers near Butterfly 1 in sympathy/concern.
+ * - Exits toward the right (b2Exit) as the phone rises for Scene 5.
+ * - Never overlaps Butterfly 1 or any caption.
  *
  * @param {gsap.core.Timeline} timeline - The global master timeline.
  */
@@ -43,12 +36,16 @@ export function initScene04(timeline) {
   const captionS4 = document.getElementById('caption-s4');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coords = getSceneActorCoordinates();
+  const { b2Start, b2Hover, b2Exit, b1Injured, safe } = coords;
 
-  // Initial offscreen position at the LEFT edge
+  // Initial offscreen state before Scene 4: opacity strictly 0 (no ghost)
   gsap.set(butterfly2, {
-    x: B2_START_POS.x,
-    y: B2_START_POS.y,
-    rotation: B2_START_POS.rotation,
+    transformOrigin: '50% 50%',
+    x: b2Start.x,
+    y: b2Start.y,
+    rotation: b2Start.rotation,
+    scale: 0.82,
     opacity: 0,
   });
 
@@ -69,81 +66,74 @@ export function initScene04(timeline) {
     timeline.to(b1Halo, { opacity: 0, duration: 0.7, ease: 'power1.out' }, 's4');
   }
 
-  // 3. Butterfly 2 opacity fades in as it enters from the left
-  timeline.to(
-    butterfly2,
-    {
-      opacity: 1,
-      duration: 0.15,
-      ease: 'power1.out',
-    },
-    's4'
-  );
+  // 3. At 's4': Butterfly 2 is fully opaque from the very first frame (no fade-in, no ghost)
+  timeline.set(butterfly2, { opacity: 1 }, 's4');
 
-  // 4. Butterfly 2 enters from the LEFT edge along a curved path toward Butterfly 1
+  // 4. Glides along S-curve head leading to b2Hover
   if (prefersReducedMotion) {
     timeline.to(
       butterfly2,
       {
-        x: B2_HOVER_NEAR_B1.x,
-        y: B2_HOVER_NEAR_B1.y,
+        x: b2Hover.x,
+        y: b2Hover.y,
+        rotation: b2Hover.rotation,
         duration: 0.70,
         ease: 'power1.out',
       },
       's4'
     );
   } else {
-    timeline.to(
-      butterfly2,
-      {
-        motionPath: {
-          path: [
-            { x: B2_START_POS.x, y: B2_START_POS.y },
-            { x: 120, y: 680 },
-            { x: 280, y: 740 },
-            { x: B2_HOVER_NEAR_B1.x, y: B2_HOVER_NEAR_B1.y },
-          ],
-          curviness: 1.2,
+    // S-curve glide: head leading, arcing high and right to keep distance >= 1.2 x wingspan (576px)
+    const midX = b1Injured.x + 640;
+    const midY = safe.top + 20;
+    const midRot = (b2Start.rotation + b2Hover.rotation) / 2;
+
+    timeline
+      .to(
+        butterfly2,
+        {
+          x: midX,
+          y: midY,
+          rotation: midRot,
+          duration: 0.35,
+          ease: 'power1.out',
         },
-        duration: 0.65,
-        ease: 'power1.out',
-      },
-      's4'
-    );
+        's4'
+      )
+      .to(
+        butterfly2,
+        {
+          x: b2Hover.x,
+          y: b2Hover.y,
+          rotation: b2Hover.rotation,
+          duration: 0.35,
+          ease: 'sine.inOut',
+        },
+        's4+=0.35'
+      );
   }
 
-  // 5. Decelerates and hovers near Butterfly 1 in concern
+  // 5. Gentle hover in sympathy / concern (distance >= 1.2x wingspan horizontally, >= 0.8x vertically)
   timeline.to(
     butterfly2,
     {
-      x: B2_HOVER_NEAR_B1.x + 5,
-      y: B2_HOVER_NEAR_B1.y - 5,
-      duration: 0.20,
+      x: b2Hover.x + 8,
+      y: b2Hover.y - 6,
+      duration: 0.15,
       ease: 'sine.inOut',
     },
-    's4+=0.65'
+    's4+=0.70'
   );
 
-  // Tilt head toward Butterfly 1 in concern
-  timeline.to(
-    {},
-    {
-      duration: 0.01,
-      onStart: () => getButterfly2()?.setBaseRotation(B2_HOVER_NEAR_B1.rotation),
-      onReverseComplete: () => getButterfly2()?.setBaseRotation(0),
-    },
-    's4+=0.65'
-  );
-
-  // 6. Lifts and turns toward the right as phone rises for Scene 5
+  // 6. Exits toward the right (b2Exit) as Scene 4 concludes
   timeline.to(
     butterfly2,
     {
-      x: 520,
-      y: 700,
-      rotation: 15,
+      x: b2Exit.x,
+      y: b2Exit.y,
+      rotation: b2Exit.rotation,
       duration: 0.15,
-      ease: 'power1.inOut',
+      ease: 'power1.in',
     },
     's4+=0.85'
   );

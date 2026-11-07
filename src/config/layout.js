@@ -176,21 +176,22 @@ export function getSceneActorCoordinates(vw, vh) {
 
   // Butterfly 2: starts OUTSIDE visible rect at top-left
   const b2Start = {
-    x: visible.left - 180,
-    y: visible.top - 60,
-    rotation: 40,
+    x: visible.left - 240,
+    y: visible.top - 120,
+    rotation: 35,
   };
 
-  // Butterfly 2 Hover: at least 1.2 x wingspan (576px) to right of and 0.8 x wingspan (384px) above B1
+  // Butterfly 2 Hover: distance from B1 >= 1.2*wingspan horizontally (576px) and >= 0.8*wingspan vertically (384px)
   const b2Hover = {
-    x: Math.min(safe.right - 120, b1Injured.x + 600),
-    y: Math.max(safe.top + 100, b1Injured.y - 400),
-    rotation: -20,
+    x: isPortrait ? safe.left + safe.width * 0.55 : Math.min(safe.right - 220, b1Injured.x + 640),
+    y: Math.max(safe.top + 160, b1Injured.y - 410),
+    rotation: -18,
   };
 
+  // Butterfly 2 Exit: exits toward right beyond visible rect
   const b2Exit = {
-    x: visible.right + 200,
-    y: safe.top + 100,
+    x: visible.right + 250,
+    y: Math.max(safe.top + 160, b2Hover.y - 120),
     rotation: 15,
   };
 
