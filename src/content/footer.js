@@ -3,7 +3,11 @@
  *
  * Rules:
  * - Product, resources, contact, legal placeholders.
- * - Emergency hotlines (16263, 999) and unprovided disclaimers are TODO_CONFIRM and NOT rendered.
+ * - Emergency hotlines and unprovided disclaimers are TODO_CONFIRM and NOT rendered.
+ * - App and download links come as null with TODO_CONFIRM and are NOT rendered.
+ * - Dead anchors (#privacy, #terms, #contact) point to nothing: rendered: false with TODO_CONTENT.
+ * - Keep only anchors that exist (#how-it-works, #roles, #safety, #faq, #compatibility).
+ * - Footer tagline: use only "Bangladesh's national blood network."
  * - Geographic scope: All Bangladesh (national, all 64 districts).
  * - Keyed by locale ({ en: ..., bn: '' }).
  */
@@ -12,7 +16,7 @@ export const FOOTER_CONTENT = {
   brand: {
     name: 'BloodPulse',
     tagline: {
-      en: 'Voluntary blood donation platform for Bangladesh.',
+      en: "Bangladesh's national blood network.",
       bn: '',
     },
   },
@@ -24,11 +28,11 @@ export const FOOTER_CONTENT = {
         bn: '',
       },
       links: [
-        { label: { en: 'Open Web App', bn: '' }, href: 'https://bloodpulse.org/app', rendered: true },
-        { label: { en: 'Donor Search', bn: '' }, href: 'https://bloodpulse.org/app#search', rendered: true },
-        { label: { en: 'Emergency Broadcast', bn: '' }, href: 'https://bloodpulse.org/app#emergency', rendered: true },
+        { label: { en: 'Open Web App', bn: '' }, href: null, status: 'TODO_CONFIRM', rendered: false },
+        { label: { en: 'Donor Search', bn: '' }, href: null, status: 'TODO_CONFIRM', rendered: false },
+        { label: { en: 'Emergency Broadcast', bn: '' }, href: null, status: 'TODO_CONFIRM', rendered: false },
         { label: { en: 'Compatibility Matrix', bn: '' }, href: '#compatibility', rendered: true },
-        { label: { en: 'Health Hub', bn: '' }, href: 'https://bloodpulse.org/app#health-hub', rendered: true },
+        { label: { en: 'Health Hub', bn: '' }, href: null, status: 'TODO_CONFIRM', rendered: false },
       ],
     },
     {
@@ -51,17 +55,16 @@ export const FOOTER_CONTENT = {
         bn: '',
       },
       links: [
-        { label: { en: 'Contact & Support', bn: '' }, href: '#contact', rendered: true },
-        // Emergency hotlines unconfirmed by Tech Lead: flagged TODO_CONFIRM, MUST NOT be rendered
+        { label: { en: 'Contact & Support', bn: '' }, href: '#contact', status: 'TODO_CONTENT', rendered: false },
         {
           label: { en: 'National Health Hotline 16263', bn: '' },
-          href: 'tel:16263',
+          href: null,
           status: 'TODO_CONFIRM',
           rendered: false,
         },
         {
           label: { en: 'Emergency Helpline 999', bn: '' },
-          href: 'tel:999',
+          href: null,
           status: 'TODO_CONFIRM',
           rendered: false,
         },
@@ -74,8 +77,8 @@ export const FOOTER_CONTENT = {
         bn: '',
       },
       links: [
-        { label: { en: 'Privacy Policy', bn: '' }, href: '#privacy', rendered: true },
-        { label: { en: 'Terms of Service', bn: '' }, href: '#terms', rendered: true },
+        { label: { en: 'Privacy Policy', bn: '' }, href: '#privacy', status: 'TODO_CONTENT', rendered: false },
+        { label: { en: 'Terms of Service', bn: '' }, href: '#terms', status: 'TODO_CONTENT', rendered: false },
       ],
     },
   ],
@@ -83,7 +86,6 @@ export const FOOTER_CONTENT = {
     en: '© 2026 BloodPulse. Bangladesh.',
     bn: '',
   },
-  // Non-profit and medical disclaimer unconfirmed by Tech Lead: flagged TODO_CONFIRM, MUST NOT be rendered
   disclaimer: {
     en: 'BloodPulse is a voluntary coordination network in Bangladesh.',
     bn: '',

@@ -3,9 +3,8 @@
  *
  * Rules:
  * - Two-tone CTA band (#3A0A14 to #C30121).
- * - Render ONLY "Open Web App".
- * - Google Play and App Store are TODO_CONFIRM and not rendered (show a disabled "Coming soon" chip instead).
- * - Phone mock beside it.
+ * - All app and download links come from config as null with TODO_CONFIRM.
+ * - A null link is not rendered as an active link (disabled "Coming soon" chip instead).
  * - Keyed by locale ({ en: ..., bn: '' }).
  */
 
@@ -28,9 +27,13 @@ export const DOWNLOAD_CONTENT = {
       en: 'Open Web App',
       bn: '',
     },
-    href: 'https://bloodpulse.org/app',
-    status: 'CONFIRMED',
-    rendered: true,
+    href: null,
+    status: 'TODO_CONFIRM',
+    rendered: false,
+    comingSoonChip: {
+      en: 'Web App · Coming soon',
+      bn: '',
+    },
   },
   googlePlay: {
     id: 'playstore',
@@ -38,9 +41,9 @@ export const DOWNLOAD_CONTENT = {
       en: 'Google Play',
       bn: '',
     },
-    href: '#',
+    href: null,
     status: 'TODO_CONFIRM',
-    rendered: false, // Must NOT render active button
+    rendered: false,
     comingSoonChip: {
       en: 'Android App · Coming soon',
       bn: '',
@@ -52,9 +55,9 @@ export const DOWNLOAD_CONTENT = {
       en: 'App Store',
       bn: '',
     },
-    href: '#',
+    href: null,
     status: 'TODO_CONFIRM',
-    rendered: false, // Must NOT render active button
+    rendered: false,
     comingSoonChip: {
       en: 'iOS App · Coming soon',
       bn: '',

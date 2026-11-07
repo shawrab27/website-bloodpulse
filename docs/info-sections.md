@@ -65,14 +65,14 @@ All copy, labels, URLs, and states live in `src/content/*.js` keyed by `{ en: st
 | `src/content/locale.js` | `t(str, locale)` | Localization accessor returning string for given locale. |
 | `src/content/impact.js` | `IMPACT_CONTENT` | Stat card metrics, null placeholders, and source notes. |
 | `src/content/howItWorks.js` | `HOW_IT_WORKS_CONTENT` | 4 narrative step definitions with numbers and descriptions. |
-| `src/content/roles.js` | `ROLES_CONTENT` | 3 role card configurations with external app deep-links. |
+| `src/content/roles.js` | `ROLES_CONTENT` | 3 role card configurations with config-driven action links (null with TODO_CONFIRM renders coming-soon chip). |
 | `src/content/features.js` | `FEATURES_CONTENT` | 6 feature row definitions, bullets, and best-for summaries. |
 | `src/content/compatibility.js` | `RED_CELL_DONATE_MAP`, `RED_CELL_RECEIVE_MAP` | Red blood cell transfusion compatibility rules and dev assertion. |
-| `src/content/safety.js` | `SAFETY_CONTENT` | 4 architectural safety claims and 4 anti-fraud tips. |
-| `src/content/faq.js` | `FAQ_CONTENT` | 8 clinical and operational FAQ items with sources. |
+| `src/content/safety.js` | `SAFETY_CONTENT` | 4 architectural safety claims (one sentence each) and 4 anti-fraud guidelines. |
+| `src/content/faq.js` | `FAQ_CONTENT` | 8 operational FAQ items with sources ("The app is designed so that ..."). |
 | `src/content/stories.js` | `SHOW_STORIES`, `STORIES_CONTENT` | Feature flag gate preventing unverified testimonials. |
-| `src/content/download.js` | `DOWNLOAD_CONTENT` | Action URLs for web app and disabled app store chips. |
-| `src/content/footer.js` | `FOOTER_CONTENT` | Multi-column footer navigation and legal disclaimers. |
+| `src/content/download.js` | `DOWNLOAD_CONTENT` | Two-tone CTA band with config-driven app links (null with TODO_CONFIRM renders coming-soon chip). |
+| `src/content/footer.js` | `FOOTER_CONTENT` | Multi-column footer navigation (only verified on-page anchors rendered). |
 
 ---
 

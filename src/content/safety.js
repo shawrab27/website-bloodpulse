@@ -4,11 +4,12 @@
  * Rules:
  * - Render as "How it is designed to work".
  * - Exactly 4 claims, each flagged TODO_CONFIRM (not yet verified end-to-end):
- *   1. donor cards show limited info before accept
- *   2. contact details stay hidden until a donor accepts
- *   3. a one-time email code confirms emergency requests
- *   4. fake-account detection exists
- * - Anti-fraud tips list.
+ *   1. Donor cards show limited info before accept.
+ *   2. Contact details stay hidden until a donor accepts.
+ *   3. A one-time email code confirms emergency requests.
+ *   4. Fake-account detection exists.
+ * - One sentence each, only the claims given; no extra unconfirmed details.
+ * - Anti-fraud guidelines list.
  * - Keyed by locale ({ en: ..., bn: '' }).
  */
 
@@ -22,7 +23,7 @@ export const SAFETY_CONTENT = {
     bn: '',
   },
   sectionSubtitle: {
-    en: 'Privacy protections, verification mechanisms, and integrity standards engineered into BloodPulse.',
+    en: 'Platform safeguards, verification architecture, and integrity guidelines.',
     bn: '',
   },
   designStageBadge: {
@@ -37,38 +38,22 @@ export const SAFETY_CONTENT = {
         bn: '',
       },
       claim: {
-        en: 'Donor cards show limited info before accept',
-        bn: '',
-      },
-      description: {
-        en: 'When requesters browse matching donors, cards display only blood type, approximate district, and verified badge. Identifying details remain protected.',
+        en: 'Donor cards show limited info before accept.',
         bn: '',
       },
       status: 'TODO_CONFIRM',
-      verificationNote: {
-        en: 'Feature specified; end-to-end test verification pending integration.',
-        bn: '',
-      },
     },
     {
       id: 'hidden-contact-details',
       title: {
-        en: 'Protected Contact Info',
+        en: 'Protected Contact Details',
         bn: '',
       },
       claim: {
-        en: 'Contact details stay hidden until a donor accepts',
-        bn: '',
-      },
-      description: {
-        en: 'Direct phone numbers and communication channels are locked and never exposed publicly. They unlock only after a donor voluntarily accepts the request.',
+        en: 'Contact details stay hidden until a donor accepts.',
         bn: '',
       },
       status: 'TODO_CONFIRM',
-      verificationNote: {
-        en: 'Feature specified; end-to-end test verification pending integration.',
-        bn: '',
-      },
     },
     {
       id: 'email-code-confirmation',
@@ -77,18 +62,10 @@ export const SAFETY_CONTENT = {
         bn: '',
       },
       claim: {
-        en: 'A one-time email code confirms emergency requests',
-        bn: '',
-      },
-      description: {
-        en: 'To deter spam and panic broadcasts, emergency blood requests require validation through a one-time email verification code before national dispatch.',
+        en: 'A one-time email code confirms emergency requests.',
         bn: '',
       },
       status: 'TODO_CONFIRM',
-      verificationNote: {
-        en: 'Feature specified; end-to-end test verification pending integration.',
-        bn: '',
-      },
     },
     {
       id: 'fake-account-detection',
@@ -97,44 +74,36 @@ export const SAFETY_CONTENT = {
         bn: '',
       },
       claim: {
-        en: 'Fake-account detection exists',
-        bn: '',
-      },
-      description: {
-        en: 'Algorithmic checks monitor registration anomalies and anomalous request patterns to identify and restrict suspicious accounts.',
+        en: 'Fake-account detection exists.',
         bn: '',
       },
       status: 'TODO_CONFIRM',
-      verificationNote: {
-        en: 'Feature specified; end-to-end test verification pending integration.',
-        bn: '',
-      },
     },
   ],
   antiFraudTitle: {
-    en: 'Anti-Fraud & Community Guidelines',
+    en: 'Anti-Fraud Guidelines',
     bn: '',
   },
   antiFraudTips: [
     {
       id: 'tip-no-money',
       headline: {
-        en: 'Never Send Money for Blood',
+        en: 'No Money for Blood',
         bn: '',
       },
       detail: {
-        en: 'Voluntary blood donation in Bangladesh is strictly non-remunerated. Never transfer cash, advance transportation fees, or honorarium demands to anyone.',
+        en: 'Voluntary blood donation in Bangladesh is strictly unpaid. Do not transfer cash, fees, or monetary requests.',
         bn: '',
       },
     },
     {
       id: 'tip-hospital-verify',
       headline: {
-        en: 'Verify Patient Admission Directly',
+        en: 'Verify Patient Hospital Admission',
         bn: '',
       },
       detail: {
-        en: 'Always confirm the hospital registration and patient bed directly with official hospital admission counters before dispatching or traveling.',
+        en: 'Confirm patient hospital details directly with hospital admission staff before travel.',
         bn: '',
       },
     },
@@ -145,7 +114,7 @@ export const SAFETY_CONTENT = {
         bn: '',
       },
       detail: {
-        en: 'Never share personal banking OTPs, PIN codes, or private credentials. Platform communications stay strictly within verified app boundaries.',
+        en: 'Do not share banking codes, passwords, or personal account credentials.',
         bn: '',
       },
     },
@@ -156,7 +125,7 @@ export const SAFETY_CONTENT = {
         bn: '',
       },
       detail: {
-        en: 'If any user demands money, provides falsified hospital receipts, or behaves abusively, report the profile immediately for swift moderation.',
+        en: 'Report any payment demands or suspicious behavior immediately.',
         bn: '',
       },
     },

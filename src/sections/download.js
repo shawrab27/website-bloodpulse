@@ -6,9 +6,8 @@ import { t } from '../content/locale.js';
  *
  * Requirements:
  * - Two-tone CTA band (deep maroon #3A0A14 to #C30121).
- * - Render ONLY "Open Web App".
- * - Google Play and App Store are TODO_CONFIRM and not rendered
- *   (show a disabled "Coming soon" chip instead).
+ * - All app and download links come from config as null with TODO_CONFIRM.
+ * - A null link is not rendered (show a disabled "Coming soon" chip instead).
  * - Phone mock beside it.
  * - h2 for section title.
  *
@@ -46,14 +45,20 @@ export function createDownloadSection(options = {}) {
   const actions = document.createElement('div');
   actions.className = 'info-download-actions';
 
-  // Primary Web App Button (Rendered)
-  if (DOWNLOAD_CONTENT.webApp.rendered) {
+  // Primary Web App Button or Disabled Coming Soon Chip
+  if (DOWNLOAD_CONTENT.webApp.href && DOWNLOAD_CONTENT.webApp.rendered !== false) {
     const webBtn = document.createElement('a');
     webBtn.className = 'info-btn-primary';
     webBtn.href = DOWNLOAD_CONTENT.webApp.href;
     webBtn.textContent = `🚀 ${t(DOWNLOAD_CONTENT.webApp.label, locale)}`;
     webBtn.setAttribute('rel', 'noopener noreferrer');
     actions.appendChild(webBtn);
+  } else {
+    const webChip = document.createElement('span');
+    webChip.className = 'info-chip-disabled';
+    webChip.textContent = `⏳ ${t(DOWNLOAD_CONTENT.webApp.comingSoonChip, locale)}`;
+    webChip.setAttribute('title', 'Web application release pending deployment');
+    actions.appendChild(webChip);
   }
 
   // Google Play disabled chip (TODO_CONFIRM)
@@ -98,20 +103,7 @@ export function createDownloadSection(options = {}) {
   badge.className = 'info-phone-placeholder-badge';
   badge.textContent = `[${DOWNLOAD_CONTENT.phoneMock.placeholder}]`;
 
-  const screenTitle = document.createElement('div');
-  screenTitle.className = 'info-phone-screen-title';
-  screenTitle.textContent = 'BloodPulse Web App';
-
-  const screenSubtitle = document.createElement('div');
-  screenSubtitle.style.fontSize = '0.8125rem';
-  screenSubtitle.style.color = '#5E313A';
-  screenSubtitle.style.marginTop = '4px';
-  screenSubtitle.textContent = 'Ready on all devices';
-
   screenContent.appendChild(badge);
-  screenContent.appendChild(screenTitle);
-  screenContent.appendChild(screenSubtitle);
-
   chassis.appendChild(notch);
   chassis.appendChild(screenContent);
   phoneMock.appendChild(chassis);

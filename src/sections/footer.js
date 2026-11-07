@@ -8,7 +8,8 @@ import { t } from '../content/locale.js';
  * - Product, resources, contact, legal placeholders.
  * - Semantic <footer> landmark.
  * - Scope: All Bangladesh (national, all 64 districts).
- * - Only render confirmed items (filters out TODO_CONFIRM and rendered: false).
+ * - Honors rendered: false, status !== 'TODO_CONFIRM', status !== 'TODO_CONTENT', and null hrefs.
+ * - Only renders columns that have active renderable links.
  *
  * @param {{ locale?: 'en' | 'bn' }} [options={}]
  * @returns {HTMLElement}
@@ -42,6 +43,19 @@ export function createFooterSection(options = {}) {
 
   // Link Columns
   for (const col of FOOTER_CONTENT.columns) {
+    // Only render confirmed links with valid non-null hrefs where rendered !== false
+    const renderableLinks = col.links.filter(
+      (link) => link.rendered !== false &&
+                link.status !== 'TODO_CONFIRM' &&
+                link.status !== 'TODO_CONTENT' &&
+                link.href !== null
+    );
+
+    // Omit column completely if there are no renderable links
+    if (renderableLinks.length === 0) {
+      continue;
+    }
+
     const colDiv = document.createElement('div');
     colDiv.className = 'info-footer-col';
 
@@ -52,17 +66,12 @@ export function createFooterSection(options = {}) {
     const ul = document.createElement('ul');
     ul.className = 'info-footer-links';
 
-    // Only render confirmed links
-    const renderableLinks = col.links.filter(
-      (link) => link.rendered !== false && link.status !== 'TODO_CONFIRM'
-    );
-
     for (const link of renderableLinks) {
       const li = document.createElement('li');
       const a = document.createElement('a');
       a.href = link.href;
       a.textContent = t(link.label, locale);
-      if (link.href.startsWith('http') || link.href.startsWith('mailto:') || link.href.startsWith('tel:')) {
+      if (link.href && link.href.startsWith('http')) {
         a.setAttribute('rel', 'noopener noreferrer');
       }
       li.appendChild(a);

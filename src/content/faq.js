@@ -6,6 +6,7 @@
  * - Any sentence that mentions clinical guidelines, eligibility, intervals,
  *   health outcomes or medical advice must become TODO_SOURCE and not be rendered.
  * - Keep only app-behavior statements that were in the Tech Lead prompt.
+ * - The 3 answers restating safety claims must use framing: "The app is designed so that ..."
  * - Keyed by locale ({ en: ..., bn: '' }).
  */
 
@@ -30,7 +31,7 @@ export const FAQ_CONTENT = {
         bn: '',
       },
       answer: {
-        en: 'Contact details stay hidden until a donor accepts. Prior to acceptance, donor cards show only limited info.',
+        en: 'The app is designed so that contact details stay hidden until a donor accepts, and donor cards show limited info before accept.',
         bn: '',
       },
       status: 'CONFIRMED',
@@ -47,7 +48,7 @@ export const FAQ_CONTENT = {
         bn: '',
       },
       answer: {
-        en: 'A one-time email code confirms emergency requests.',
+        en: 'The app is designed so that a one-time email code confirms emergency requests.',
         bn: '',
       },
       status: 'CONFIRMED',
@@ -64,7 +65,7 @@ export const FAQ_CONTENT = {
         bn: '',
       },
       answer: {
-        en: 'Fake-account detection exists within the platform to protect users.',
+        en: 'The app is designed so that fake-account detection exists.',
         bn: '',
       },
       status: 'CONFIRMED',

@@ -2,15 +2,14 @@ import { ROLES_CONTENT } from '../content/roles.js';
 import { t } from '../content/locale.js';
 
 /**
- * Creates the "Choose Your Role" section.
+ * Creates the Roles section.
  *
  * Requirements:
  * - Exactly three cards:
- *   1. Donate & Request
- *   2. Only Request Blood
- *   3. Community or Club
- * - No hospital or corporate organization role.
- * - CTA URLs from config.
+ *   1. "Donate & Request"
+ *   2. "Only Request Blood"
+ *   3. "Community or Club"
+ * - CTA URLs from config (null with TODO_CONFIRM renders as disabled "Coming soon" chip).
  * - h2 for section title, h3 inside cards.
  *
  * @param {{ locale?: 'en' | 'bn' }} [options={}]
@@ -48,7 +47,7 @@ export function createRolesSection(options = {}) {
   header.appendChild(subtitle);
   container.appendChild(header);
 
-  // Roles Grid
+  // 3-Card Grid
   const grid = document.createElement('div');
   grid.className = 'info-roles-grid';
 
@@ -79,18 +78,27 @@ export function createRolesSection(options = {}) {
       actionsList.appendChild(li);
     }
 
-    const cta = document.createElement('a');
-    cta.className = 'info-role-cta';
-    cta.href = role.cta.href;
-    cta.textContent = t(role.cta.label, locale);
-    cta.setAttribute('rel', 'noopener noreferrer');
+    // CTA Button or Disabled Chip
+    if (role.cta && role.cta.href && role.cta.rendered !== false) {
+      const cta = document.createElement('a');
+      cta.className = 'info-role-cta';
+      cta.href = role.cta.href;
+      cta.textContent = t(role.cta.label, locale);
+      cta.setAttribute('rel', 'noopener noreferrer');
+      card.appendChild(cta);
+    } else {
+      const ctaDisabled = document.createElement('span');
+      ctaDisabled.className = 'info-role-cta info-role-cta-disabled';
+      ctaDisabled.setAttribute('aria-disabled', 'true');
+      ctaDisabled.textContent = 'Coming soon';
+      card.appendChild(ctaDisabled);
+    }
 
     card.appendChild(badge);
     card.appendChild(titleH3);
     card.appendChild(roleSubtitle);
     card.appendChild(desc);
     card.appendChild(actionsList);
-    card.appendChild(cta);
     grid.appendChild(card);
   }
 

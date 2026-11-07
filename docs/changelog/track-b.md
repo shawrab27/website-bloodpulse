@@ -66,3 +66,30 @@ All notable changes and deliverables implemented within the Track B worktree (`b
 - **QA Assets**:
   - Converted QA screenshots to optimized WebP format (`desktop-1440.webp` @ 586 KB, `mobile-390.webp` @ 328 KB, both well under 800 KB).
   - Removed bloated PNG originals.
+
+---
+
+## [B.2 Fixes] - 2026-11-07
+
+### Changed & Fixed
+- **URLs & Domains**:
+  - Removed all invented domains and protocol URLs (`https://bloodpulse.org/...`, `tel:...`).
+  - Configured app and download links as `null` with `status: 'TODO_CONFIRM'` and `rendered: false`.
+  - Rendered disabled "Coming soon" chips for unconfirmed actions in Download and Roles sections.
+- **Dead Anchors in Footer**:
+  - Set dead anchors (`#privacy`, `#terms`, `#contact`) to `rendered: false` with `status: 'TODO_CONTENT'`.
+  - Retained only verified on-page anchors (`#how-it-works`, `#roles`, `#safety`, `#faq`, `#compatibility`).
+  - Updated footer column renderer to omit empty columns.
+- **Safety Cards**:
+  - Reduced claims to exactly one sentence each:
+    1. "Donor cards show limited info before accept."
+    2. "Contact details stay hidden until a donor accepts."
+    3. "A one-time email code confirms emergency requests."
+    4. "Fake-account detection exists."
+  - Stripped all unconfirmed speculative details.
+- **FAQ Framing**:
+  - Standardized the 3 answers restating safety claims to use: "The app is designed so that ...".
+- **Footer Tagline**:
+  - Updated to strictly: "Bangladesh's national blood network."
+- **UTF-8 Proof**:
+  - Verified `src/content/footer.js` byte-level UTF-8 encoding (`0xC2 0xA9` for `©`).

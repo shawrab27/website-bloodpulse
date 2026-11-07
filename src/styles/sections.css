@@ -455,6 +455,15 @@
   transform: translateY(-2px);
 }
 
+.info-role-cta-disabled,
+.info-role-cta[aria-disabled="true"] {
+  background-color: rgba(74, 26, 34, 0.08);
+  color: var(--info-text-muted);
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+}
+
 /* ==========================================================================
    4. Features Section (6 Rows with 3D Tilt Phone Mockups)
    ========================================================================== */

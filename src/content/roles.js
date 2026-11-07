@@ -7,7 +7,7 @@
  *   2. "Only Request Blood" (request-only role)
  *   3. "Community or Club" (join a club, or register one)
  * - No hospital or corporate organization role.
- * - CTA URLs from config.
+ * - CTA URLs from config (null with TODO_CONFIRM if unconfirmed; rendered as disabled chip/button).
  * - Keyed by locale ({ en: ..., bn: '' }).
  */
 
@@ -53,7 +53,9 @@ export const ROLES_CONTENT = {
           en: 'Join as Donor',
           bn: '',
         },
-        href: 'https://bloodpulse.org/app#register-donor',
+        href: null,
+        status: 'TODO_CONFIRM',
+        rendered: false,
       },
     },
     {
@@ -84,7 +86,9 @@ export const ROLES_CONTENT = {
           en: 'Request Blood',
           bn: '',
         },
-        href: 'https://bloodpulse.org/app#request',
+        href: null,
+        status: 'TODO_CONFIRM',
+        rendered: false,
       },
     },
     {
@@ -115,7 +119,9 @@ export const ROLES_CONTENT = {
           en: 'Explore Communities',
           bn: '',
         },
-        href: 'https://bloodpulse.org/app#community',
+        href: null,
+        status: 'TODO_CONFIRM',
+        rendered: false,
       },
     },
   ],

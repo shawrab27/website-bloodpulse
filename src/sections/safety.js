@@ -6,8 +6,8 @@ import { t } from '../content/locale.js';
  *
  * Requirements:
  * - Render as "How it is designed to work".
- * - 4 claims flagged TODO_CONFIRM (not yet verified end-to-end).
- * - Anti-fraud tips list.
+ * - Exactly 4 claims, one sentence each, flagged TODO_CONFIRM.
+ * - Anti-fraud guidelines list.
  * - h2 for section title, h3 inside cards, h4 inside anti-fraud items.
  *
  * @param {{ locale?: 'en' | 'bn' }} [options={}]
@@ -56,7 +56,7 @@ export function createSafetySection(options = {}) {
   badgeWrap.appendChild(designBadge);
   container.appendChild(badgeWrap);
 
-  // Safety Claims Grid (4 Cards)
+  // Safety Claims Grid (4 Cards - One sentence each)
   const grid = document.createElement('div');
   grid.className = 'info-safety-grid';
 
@@ -78,57 +78,46 @@ export function createSafetySection(options = {}) {
     cardHeader.appendChild(cardTitle);
     cardHeader.appendChild(todoBadge);
 
-    const claimText = document.createElement('div');
+    const claimText = document.createElement('p');
     claimText.className = 'info-safety-claim';
-    claimText.textContent = `“${t(claim.claim, locale)}”`;
-
-    const desc = document.createElement('p');
-    desc.textContent = t(claim.description, locale);
-
-    const verNote = document.createElement('div');
-    verNote.className = 'info-safety-verification-note';
-    verNote.textContent = t(claim.verificationNote, locale);
+    claimText.textContent = t(claim.claim, locale);
 
     card.appendChild(cardHeader);
     card.appendChild(claimText);
-    card.appendChild(desc);
-    card.appendChild(verNote);
     grid.appendChild(card);
   }
 
   container.appendChild(grid);
 
-  // Anti-Fraud Guidelines Card
-  const antiFraud = document.createElement('div');
-  antiFraud.className = 'info-anti-fraud-card info-reveal';
+  // Anti-Fraud Guidelines Container
+  const antiFraudWrap = document.createElement('div');
+  antiFraudWrap.className = 'info-anti-fraud-wrap info-reveal';
 
   const antiFraudTitle = document.createElement('h3');
-  antiFraudTitle.className = 'info-anti-fraud-title';
   antiFraudTitle.textContent = t(SAFETY_CONTENT.antiFraudTitle, locale);
-  antiFraud.appendChild(antiFraudTitle);
+  antiFraudWrap.appendChild(antiFraudTitle);
 
   const tipsGrid = document.createElement('div');
   tipsGrid.className = 'info-anti-fraud-grid';
 
   for (const tip of SAFETY_CONTENT.antiFraudTips) {
-    const tipItem = document.createElement('div');
-    tipItem.className = 'info-anti-fraud-item';
+    const tipDiv = document.createElement('div');
+    tipDiv.className = 'info-anti-fraud-item';
 
-    const h4 = document.createElement('h4');
-    h4.textContent = `🛡 ${t(tip.headline, locale)}`;
+    const tipH4 = document.createElement('h4');
+    tipH4.textContent = t(tip.headline, locale);
 
-    const p = document.createElement('p');
-    p.textContent = t(tip.detail, locale);
+    const tipP = document.createElement('p');
+    tipP.textContent = t(tip.detail, locale);
 
-    tipItem.appendChild(h4);
-    tipItem.appendChild(p);
-    tipsGrid.appendChild(tipItem);
+    tipDiv.appendChild(tipH4);
+    tipDiv.appendChild(tipP);
+    tipsGrid.appendChild(tipDiv);
   }
 
-  antiFraud.appendChild(tipsGrid);
-  container.appendChild(antiFraud);
+  antiFraudWrap.appendChild(tipsGrid);
+  container.appendChild(antiFraudWrap);
 
   section.appendChild(container);
-
   return section;
 }
