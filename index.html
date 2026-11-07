@@ -17,10 +17,16 @@
 
     <!-- Pinned full-viewport stage -->
     <div id="stage-viewport">
-      <!-- Full-Bleed Two-Tone Background Layers (Scroll Crossfaded) -->
+      <!-- Full-Bleed Mood & Atmosphere Background Layers (Scroll Crossfaded) -->
       <div id="bg-calm" class="viewport-bg bg-calm"></div>
-      <div id="bg-emergency" class="viewport-bg bg-emergency"></div>
-      <div id="bg-vignette" class="viewport-bg bg-vignette"></div>
+      <div id="bg-dusk" class="viewport-bg bg-dusk" style="opacity: 0;"></div>
+      <div id="bg-peach" class="viewport-bg bg-peach" style="opacity: 0;"></div>
+      <div id="bg-siren" class="viewport-bg bg-siren" style="opacity: 0;">
+        <div id="siren-road-red" class="siren-road-light siren-red"></div>
+        <div id="siren-road-blue" class="siren-road-light siren-blue"></div>
+      </div>
+      <div id="bg-spotlight" class="viewport-bg bg-spotlight" style="opacity: 0;"></div>
+      <div id="bg-vignette" class="viewport-bg bg-vignette" style="opacity: 0;"></div>
       <!-- Fixed 1920x1080 design canvas (full-bleed, overflow visible for off-canvas actors) -->
       <div id="canvas-stage">
         <!-- Master SVG Stage Layer -->
@@ -252,11 +258,7 @@
             <path class="impact-spark spark-10" d="M 0,-9 C 4,-4 5,4 0,9 C -5,4 -4,-4 0,-9 Z" fill="#4A1A22" opacity="0" />
           </g>
 
-          <!-- Foreground Parallax Layer (1.4x speed, drifting in front of subjects) -->
-          <g id="parallax-fg" class="parallax-fg" pointer-events="none">
-            <circle cx="1860" cy="980" r="130" fill="#E89DA2" opacity="0.18" filter="url(#fg-blur)" />
-            <circle cx="80" cy="160" r="95" fill="#C30121" opacity="0.09" filter="url(#fg-blur)" />
-          </g>
+
 
           
 
@@ -495,14 +497,6 @@
           </g>
         </svg>
 
-        <!-- 12 Ambient Blood-Cell Particles (CSS transform-only drift) -->
-        <div id="particles-container" class="particles-container" aria-hidden="true">
-          <div class="particle-cell p-1"></div>
-          <div class="particle-cell p-2"></div>
-          <div class="particle-cell p-3"></div>
-          <div class="particle-cell p-4"></div>
-        </div>
-
         <!-- Semantic Captions Layer (Split-Screen Composition, Contrast >= 4.5:1) -->
         <div id="captions-layer" class="captions-layer" aria-live="polite">
           <div id="caption-s2" data-qa="caption" class="scene-caption caption-top-right caption-dark-theme" style="opacity: 0;">
@@ -544,8 +538,8 @@
         </div>
 
         <!-- Scene 1 Hero Overlay (HTML layer scaled inside canvas-stage) -->
-        <div id="scene-01-hero" class="scene-01-hero" data-qa="caption">
-          <div class="hero-brand">
+        <div id="scene-01-hero" class="scene-01-hero">
+          <div class="hero-brand" data-qa="caption">
             <h1 class="hero-title">BloodPulse</h1>
             <p class="hero-tagline">You give today. They live today.</p>
           </div>

@@ -5,6 +5,10 @@
   --primary: #C30121;
   --maroon: #4A1A22;
   --grey: #B5B0AE;
+  --bp-soft-blue: #6FA8FF;
+  --bp-soft-blue-bg: #E3EEF9;
+  --bp-soft-blue-ink: #2F5D8C;
+  --bp-red-dash: #C30121;
 
   /* Typography */
   --font-heading: 'Georgia', serif;

@@ -33,9 +33,9 @@ export function initScene03(timeline) {
     );
   }
 
-  // 2. Siren light fades out into the distance
+  // 2. Siren light fades out into the distance, road siren fades out
   timeline.to(
-    ['#siren-light-left', '#siren-light-right'],
+    ['#siren-light-left', '#siren-light-right', '#bg-siren'],
     {
       opacity: 0,
       duration: 0.40,
@@ -43,6 +43,12 @@ export function initScene03(timeline) {
     },
     's3'
   );
+
+  // Spotlight: warm #FFE9D6 radial at 25% on injured butterfly
+  const bgSpotlight = document.getElementById('bg-spotlight');
+  if (bgSpotlight) {
+    timeline.to(bgSpotlight, { opacity: 1, duration: 0.40, ease: 'power1.out' }, 's3+=0.10');
+  }
 
   // 3. Butterfly 1 drops to b1Injured (safe.left + 160, GROUND_Y - 15, 90 deg, 80px margin, never clipped)
   if (butterfly1) {

@@ -30,8 +30,10 @@ export function initScene04(timeline) {
   if (!butterfly2) return;
 
   const bgCalm = document.getElementById('bg-calm');
-  const bgEmergency = document.getElementById('bg-emergency');
+  const bgDusk = document.getElementById('bg-dusk') || document.getElementById('bg-emergency');
+  const bgPeach = document.getElementById('bg-peach');
   const bgVignette = document.getElementById('bg-vignette');
+  const bgSpotlight = document.getElementById('bg-spotlight');
   const b1Halo = document.getElementById('b1-halo');
   const captionS4 = document.getElementById('caption-s4');
 
@@ -52,18 +54,30 @@ export function initScene04(timeline) {
   // 1. Lazy-load WebP screenshot when approaching Scene 4
   timeline.call(preloadScreenBloodhub, null, 's4-=0.2');
 
-  // 2. Background crossfades back from EMERGENCY to CALM
-  if (bgEmergency) {
-    timeline.to(bgEmergency, { opacity: 0, duration: 0.7, ease: 'power1.out' }, 's4');
+  // 2. DUSK to CALM passes through PEACH when B2 arrives
+  // Phase 1 (s4 to s4+=0.35): DUSK fades out, PEACH fades in, vignette and spotlight fade
+  if (bgDusk) {
+    timeline.to(bgDusk, { opacity: 0, duration: 0.35, ease: 'power1.inOut' }, 's4');
   }
-  if (bgCalm) {
-    timeline.to(bgCalm, { opacity: 1, duration: 0.7, ease: 'power1.out' }, 's4');
+  if (bgPeach) {
+    timeline.to(bgPeach, { opacity: 1, duration: 0.35, ease: 'power1.inOut' }, 's4');
   }
   if (bgVignette) {
-    timeline.to(bgVignette, { opacity: 0, duration: 0.7, ease: 'power1.out' }, 's4');
+    timeline.to(bgVignette, { opacity: 0, duration: 0.35, ease: 'power1.out' }, 's4');
+  }
+  if (bgSpotlight) {
+    timeline.to(bgSpotlight, { opacity: 0, duration: 0.35, ease: 'power1.out' }, 's4');
   }
   if (b1Halo) {
-    timeline.to(b1Halo, { opacity: 0, duration: 0.7, ease: 'power1.out' }, 's4');
+    timeline.to(b1Halo, { opacity: 0, duration: 0.35, ease: 'power1.out' }, 's4');
+  }
+
+  // Phase 2 (s4+=0.35 to s4+=0.70): PEACH fades out, CALM fades in
+  if (bgPeach) {
+    timeline.to(bgPeach, { opacity: 0, duration: 0.35, ease: 'power1.inOut' }, 's4+=0.35');
+  }
+  if (bgCalm) {
+    timeline.to(bgCalm, { opacity: 1, duration: 0.35, ease: 'power1.inOut' }, 's4+=0.35');
   }
 
   // 3. At 's4': Butterfly 2 is fully opaque from the very first frame (no fade-in, no ghost)

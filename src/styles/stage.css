@@ -34,21 +34,81 @@
 }
 
 .bg-calm {
-  background: linear-gradient(135deg, #FFF8F7 0%, #EFE5E4 100%);
+  background: linear-gradient(135deg, #FFF4F2, #F5B8BC);
   opacity: 1;
 }
 
-.bg-emergency {
-  background: linear-gradient(135deg, #1A0509 0%, #3D0C15 50%, #8E0016 100%);
+.bg-dusk {
+  background: linear-gradient(135deg, #1B2140, #3B1D33);
   opacity: 0;
   will-change: opacity;
 }
 
-.bg-vignette {
-  background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(18, 4, 7, 0.75) 100%);
+.bg-peach {
+  background: #FFD9C9;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.bg-siren {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  will-change: opacity;
+}
+
+.siren-road-light {
+  position: absolute;
+  bottom: 0;
+  width: 50vw;
+  height: 35vh;
+  pointer-events: none;
+  filter: blur(40px);
+}
+
+.siren-red {
+  left: 10vw;
+  background: radial-gradient(circle at 50% 80%, rgba(195, 1, 33, 0.65) 0%, transparent 70%);
+  animation: sirenPulseRed 0.8s ease-in-out infinite alternate;
+}
+
+.siren-blue {
+  left: 35vw;
+  background: radial-gradient(circle at 50% 80%, rgba(111, 168, 255, 0.65) 0%, transparent 70%);
+  animation: sirenPulseBlue 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes sirenPulseRed {
+  0% { opacity: 0.15; }
+  100% { opacity: 0.85; }
+}
+
+@keyframes sirenPulseBlue {
+  0% { opacity: 0.85; }
+  100% { opacity: 0.15; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .siren-road-light {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
+.bg-spotlight {
+  background: radial-gradient(circle at 20% 75%, rgba(255, 233, 214, 0.25) 0%, transparent 55%);
   opacity: 0;
   will-change: opacity;
   z-index: 1;
+}
+
+.bg-vignette {
+  background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(18, 4, 7, 0.85) 100%);
+  opacity: 0;
+  will-change: opacity;
+  z-index: 2;
 }
 
 /* Full-bleed 1920x1080 canvas (scaled to fit, overflow visible for off-stage actors) */

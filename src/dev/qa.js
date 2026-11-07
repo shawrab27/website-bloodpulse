@@ -265,7 +265,7 @@ export function sweepQACheck(stepPercent = 2, vw, vh) {
     sig.fx = fx.map((f) => ({ id: f.id, opacity: parseFloat(window.getComputedStyle(f).opacity).toFixed(3) }));
 
     // Background layers opacity
-    const bgs = ['bg-calm', 'bg-dusk', 'bg-emergency', 'bg-vignette', 'siren-lights', 'spotlight-layer'];
+    const bgs = ['bg-calm', 'bg-dusk', 'bg-peach', 'bg-siren', 'bg-spotlight', 'bg-vignette'];
     sig.bgs = bgs.map((id) => {
       const el = document.getElementById(id);
       return { id, opacity: el ? parseFloat(window.getComputedStyle(el).opacity).toFixed(3) : 'null' };

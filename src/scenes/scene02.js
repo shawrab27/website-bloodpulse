@@ -60,7 +60,8 @@ export function initScene02(timeline) {
   const impactSparks = document.querySelectorAll('.impact-spark');
   const canvasStage = document.getElementById('canvas-stage');
   const bgCalm = document.getElementById('bg-calm');
-  const bgEmergency = document.getElementById('bg-emergency');
+  const bgDusk = document.getElementById('bg-dusk') || document.getElementById('bg-emergency');
+  const bgSiren = document.getElementById('bg-siren');
   const bgVignette = document.getElementById('bg-vignette');
   const b1Halo = document.getElementById('b1-halo');
   const captionS2 = document.getElementById('caption-s2');
@@ -90,21 +91,11 @@ export function initScene02(timeline) {
     gsap.set(impactFlash, { x: contactX, y: contactY, transformOrigin: '50% 50%' });
   }
 
-  // 1. Crossfade to dark emergency background & vignette <= 10vh (0.10s)
-  // Must finish completely BEFORE ambulance enters
-  const crossfadeDuration = 0.10;
-  if (bgEmergency) {
-    timeline.to(bgEmergency, { opacity: 1, duration: crossfadeDuration, ease: 'power1.out' }, 's2');
-  }
-  if (bgCalm) {
-    timeline.to(bgCalm, { opacity: 0, duration: crossfadeDuration, ease: 'power1.out' }, 's2');
-  }
-  if (bgVignette) {
-    timeline.to(bgVignette, { opacity: 0.85, duration: crossfadeDuration, ease: 'power1.out' }, 's2');
-  }
-  if (b1Halo) {
-    timeline.to(b1Halo, { opacity: 0.28, duration: crossfadeDuration, ease: 'power1.out' }, 's2');
-  }
+  // 1. Initial background state for Scene 2 (CALM active until impact)
+  gsap.set(bgCalm, { opacity: 1 });
+  if (bgDusk) gsap.set(bgDusk, { opacity: 0 });
+  if (bgSiren) gsap.set(bgSiren, { opacity: 0 });
+  if (bgVignette) gsap.set(bgVignette, { opacity: 0 });
 
   // 2. Convergence toward impact point (s2+=0.10 to s2+=0.60, duration 0.50s)
   // Butterfly 1 descends to (contactX, contactY) with orientation staying strictly 180 deg
@@ -143,6 +134,20 @@ export function initScene02(timeline) {
 
   // 2-frame hold (0.04s)
   timeline.to({}, { duration: 0.04 }, contactTime);
+
+  // CALM to DUSK switches at impact moment
+  if (bgDusk) {
+    timeline.to(bgDusk, { opacity: 1, duration: 0.12, ease: 'power2.out' }, contactTime);
+  }
+  if (bgCalm) {
+    timeline.to(bgCalm, { opacity: 0, duration: 0.12, ease: 'power2.out' }, contactTime);
+  }
+  if (bgVignette) {
+    timeline.to(bgVignette, { opacity: 0.85, duration: 0.12, ease: 'power2.out' }, contactTime);
+  }
+  if (bgSiren) {
+    timeline.to(bgSiren, { opacity: 1, duration: 0.12, ease: 'power1.out' }, contactTime);
+  }
 
   // Squash-and-stretch on Butterfly 1:
   // scaleX: 1.15, scaleY: 0.70 then scaleX: 0.85, scaleY: 1.20 then scale: 0.82
