@@ -1,6 +1,7 @@
 /**
  * Bangladesh 64 Districts Configuration.
  * Coordinates (x, y) normalized [0..1] inside the 1000 x 1200 SVG viewBox.
+ * Latitude and Longitude (lat, lon) in decimal degrees (WGS84).
  * Source: geoBoundaries ADM2 (CC BY 3.0 IGO BBS / OCHA ROAP).
  */
 
@@ -13,7 +14,9 @@ export const DISTRICTS = [
     "nameBn": "বাগেরহাট",
     "division": "Khulna",
     "x": 0.3993,
-    "y": 0.6695
+    "y": 0.6695,
+    "lat": 22.522,
+    "lon": 89.7599
   },
   {
     "id": "bandarban",
@@ -21,7 +24,9 @@ export const DISTRICTS = [
     "nameBn": "বান্দরবান",
     "division": "Chattogram",
     "x": 0.8394,
-    "y": 0.7797
+    "y": 0.7797,
+    "lat": 21.8071,
+    "lon": 92.3638
   },
   {
     "id": "barguna",
@@ -29,7 +34,9 @@ export const DISTRICTS = [
     "nameBn": "বরগুনা",
     "division": "Barishal",
     "x": 0.4603,
-    "y": 0.7282
+    "y": 0.7282,
+    "lat": 22.1412,
+    "lon": 90.1207
   },
   {
     "id": "barishal",
@@ -37,7 +44,9 @@ export const DISTRICTS = [
     "nameBn": "বরিশাল",
     "division": "Barishal",
     "x": 0.4918,
-    "y": 0.6264
+    "y": 0.6264,
+    "lat": 22.8017,
+    "lon": 90.3074
   },
   {
     "id": "bhola",
@@ -45,7 +54,9 @@ export const DISTRICTS = [
     "nameBn": "ভোলা",
     "division": "Barishal",
     "x": 0.5597,
-    "y": 0.6925
+    "y": 0.6925,
+    "lat": 22.3727,
+    "lon": 90.709
   },
   {
     "id": "bogura",
@@ -53,7 +64,9 @@ export const DISTRICTS = [
     "nameBn": "বগুড়া",
     "division": "Rajshahi",
     "x": 0.3349,
-    "y": 0.3145
+    "y": 0.3145,
+    "lat": 24.8245,
+    "lon": 89.3788
   },
   {
     "id": "brahmanbaria",
@@ -61,7 +74,9 @@ export const DISTRICTS = [
     "nameBn": "ব্রাহ্মণবাড়িয়া",
     "division": "Chattogram",
     "x": 0.623,
-    "y": 0.4489
+    "y": 0.4489,
+    "lat": 23.953,
+    "lon": 91.0835
   },
   {
     "id": "chandpur",
@@ -69,7 +84,9 @@ export const DISTRICTS = [
     "nameBn": "চাঁদপুর",
     "division": "Chattogram",
     "x": 0.5713,
-    "y": 0.5527
+    "y": 0.5527,
+    "lat": 23.2797,
+    "lon": 90.7779
   },
   {
     "id": "chapainawabganj",
@@ -77,7 +94,9 @@ export const DISTRICTS = [
     "nameBn": "চাঁপাইনবাবগঞ্জ",
     "division": "Rajshahi",
     "x": 0.1465,
-    "y": 0.3313
+    "y": 0.3313,
+    "lat": 24.7156,
+    "lon": 88.2641
   },
   {
     "id": "chattogram",
@@ -85,7 +104,9 @@ export const DISTRICTS = [
     "nameBn": "চট্টগ্রাম",
     "division": "Chattogram",
     "x": 0.7551,
-    "y": 0.6826
+    "y": 0.6826,
+    "lat": 22.4367,
+    "lon": 91.8653
   },
   {
     "id": "chuadanga",
@@ -93,7 +114,9 @@ export const DISTRICTS = [
     "nameBn": "চুয়াডাঙ্গা",
     "division": "Khulna",
     "x": 0.2451,
-    "y": 0.502
+    "y": 0.502,
+    "lat": 23.6083,
+    "lon": 88.848
   },
   {
     "id": "coxs-bazar",
@@ -101,7 +124,9 @@ export const DISTRICTS = [
     "nameBn": "কক্সবাজার",
     "division": "Chattogram",
     "x": 0.7899,
-    "y": 0.8313
+    "y": 0.8313,
+    "lat": 21.4726,
+    "lon": 92.071
   },
   {
     "id": "cumilla",
@@ -109,7 +134,9 @@ export const DISTRICTS = [
     "nameBn": "কুমিল্লা",
     "division": "Chattogram",
     "x": 0.6146,
-    "y": 0.5284
+    "y": 0.5284,
+    "lat": 23.4369,
+    "lon": 91.034
   },
   {
     "id": "dhaka",
@@ -117,7 +144,9 @@ export const DISTRICTS = [
     "nameBn": "ঢাকা",
     "division": "Dhaka",
     "x": 0.4822,
-    "y": 0.4745
+    "y": 0.4745,
+    "lat": 23.7869,
+    "lon": 90.2508
   },
   {
     "id": "dinajpur",
@@ -125,7 +154,9 @@ export const DISTRICTS = [
     "nameBn": "দিনাজপুর",
     "division": "Rangpur",
     "x": 0.2348,
-    "y": 0.1903
+    "y": 0.1903,
+    "lat": 25.6299,
+    "lon": 88.7869
   },
   {
     "id": "faridpur",
@@ -133,7 +164,9 @@ export const DISTRICTS = [
     "nameBn": "ফরিদপুর",
     "division": "Dhaka",
     "x": 0.4126,
-    "y": 0.5219
+    "y": 0.5219,
+    "lat": 23.4789,
+    "lon": 89.8388
   },
   {
     "id": "feni",
@@ -141,7 +174,9 @@ export const DISTRICTS = [
     "nameBn": "ফেনী",
     "division": "Chattogram",
     "x": 0.6786,
-    "y": 0.5953
+    "y": 0.5953,
+    "lat": 23.0032,
+    "lon": 91.4127
   },
   {
     "id": "gaibandha",
@@ -149,7 +184,9 @@ export const DISTRICTS = [
     "nameBn": "গাইবান্ধা",
     "division": "Rangpur",
     "x": 0.3563,
-    "y": 0.2414
+    "y": 0.2414,
+    "lat": 25.2987,
+    "lon": 89.5059
   },
   {
     "id": "gazipur",
@@ -157,7 +194,9 @@ export const DISTRICTS = [
     "nameBn": "গাজীপুর",
     "division": "Dhaka",
     "x": 0.5151,
-    "y": 0.4264
+    "y": 0.4264,
+    "lat": 24.0984,
+    "lon": 90.4449
   },
   {
     "id": "gopalganj",
@@ -165,7 +204,9 @@ export const DISTRICTS = [
     "nameBn": "গোপালগঞ্জ",
     "division": "Dhaka",
     "x": 0.4229,
-    "y": 0.5795
+    "y": 0.5795,
+    "lat": 23.1055,
+    "lon": 89.8995
   },
   {
     "id": "habiganj",
@@ -173,7 +214,9 @@ export const DISTRICTS = [
     "nameBn": "হবিগঞ্জ",
     "division": "Sylhet",
     "x": 0.6816,
-    "y": 0.3849
+    "y": 0.3849,
+    "lat": 24.3681,
+    "lon": 91.4303
   },
   {
     "id": "jamalpur",
@@ -181,7 +224,9 @@ export const DISTRICTS = [
     "nameBn": "জামালপুর",
     "division": "Mymensingh",
     "x": 0.4139,
-    "y": 0.2916
+    "y": 0.2916,
+    "lat": 24.9732,
+    "lon": 89.8463
   },
   {
     "id": "jashore",
@@ -189,7 +234,9 @@ export const DISTRICTS = [
     "nameBn": "যশোর",
     "division": "Khulna",
     "x": 0.3004,
-    "y": 0.5819
+    "y": 0.5819,
+    "lat": 23.0898,
+    "lon": 89.1747
   },
   {
     "id": "jhalokati",
@@ -197,7 +244,9 @@ export const DISTRICTS = [
     "nameBn": "ঝালকাঠি",
     "division": "Barishal",
     "x": 0.4709,
-    "y": 0.6616
+    "y": 0.6616,
+    "lat": 22.5728,
+    "lon": 90.1839
   },
   {
     "id": "jhenaidah",
@@ -205,7 +254,9 @@ export const DISTRICTS = [
     "nameBn": "ঝিনাইদহ",
     "division": "Khulna",
     "x": 0.2856,
-    "y": 0.5204
+    "y": 0.5204,
+    "lat": 23.4891,
+    "lon": 89.0874
   },
   {
     "id": "joypurhat",
@@ -213,7 +264,9 @@ export const DISTRICTS = [
     "nameBn": "জয়পুরহাট",
     "division": "Rajshahi",
     "x": 0.2849,
-    "y": 0.2731
+    "y": 0.2731,
+    "lat": 25.0927,
+    "lon": 89.0829
   },
   {
     "id": "khagrachhari",
@@ -221,7 +274,9 @@ export const DISTRICTS = [
     "nameBn": "খাগড়াছড়ি",
     "division": "Chattogram",
     "x": 0.7698,
-    "y": 0.5705
+    "y": 0.5705,
+    "lat": 23.1642,
+    "lon": 91.9521
   },
   {
     "id": "khulna",
@@ -229,7 +284,9 @@ export const DISTRICTS = [
     "nameBn": "খুলনা",
     "division": "Khulna",
     "x": 0.3481,
-    "y": 0.6597
+    "y": 0.6597,
+    "lat": 22.5856,
+    "lon": 89.4571
   },
   {
     "id": "kishoreganj",
@@ -237,7 +294,9 @@ export const DISTRICTS = [
     "nameBn": "কিশোরগঞ্জ",
     "division": "Dhaka",
     "x": 0.5991,
-    "y": 0.3836
+    "y": 0.3836,
+    "lat": 24.3762,
+    "lon": 90.9423
   },
   {
     "id": "kurigram",
@@ -245,7 +304,9 @@ export const DISTRICTS = [
     "nameBn": "কুড়িগ্রাম",
     "division": "Rangpur",
     "x": 0.3884,
-    "y": 0.1655
+    "y": 0.1655,
+    "lat": 25.7907,
+    "lon": 89.6953
   },
   {
     "id": "kushtia",
@@ -253,7 +314,9 @@ export const DISTRICTS = [
     "nameBn": "কুষ্টিয়া",
     "division": "Khulna",
     "x": 0.2746,
-    "y": 0.4535
+    "y": 0.4535,
+    "lat": 23.9229,
+    "lon": 89.022
   },
   {
     "id": "lakshmipur",
@@ -261,7 +324,9 @@ export const DISTRICTS = [
     "nameBn": "লক্ষ্মীপুর",
     "division": "Chattogram",
     "x": 0.5845,
-    "y": 0.6111
+    "y": 0.6111,
+    "lat": 22.9005,
+    "lon": 90.8557
   },
   {
     "id": "lalmonirhat",
@@ -269,7 +334,9 @@ export const DISTRICTS = [
     "nameBn": "লালমনিরহাট",
     "division": "Rangpur",
     "x": 0.3116,
-    "y": 0.1244
+    "y": 0.1244,
+    "lat": 26.0574,
+    "lon": 89.2409
   },
   {
     "id": "madaripur",
@@ -277,7 +344,9 @@ export const DISTRICTS = [
     "nameBn": "মাদারীপুর",
     "division": "Dhaka",
     "x": 0.4678,
-    "y": 0.5621
+    "y": 0.5621,
+    "lat": 23.2182,
+    "lon": 90.1651
   },
   {
     "id": "magura",
@@ -285,7 +354,9 @@ export const DISTRICTS = [
     "nameBn": "মাগুরা",
     "division": "Khulna",
     "x": 0.3441,
-    "y": 0.5275
+    "y": 0.5275,
+    "lat": 23.4432,
+    "lon": 89.4337
   },
   {
     "id": "manikganj",
@@ -293,7 +364,9 @@ export const DISTRICTS = [
     "nameBn": "মানিকগঞ্জ",
     "division": "Dhaka",
     "x": 0.4313,
-    "y": 0.4657
+    "y": 0.4657,
+    "lat": 23.844,
+    "lon": 89.9496
   },
   {
     "id": "meherpur",
@@ -301,7 +374,9 @@ export const DISTRICTS = [
     "nameBn": "মেহেরপুর",
     "division": "Khulna",
     "x": 0.2213,
-    "y": 0.4734
+    "y": 0.4734,
+    "lat": 23.794,
+    "lon": 88.7071
   },
   {
     "id": "moulvibazar",
@@ -309,7 +384,9 @@ export const DISTRICTS = [
     "nameBn": "মৌলভীবাজার",
     "division": "Sylhet",
     "x": 0.7636,
-    "y": 0.3675
+    "y": 0.3675,
+    "lat": 24.4804,
+    "lon": 91.9154
   },
   {
     "id": "munshiganj",
@@ -317,7 +394,9 @@ export const DISTRICTS = [
     "nameBn": "মুন্সীগঞ্জ",
     "division": "Dhaka",
     "x": 0.5104,
-    "y": 0.5147
+    "y": 0.5147,
+    "lat": 23.5258,
+    "lon": 90.4173
   },
   {
     "id": "mymensingh",
@@ -325,7 +404,9 @@ export const DISTRICTS = [
     "nameBn": "ময়মনসিংহ",
     "division": "Mymensingh",
     "x": 0.5123,
-    "y": 0.3338
+    "y": 0.3338,
+    "lat": 24.6991,
+    "lon": 90.4286
   },
   {
     "id": "naogaon",
@@ -333,7 +414,9 @@ export const DISTRICTS = [
     "nameBn": "নওগাঁ",
     "division": "Rajshahi",
     "x": 0.2289,
-    "y": 0.3029
+    "y": 0.3029,
+    "lat": 24.8996,
+    "lon": 88.7516
   },
   {
     "id": "narail",
@@ -341,7 +424,9 @@ export const DISTRICTS = [
     "nameBn": "নড়াইল",
     "division": "Khulna",
     "x": 0.3689,
-    "y": 0.5757
+    "y": 0.5757,
+    "lat": 23.1301,
+    "lon": 89.5801
   },
   {
     "id": "narayanganj",
@@ -349,7 +434,9 @@ export const DISTRICTS = [
     "nameBn": "নারায়ণগঞ্জ",
     "division": "Dhaka",
     "x": 0.5376,
-    "y": 0.4843
+    "y": 0.4843,
+    "lat": 23.7232,
+    "lon": 90.5781
   },
   {
     "id": "narsingdi",
@@ -357,7 +444,9 @@ export const DISTRICTS = [
     "nameBn": "নরসিংদী",
     "division": "Dhaka",
     "x": 0.5706,
-    "y": 0.4412
+    "y": 0.4412,
+    "lat": 24.0024,
+    "lon": 90.7732
   },
   {
     "id": "natore",
@@ -365,7 +454,9 @@ export const DISTRICTS = [
     "nameBn": "নাটোর",
     "division": "Rajshahi",
     "x": 0.2855,
-    "y": 0.383
+    "y": 0.383,
+    "lat": 24.3803,
+    "lon": 89.0868
   },
   {
     "id": "netrokona",
@@ -373,7 +464,9 @@ export const DISTRICTS = [
     "nameBn": "নেত্রকোণা",
     "division": "Mymensingh",
     "x": 0.5826,
-    "y": 0.3073
+    "y": 0.3073,
+    "lat": 24.8708,
+    "lon": 90.8446
   },
   {
     "id": "nilphamari",
@@ -381,7 +474,9 @@ export const DISTRICTS = [
     "nameBn": "নীলফামারী",
     "division": "Rangpur",
     "x": 0.2589,
-    "y": 0.1294
+    "y": 0.1294,
+    "lat": 26.0247,
+    "lon": 88.9295
   },
   {
     "id": "noakhali",
@@ -389,7 +484,9 @@ export const DISTRICTS = [
     "nameBn": "নোয়াখালী",
     "division": "Chattogram",
     "x": 0.6298,
-    "y": 0.6249
+    "y": 0.6249,
+    "lat": 22.811,
+    "lon": 91.1241
   },
   {
     "id": "pabna",
@@ -397,7 +494,9 @@ export const DISTRICTS = [
     "nameBn": "পাবনা",
     "division": "Rajshahi",
     "x": 0.336,
-    "y": 0.4334
+    "y": 0.4334,
+    "lat": 24.0532,
+    "lon": 89.3853
   },
   {
     "id": "panchagarh",
@@ -405,7 +504,9 @@ export const DISTRICTS = [
     "nameBn": "পঞ্চগড়",
     "division": "Rangpur",
     "x": 0.1991,
-    "y": 0.0893
+    "y": 0.0893,
+    "lat": 26.2851,
+    "lon": 88.5755
   },
   {
     "id": "patuakhali",
@@ -413,7 +514,9 @@ export const DISTRICTS = [
     "nameBn": "পটুয়াখালী",
     "division": "Barishal",
     "x": 0.5089,
-    "y": 0.7016
+    "y": 0.7016,
+    "lat": 22.3139,
+    "lon": 90.4084
   },
   {
     "id": "pirojpur",
@@ -421,7 +524,9 @@ export const DISTRICTS = [
     "nameBn": "পিরোজপুর",
     "division": "Barishal",
     "x": 0.4387,
-    "y": 0.6677
+    "y": 0.6677,
+    "lat": 22.5338,
+    "lon": 89.9932
   },
   {
     "id": "rajbari",
@@ -429,7 +534,9 @@ export const DISTRICTS = [
     "nameBn": "রাজবাড়ী",
     "division": "Dhaka",
     "x": 0.3657,
-    "y": 0.4836
+    "y": 0.4836,
+    "lat": 23.7276,
+    "lon": 89.5615
   },
   {
     "id": "rajshahi",
@@ -437,7 +544,9 @@ export const DISTRICTS = [
     "nameBn": "রাজশাহী",
     "division": "Rajshahi",
     "x": 0.2119,
-    "y": 0.3698
+    "y": 0.3698,
+    "lat": 24.4658,
+    "lon": 88.6514
   },
   {
     "id": "rangamati",
@@ -445,7 +554,9 @@ export const DISTRICTS = [
     "nameBn": "রাঙ্গামাটি",
     "division": "Chattogram",
     "x": 0.8251,
-    "y": 0.622
+    "y": 0.622,
+    "lat": 22.83,
+    "lon": 92.2795
   },
   {
     "id": "rangpur",
@@ -453,7 +564,9 @@ export const DISTRICTS = [
     "nameBn": "রংপুর",
     "division": "Rangpur",
     "x": 0.3109,
-    "y": 0.1872
+    "y": 0.1872,
+    "lat": 25.6497,
+    "lon": 89.2368
   },
   {
     "id": "satkhira",
@@ -461,7 +574,9 @@ export const DISTRICTS = [
     "nameBn": "সাতক্ষীরা",
     "division": "Khulna",
     "x": 0.2911,
-    "y": 0.6709
+    "y": 0.6709,
+    "lat": 22.5129,
+    "lon": 89.1198
   },
   {
     "id": "shariatpur",
@@ -469,7 +584,9 @@ export const DISTRICTS = [
     "nameBn": "শরীয়তপুর",
     "division": "Dhaka",
     "x": 0.5087,
-    "y": 0.5576
+    "y": 0.5576,
+    "lat": 23.2477,
+    "lon": 90.4074
   },
   {
     "id": "sherpur",
@@ -477,7 +594,9 @@ export const DISTRICTS = [
     "nameBn": "শেরপুর",
     "division": "Mymensingh",
     "x": 0.4524,
-    "y": 0.2747
+    "y": 0.2747,
+    "lat": 25.0823,
+    "lon": 90.0745
   },
   {
     "id": "sirajganj",
@@ -485,7 +604,9 @@ export const DISTRICTS = [
     "nameBn": "সিরাজগঞ্জ",
     "division": "Rajshahi",
     "x": 0.3722,
-    "y": 0.3812
+    "y": 0.3812,
+    "lat": 24.3916,
+    "lon": 89.5996
   },
   {
     "id": "sunamganj",
@@ -493,7 +614,9 @@ export const DISTRICTS = [
     "nameBn": "সুনামগঞ্জ",
     "division": "Sylhet",
     "x": 0.6674,
-    "y": 0.2969
+    "y": 0.2969,
+    "lat": 24.9386,
+    "lon": 91.346
   },
   {
     "id": "sylhet",
@@ -501,7 +624,9 @@ export const DISTRICTS = [
     "nameBn": "সিলেট",
     "division": "Sylhet",
     "x": 0.7758,
-    "y": 0.2999
+    "y": 0.2999,
+    "lat": 24.9192,
+    "lon": 91.9873
   },
   {
     "id": "tangail",
@@ -509,7 +634,9 @@ export const DISTRICTS = [
     "nameBn": "টাঙ্গাইল",
     "division": "Dhaka",
     "x": 0.4396,
-    "y": 0.3867
+    "y": 0.3867,
+    "lat": 24.3563,
+    "lon": 89.9986
   },
   {
     "id": "thakurgaon",
@@ -517,6 +644,119 @@ export const DISTRICTS = [
     "nameBn": "ঠাকুরগাঁও",
     "division": "Rangpur",
     "x": 0.1602,
-    "y": 0.1347
+    "y": 0.1347,
+    "lat": 25.9906,
+    "lon": 88.3456
   }
 ];
+
+const DISTRICT_MAP = new Map(DISTRICTS.map(d => [d.id, d]));
+
+/**
+ * Calculates the great-circle Haversine distance in kilometers between two district centroids.
+ * @param {string} idA - District ID of first district.
+ * @param {string} idB - District ID of second district.
+ * @returns {number} Distance in kilometers rounded to 1 decimal place.
+ */
+export function distanceKm(idA, idB) {
+  const dA = DISTRICT_MAP.get(idA);
+  const dB = DISTRICT_MAP.get(idB);
+  if (!dA || !dB) {
+    throw new Error(`Invalid district id: ${!dA ? idA : idB}`);
+  }
+  if (idA === idB) return 0.0;
+  const R = 6371; // Earth's mean radius in km
+  const toRad = deg => (deg * Math.PI) / 180;
+  const dLat = toRad(dB.lat - dA.lat);
+  const dLon = toRad(dB.lon - dA.lon);
+  const lat1 = toRad(dA.lat);
+  const lat2 = toRad(dB.lat);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Number((R * c).toFixed(1));
+}
+
+export const DIVISIONS = {
+  "Barishal": [
+    "barguna",
+    "barishal",
+    "bhola",
+    "jhalokati",
+    "patuakhali",
+    "pirojpur"
+  ],
+  "Chattogram": [
+    "bandarban",
+    "brahmanbaria",
+    "chandpur",
+    "chattogram",
+    "coxs-bazar",
+    "cumilla",
+    "feni",
+    "khagrachhari",
+    "lakshmipur",
+    "noakhali",
+    "rangamati"
+  ],
+  "Dhaka": [
+    "dhaka",
+    "faridpur",
+    "gazipur",
+    "gopalganj",
+    "kishoreganj",
+    "madaripur",
+    "manikganj",
+    "munshiganj",
+    "narayanganj",
+    "narsingdi",
+    "rajbari",
+    "shariatpur",
+    "tangail"
+  ],
+  "Khulna": [
+    "bagerhat",
+    "chuadanga",
+    "jashore",
+    "jhenaidah",
+    "khulna",
+    "kushtia",
+    "magura",
+    "meherpur",
+    "narail",
+    "satkhira"
+  ],
+  "Mymensingh": [
+    "jamalpur",
+    "mymensingh",
+    "netrokona",
+    "sherpur"
+  ],
+  "Rajshahi": [
+    "bogura",
+    "chapainawabganj",
+    "joypurhat",
+    "naogaon",
+    "natore",
+    "pabna",
+    "rajshahi",
+    "sirajganj"
+  ],
+  "Rangpur": [
+    "dinajpur",
+    "gaibandha",
+    "kurigram",
+    "lalmonirhat",
+    "nilphamari",
+    "panchagarh",
+    "rangpur",
+    "thakurgaon"
+  ],
+  "Sylhet": [
+    "habiganj",
+    "moulvibazar",
+    "sunamganj",
+    "sylhet"
+  ]
+};
