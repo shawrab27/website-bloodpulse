@@ -60,7 +60,7 @@
 
     .stats-hud {
       display: flex;
-      gap: 16px;
+      gap: 14px;
       font-family: ui-monospace, Consolas, monospace;
       font-size: 12px;
       background: var(--surface);
@@ -68,6 +68,7 @@
       border-radius: 8px;
       border: 1px solid var(--border);
       box-shadow: 0 2px 6px rgba(74, 26, 34, 0.04);
+      flex-wrap: wrap;
     }
 
     .stat-pill {
@@ -108,15 +109,76 @@
       display: block;
     }
 
-    /* Map styles */
-    .country-outline {
+    /* Country and District Styles (No stroke on base country) */
+    .country-base {
       fill: #FFF2F0;
-      stroke: #E29B9F;
-      stroke-width: 1.5;
-      stroke-linejoin: round;
-      filter: drop-shadow(0 4px 12px rgba(195, 1, 33, 0.06));
+      stroke: none;
+      filter: drop-shadow(0 4px 14px rgba(74, 26, 34, 0.05));
     }
 
+    .district-polygon {
+      fill: #FFF2F0;
+      stroke: none;
+      transition: fill 0.2s ease, filter 0.2s ease;
+      cursor: pointer;
+    }
+
+    .district-polygon:hover {
+      fill: #FDE8EA;
+    }
+
+    /* Highlighted District: Chattogram (2px red stroke & light fill) */
+    .district-highlight-chattogram {
+      fill: #FFE0E3 !important;
+      stroke: var(--primary) !important;
+      stroke-width: 2px !important;
+      stroke-linejoin: round !important;
+      stroke-linecap: round !important;
+      filter: drop-shadow(0 2px 8px rgba(195, 1, 33, 0.22));
+    }
+
+    /* Dashed red distance line */
+    .distance-line {
+      stroke: var(--primary);
+      stroke-width: 2.2;
+      stroke-dasharray: 6 5;
+      stroke-linecap: round;
+      opacity: 0.95;
+    }
+
+    .distance-line-glow {
+      stroke: rgba(195, 1, 33, 0.2);
+      stroke-width: 6;
+      stroke-linecap: round;
+      fill: none;
+    }
+
+    .distance-badge-bg {
+      fill: var(--maroon);
+      rx: 6;
+      ry: 6;
+      filter: drop-shadow(0 2px 6px rgba(74, 26, 34, 0.25));
+    }
+
+    .distance-badge-text {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      fill: var(--white);
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .distance-badge-sub {
+      font-family: Inter, system-ui, sans-serif;
+      font-size: 9px;
+      font-weight: 500;
+      fill: #FFB8B8;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* District Dots */
     .district-dot {
       fill: var(--primary);
       opacity: 0.75;
@@ -130,6 +192,7 @@
       fill: var(--maroon);
     }
 
+    /* Division Capitals */
     .division-capital-ring {
       fill: none;
       stroke: var(--primary);
@@ -145,17 +208,9 @@
       cursor: pointer;
     }
 
-    .capital-label-bg {
-      fill: var(--white);
-      opacity: 0.92;
-      rx: 4;
-      ry: 4;
-      filter: drop-shadow(0 2px 4px rgba(74, 26, 34, 0.12));
-    }
-
     .capital-label {
       font-family: Inter, system-ui, sans-serif;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       fill: var(--maroon);
       pointer-events: none;
@@ -192,17 +247,36 @@
       font-size: 12px;
       color: #7A5B61;
       padding: 0 8px;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     .legend-items {
       display: flex;
       gap: 18px;
+      flex-wrap: wrap;
     }
 
     .legend-item {
       display: flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+    }
+
+    .swatch-highlight {
+      background: #FFE0E3;
+      border: 2px solid var(--primary);
+    }
+
+    .swatch-base {
+      background: #FFF2F0;
+      border: 1px solid #E29B9F;
     }
 
     .legend-symbol {
@@ -218,20 +292,13 @@
       width: 10px;
       height: 10px;
     }
-
-    .symbol-district {
-      background: var(--primary);
-      opacity: 0.75;
-      width: 8px;
-      height: 8px;
-    }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1 class="brand-title">Bangladesh Vector Map</h1>
-      <div class="brand-subtitle">BloodPulse Track C • Single-path SVG &amp; 64 Districts Configuration</div>
+      <div class="brand-subtitle">BloodPulse Track C • 64 District Paths &amp; Geodesic Distances</div>
     </div>
     <div class="stats-hud">
       <div class="stat-pill">
@@ -243,12 +310,12 @@
         <span class="stat-value" id="hud-divisions">8 / 8</span>
       </div>
       <div class="stat-pill">
-        <span class="stat-label">SVG Size</span>
-        <span class="stat-value" id="hud-svg-size">10.74 KB</span>
+        <span class="stat-label">Districts SVG</span>
+        <span class="stat-value" id="hud-svg-size">85.81 KB</span>
       </div>
       <div class="stat-pill">
-        <span class="stat-label">ViewBox</span>
-        <span class="stat-value">1000 × 1200</span>
+        <span class="stat-label">Distance (Dhaka ↔ Ctg)</span>
+        <span class="stat-value" id="hud-distance">223.2 km</span>
       </div>
     </div>
   </header>
@@ -262,8 +329,11 @@
         </filter>
       </defs>
 
-      <!-- Country Outline will be loaded here -->
-      <g id="outline-group" filter="url(#shadow)"></g>
+      <!-- District boundary paths group (country has NO stroke; Chattogram highlighted with 2px red stroke) -->
+      <g id="districts-layer"></g>
+
+      <!-- Geodesic distance line & label layer -->
+      <g id="distance-layer"></g>
 
       <!-- District Dots -->
       <g id="district-nodes-group"></g>
@@ -276,19 +346,23 @@
   <div class="legend">
     <div class="legend-items">
       <div class="legend-item">
-        <span class="symbol-capital legend-symbol"></span>
-        <span>Division Capital (8)</span>
+        <span class="legend-swatch swatch-highlight"></span>
+        <span>Selected: Chattogram (2px red stroke, light fill)</span>
       </div>
       <div class="legend-item">
-        <span class="symbol-district legend-symbol"></span>
-        <span>District Node (56)</span>
+        <span class="legend-swatch swatch-base"></span>
+        <span>Country Area (No country stroke)</span>
+      </div>
+      <div class="legend-item">
+        <span class="symbol-capital legend-symbol"></span>
+        <span>Division Capital</span>
       </div>
     </div>
-    <div>Dataset: geoBoundaries ADM0 (CC0) &amp; ADM2 (CC BY 3.0 IGO)</div>
+    <div>Dataset: geoBoundaries ADM2 (CC BY 3.0 IGO)</div>
   </div>
 
   <script type="module">
-    import { DISTRICTS, DHAKA_ID } from './src/config/districts.js';
+    import { DISTRICTS, DHAKA_ID, DIVISIONS, distanceKm } from './src/config/districts.js';
 
     const DIVISION_CAPITAL_IDS = new Set([
       'dhaka',
@@ -301,7 +375,6 @@
       'mymensingh'
     ]);
 
-    // Label offset directions for optimal readability
     const LABEL_OFFSETS = {
       'dhaka':      { dx: 14, dy: -4, anchor: 'start' },
       'chattogram': { dx: 14, dy: 6, anchor: 'start' },
@@ -317,23 +390,100 @@
     const stageContainer = document.getElementById('stage-container');
 
     async function initMap() {
-      // 1. Fetch & inject outline SVG path
-      const res = await fetch('./src/assets/geo/bangladesh.svg');
+      // 1. Fetch & inject districts SVG paths
+      const res = await fetch('./src/assets/geo/districts.svg');
       const svgText = await res.text();
       const parser = new DOMParser();
       const doc = parser.parseFromString(svgText, 'image/svg+xml');
-      const pathEl = doc.querySelector('path');
+      const paths = doc.querySelectorAll('path');
 
-      const outlineGroup = document.getElementById('outline-group');
-      const pathClone = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      pathClone.setAttribute('d', pathEl.getAttribute('d'));
-      pathClone.setAttribute('class', 'country-outline');
-      outlineGroup.appendChild(pathClone);
+      const districtsLayer = document.getElementById('districts-layer');
+      const districtLookup = new Map(DISTRICTS.map(d => [d.id, d]));
 
+      paths.forEach(p => {
+        const id = p.getAttribute('id');
+        const clone = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        clone.setAttribute('id', id);
+        clone.setAttribute('d', p.getAttribute('d'));
+        
+        // Highlighting requirement:
+        // No country border/stroke; highlight Chattogram with 2px red stroke & light fill
+        if (id === 'chattogram') {
+          clone.setAttribute('class', 'district-polygon district-highlight-chattogram');
+        } else {
+          clone.setAttribute('class', 'district-polygon');
+        }
+
+        const dData = districtLookup.get(id);
+        if (dData) {
+          setupDistrictTooltip(clone, dData);
+        }
+        districtsLayer.appendChild(clone);
+      });
+
+      // 2. Render dashed distance line between Dhaka and Chattogram with km badge
+      const dhaka = districtLookup.get(DHAKA_ID);
+      const ctg = districtLookup.get('chattogram');
+
+      if (dhaka && ctg) {
+        const distanceLayer = document.getElementById('distance-layer');
+        const x1 = dhaka.x * 1000;
+        const y1 = dhaka.y * 1200;
+        const x2 = ctg.x * 1000;
+        const y2 = ctg.y * 1200;
+        const km = distanceKm(DHAKA_ID, 'chattogram');
+
+        // Distance line glow
+        const glow = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        glow.setAttribute('x1', x1);
+        glow.setAttribute('y1', y1);
+        glow.setAttribute('x2', x2);
+        glow.setAttribute('y2', y2);
+        glow.setAttribute('class', 'distance-line-glow');
+        distanceLayer.appendChild(glow);
+
+        // Dashed red line
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        line.setAttribute('class', 'distance-line');
+        distanceLayer.appendChild(line);
+
+        // Midpoint badge
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        const badgeW = 96;
+        const badgeH = 34;
+
+        const badgeRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        badgeRect.setAttribute('x', mx - badgeW / 2);
+        badgeRect.setAttribute('y', my - badgeH / 2);
+        badgeRect.setAttribute('width', badgeW);
+        badgeRect.setAttribute('height', badgeH);
+        badgeRect.setAttribute('class', 'distance-badge-bg');
+        distanceLayer.appendChild(badgeRect);
+
+        const badgeText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        badgeText.setAttribute('x', mx);
+        badgeText.setAttribute('y', my - 4);
+        badgeText.setAttribute('class', 'distance-badge-text');
+        badgeText.textContent = `${km} km`;
+        distanceLayer.appendChild(badgeText);
+
+        const badgeSub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        badgeSub.setAttribute('x', mx);
+        badgeSub.setAttribute('y', my + 9);
+        badgeSub.setAttribute('class', 'distance-badge-sub');
+        badgeSub.textContent = 'Dhaka ↔ Ctg';
+        distanceLayer.appendChild(badgeSub);
+      }
+
+      // 3. Render all 64 district nodes & division capital labels
       const districtNodesGroup = document.getElementById('district-nodes-group');
       const capitalsGroup = document.getElementById('capitals-group');
 
-      // 2. Render all 64 districts
       DISTRICTS.forEach(d => {
         const cx = d.x * 1000;
         const cy = d.y * 1200;
@@ -346,10 +496,10 @@
           circle.setAttribute('r', '3.5');
           circle.setAttribute('class', 'district-dot');
           circle.setAttribute('data-id', d.id);
-          setupTooltip(circle, d);
+          setupDistrictTooltip(circle, d);
           districtNodesGroup.appendChild(circle);
         } else {
-          // Division Capital outer ring
+          // Capital outer pulse ring
           const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           ring.setAttribute('cx', cx);
           ring.setAttribute('cy', cy);
@@ -364,7 +514,7 @@
           dot.setAttribute('r', '6');
           dot.setAttribute('class', 'division-capital-dot');
           dot.setAttribute('data-id', d.id);
-          setupTooltip(dot, d);
+          setupDistrictTooltip(dot, d);
           capitalsGroup.appendChild(dot);
 
           // Capital Label
@@ -390,18 +540,22 @@
       });
     }
 
-    function setupTooltip(element, d) {
+    function setupDistrictTooltip(element, d) {
       element.addEventListener('mouseenter', (e) => {
         const rect = stageContainer.getBoundingClientRect();
-        tooltip.innerHTML = `<strong>${d.nameEn}</strong> (${d.nameBn})<br><span style="color:#FFB8B8">${d.division} Division</span><br><span style="font-family:monospace;font-size:10px">x: ${d.x}, y: ${d.y}</span>`;
+        const distFromDhaka = d.id !== DHAKA_ID ? `${distanceKm(DHAKA_ID, d.id)} km from Dhaka` : 'National Capital';
+        tooltip.innerHTML = `<strong>${d.nameEn}</strong> (${d.nameBn})<br>` +
+          `<span style="color:#FFB8B8">${d.division} Division</span><br>` +
+          `<span style="color:#FFD4D4;font-size:11px">${distFromDhaka}</span><br>` +
+          `<span style="font-family:monospace;font-size:10px;opacity:0.8">Lat: ${d.lat.toFixed(4)}, Lon: ${d.lon.toFixed(4)}</span>`;
         tooltip.style.opacity = '1';
-        tooltip.style.left = (e.clientX - rect.left + 12) + 'px';
+        tooltip.style.left = (e.clientX - rect.left + 14) + 'px';
         tooltip.style.top = (e.clientY - rect.top - 20) + 'px';
       });
 
       element.addEventListener('mousemove', (e) => {
         const rect = stageContainer.getBoundingClientRect();
-        tooltip.style.left = (e.clientX - rect.left + 12) + 'px';
+        tooltip.style.left = (e.clientX - rect.left + 14) + 'px';
         tooltip.style.top = (e.clientY - rect.top - 20) + 'px';
       });
 
