@@ -604,6 +604,79 @@ export function sweepQACheck(stepPercent = 2, vw, vh) {
 }
 
 /**
+ * Asserts and logs contact intersection at contact beat.
+ * Butterfly rect must intersect ambulance FRONT rect by at least 30 px.
+ * @param {number} [p=0.1684]
+ * @param {number} [vw]
+ * @param {number} [vh]
+ */
+export function checkContactMetrics(p = 0.1684, vw, vh) {
+  let didRebuild = false;
+  if (vw && vh) {
+    window.__qa_override_vw = vw;
+    window.__qa_override_vh = vh;
+    rebuildMasterTimeline();
+    didRebuild = true;
+  }
+
+  masterTimeline.progress(p);
+  const t = masterTimeline.time();
+
+  const b1 = document.getElementById('butterfly-1');
+  const amb = document.getElementById('ambulance');
+
+  const b1Box = b1 ? getCanvasBBox(b1) : null;
+  const ambBox = amb ? getCanvasBBox(amb) : null;
+
+  if (!b1Box || !ambBox) {
+    if (didRebuild) {
+      window.__qa_override_vw = null;
+      window.__qa_override_vh = null;
+      rebuildMasterTimeline();
+    }
+    return { pass: false, error: 'Elements not found' };
+  }
+
+  // Ambulance front 100px (bumper to cab front)
+  const ambFrontBox = {
+    left: ambBox.right - 100,
+    right: ambBox.right,
+    top: ambBox.top,
+    bottom: ambBox.bottom,
+    width: 100,
+    height: ambBox.height,
+  };
+
+  const overlap = Math.max(0, Math.min(b1Box.right, ambFrontBox.right) - Math.max(b1Box.left, ambFrontBox.left));
+  const penetrationPastCenter = ambBox.right - b1Box.centerX;
+  const pass = overlap >= 30;
+
+  console.log('======================================================');
+  console.log(`[CONTACT VERIFICATION] Progress: ${p.toFixed(4)} (t=${t.toFixed(2)}s)`);
+  console.log(`  Butterfly 1 Box:      [L: ${b1Box.left.toFixed(1)}, R: ${b1Box.right.toFixed(1)}, CenterX: ${b1Box.centerX.toFixed(1)}]`);
+  console.log(`  Ambulance Front Box:  [L: ${ambFrontBox.left.toFixed(1)}, R: ${ambFrontBox.right.toFixed(1)}]`);
+  console.log(`  Intersection Overlap: ${overlap.toFixed(1)} px (Requirement >= 30 px) -> ${pass ? 'PASS' : 'FAIL'}`);
+  console.log(`  Penetration Past Ctr: ${penetrationPastCenter.toFixed(1)} px`);
+  console.log('======================================================');
+
+  if (didRebuild) {
+    window.__qa_override_vw = null;
+    window.__qa_override_vh = null;
+    rebuildMasterTimeline();
+  }
+
+  return {
+    p,
+    t,
+    b1Box,
+    ambFrontBox,
+    overlap,
+    penetrationPastCenter,
+    pass,
+  };
+}
+
+/**
  * Initializes QA Harness on window.__qa when ?debug=1 or ?qa_selftest=1 is active.
  */
 export function initQAHarness() {
@@ -618,6 +691,7 @@ export function initQAHarness() {
     run: (p, vw, vh) => runQACheck(p, vw, vh),
     sweep: (step = 2, vw, vh) => sweepQACheck(step, vw, vh),
     selftest: (vw, vh) => runQASelfTest(vw, vh),
+    checkContact: (p, vw, vh) => checkContactMetrics(p, vw, vh),
     getSafeRect: (vw, vh) => getSafeRect(vw, vh),
     getVisibleRect: (vw, vh) => getVisibleRect(vw, vh),
     getKeepOutRects: (vw, vh) => getKeepOutRects(vw, vh),
