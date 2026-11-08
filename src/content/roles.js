@@ -8,6 +8,7 @@
  *   3. "Community or Club" (join a club, or register one)
  * - No hospital or corporate organization role.
  * - CTA URLs from config (null with TODO_CONFIRM if unconfirmed; rendered as disabled chip/button).
+ * - Unapproved authored strings (subtitles, descriptions, actions) marked rendered: false until Tech Lead approval.
  * - Keyed by locale ({ en: ..., bn: '' }).
  */
 
@@ -34,10 +35,12 @@ export const ROLES_CONTENT = {
       subtitle: {
         en: 'Active voluntary donor',
         bn: '',
+        rendered: false,
       },
       description: {
         en: 'Register as an active donor ready to respond to requests, with the ability to request blood whenever you or your loved ones need it.',
         bn: '',
+        rendered: false,
       },
       badge: {
         en: 'Donor & Requester',
@@ -67,10 +70,12 @@ export const ROLES_CONTENT = {
       subtitle: {
         en: 'Direct requester access',
         bn: '',
+        rendered: false,
       },
       description: {
         en: 'Designed for patients, families, and caregivers who urgently need blood without registering as active voluntary donors.',
         bn: '',
+        rendered: false,
       },
       badge: {
         en: 'Requester Only',
@@ -100,10 +105,12 @@ export const ROLES_CONTENT = {
       subtitle: {
         en: 'Volunteer networks',
         bn: '',
+        rendered: false,
       },
       description: {
         en: 'Connect with established blood donation organizations, join a local volunteer club, or register your own club to coordinate group drives.',
         bn: '',
+        rendered: false,
       },
       badge: {
         en: 'Clubs & Communities',

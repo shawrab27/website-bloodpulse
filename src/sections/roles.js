@@ -10,6 +10,7 @@ import { t } from '../content/locale.js';
  *   2. "Only Request Blood"
  *   3. "Community or Club"
  * - CTA URLs from config (null with TODO_CONFIRM renders as disabled "Coming soon" chip).
+ * - Honors rendered: false for unapproved authored strings.
  * - h2 for section title, h3 inside cards.
  *
  * @param {{ locale?: 'en' | 'bn' }} [options={}]
@@ -63,19 +64,31 @@ export function createRolesSection(options = {}) {
     const titleH3 = document.createElement('h3');
     titleH3.textContent = t(role.title, locale);
 
-    const roleSubtitle = document.createElement('div');
-    roleSubtitle.className = 'info-role-subtitle';
-    roleSubtitle.textContent = t(role.subtitle, locale);
+    card.appendChild(badge);
+    card.appendChild(titleH3);
 
-    const desc = document.createElement('p');
-    desc.textContent = t(role.description, locale);
+    if (role.subtitle && role.subtitle.rendered !== false) {
+      const roleSubtitle = document.createElement('div');
+      roleSubtitle.className = 'info-role-subtitle';
+      roleSubtitle.textContent = t(role.subtitle, locale);
+      card.appendChild(roleSubtitle);
+    }
 
-    const actionsList = document.createElement('ul');
-    actionsList.className = 'info-role-actions';
-    for (const action of role.actions) {
-      const li = document.createElement('li');
-      li.textContent = t(action, locale);
-      actionsList.appendChild(li);
+    if (role.description && role.description.rendered !== false) {
+      const desc = document.createElement('p');
+      desc.textContent = t(role.description, locale);
+      card.appendChild(desc);
+    }
+
+    if (role.actions && role.actions.rendered !== false) {
+      const actionsList = document.createElement('ul');
+      actionsList.className = 'info-role-actions';
+      for (const action of role.actions) {
+        const li = document.createElement('li');
+        li.textContent = t(action, locale);
+        actionsList.appendChild(li);
+      }
+      card.appendChild(actionsList);
     }
 
     // CTA Button or Disabled Chip
@@ -94,11 +107,6 @@ export function createRolesSection(options = {}) {
       card.appendChild(ctaDisabled);
     }
 
-    card.appendChild(badge);
-    card.appendChild(titleH3);
-    card.appendChild(roleSubtitle);
-    card.appendChild(desc);
-    card.appendChild(actionsList);
     grid.appendChild(card);
   }
 

@@ -9,8 +9,8 @@ import { t } from '../content/locale.js';
  * - Exactly 4 claims, one sentence each.
  * - TODO_CONFIRM and the "Architecture Stage Verification Pending" badge render only with ?debug=1.
  * - Public safety subtitle makes no claim.
- * - Anti-fraud guidelines list (omits unsourced/TODO_SOURCE tips).
- * - h2 for section title, h3 inside cards, h4 inside anti-fraud items.
+ * - Anti-fraud guidelines list (omits unsourced/unapproved/TODO_CONFIRM tips).
+ * - h2 for section title, h3 inside cards.
  *
  * @param {{ locale?: 'en' | 'bn', debug?: boolean }} [options={}]
  * @returns {HTMLElement}
@@ -75,7 +75,11 @@ export function createSafetySection(options = {}) {
     cardHeader.className = 'info-safety-card-header';
 
     const cardTitle = document.createElement('h3');
-    cardTitle.textContent = t(claim.title, locale);
+    if (claim.title && claim.title.rendered !== false) {
+      cardTitle.textContent = t(claim.title, locale);
+    } else {
+      cardTitle.textContent = t(claim.claim, locale);
+    }
     cardHeader.appendChild(cardTitle);
 
     // TODO_CONFIRM badge renders ONLY with ?debug=1
@@ -86,50 +90,56 @@ export function createSafetySection(options = {}) {
       cardHeader.appendChild(todoBadge);
     }
 
-    const claimText = document.createElement('p');
-    claimText.className = 'info-safety-claim';
-    claimText.textContent = t(claim.claim, locale);
-
     card.appendChild(cardHeader);
-    card.appendChild(claimText);
+
+    // If title was rendered separately, append claim text as paragraph;
+    // otherwise the claim is already the h3 header.
+    if (claim.title && claim.title.rendered !== false) {
+      const claimText = document.createElement('p');
+      claimText.className = 'info-safety-claim';
+      claimText.textContent = t(claim.claim, locale);
+      card.appendChild(claimText);
+    }
+
     grid.appendChild(card);
   }
 
   container.appendChild(grid);
 
-  // Anti-Fraud Guidelines Container
-  const antiFraudWrap = document.createElement('div');
-  antiFraudWrap.className = 'info-anti-fraud-wrap info-reveal';
+  // Anti-Fraud Guidelines Container (renders only if there are active approved tips)
+  const renderableTips = SAFETY_CONTENT.antiFraudTips.filter(
+    (tip) => tip.rendered === true && tip.status !== 'TODO_SOURCE' && tip.status !== 'TODO_CONFIRM'
+  );
 
-  const antiFraudTitle = document.createElement('h3');
-  antiFraudTitle.textContent = t(SAFETY_CONTENT.antiFraudTitle, locale);
-  antiFraudWrap.appendChild(antiFraudTitle);
+  if (renderableTips.length > 0) {
+    const antiFraudWrap = document.createElement('div');
+    antiFraudWrap.className = 'info-anti-fraud-wrap info-reveal';
 
-  const tipsGrid = document.createElement('div');
-  tipsGrid.className = 'info-anti-fraud-grid';
+    const antiFraudTitle = document.createElement('h3');
+    antiFraudTitle.textContent = t(SAFETY_CONTENT.antiFraudTitle, locale);
+    antiFraudWrap.appendChild(antiFraudTitle);
 
-  for (const tip of SAFETY_CONTENT.antiFraudTips) {
-    // Skip unsourced or unconfirmed tips
-    if (tip.rendered === false || tip.status === 'TODO_SOURCE') {
-      continue;
+    const tipsGrid = document.createElement('div');
+    tipsGrid.className = 'info-anti-fraud-grid';
+
+    for (const tip of renderableTips) {
+      const tipDiv = document.createElement('div');
+      tipDiv.className = 'info-anti-fraud-item';
+
+      const tipH4 = document.createElement('h4');
+      tipH4.textContent = t(tip.headline, locale);
+
+      const tipP = document.createElement('p');
+      tipP.textContent = t(tip.detail, locale);
+
+      tipDiv.appendChild(tipH4);
+      tipDiv.appendChild(tipP);
+      tipsGrid.appendChild(tipDiv);
     }
 
-    const tipDiv = document.createElement('div');
-    tipDiv.className = 'info-anti-fraud-item';
-
-    const tipH4 = document.createElement('h4');
-    tipH4.textContent = t(tip.headline, locale);
-
-    const tipP = document.createElement('p');
-    tipP.textContent = t(tip.detail, locale);
-
-    tipDiv.appendChild(tipH4);
-    tipDiv.appendChild(tipP);
-    tipsGrid.appendChild(tipDiv);
+    antiFraudWrap.appendChild(tipsGrid);
+    container.appendChild(antiFraudWrap);
   }
-
-  antiFraudWrap.appendChild(tipsGrid);
-  container.appendChild(antiFraudWrap);
 
   section.appendChild(container);
   return section;

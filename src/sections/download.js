@@ -35,13 +35,20 @@ export function createDownloadSection(options = {}) {
   const tag = document.createElement('span');
   tag.className = 'info-tag';
   tag.textContent = t(DOWNLOAD_CONTENT.sectionTag, locale);
+  textCol.appendChild(tag);
 
-  const title = document.createElement('h2');
-  title.id = 'download-heading';
-  title.textContent = t(DOWNLOAD_CONTENT.headline, locale);
+  if (DOWNLOAD_CONTENT.headline && DOWNLOAD_CONTENT.headline.rendered !== false) {
+    const title = document.createElement('h2');
+    title.id = 'download-heading';
+    title.textContent = t(DOWNLOAD_CONTENT.headline, locale);
+    textCol.appendChild(title);
+  }
 
-  const desc = document.createElement('p');
-  desc.textContent = t(DOWNLOAD_CONTENT.subheadline, locale);
+  if (DOWNLOAD_CONTENT.subheadline && DOWNLOAD_CONTENT.subheadline.rendered !== false) {
+    const desc = document.createElement('p');
+    desc.textContent = t(DOWNLOAD_CONTENT.subheadline, locale);
+    textCol.appendChild(desc);
+  }
 
   const actions = document.createElement('div');
   actions.className = 'info-download-actions';
@@ -76,9 +83,6 @@ export function createDownloadSection(options = {}) {
   appStoreChip.setAttribute('title', 'Native mobile store release currently in development');
   actions.appendChild(appStoreChip);
 
-  textCol.appendChild(tag);
-  textCol.appendChild(title);
-  textCol.appendChild(desc);
   textCol.appendChild(actions);
 
   // Right column: Phone Mockup

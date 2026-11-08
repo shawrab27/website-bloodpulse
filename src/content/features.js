@@ -10,6 +10,7 @@
  * - Standby Donor: Confirmed platform feature (not part of the story). When an accepted donor cannot complete the donation,
  *   the platform can alert a standby donor. Neutral wording, no numbers, no time claims.
  * - Do not mention any donor search steps that the app does not have yet.
+ * - Unapproved authored strings (Headlines, Best For lines) marked rendered: false.
  * - Keyed by locale ({ en: ..., bn: '' }).
  */
 
@@ -36,10 +37,12 @@ export const FEATURES_CONTENT = {
       headline: {
         en: 'Community social timeline for updates and awareness',
         bn: '',
+        rendered: false,
       },
       bestFor: {
         en: 'Sharing voluntary stories, alerts, and community announcements',
         bn: '',
+        rendered: false,
       },
       screen: 'feed',
       bullets: [
@@ -78,10 +81,12 @@ export const FEATURES_CONTENT = {
       headline: {
         en: 'Emergency blood search and voluntary campaign coordination',
         bn: '',
+        rendered: false,
       },
       bestFor: {
         en: 'Rapid donor discovery and verified emergency broadcasts',
         bn: '',
+        rendered: false,
       },
       screen: 'bloodhub',
       bullets: [
@@ -120,10 +125,12 @@ export const FEATURES_CONTENT = {
       headline: {
         en: 'Personal wellness analytics and clinical transfusion guidance',
         bn: '',
+        rendered: false,
       },
       bestFor: {
         en: 'Tracking vital health statistics and donation readiness',
         bn: '',
+        rendered: false,
       },
       screen: 'healthhub',
       bullets: [
@@ -170,10 +177,12 @@ export const FEATURES_CONTENT = {
       headline: {
         en: 'Network of voluntary donors, blood banks, and volunteer clubs',
         bn: '',
+        rendered: false,
       },
       bestFor: {
         en: 'Connecting with local volunteer organizations and hospital networks',
         bn: '',
+        rendered: false,
       },
       screen: 'community',
       bullets: [
@@ -220,10 +229,12 @@ export const FEATURES_CONTENT = {
       headline: {
         en: 'Q&A and guided help for blood and platform questions',
         bn: '',
+        rendered: false,
       },
       bestFor: {
         en: 'Immediate answers to donation questions and guided help',
         bn: '',
+        rendered: false,
       },
       screen: 'pulseai',
       bullets: [
@@ -271,10 +282,12 @@ export const FEATURES_CONTENT = {
       headline: {
         en: 'Personal voluntary contribution history and recognition',
         bn: '',
+        rendered: false,
       },
       bestFor: {
         en: 'Celebrating voluntary donor milestones and rank progression',
         bn: '',
+        rendered: false,
       },
       screen: 'profile',
       bullets: [
@@ -321,10 +334,12 @@ export const FEATURES_CONTENT = {
       headline: {
         en: 'Backup donor alerts for active blood requests',
         bn: '',
+        rendered: false,
       },
       bestFor: {
         en: 'Maintaining continuous coverage if an accepted donor cannot attend',
         bn: '',
+        rendered: false,
       },
       screen: 'standby',
       bullets: [

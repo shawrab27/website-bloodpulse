@@ -5,6 +5,7 @@
  * - Two-tone CTA band (#3A0A14 to #C30121).
  * - All app and download links come from config as null with TODO_CONFIRM.
  * - A null link is not rendered as an active link (disabled "Coming soon" chip instead).
+ * - Unapproved authored strings (headline, subheadline) marked rendered: false until Tech Lead approval.
  * - Keyed by locale ({ en: ..., bn: '' }).
  */
 
@@ -16,10 +17,12 @@ export const DOWNLOAD_CONTENT = {
   headline: {
     en: 'Join Bangladesh’s Voluntary Blood Network',
     bn: '',
+    rendered: false,
   },
   subheadline: {
     en: 'Access emergency blood search and voluntary donor matching directly from any browser.',
     bn: '',
+    rendered: false,
   },
   webApp: {
     id: 'webapp',

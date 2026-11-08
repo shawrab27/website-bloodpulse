@@ -63,10 +63,14 @@ export function createFeaturesSection(options = {}) {
 
     const nameH3 = document.createElement('h3');
     nameH3.textContent = t(feature.name, locale);
+    textCol.appendChild(nameH3);
 
-    const headline = document.createElement('div');
-    headline.className = 'info-feature-headline';
-    headline.textContent = t(feature.headline, locale);
+    if (feature.headline && feature.headline.rendered !== false) {
+      const headline = document.createElement('div');
+      headline.className = 'info-feature-headline';
+      headline.textContent = t(feature.headline, locale);
+      textCol.appendChild(headline);
+    }
 
     const bulletsList = document.createElement('ul');
     bulletsList.className = 'info-feature-bullets';
@@ -91,21 +95,20 @@ export function createFeaturesSection(options = {}) {
       li.appendChild(span);
       bulletsList.appendChild(li);
     }
-
-    const bestFor = document.createElement('div');
-    bestFor.className = 'info-feature-bestfor';
-
-    const strong = document.createElement('strong');
-    strong.textContent = 'Best For:';
-    bestFor.appendChild(strong);
-
-    const bestForText = document.createTextNode(` ${t(feature.bestFor, locale)}`);
-    bestFor.appendChild(bestForText);
-
-    textCol.appendChild(nameH3);
-    textCol.appendChild(headline);
     textCol.appendChild(bulletsList);
-    textCol.appendChild(bestFor);
+
+    if (feature.bestFor && feature.bestFor.rendered !== false) {
+      const bestFor = document.createElement('div');
+      bestFor.className = 'info-feature-bestfor';
+
+      const strong = document.createElement('strong');
+      strong.textContent = 'Best For:';
+      bestFor.appendChild(strong);
+
+      const bestForText = document.createTextNode(` ${t(feature.bestFor, locale)}`);
+      bestFor.appendChild(bestForText);
+      textCol.appendChild(bestFor);
+    }
 
     // 3D Phone Mockup Stage
     const phoneStage = document.createElement('div');

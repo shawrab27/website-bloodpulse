@@ -7,6 +7,7 @@ import { t } from '../content/locale.js';
  * Requirements:
  * - Four steps mirroring the narrative story: Search, Request, Match, Track.
  * - h2 for section title, h3 inside cards.
+ * - Honors rendered: false for unapproved authored strings.
  *
  * @param {{ locale?: 'en' | 'bn' }} [options={}]
  * @returns {HTMLElement}
@@ -59,17 +60,22 @@ export function createHowItWorksSection(options = {}) {
     const stepTitle = document.createElement('h3');
     stepTitle.textContent = t(step.title, locale);
 
-    const headline = document.createElement('div');
-    headline.className = 'info-step-headline';
-    headline.textContent = t(step.headline, locale);
-
-    const desc = document.createElement('p');
-    desc.textContent = t(step.description, locale);
-
     card.appendChild(stepNum);
     card.appendChild(stepTitle);
-    card.appendChild(headline);
-    card.appendChild(desc);
+
+    if (step.headline && step.headline.rendered !== false) {
+      const headline = document.createElement('div');
+      headline.className = 'info-step-headline';
+      headline.textContent = t(step.headline, locale);
+      card.appendChild(headline);
+    }
+
+    if (step.description && step.description.rendered !== false) {
+      const desc = document.createElement('p');
+      desc.textContent = t(step.description, locale);
+      card.appendChild(desc);
+    }
+
     grid.appendChild(card);
   }
 
