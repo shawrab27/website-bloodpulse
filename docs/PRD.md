@@ -171,3 +171,27 @@ The platform supports strictly three user roles. There is no hospital or corpora
    - Mark each `TODO_CONFIRM` (not yet verified end to end) in the data file and render them framed as *"How it is designed to work"*.
    - Do NOT state donation interval in days as medical guidance (`TODO_SOURCE`).
 6. **Compatibility Selector**: Stays as specified (8-type ABO/Rh matrix and interactive selector).
+
+---
+
+## 11. Locked Architectural Decisions (2026-11-07)
+
+1. **Heading Modes System (`src/config/choreo.js`, `src/engine/wings.js`, commit `7c32f3f`)**:
+   - Physical heading logic clamped to `[-35, 35] deg` decoupled from keyframe rotation.
+   - Three distinct modes: `FREE_FLIGHT` (tangent damped, `[-35, 35] deg`), `TUMBLE` (scripted monotonic keyframes, `[0, 180] deg`), and `INJURED` (ground resting pose, `[70, 110] deg`, settled at `86 deg` in commit `3b8f706`).
+2. **Choreography & Contact Overlap (`src/scenes/scene01.js`, `src/scenes/scene02.js`, commits `5a32efb`, `57014bd`)**:
+   - Scene 1 S-curve descent `(960, 320) -> (920, 680)`.
+   - Contact beat at `(820, 790)` with measured bumper overlap of 100px ($\ge 30\text{px}$ required, commit `57014bd`).
+   - 2-frame hold (0.04s), `#impact-ring` expansion, 10 directional feather `<path>` particles in `#4A1A22` and `#C30121` (`d1fb33f`, no circles/ellipses), stage shake $\le 6\text{px}$ for 250ms.
+   - Butterfly 2 enters from stage left edge `(-120, 720)` in Scene 4 (`src/scenes/scene04.js`, commit `4ce2094`).
+3. **Pacing & Scroll Budget (`src/config/pacing.js`, commits `080118f`, `bff773d`)**:
+   - Total scroll budget across Scenes 1-9 locked at exactly 950vh (S1: 100vh, S2: 90vh, S3: 90vh, S4: 100vh, S5: 120vh, S6: 110vh, S7: 120vh, S8: 90vh, S9: 130vh).
+4. **Color & Background Palette (`src/assets/svg/ambulance.svg`, `src/styles/stage.css`, commits `ee49dbb`, `dc2cd56`, `fd0af4a`)**:
+   - Ambulance: dark maroon `#4A1A22` chassis, red `#C30121` stripe, bumpers `#2E0E14`, windows `#FFF8F7`, emergency beacons `#E82C40`.
+   - Multi-tone background: Calm (`#FFF4F2 -> #F5B8BC`), Dusk (`#5A1220 -> #35101A` arterial maroon), Peach (`#FFD9C9`), Siren (alternating red `#C30121` and blue `#6FA8FF`), Spotlight (`#FFE9D6`), Vignette (`rgba(42, 14, 22, 0.85)`). All bokeh circles deleted (`fd0af4a`).
+   - Perceptual OKLCH chroma threshold $C \ge 0.04$ verified across all transitions (`tools/qa-colors.mjs`, commit `dc2cd56`).
+5. **Layout Bounds & Keep-Out Zones (`src/config/layout.js`, commit `8b737f0`)**:
+   - Dynamic design canvas calculation for `VISIBLE_RECT` and `SAFE_RECT` under CSS cover scaling (`Math.max(vw/1920, vh/1080)`).
+   - Captions anchored $\ge 96\text{px}$ below top of `VISIBLE_RECT` with strict interactive keep-out clearance for `.floating-cta`.
+6. **Lite Mode (`src/config/layout.js`, commit `c639b68`)**:
+   - Automatically enabled when `hardwareConcurrency <= 4`, `deviceMemory <= 4`, or forced via URL parameter `?lite=1`.

@@ -42,3 +42,27 @@ export function initSceneXX(timeline) {
 
 ### Reduced Motion Contract
 Whenever adding new animations, verify that `prefers-reduced-motion` is checked and respected. Animations must degrade gracefully to static positions without jarring transitions.
+
+---
+
+## 3. Documentation Index & Specifications Map
+
+| Document | Purpose & Scope | Key Citations |
+| :--- | :--- | :--- |
+| `docs/PRD.md` | Product Requirements Document & narrative vision | `docs/PRD.md` |
+| `docs/TRD.md` | Technical Requirements & architectural contracts | `docs/TRD.md` |
+| `docs/DESIGN.md` | Design tokens, kinematics, storyboard & safe zones | `docs/DESIGN.md` |
+| `docs/PHASES.md` | Sequential implementation roadmap & phases 0-8 | `docs/PHASES.md` |
+| `docs/ARCHITECTURE.md` | Stage coordinate system, GSAP pipeline & layers | `src/engine/`, `src/config/` |
+| `docs/DATABASE.md` | N/A by design boundary specification | Static client architecture |
+| `docs/API.md` | N/A by design boundary specification | Static client architecture |
+| `docs/AUTH.md` | N/A by design boundary specification | Static client architecture |
+| `docs/MCP.md` | N/A by design boundary specification | Static client architecture |
+| `docs/INTEGRATION.md` | Outbound CTA contracts to Flutter app / stores | `index.html`, `src/config/screens.js` |
+| `docs/FEATURES.md` | Story scenes 1-12 & authentic Flutter screen mapping | `src/scenes/`, `src/config/screens.js` |
+| `docs/PLAN.md` | Multi-track coordination (Tracks A-E), ports & gates | Worktree & track governance |
+| `docs/SETUP.md` | Local dev setup, Node/Vite prerequisites & build | `package.json`, Vite pipeline |
+| `docs/DEBUGGING.md` | Debug HUD (key D), ?debug, ?qa_selftest & test reports | `src/engine/hud.js`, `src/dev/qa.js` |
+| `docs/SECURITY.md` | 27-point security verification matrix | Track E test harness (`npm run test:security`) |
+| `docs/TESTING.md` | QA protocols, viewports & automated assertions | `src/dev/qa.js`, `tools/` |
+

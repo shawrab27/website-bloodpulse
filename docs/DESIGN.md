@@ -152,3 +152,27 @@ All story transitions are continuous: the final frame of Scene $N$ is identicall
 - **Assistive Technology**:
   - The animated SVG stage includes `<svg role="img" aria-label="Animated story depicting blood donation in Bangladesh">`.
   - Hidden accessible text summary (`.sr-only`) provided for visually impaired users outlining the narrative arc and direct app download links.
+
+---
+
+## 8. Locked Motion & Visual Decisions (2026-11-07)
+
+### 8.1 Heading Modes System (`src/config/choreo.js`, `src/engine/wings.js`, commit `7c32f3f`)
+- `FREE_FLIGHT`: Tangent-derived banking with 0.08 lerp damping, strictly clamped to `[-35, 35] deg`.
+- `TUMBLE`: Keyframed rotational descent, monotonic, no angle wrap, strictly bounded to `[0, 180] deg`.
+- `INJURED`: Ground resting pose, strictly bounded to `[70, 110] deg`, settled at `86 deg` with folded hindwings (`scaleX: 0.60`) and contact shadow `#b1-injured-shadow` at `y = 900` (`src/scenes/scene03.js`, commit `3b8f706`).
+
+### 8.2 Contact Beat & Impact FX (`src/scenes/scene02.js`, commits `d1fb33f`, `57014bd`)
+- Contact coordinate: `(HIT_X: 820, HIT_Y: 790)` with measured bumper overlap of 100px ($\ge 30\text{px}$ threshold).
+- Impact FX: 2-frame hold (0.04s), `#impact-ring` expansion/fade, 10 directional feather `<path>` particles in maroon `#4A1A22` and red `#C30121` (zero `<circle>` or `<ellipse>` elements), stage shake $\le 6\text{px}$ for 250ms, and squash-and-stretch on Butterfly 1.
+- Butterfly 2 entry: Enters from stage left edge `(-120, 720)` in Scene 4 (`src/scenes/scene04.js`, commit `4ce2094`).
+
+### 8.3 Ambulance Palette & Background Gradients (`src/assets/svg/ambulance.svg`, `src/styles/stage.css`, commits `ee49dbb`, `dc2cd56`, `fd0af4a`)
+- Ambulance: Dark maroon `#4A1A22` chassis, arterial crimson `#C30121` stripe, dark bumpers `#2E0E14`, white windows `#FFF8F7`, beacons `#E82C40`.
+- Gradients: Calm (`#FFF4F2 -> #F5B8BC`), Dusk (`#5A1220 -> #35101A` arterial maroon), Peach (`#FFD9C9`), Siren (alternating red `#C30121` and blue `#6FA8FF` at 1.25 Hz), Spotlight (`#FFE9D6`), Vignette (`rgba(42, 14, 22, 0.85)`). All blurred bokeh circles eliminated (`fd0af4a`).
+- Color space: All transitions verified in perceptual OKLCH space with chroma $C \ge 0.04$ on mid-lightness frames (`tools/qa-colors.mjs`, commit `dc2cd56`).
+
+### 8.4 Mathematical Safe Area & Keep-Outs (`src/config/layout.js`, commit `8b737f0`)
+- Dynamic design space mapping: `VISIBLE_RECT` and `SAFE_RECT` computed via `Math.max(vw/1920, vh/1080)`.
+- Interactive keep-outs: `getKeepOutRects(vw, vh)` reserves interactive CTA bounding boxes. Captions positioned $\ge 96\text{px}$ below top of `VISIBLE_RECT` via `--caption-top: calc(var(--visible-top) + 104px)`.
+
