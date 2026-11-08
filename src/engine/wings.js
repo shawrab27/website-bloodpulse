@@ -32,7 +32,9 @@ function getOrCreateDebugOverlay() {
     debugOverlayEl.style.cssText = `
       position: fixed;
       bottom: 16px;
-      left: 16px;
+      right: 250px;
+      left: auto;
+      top: auto;
       background: rgba(10, 8, 12, 0.90);
       color: #00ff88;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -166,27 +168,34 @@ function ensureSharedTicker() {
         const b1 = butterfly1Instance;
         const b2 = butterfly2Instance;
 
-        const b1Mode = b1 ? b1.headingMode : 'N/A';
-        const b1Angle = b1 ? b1.currentHeading.toFixed(1) : 'N/A';
-        const b1Clamp = b1
-          ? b1.isClamped
+        function formatChoreoHtml(b, label) {
+          if (!b) return `<div>${label}: N/A</div>`;
+          const mode = b.headingMode;
+          const angle = b.currentHeading.toFixed(1);
+          let rangeStr = '-35..35';
+          let rangeMin = CHOREO_LIMITS.FREE_FLIGHT_MIN;
+          let rangeMax = CHOREO_LIMITS.FREE_FLIGHT_MAX;
+          if (mode === HEADING_MODES.TUMBLE) {
+            rangeStr = `${CHOREO_LIMITS.TUMBLE_MIN}..${CHOREO_LIMITS.TUMBLE_MAX}`;
+            rangeMin = CHOREO_LIMITS.TUMBLE_MIN;
+            rangeMax = CHOREO_LIMITS.TUMBLE_MAX;
+          } else if (mode === HEADING_MODES.INJURED) {
+            rangeStr = `${CHOREO_LIMITS.INJURED_MIN}..${CHOREO_LIMITS.INJURED_MAX}`;
+            rangeMin = CHOREO_LIMITS.INJURED_MIN;
+            rangeMax = CHOREO_LIMITS.INJURED_MAX;
+          }
+          const isExceeded = b.currentHeading < rangeMin || b.currentHeading > rangeMax;
+          const statusHtml = isExceeded
             ? '<span style="color:#ff4466">CLAMPED/EXCEEDED</span>'
-            : '<span style="color:#00ff88">OK</span>'
-          : 'N/A';
-
-        const b2Mode = b2 ? b2.headingMode : 'N/A';
-        const b2Angle = b2 ? b2.currentHeading.toFixed(1) : 'N/A';
-        const b2Clamp = b2
-          ? b2.isClamped
-            ? '<span style="color:#ff4466">CLAMPED/EXCEEDED</span>'
-            : '<span style="color:#00ff88">OK</span>'
-          : 'N/A';
+            : '<span style="color:#00ff88">OK</span>';
+          return `<div>${label} <span style="color:#ffcc00">${mode}</span> ${angle}&deg; (range ${rangeStr}) [${statusHtml}]</div>`;
+        }
 
         overlay.innerHTML = `
           <div style="font-weight:bold; color:#ffffff; margin-bottom:4px;">BloodPulse Choreo (?debug=1)</div>
           <div>Scroll: ${scrollPercent}%</div>
-          <div>B1: <span style="color:#ffcc00">${b1Mode}</span> | ${b1Angle}&deg; [${b1Clamp}]</div>
-          <div>B2: <span style="color:#ffcc00">${b2Mode}</span> | ${b2Angle}&deg; [${b2Clamp}]</div>
+          ${formatChoreoHtml(b1, 'B1')}
+          ${formatChoreoHtml(b2, 'B2')}
           <div>Wing Scale: ${currentTimeScale.toFixed(2)}x</div>
         `;
       }
@@ -441,6 +450,10 @@ export function createButterfly(rootElement, options = {}) {
         this.currentHeading = CHOREO_LIMITS.FREE_FLIGHT_MIN;
       }
 
+      // Root Cause Fix: isClamped must reflect whether the actual butterfly heading
+      // exceeds declared limits, rather than an instantaneous un-lerped tangent spike.
+      this.isClamped = (this.currentHeading < CHOREO_LIMITS.FREE_FLIGHT_MIN || this.currentHeading > CHOREO_LIMITS.FREE_FLIGHT_MAX);
+
       gsap.set(this.root, { rotation: this.currentHeading });
     },
 
@@ -542,4 +555,38 @@ export function bindButterflyToTimeline(butterflyInstance, masterTimeline, impac
       butterflyInstance.setHeadingMode(HEADING_MODES.INJURED);
     }
   });
+}
+
+/**
+ * Returns formatted telemetry lines for debugging and automated QA verification.
+ * Format: "B2 FREE_FLIGHT 7.6 deg (range -35..35) OK"
+ */
+export function getHudTelemetry() {
+  const b1 = butterfly1Instance;
+  const b2 = butterfly2Instance;
+
+  function formatChoreoLine(b, label) {
+    if (!b) return `${label}: N/A`;
+    const mode = b.headingMode;
+    const angle = b.currentHeading.toFixed(1);
+    let rangeStr = '-35..35';
+    let rangeMin = CHOREO_LIMITS.FREE_FLIGHT_MIN;
+    let rangeMax = CHOREO_LIMITS.FREE_FLIGHT_MAX;
+    if (mode === HEADING_MODES.TUMBLE) {
+      rangeStr = `${CHOREO_LIMITS.TUMBLE_MIN}..${CHOREO_LIMITS.TUMBLE_MAX}`;
+      rangeMin = CHOREO_LIMITS.TUMBLE_MIN;
+      rangeMax = CHOREO_LIMITS.TUMBLE_MAX;
+    } else if (mode === HEADING_MODES.INJURED) {
+      rangeStr = `${CHOREO_LIMITS.INJURED_MIN}..${CHOREO_LIMITS.INJURED_MAX}`;
+      rangeMin = CHOREO_LIMITS.INJURED_MIN;
+      rangeMax = CHOREO_LIMITS.INJURED_MAX;
+    }
+    const isExceeded = b.currentHeading < rangeMin || b.currentHeading > rangeMax;
+    return `${label} ${mode} ${angle} deg (range ${rangeStr}) ${isExceeded ? 'CLAMPED/EXCEEDED' : 'OK'}`;
+  }
+
+  return [
+    formatChoreoLine(b1, 'B1'),
+    formatChoreoLine(b2, 'B2'),
+  ];
 }

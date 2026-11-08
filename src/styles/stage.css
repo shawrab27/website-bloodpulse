@@ -259,11 +259,13 @@
   letter-spacing: 0.01em;
 }
 
-/* Debug HUD (Pinned Top-Left) */
+/* Debug HUD (Pinned Bottom-Right so it never covers butterflies or captions) */
 #debug-hud {
   position: fixed;
-  top: 16px;
-  left: 16px;
+  bottom: 16px;
+  right: 16px;
+  top: auto;
+  left: auto;
   z-index: var(--z-hud);
   background-color: rgba(74, 26, 34, 0.92);
   color: #FFF8F7;

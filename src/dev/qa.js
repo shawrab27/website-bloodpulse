@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { masterTimeline, rebuildMasterTimeline } from '../engine/timeline.js';
 import { getSafeRect, getVisibleRect, getKeepOutRects, CANVAS_WIDTH, CANVAS_HEIGHT } from '../config/layout.js';
+import { getHudTelemetry } from '../engine/wings.js';
 
 /**
  * QA Harness & Layout Guard (Dev-Only, ?debug=1 or ?qa_selftest=1)
@@ -339,7 +340,7 @@ export function runQACheck(p, vw, vh, options = {}) {
     }
   }
 
-  return { violations, checksCount };
+  return { violations, checksCount, hudLines: getHudTelemetry() };
 }
 
 /**
