@@ -341,49 +341,7 @@
   object-position: top;
 }
 
-/* 12 Ambient Blood-Cell Particles (Pure CSS GPU transform drift) */
-.particles-container {
-  position: absolute;
-  inset: 0;
-  width: 1920px;
-  height: 1080px;
-  pointer-events: none;
-  z-index: var(--z-stage);
-  overflow: hidden;
-}
 
-.particle-cell {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  background: #C4B5B8;
-  opacity: 0.06;
-  filter: blur(2px);
-  will-change: transform;
-}
-
-.p-1  { width: 18px; height: 18px; top: 22%; left: 16%; animation: driftA 14s ease-in-out infinite alternate; opacity: 0.07; }
-.p-2  { width: 24px; height: 24px; top: 40%; left: 32%; animation: driftB 16s ease-in-out infinite alternate; opacity: 0.05; }
-.p-3  { width: 14px; height: 14px; top: 65%; left: 78%; animation: driftC 18s ease-in-out infinite alternate; opacity: 0.06; }
-.p-4  { width: 20px; height: 20px; top: 78%; left: 24%; animation: driftA 15s ease-in-out infinite alternate; opacity: 0.08; }
-
-@keyframes driftA {
-  0%   { transform: translate3d(0, 0, 0); }
-  50%  { transform: translate3d(24px, -32px, 0); }
-  100% { transform: translate3d(-18px, -55px, 0); }
-}
-
-@keyframes driftB {
-  0%   { transform: translate3d(0, 0, 0); }
-  50%  { transform: translate3d(-28px, 30px, 0); }
-  100% { transform: translate3d(16px, 60px, 0); }
-}
-
-@keyframes driftC {
-  0%   { transform: translate3d(0, 0, 0); }
-  50%  { transform: translate3d(30px, 20px, 0); }
-  100% { transform: translate3d(-22px, -38px, 0); }
-}
 
 
 /* Captions Layer & Split-Screen Composition */

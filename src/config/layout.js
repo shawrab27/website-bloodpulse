@@ -216,7 +216,7 @@ export function getSceneActorCoordinates(vw, vh) {
 
   // Butterfly 1 Injured Pose in lower half (margin >= 80px, touches GROUND_Y, 86 deg)
   const b1Injured = {
-    x: safe.left + 80,
+    x: safe.left + 180,
     y: isPortrait ? GROUND_Y - 32 : GROUND_Y - 47,
     rotation: 86,
     scale: 0.6 * bScale,

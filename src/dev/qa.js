@@ -340,6 +340,21 @@ export function runQACheck(p, vw, vh, options = {}) {
     }
   }
 
+  // 5. Check Background layers for forbidden bokeh / blurred bubble shapes
+  checksCount++;
+  const bgLayers = document.querySelectorAll('#parallax-far, .viewport-bg, #road-group');
+  for (const layer of bgLayers) {
+    const bokehShapes = layer.querySelectorAll('circle[filter*="blur"], ellipse[filter*="blur"], .particle-cell');
+    if (bokehShapes.length > 0) {
+      violations.push({
+        type: 'FORBIDDEN_BOKEH_SHAPE',
+        message: `Background layer ${layer.id || layer.className} contains ${bokehShapes.length} blurred bokeh shape(s).`,
+        element: layer.id || layer.className,
+        progress: p,
+      });
+    }
+  }
+
   return { violations, checksCount, hudLines: getHudTelemetry() };
 }
 
@@ -375,12 +390,14 @@ export function runQASelfTest(vw, vh) {
 
   // 1. Defect: Butterfly outside SAFE_RECT
   if (b1) {
+    const origX = gsap.getProperty(b1, 'x');
     const { violations } = runQACheck(0.05, vw, vh, { injectOutsideSafeRect: true });
     const v = violations.find((item) => item.type === 'OUTSIDE_SAFE_RECT');
     if (v) {
       results.defectsFlagged++;
       results.injectedViolations.push(v);
     }
+    gsap.set(b1, { x: origX });
   }
 
   // 2. Defect: Caption intersecting Open Web App button
@@ -453,7 +470,8 @@ export function runQASelfTest(vw, vh) {
     testCircle.remove();
   }
 
-  // Rewind timeline
+  // Rebuild and rewind timeline to ensure pristine clean state
+  rebuildMasterTimeline();
   masterTimeline.progress(0);
 
   const pass = results.defectsFlagged === results.defectsTested;
