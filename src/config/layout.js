@@ -214,11 +214,12 @@ export function getSceneActorCoordinates(vw, vh) {
     rotationSettle: 160,
   };
 
-  // Butterfly 1 Injured Pose in lower half (margin >= 80px, never clipped)
+  // Butterfly 1 Injured Pose in lower half (margin >= 80px, touches GROUND_Y, 86 deg)
   const b1Injured = {
-    x: isPortrait ? safe.left + 150 : safe.left + 175,
-    y: isPortrait ? GROUND_Y - 15 : Math.min(GROUND_Y - 15, safe.bottom - 200),
-    rotation: 90,
+    x: safe.left + 80,
+    y: isPortrait ? GROUND_Y - 32 : GROUND_Y - 47,
+    rotation: 86,
+    scale: 0.6 * bScale,
   };
 
   // Butterfly 2: starts OUTSIDE visible rect at top-left

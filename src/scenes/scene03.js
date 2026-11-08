@@ -17,7 +17,7 @@ export function initScene03(timeline) {
   const captionS3 = document.getElementById('caption-s3');
 
   const coords = getSceneActorCoordinates();
-  const { ambulancePostHitX, ambulanceExitX, b1Injured } = coords;
+  const { ambulancePostHitX, ambulanceExitX, b1Injured, GROUND_Y } = coords;
 
   // 1. Ambulance speeds off to the RIGHT, exiting beyond the stage completely
   if (ambulance) {
@@ -52,7 +52,14 @@ export function initScene03(timeline) {
     timeline.to(bgSpotlight, { opacity: 1, duration: 0.40, ease: 'power1.out' }, 's3+=0.10');
   }
 
-  // 3. Butterfly 1 drops to b1Injured (safe.left + 160, GROUND_Y - 15, 90 deg, 80px margin, never clipped)
+  // Contact shadow beneath injured butterfly lying on ground line
+  const b1Shadow = document.getElementById('b1-injured-shadow');
+  if (b1Shadow) {
+    gsap.set(b1Shadow, { x: b1Injured.x, y: GROUND_Y, transformOrigin: '50% 50%' });
+    timeline.to(b1Shadow, { opacity: 0.35, duration: 0.55, ease: 'power2.out' }, 's3');
+  }
+
+  // 3. Butterfly 1 drops to b1Injured (safe.left + 80, GROUND_Y touching, 86 deg, scale 0.6 of flying size)
   if (butterfly1) {
     timeline.to(
       butterfly1,
@@ -60,6 +67,24 @@ export function initScene03(timeline) {
         x: b1Injured.x,
         y: b1Injured.y,
         rotation: b1Injured.rotation,
+        scaleX: b1Injured.scale,
+        scaleY: b1Injured.scale,
+        duration: 0.55,
+        ease: 'power2.out',
+      },
+      's3'
+    );
+  }
+
+  // Fold lower wing pair (scaleX: 0.6) so it does not read as a 4-petal flower
+  const hwL = document.getElementById('b1-hw-L');
+  const hwR = document.getElementById('b1-hw-R');
+  if (hwL && hwR) {
+    timeline.to(
+      [hwL, hwR],
+      {
+        scaleX: 0.60,
+        transformOrigin: '100px 100px',
         duration: 0.55,
         ease: 'power2.out',
       },
