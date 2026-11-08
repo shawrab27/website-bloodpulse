@@ -11,6 +11,46 @@ export const CANVAS_HEIGHT = 1080;
 export const SAFE_MARGIN = 80;
 
 /**
+ * Returns keep-out bounding rectangles (e.g. Open Web App button and fixed UI)
+ * mapped into the 1920x1080 canvas coordinate space.
+ * @param {number} [vw]
+ * @param {number} [vh]
+ * @returns {Array<{ id: string, left: number, top: number, right: number, bottom: number, width: number, height: number }>}
+ */
+export function getKeepOutRects(vw, vh) {
+  const width = vw || (typeof window !== 'undefined' ? (window.__qa_override_vw || window.innerWidth) : CANVAS_WIDTH);
+  const height = vh || (typeof window !== 'undefined' ? (window.__qa_override_vh || window.innerHeight) : CANVAS_HEIGHT);
+  const scale = Math.max(width / CANVAS_WIDTH, height / CANVAS_HEIGHT);
+
+  // Floating CTA button: fixed at top: 24px, right: 28px in viewport, dimensions ~164x44
+  const ctaWidthVw = 164;
+  const ctaHeightVw = 44;
+  const ctaTopVw = 24;
+  const ctaRightVw = 28;
+
+  // Convert viewport coordinates to 1920x1080 canvas coordinates
+  const stageLeft = (width - CANVAS_WIDTH * scale) / 2;
+  const stageTop = (height - CANVAS_HEIGHT * scale) / 2;
+
+  const left = (width - ctaRightVw - ctaWidthVw - stageLeft) / scale;
+  const top = (ctaTopVw - stageTop) / scale;
+  const ctaWidth = ctaWidthVw / scale;
+  const ctaHeight = ctaHeightVw / scale;
+
+  return [
+    {
+      id: 'floating-cta',
+      left,
+      top,
+      right: left + ctaWidth,
+      bottom: top + ctaHeight,
+      width: ctaWidth,
+      height: ctaHeight,
+    },
+  ];
+}
+
+/**
  * Computes the visible canvas rectangle within the 1920x1080 coordinate space
  * under CSS cover scaling (Math.max(vw/1920, vh/1080)).
  * @param {number} [vw=window.innerWidth] - Viewport width

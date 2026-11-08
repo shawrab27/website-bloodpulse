@@ -26,7 +26,7 @@ import { initScene09 } from './scenes/scene09.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 // Initialize core engine and modular scenes
-document.addEventListener('DOMContentLoaded', () => {
+function bootstrap() {
   if (typeof window !== 'undefined') window.gsap = gsap;
   initScroll();
   initMasterTimeline();
@@ -63,4 +63,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   console.log('BloodPulse website engine initialized [Phase 4: Scenes 6-9]. Press "D" to toggle Debug HUD.');
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrap);
+} else {
+  bootstrap();
+}
