@@ -152,18 +152,18 @@ export function getLayoutZones(vw, vh) {
     CAPTION_ZONE: {
       left: safe.left,
       top: safe.top,
-      right: safe.left + safe.width * 0.45,
-      bottom: safe.bottom,
-      width: safe.width * 0.45,
-      height: safe.height,
+      right: safe.right,
+      bottom: safe.top + safe.height * 0.45,
+      width: safe.width,
+      height: safe.height * 0.45,
     },
     SUBJECT_ZONE: {
-      left: safe.left + safe.width * 0.45,
-      top: safe.top,
+      left: safe.left,
+      top: safe.top + safe.height * 0.40,
       right: safe.right,
       bottom: safe.bottom,
-      width: safe.width * 0.55,
-      height: safe.height,
+      width: safe.width,
+      height: safe.height * 0.60,
     },
     GROUND_Y: Math.min(safe.bottom - 40, 850),
   };
@@ -231,7 +231,7 @@ export function getSceneActorCoordinates(vw, vh) {
   // Butterfly 2 Hover: in portrait hovers above injured B1, distance rule holds (vertical >= 384px)
   const b2Hover = {
     x: isPortrait ? safe.left + safe.width * 0.70 : Math.min(safe.right - 220, b1Injured.x + 640),
-    y: isPortrait ? 380 : Math.max(safe.top + 160, b1Injured.y - 410),
+    y: isPortrait ? 420 : Math.max(safe.top + 160, b1Injured.y - 410),
     rotation: -18,
   };
 

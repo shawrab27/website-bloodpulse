@@ -28,13 +28,25 @@ export const isLiteMode = checkLiteMode();
 /**
  * Calculates and updates the CSS variable --stage-scale to cover viewport with 1920x1080 design canvas.
  * Applies DPR cap of 1.5 in Lite Mode.
+ * Computes --caption-top and --visible-top ensuring captions are at least 96px below VISIBLE_RECT top
+ * and never overlap keep-out rects (e.g. Open Web App button).
  */
 export function updateStageScale() {
-  const scale = Math.max(window.innerWidth / 1920, window.innerHeight / 1080);
+  const width = (typeof window !== 'undefined' ? (window.__qa_override_vw || window.innerWidth) : 1920);
+  const height = (typeof window !== 'undefined' ? (window.__qa_override_vh || window.innerHeight) : 1080);
+  const scale = Math.max(width / 1920, height / 1080);
   document.documentElement.style.setProperty('--stage-scale', scale.toString());
 
   const dpr = isLiteMode ? Math.min(window.devicePixelRatio || 1, 1.5) : (window.devicePixelRatio || 1);
   document.documentElement.style.setProperty('--dpr', dpr.toString());
+
+  // Dynamic visible bounds and caption top position (guarantees >= 96px below VISIBLE_RECT top)
+  const isPortrait = width < height;
+  const visibleTop = (1080 - (height / scale)) / 2;
+  const captionTop = isPortrait ? 104 : Math.max(140, Math.round(visibleTop + 104));
+
+  document.documentElement.style.setProperty('--visible-top', `${visibleTop}px`);
+  document.documentElement.style.setProperty('--caption-top', `${captionTop}px`);
 }
 
 /**

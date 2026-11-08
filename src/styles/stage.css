@@ -179,7 +179,7 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: 140px 60px 100px;
+  padding: var(--caption-top, 140px) 60px 100px;
   pointer-events: none;
   z-index: var(--z-content);
   box-sizing: border-box;
@@ -390,25 +390,26 @@
 
 .scene-caption {
   position: absolute;
+  top: var(--caption-top, 140px);
   max-width: 580px;
   pointer-events: none;
   will-change: opacity, transform;
 }
 
 .caption-top-right {
-  top: 140px;
+  top: var(--caption-top, 140px);
   right: 140px;
   text-align: right;
 }
 
 .caption-top-left {
-  top: 140px;
+  top: var(--caption-top, 140px);
   left: 140px;
   text-align: left;
 }
 
 .caption-mid-left {
-  top: 380px;
+  top: calc(var(--caption-top, 140px) + 240px);
   left: 140px;
   text-align: left;
 }
@@ -471,7 +472,7 @@
 /* Portrait Layout Zones (Captions on top, subjects below, margin 16px min inside SAFE_RECT) */
 @media (orientation: portrait), (max-aspect-ratio: 1/1) {
   .scene-caption {
-    top: 80px !important;
+    top: var(--caption-top, 104px) !important;
     left: 50% !important;
     right: auto !important;
     transform: translateX(-50%) !important;
@@ -484,7 +485,7 @@
   .caption-top-right,
   .caption-mid-left,
   .caption-top-left {
-    top: 80px !important;
+    top: var(--caption-top, 104px) !important;
     left: 50% !important;
     right: auto !important;
     transform: translateX(-50%) !important;

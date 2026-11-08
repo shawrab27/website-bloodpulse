@@ -98,8 +98,8 @@ export function initScene04(timeline) {
     );
   } else {
     // S-curve glide: head leading, arcing high and right to keep distance >= 1.2 x wingspan
-    const midX = isPortrait ? safe.left + safe.width * 0.45 : b1Injured.x + 640;
-    const midY = isPortrait ? safe.top + 280 : safe.top + 20;
+    const midX = isPortrait ? safe.left + safe.width * 0.55 : b1Injured.x + 640;
+    const midY = isPortrait ? safe.top + 360 : safe.top + 20;
     const midRot = (b2Start.rotation + b2Hover.rotation) / 2;
 
     timeline

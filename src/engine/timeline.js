@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SCENE_PACING, TOTAL_SCROLL_VH } from '../config/pacing.js';
+import { updateStageScale } from './device.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -42,6 +43,7 @@ export function registerSceneInitializers(inits) {
  * Rebuilds the master timeline with updated responsive coordinates.
  */
 export function rebuildMasterTimeline() {
+  updateStageScale();
   masterTimeline.progress(0);
   masterTimeline.clear();
   gsap.set('.scene-caption', { opacity: 0 });
