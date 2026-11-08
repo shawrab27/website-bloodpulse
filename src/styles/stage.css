@@ -39,7 +39,7 @@
 }
 
 .bg-dusk {
-  background: linear-gradient(135deg, #1B2140, #3B1D33);
+  background: linear-gradient(135deg, #5A1220, #35101A);
   opacity: 0;
   will-change: opacity;
 }
@@ -105,7 +105,7 @@
 }
 
 .bg-vignette {
-  background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(18, 4, 7, 0.85) 100%);
+  background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(42, 14, 22, 0.85) 100%);
   opacity: 0;
   will-change: opacity;
   z-index: 2;

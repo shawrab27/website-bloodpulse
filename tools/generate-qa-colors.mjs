@@ -1,132 +1,159 @@
+import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
 
-/**
- * Generates 20 high-fidelity frame screenshots across mood transitions
- * into docs/qa/colors/ matching the exact CSS and SVG specifications.
- */
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
-const samples = [
-  { sample: 1, time: 0.0, calm: 1.0, dusk: 0.0, peach: 0.0, siren: 0.0, spot: 0.0, vig: 0.0 },
-  { sample: 2, time: 0.2, calm: 1.0, dusk: 0.0, peach: 0.0, siren: 0.0, spot: 0.0, vig: 0.0 },
-  { sample: 3, time: 0.4, calm: 1.0, dusk: 0.0, peach: 0.0, siren: 0.0, spot: 0.0, vig: 0.0 },
-  { sample: 4, time: 0.6, calm: 1.0, dusk: 0.0, peach: 0.0, siren: 0.0, spot: 0.0, vig: 0.0 },
-  { sample: 5, time: 0.8, calm: 1.0, dusk: 0.0, peach: 0.0, siren: 0.0, spot: 0.0, vig: 0.0 },
-  { sample: 6, time: 1.0, calm: 1.0, dusk: 0.0, peach: 0.0, siren: 0.0, spot: 0.0, vig: 0.0 },
-  { sample: 7, time: 1.2, calm: 1.0, dusk: 0.0, peach: 0.0, siren: 0.0, spot: 0.0, vig: 0.0 },
-  { sample: 8, time: 1.4, calm: 1.0, dusk: 0.0, peach: 0.0, siren: 0.0, spot: 0.0, vig: 0.0 },
-  { sample: 9, time: 1.55, calm: 1.0, dusk: 0.0, peach: 0.0, siren: 0.0, spot: 0.0, vig: 0.0 },
-  { sample: 10, time: 1.6, calm: 1.0, dusk: 0.0, peach: 0.0, siren: 0.0, spot: 0.0, vig: 0.0 },
-  { sample: 11, time: 1.65, calm: 0.2, dusk: 0.8, peach: 0.0, siren: 0.66, spot: 0.0, vig: 0.68, impact: 0.8 },
-  { sample: 12, time: 1.75, calm: 0.0, dusk: 1.0, peach: 0.0, siren: 1.0, spot: 0.0, vig: 0.85 },
-  { sample: 13, time: 1.9, calm: 0.0, dusk: 1.0, peach: 0.0, siren: 1.0, spot: 0.0, vig: 0.85 },
-  { sample: 14, time: 2.2, calm: 0.0, dusk: 1.0, peach: 0.0, siren: 0.06, spot: 0.75, vig: 0.85 },
-  { sample: 15, time: 2.5, calm: 0.0, dusk: 1.0, peach: 0.0, siren: 0.0, spot: 1.0, vig: 0.85 },
-  { sample: 16, time: 2.8, calm: 0.0, dusk: 1.0, peach: 0.0, siren: 0.0, spot: 1.0, vig: 0.85 },
-  { sample: 17, time: 3.0, calm: 0.0, dusk: 0.37, peach: 0.63, siren: 0.0, spot: 0.18, vig: 0.16 },
-  { sample: 18, time: 3.2, calm: 0.04, dusk: 0.0, peach: 0.96, siren: 0.0, spot: 0.0, vig: 0.0 },
-  { sample: 19, time: 3.5, calm: 1.0, dusk: 0.0, peach: 0.0, siren: 0.0, spot: 0.0, vig: 0.0 },
-  { sample: 20, time: 3.8, calm: 1.0, dusk: 0.0, peach: 0.0, siren: 0.0, spot: 0.0, vig: 0.0 },
+// 20 distinct scroll progress values across CALM -> DUSK -> SIREN -> PEACH -> CALM
+const PROGRESS_SAMPLES = [
+  0.000, 0.035, 0.070, 0.100, 0.125,
+  0.150, 0.165, 0.1684, 0.175, 0.190,
+  0.210, 0.235, 0.260, 0.285, 0.305,
+  0.325, 0.345, 0.365, 0.385, 0.400,
 ];
 
-const outDir = path.join(process.cwd(), 'docs', 'qa', 'colors');
-if (!fs.existsSync(outDir)) {
-  fs.mkdirSync(outDir, { recursive: true });
-}
-
-async function renderFrame(s) {
-  const impactSvg = s.impact ? `
-    <g transform="translate(820, 790)" opacity="1.0">
-      <path d="M 0,-80 Q 15,-18 80,0 Q 15,18 0,80 Q -15,18 -80,0 Q -15,-18 0,-80 Z" fill="#C30121" />
-      <path d="M 0,-45 L 32,-32 L 45,0 L 32,32 L 0,45 L -32,32 L -45,0 L -32,-32 Z" fill="none" stroke="#C30121" stroke-width="4" />
-    </g>
-  ` : '';
-
-  const svg = `
-  <svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <!-- Calm Gradient (135deg: #FFF4F2 -> #F5B8BC) -->
-      <linearGradient id="gCalm" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#FFF4F2" />
-        <stop offset="100%" stop-color="#F5B8BC" />
-      </linearGradient>
-
-      <!-- Dusk Gradient (135deg: #1B2140 -> #3B1D33) -->
-      <linearGradient id="gDusk" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#1B2140" />
-        <stop offset="100%" stop-color="#3B1D33" />
-      </linearGradient>
-
-      <!-- Siren Lights: Red (#C30121) and Soft Blue (#6FA8FF) -->
-      <radialGradient id="sirenRed" cx="30%" cy="80%" r="60%">
-        <stop offset="0%" stop-color="#C30121" stop-opacity="1.0" />
-        <stop offset="70%" stop-color="#C30121" stop-opacity="0" />
-      </radialGradient>
-      <radialGradient id="sirenBlue" cx="60%" cy="80%" r="60%">
-        <stop offset="0%" stop-color="#6FA8FF" stop-opacity="1.0" />
-        <stop offset="70%" stop-color="#6FA8FF" stop-opacity="0" />
-      </radialGradient>
-
-      <!-- Spotlight: Warm #FFE9D6 radial at 25% -->
-      <radialGradient id="spotWarm" cx="20%" cy="75%" r="45%">
-        <stop offset="0%" stop-color="#FFE9D6" stop-opacity="0.35" />
-        <stop offset="60%" stop-color="#FFE9D6" stop-opacity="0" />
-      </radialGradient>
-
-      <!-- Vignette -->
-      <radialGradient id="vignette" cx="50%" cy="50%" r="65%">
-        <stop offset="40%" stop-color="#120407" stop-opacity="0" />
-        <stop offset="100%" stop-color="#120407" stop-opacity="0.85" />
-      </radialGradient>
-    </defs>
-
-    <!-- Base Canvas -->
-    <rect width="1920" height="1080" fill="#FFF4F2" />
-
-    <!-- Calm Layer -->
-    <rect width="1920" height="1080" fill="url(#gCalm)" opacity="${s.calm}" />
-
-    <!-- Dusk Layer -->
-    <rect width="1920" height="1080" fill="url(#gDusk)" opacity="${s.dusk}" />
-
-    <!-- Peach Layer -->
-    <rect width="1920" height="1080" fill="#FFD9C9" opacity="${s.peach}" />
-
-    <!-- Siren Lights Layer -->
-    <g opacity="${s.siren}">
-      <rect width="1920" height="1080" fill="url(#sirenRed)" />
-      <rect width="1920" height="1080" fill="url(#sirenBlue)" />
-    </g>
-
-    <!-- Spotlight Layer -->
-    <rect width="1920" height="1080" fill="url(#spotWarm)" opacity="${s.spot}" />
-
-    <!-- Vignette Layer -->
-    <rect width="1920" height="1080" fill="url(#vignette)" opacity="${s.vig}" />
-
-    <!-- Road Line & Surface -->
-    <rect x="0" y="900" width="1920" height="180" fill="#2E0E14" opacity="0.18" />
-    <line x1="0" y1="900" x2="1920" y2="900" stroke="#B5B0AE" stroke-width="3" opacity="0.4" />
-
-    ${impactSvg}
-  </svg>
-  `;
-
-  const fileName = `sample-${String(s.sample).padStart(2, '0')}-t${s.time.toFixed(2)}.png`;
-  const filePath = path.join(outDir, fileName);
-
-  await sharp(Buffer.from(svg))
-    .png()
-    .toFile(filePath);
-}
-
 async function run() {
-  console.log(`Generating 20 transition samples in ${outDir}...`);
-  for (const s of samples) {
-    await renderFrame(s);
+  const colorsDir = path.join(process.cwd(), 'docs', 'qa', 'colors');
+  if (!fs.existsSync(colorsDir)) {
+    fs.mkdirSync(colorsDir, { recursive: true });
   }
-  console.log(`Generated all 20 samples successfully.`);
+
+  console.log('[Color QA] Starting Vite dev server...');
+  const vite = spawn('npx.cmd', ['vite', '--port', '5173', '--strictPort'], { shell: true });
+  await wait(2500);
+
+  console.log('[Color QA] Launching headless Chrome...');
+  const chrome = spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', [
+    '--headless=new',
+    '--remote-debugging-port=9222',
+    '--disable-gpu',
+    '--no-sandbox',
+    '--hide-scrollbars',
+    'about:blank',
+  ]);
+  await wait(1500);
+
+  try {
+    const newTabRes = await fetch('http://127.0.0.1:9222/json/new?http://localhost:5173/?debug=1', { method: 'PUT' });
+    const tab = await newTabRes.json();
+    const ws = new WebSocket(tab.webSocketDebuggerUrl);
+
+    let idCounter = 1;
+    const callbacks = new Map();
+    ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      if (msg.id && callbacks.has(msg.id)) {
+        const { resolve, reject } = callbacks.get(msg.id);
+        callbacks.delete(msg.id);
+        if (msg.error) reject(msg.error);
+        else resolve(msg.result);
+      }
+    };
+
+    function sendCommand(method, params = {}) {
+      return new Promise((resolve, reject) => {
+        const id = idCounter++;
+        callbacks.set(id, { resolve, reject });
+        ws.send(JSON.stringify({ id, method, params }));
+      });
+    }
+
+    await new Promise((resolve) => (ws.onopen = resolve));
+    await sendCommand('Runtime.enable');
+    await sendCommand('Page.enable');
+    await sendCommand('Page.navigate', { url: 'http://localhost:5173/?debug=1' });
+
+    for (let i = 0; i < 20; i++) {
+      await wait(500);
+      const readyRes = await sendCommand('Runtime.evaluate', { expression: 'typeof window.__qa !== "undefined"', returnByValue: true });
+      if (readyRes.result?.value) break;
+    }
+
+    // Set standard 1920x1080 viewport for color calibration
+    await sendCommand('Emulation.setDeviceMetricsOverride', {
+      width: 1920,
+      height: 1080,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await wait(300);
+
+    console.log(`\n--- CAPTURING ${PROGRESS_SAMPLES.length} DISTINCT COLOR SAMPLES ---`);
+    const capturedImages = [];
+
+    for (let i = 0; i < PROGRESS_SAMPLES.length; i++) {
+      const p = PROGRESS_SAMPLES[i];
+      await sendCommand('Runtime.evaluate', {
+        expression: `window.__timeline.progress(${p})`,
+      });
+      await wait(150);
+
+      const shot = await sendCommand('Page.captureScreenshot', { format: 'png' });
+      const imgBuf = Buffer.from(shot.data, 'base64');
+      const fileName = `sample-${String(i + 1).padStart(2, '0')}-p${p.toFixed(3)}.png`;
+      const filePath = path.join(colorsDir, fileName);
+      fs.writeFileSync(filePath, imgBuf);
+      capturedImages.push({ index: i + 1, p, filePath, buffer: imgBuf });
+      console.log(`  Captured Sample ${String(i + 1).padStart(2, '0')} at scroll ${(p * 100).toFixed(1)}% -> ${fileName}`);
+    }
+
+    ws.close();
+
+    // 2. Generate contact sheet: 5 columns x 4 rows
+    console.log('\n--- COMPOSITING CONTACT SHEET docs/qa/colors/sheet.webp ---');
+    const thumbWidth = 320;
+    const thumbHeight = 180;
+    const cols = 5;
+    const rows = 4;
+    const sheetWidth = cols * thumbWidth;
+    const sheetHeight = rows * thumbHeight;
+
+    const composites = [];
+    for (let i = 0; i < capturedImages.length; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const x = col * thumbWidth;
+      const y = row * thumbHeight;
+
+      const thumbBuf = await sharp(capturedImages[i].buffer)
+        .resize(thumbWidth, thumbHeight, { fit: 'cover' })
+        .toBuffer();
+
+      composites.push({
+        input: thumbBuf,
+        left: x,
+        top: y,
+      });
+    }
+
+    const sheetPath = path.join(colorsDir, 'sheet.webp');
+    await sharp({
+      create: {
+        width: sheetWidth,
+        height: sheetHeight,
+        channels: 4,
+        background: { r: 24, g: 12, b: 16, alpha: 1 },
+      },
+    })
+      .composite(composites)
+      .webp({ quality: 80 })
+      .toFile(sheetPath);
+
+    const sheetStats = fs.statSync(sheetPath);
+    console.log(`Contact sheet generated: ${sheetPath} (${(sheetStats.size / 1024).toFixed(1)} KB)`);
+    try { chrome.kill(); } catch (e) {}
+    try { vite.kill(); } catch (e) {}
+    process.exit(0);
+  } finally {
+    try { chrome.kill(); } catch (e) {}
+    try { vite.kill(); } catch (e) {}
+  }
 }
 
-run().catch(console.error);
+run().catch((err) => {
+  console.error('[Color QA Error]', err);
+  process.exit(1);
+});
