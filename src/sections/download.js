@@ -7,7 +7,8 @@ import { t } from '../content/locale.js';
  * Requirements:
  * - Two-tone CTA band (deep maroon #3A0A14 to #C30121).
  * - All app and download links come from config as null with TODO_CONFIRM.
- * - A null link is not rendered (show a disabled "Coming soon" chip instead).
+ * - A null link is not rendered (show a disabled plain text "Coming soon" chip instead).
+ * - No emojis on disabled buttons / chips.
  * - Phone mock beside it.
  * - h2 for section title.
  *
@@ -50,13 +51,13 @@ export function createDownloadSection(options = {}) {
     const webBtn = document.createElement('a');
     webBtn.className = 'info-btn-primary';
     webBtn.href = DOWNLOAD_CONTENT.webApp.href;
-    webBtn.textContent = `🚀 ${t(DOWNLOAD_CONTENT.webApp.label, locale)}`;
+    webBtn.textContent = t(DOWNLOAD_CONTENT.webApp.label, locale);
     webBtn.setAttribute('rel', 'noopener noreferrer');
     actions.appendChild(webBtn);
   } else {
     const webChip = document.createElement('span');
     webChip.className = 'info-chip-disabled';
-    webChip.textContent = `⏳ ${t(DOWNLOAD_CONTENT.webApp.comingSoonChip, locale)}`;
+    webChip.textContent = t(DOWNLOAD_CONTENT.webApp.comingSoonChip, locale);
     webChip.setAttribute('title', 'Web application release pending deployment');
     actions.appendChild(webChip);
   }
@@ -64,14 +65,14 @@ export function createDownloadSection(options = {}) {
   // Google Play disabled chip (TODO_CONFIRM)
   const gPlayChip = document.createElement('span');
   gPlayChip.className = 'info-chip-disabled';
-  gPlayChip.textContent = `⏳ ${t(DOWNLOAD_CONTENT.googlePlay.comingSoonChip, locale)}`;
+  gPlayChip.textContent = t(DOWNLOAD_CONTENT.googlePlay.comingSoonChip, locale);
   gPlayChip.setAttribute('title', 'Native mobile store release currently in development');
   actions.appendChild(gPlayChip);
 
   // App Store disabled chip (TODO_CONFIRM)
   const appStoreChip = document.createElement('span');
   appStoreChip.className = 'info-chip-disabled';
-  appStoreChip.textContent = `⏳ ${t(DOWNLOAD_CONTENT.appStore.comingSoonChip, locale)}`;
+  appStoreChip.textContent = t(DOWNLOAD_CONTENT.appStore.comingSoonChip, locale);
   appStoreChip.setAttribute('title', 'Native mobile store release currently in development');
   actions.appendChild(appStoreChip);
 

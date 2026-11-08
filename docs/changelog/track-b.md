@@ -107,3 +107,29 @@ All notable changes and deliverables implemented within the Track B worktree (`b
   - Marked roadmap capabilities (voice input and travel-fare estimates) as `TODO_CONFIRM` (`rendered: false`) pending Tech Lead confirmation.
 - **Donor Search Guardrails**:
   - Preserved strict boundary against mentioning unconfirmed or unimplemented donor search steps.
+
+---
+
+## [B.5 Fixes] - 2026-11-09
+
+### Removed Non-Owned Files
+- Removed files outside Track B ownership (`src/assets/geo/bangladesh.svg`, `src/config/districts.js`, `src/assets/img/screen-donors.png`, `src/assets/img/screen-donors.webp`).
+
+### Public Copy Cleanup
+- **Debug Flag Isolation**:
+  - Gated `TODO_CONFIRM`, `TODO_SOURCE`, and the "Architecture Stage Verification Pending" badge to render only when `?debug=1`.
+- **Public Safety Subtitle**:
+  - Replaced with neutral sentence making no claim: "Platform design principles and volunteer guidelines."
+- **Anti-Fraud Guidelines**:
+  - Removed unsourced "strictly unpaid" tip (marked `status: 'TODO_SOURCE'`, `rendered: false`).
+- **FAQ Approved Wording**:
+  - Standardized the 3 safety-related answers to approved copy:
+    - "BloodPulse is designed so that contact details stay hidden until a donor accepts."
+    - "BloodPulse is designed to confirm emergency requests with a one-time email code."
+    - "BloodPulse includes fake-account detection."
+- **Action Buttons & Chips**:
+  - Converted all "Coming soon" chips and action buttons to plain text without emojis.
+- **Standby Donor Feature**:
+  - Kept exactly one confirmed bullet: "When an accepted donor cannot complete the donation, the platform can alert a standby donor."
+- **PulseAI Feature**:
+  - Updated headline to: "Q&A and guided help for blood and platform questions".

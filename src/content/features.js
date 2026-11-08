@@ -218,7 +218,7 @@ export const FEATURES_CONTENT = {
         bn: '',
       },
       headline: {
-        en: 'Intelligent assistant for blood inquiries and guided help',
+        en: 'Q&A and guided help for blood and platform questions',
         bn: '',
       },
       bestFor: {
@@ -331,14 +331,6 @@ export const FEATURES_CONTENT = {
         {
           text: {
             en: 'When an accepted donor cannot complete the donation, the platform can alert a standby donor.',
-            bn: '',
-          },
-          status: 'CONFIRMED',
-          rendered: true,
-        },
-        {
-          text: {
-            en: 'Maintains backup donor availability without restarting the search request.',
             bn: '',
           },
           status: 'CONFIRMED',

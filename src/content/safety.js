@@ -3,13 +3,14 @@
  *
  * Rules:
  * - Render as "How it is designed to work".
- * - Exactly 4 claims, each flagged TODO_CONFIRM (not yet verified end-to-end):
+ * - Exactly 4 claims, each flagged TODO_CONFIRM:
  *   1. Donor cards show limited info before accept.
  *   2. Contact details stay hidden until a donor accepts.
  *   3. A one-time email code confirms emergency requests.
  *   4. Fake-account detection exists.
  * - One sentence each, only the claims given; no extra unconfirmed details.
- * - Anti-fraud guidelines list.
+ * - Public safety subtitle makes no claim.
+ * - Anti-fraud guidelines list; unconfirmed/unsourced tips marked TODO_SOURCE and not rendered.
  * - Keyed by locale ({ en: ..., bn: '' }).
  */
 
@@ -23,7 +24,7 @@ export const SAFETY_CONTENT = {
     bn: '',
   },
   sectionSubtitle: {
-    en: 'Platform safeguards, verification architecture, and integrity guidelines.',
+    en: 'Platform design principles and volunteer guidelines.',
     bn: '',
   },
   designStageBadge: {
@@ -95,6 +96,8 @@ export const SAFETY_CONTENT = {
         en: 'Voluntary blood donation in Bangladesh is strictly unpaid. Do not transfer cash, fees, or monetary requests.',
         bn: '',
       },
+      status: 'TODO_SOURCE',
+      rendered: false,
     },
     {
       id: 'tip-hospital-verify',
@@ -106,6 +109,8 @@ export const SAFETY_CONTENT = {
         en: 'Confirm patient hospital details directly with hospital admission staff before travel.',
         bn: '',
       },
+      status: 'CONFIRMED',
+      rendered: true,
     },
     {
       id: 'tip-secure-channels',
@@ -117,6 +122,8 @@ export const SAFETY_CONTENT = {
         en: 'Do not share banking codes, passwords, or personal account credentials.',
         bn: '',
       },
+      status: 'CONFIRMED',
+      rendered: true,
     },
     {
       id: 'tip-report-suspicious',
@@ -128,6 +135,8 @@ export const SAFETY_CONTENT = {
         en: 'Report any payment demands or suspicious behavior immediately.',
         bn: '',
       },
+      status: 'CONFIRMED',
+      rendered: true,
     },
   ],
 };

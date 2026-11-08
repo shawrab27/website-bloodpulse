@@ -7,13 +7,16 @@ import { t } from '../content/locale.js';
  * Requirements:
  * - Four stat cards with source notes (values from config, null allowed).
  * - Null values render as an em dash ('—').
+ * - TODO_SOURCE badge renders only with ?debug=1.
  * - h2 for section title, h3 inside cards.
  *
- * @param {{ locale?: 'en' | 'bn' }} [options={}]
+ * @param {{ locale?: 'en' | 'bn', debug?: boolean }} [options={}]
  * @returns {HTMLElement}
  */
 export function createImpactSection(options = {}) {
   const locale = options.locale || 'en';
+  const isDebug = options.debug ?? (typeof window !== 'undefined' && new URLSearchParams(window.location?.search).get('debug') === '1');
+
   const section = document.createElement('section');
   section.id = 'impact';
   section.className = 'info-section info-bg-blush';
@@ -73,7 +76,8 @@ export function createImpactSection(options = {}) {
     const source = document.createElement('div');
     source.className = 'info-stat-source';
 
-    if (stat.status === 'TODO_SOURCE') {
+    // TODO_SOURCE badge renders ONLY with ?debug=1
+    if (isDebug && stat.status === 'TODO_SOURCE') {
       const badge = document.createElement('span');
       badge.className = 'info-stat-badge-todo';
       badge.textContent = 'TODO_SOURCE';
