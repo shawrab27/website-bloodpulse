@@ -1,128 +1,62 @@
-# BloodPulse Website
+# BloodPulse Website — Narrative Storytelling Platform
 
-An interactive, scroll-driven storytelling web experience for BloodPulse. Built with Vanilla JavaScript, Vite, GSAP, and Lenis.
-
-> **Note**: This is a standalone web project, separate from the BloodPulse Flutter mobile application.
+The official standalone scroll-driven storytelling website for BloodPulse, Bangladesh's national blood donation and emergency life-saving platform (`docs/PRD.md`).
 
 ---
 
-## Documentation
-
-Full project specifications, design rules, and operational guidelines are available in the [`docs/`](docs/) directory and repository root:
-
-- [**AGENTS.md**](AGENTS.md) — Mandatory execution rules and constraints for all AI agents.
-- [**Product Requirements Document (PRD)**](docs/PRD.md) — Vision, user personas, success metrics, user journey, scene catalog, and requirements matrix.
-- [**Technical Requirements Document (TRD)**](docs/TRD.md) — Architecture, engine subsystems, scene module contracts, data flow, and architectural decision records.
-- [**Design System & Storyboard (DESIGN.md)**](docs/DESIGN.md) — Tokens, canvas rules, motion principles, butterfly kinematics, and scene-by-scene storyboard.
-- [**Performance Budgets (PERFORMANCE.md)**](docs/PERFORMANCE.md) — Size & FPS budgets, compositor rules, node capping, telemetry HUD, and low-end device testing.
-- [**Security Policy (SECURITY.md)**](docs/SECURITY.md) — Static site threat model, HTTPS/HSTS, CSP headers, outbound link hygiene, and VPS hardening.
-- [**Deployment Guide (DEPLOYMENT.md)**](docs/DEPLOYMENT.md) — Production Nginx configuration, SSL setup, atomic symlink releases, and rollback protocols.
-- [**Asset Registry (ASSETS.md)**](docs/ASSETS.md) — Master inventory of vectors, app UI screenshots (19 screens), ownership, and size budgets.
-- [**Implementation Roadmap (PHASES.md)**](docs/PHASES.md) — Linear phase breakdown (Phase 0 to 8) with deliverables and acceptance criteria.
-- [**Testing Protocol (TESTING.md)**](docs/TESTING.md) — Scene-by-scene manual QA checklist, browser matrix, and accessibility verification.
-- [**Changelog (CHANGELOG.md)**](docs/CHANGELOG.md) — Complete record of versioned milestones and feature releases.
+## 1. Architectural Highlights
+- **Scroll-Driven SVG Canvas**: Pinned $1920 \times 1080$ virtual canvas (`index.html#canvas-stage`) synchronized with a master GSAP timeline across 950vh (`src/engine/timeline.js`, `src/config/pacing.js`, commit `080118f`).
+- **Smooth Momentum**: Virtual scroll smoothing driven by Lenis (`src/engine/scroll.js`).
+- **Mathematical Layout**: Dynamic `VISIBLE_RECT` and `SAFE_RECT` layout calculation under CSS cover scaling, with interactive keep-out clearance (`src/config/layout.js`, commit `8b737f0`).
+- **Velocity-Coupled Kinematics**: Butterfly wing flap frequency couples to scroll velocity with natural return damping (`src/engine/wings.js`, commit `7c32f3f`).
+- **100% Static & Secure**: Zero backend APIs, zero database connections, and zero authentication handling by design (`docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/AUTH.md`).
+- **Authentic App Showcase**: Embeds authentic Flutter mobile app screenshots inside an animated 3D phone chassis (`src/config/screens.js`, commit `7b0ee69`).
 
 ---
 
-## Getting Started
+## 2. Quickstart & Local Development
 
-### Prerequisites
-- Node.js (v18+ recommended)
-- npm
-
-### Installation
+Install locked dependencies via `npm ci` (`package.json`):
 ```bash
-npm install
-```
-
-### Development
-Start the local Vite development server:
-```bash
+npm ci
 npm run dev
 ```
+Open `http://localhost:5173` in your browser (`package.json`).
 
-### Production Build
-Build optimized production static assets into `dist/`:
+Compile production static bundle:
 ```bash
 npm run build
-```
-
-To preview the production build locally:
-```bash
 npm run preview
 ```
 
 ---
 
-## Architecture & Features (Phase 0)
-
-- **Vite Vanilla JS**: Ultra-fast build tool and ES modules development environment.
-- **GSAP & Lenis Engine**:
-  - `src/engine/scroll.js`: Smooth scroll driven by Lenis and synchronized with GSAP ScrollTrigger (`lagSmoothing(0)`).
-  - `src/engine/timeline.js`: One master GSAP timeline scrubbed across the 1200vh scroll height with 9 equally spaced scene labels (`s1` through `s9`).
-  - `src/engine/device.js`: Responsive layout breakpoints via `gsap.matchMedia` (Desktop: 1024px+, Tablet: 600-1023px, Mobile: <600px). Tablet/mobile show a "Coming soon" notice.
-- **Fixed 1920x1080 Design Canvas**:
-  - Pinned full-viewport stage letterboxed and scaled with CSS (`--stage-scale`) to fit any display without distortion.
-  - Future SVG scenes use `viewBox="0 0 1920 1080"`.
-- **Debug HUD**:
-  - Press <kbd>D</kbd> on desktop to toggle HUD overlay.
-  - Monitors scroll progress (%), active scene label (`s1` - `s9`), real-time FPS, and scroll velocity.
-- **Accessibility & Motion Preferences**:
-  - Automatically respects `prefers-reduced-motion: reduce` by disabling smooth scrolling and scrub animations.
+## 3. Developer Diagnostics & QA Shortcuts
+- **On-Screen Debug HUD**: Press <kbd>D</kbd> to toggle live FPS, velocity, and wing speed telemetry (`src/engine/hud.js`).
+- **Choreo Telemetry Overlay**: Append `?debug=1` to display butterfly heading modes, clamping bounds, and screen badges (`src/engine/wings.js#L64`, `src/config/screens.js#L130`).
+- **QA Self-Test**: Append `?qa_selftest=1` to assert automated defect detection in dev harness (`src/dev/qa.js#L362`, commit `630e8f4`).
+- **Release Verification**: Run `npm run check:release` to verify authentic screen assets (`tools/check-release.mjs`).
 
 ---
 
-## Project Structure
-
-```
-website-bloodpulse/
-├── docs/                   # Full documentation suite
-├── public/                 # Static assets
-├── src/
-│   ├── assets/
-│   │   ├── img/            # Raster images & app screenshots
-│   │   └── svg/            # SVG vector assets
-│   ├── engine/
-│   │   ├── device.js       # Breakpoints & canvas letterbox scaling
-│   │   ├── hud.js          # Debug HUD overlay (key 'D')
-│   │   ├── scroll.js       # Lenis + GSAP ScrollTrigger sync
-│   │   └── timeline.js     # Master timeline (labels s1..s9)
-│   ├── scenes/             # Scene modules (to be implemented in future phases)
-│   ├── styles/
-│   │   ├── base.css        # Resets, Lenis rules, fallback modal
-│   │   ├── stage.css       # Viewport, 1920x1080 canvas, HUD styles
-│   │   └── tokens.css      # Colors, typography, spacing, z-index, scroll height
-│   └── main.js             # Application entrypoint
-├── index.html              # Root HTML & design canvas container
-├── package.json            # Scripts & dependencies (vite, gsap, lenis)
-├── .gitignore              # Ignored paths (node_modules, dist)
-├── AGENTS.md               # Mandatory agent execution rules
-└── README.md               # Documentation & setup guide
-```
+## 4. Multi-Track Workflows & Governance
+Project development is partitioned into five isolated worktrees (`docs/PLAN.md`):
+- **Track A**: Animation, Stage & Choreography (Port `5173`)
+- **Track B**: Story Completion & Info Sections (Port `5174`)
+- **Track C**: National Map & Vector Assets (Port `5175`)
+- **Track D**: Documentation & Developer Operations (Port `5176`)
+- **Track E**: QA Automated Testing & Security (Port `5177`)
 
 ---
 
-## Deploy to VPS (Nginx static)
-
-For detailed production instructions, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-
-Quick Nginx configuration snippet (`/etc/nginx/sites-available/bloodpulse`):
-```nginx
-server {
-    listen 80;
-    server_name bloodpulse.example.com;
-
-    root /var/www/bloodpulse/current/dist;
-    index index.html;
-
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-
-    # Cache static assets
-    location ~* \.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2)$ {
-        expires 1y;
-        add_header Cache-Control "public, no-transform";
-    }
-}
-```
+## 5. Documentation Directory
+- Architecture & Pipeline: [docs/ARCHITECTURE.md](file:///docs/ARCHITECTURE.md)
+- Design Tokens & Storyboard: [docs/DESIGN.md](file:///docs/DESIGN.md)
+- Product Requirements: [docs/PRD.md](file:///docs/PRD.md)
+- Technical Contracts: [docs/TRD.md](file:///docs/TRD.md)
+- Implementation Roadmap: [docs/PHASES.md](file:///docs/PHASES.md)
+- Multi-Track Coordination: [docs/PLAN.md](file:///docs/PLAN.md)
+- Security Verification Matrix: [docs/SECURITY.md](file:///docs/SECURITY.md)
+- Testing & QA Protocol: [docs/TESTING.md](file:///docs/TESTING.md)
+- Local Setup Guide: [docs/SETUP.md](file:///docs/SETUP.md)
+- Debugging & Telemetry: [docs/DEBUGGING.md](file:///docs/DEBUGGING.md)
