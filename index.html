@@ -21,7 +21,7 @@
       <div id="bg-calm" class="viewport-bg bg-calm"></div>
       <div id="bg-dusk" class="viewport-bg bg-dusk" style="opacity: 0;"></div>
       <div id="bg-peach" class="viewport-bg bg-peach" style="opacity: 0;"></div>
-      <div id="bg-siren" class="viewport-bg bg-siren" style="opacity: 0;">
+      <div id="bg-siren" class="viewport-bg bg-siren" style="opacity: 0; visibility: hidden;">
         <div id="siren-road-red" class="siren-road-light siren-red"></div>
         <div id="siren-road-blue" class="siren-road-light siren-blue"></div>
       </div>
@@ -152,7 +152,7 @@
           </g>
 
           <!-- Ambulance (Facing Right, length 720px, modern boxy van, wheels touch y=900 at y=623) -->
-          <g id="ambulance" class="ambulance-container" data-qa="subject" style="transform: translate(-900px, 623px);">
+          <g id="ambulance" class="ambulance-container" data-qa="subject" style="transform: translate(-1000px, 623px); opacity: 0; visibility: hidden;">
             <!-- Roof Light Bar (Two lights: left blue, right red, alternating blinking) -->
             <g id="siren" class="siren">
               <rect x="440" y="22" width="70" height="12" rx="4" fill="#2E0E14" />
@@ -241,11 +241,11 @@
           </g>
 
           <!-- Scene 2 Impact Beat Elements (Contact at contactX, contactY) -->
-          <path id="impact-ring" data-qa="fx" d="M 0,-24 L 17,-17 L 24,0 L 17,17 L 0,24 L -17,17 L -24,0 L -17,-17 Z" fill="none" stroke="#C30121" stroke-width="2.5" opacity="0" pointer-events="none" />
-          <path id="impact-flash" data-qa="fx" d="M 0,-45 Q 8,-10 45,0 Q 8,10 0,45 Q -8,10 -45,0 Q -8,-10 0,-45 Z" fill="#C30121" opacity="0" pointer-events="none" />
+          <path id="impact-ring" data-qa="fx" d="M 0,-24 L 17,-17 L 24,0 L 17,17 L 0,24 L -17,17 L -24,0 L -17,-17 Z" fill="none" stroke="#C30121" stroke-width="2.5" opacity="0" visibility="hidden" pointer-events="none" />
+          <path id="impact-flash" data-qa="fx" d="M 0,-45 Q 8,-10 45,0 Q 8,10 0,45 Q -8,10 -45,0 Q -8,-10 0,-45 Z" fill="#C30121" opacity="0" visibility="hidden" pointer-events="none" />
 
           <!-- 10 Feather / Wing-Scale Particles (Dispersing outward on impact beat, maroon & red paths only) -->
-          <g id="impact-particles" data-qa="fx" pointer-events="none">
+          <g id="impact-particles" data-qa="fx" pointer-events="none" opacity="0" visibility="hidden">
             <path class="impact-spark spark-1" d="M 0,-7 C 3,-3 3,4 0,7 C -3,4 -3,-3 0,-7 Z" fill="#C30121" opacity="0" />
             <path class="impact-spark spark-2" d="M 0,-8 C 4,-4 4,4 0,8 C -4,4 -4,-4 0,-8 Z" fill="#4A1A22" opacity="0" />
             <path class="impact-spark spark-3" d="M 0,-6 C 2,-3 3,3 0,6 C -3,3 -2,-3 0,-6 Z" fill="#C30121" opacity="0" />

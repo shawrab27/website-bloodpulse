@@ -31,6 +31,7 @@ export function initScene03(timeline) {
       },
       's3'
     );
+    timeline.set(ambulance, { visibility: 'hidden', opacity: 0 }, 's3+=0.65');
   }
 
   // 2. Siren light fades out into the distance, road siren fades out
@@ -43,6 +44,7 @@ export function initScene03(timeline) {
     },
     's3'
   );
+  timeline.set('#bg-siren', { visibility: 'hidden' }, 's3+=0.40');
 
   // Spotlight: warm #FFE9D6 radial at 25% on injured butterfly
   const bgSpotlight = document.getElementById('bg-spotlight');

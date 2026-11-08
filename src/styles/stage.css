@@ -320,6 +320,13 @@
   opacity: 0.8;
 }
 
+/* Ambulance Container Staging (Hidden and Offstage until Scene 2 entrance) */
+.ambulance-container {
+  visibility: hidden;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
 /* 3D Smartphone Container & Layered Shadow */
 .phone-container {
   transform-style: preserve-3d;

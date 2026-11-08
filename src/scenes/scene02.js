@@ -81,21 +81,21 @@ export function initScene02(timeline) {
 
   initSirenPulse();
 
-  // Position impact FX at exact contact point
+  // Position impact FX at exact contact point (strictly hidden until contact beat)
   if (impactParticles) {
-    gsap.set(impactParticles, { x: contactX, y: contactY });
+    gsap.set(impactParticles, { x: contactX, y: contactY, opacity: 0, visibility: 'hidden' });
   }
   if (impactRing) {
-    gsap.set(impactRing, { x: contactX, y: contactY, transformOrigin: '50% 50%' });
+    gsap.set(impactRing, { x: contactX, y: contactY, transformOrigin: '50% 50%', opacity: 0, visibility: 'hidden' });
   }
   if (impactFlash) {
-    gsap.set(impactFlash, { x: contactX, y: contactY, transformOrigin: '50% 50%' });
+    gsap.set(impactFlash, { x: contactX, y: contactY, transformOrigin: '50% 50%', opacity: 0, visibility: 'hidden' });
   }
 
   // 1. Initial background state for Scene 2 (CALM active until impact)
   gsap.set(bgCalm, { opacity: 1 });
   if (bgDusk) gsap.set(bgDusk, { opacity: 0 });
-  if (bgSiren) gsap.set(bgSiren, { opacity: 0 });
+  if (bgSiren) gsap.set(bgSiren, { opacity: 0, visibility: 'hidden' });
   if (bgVignette) gsap.set(bgVignette, { opacity: 0 });
 
   // 2. Convergence toward impact point (s2+=0.10 to s2+=0.60, duration 0.50s)
@@ -115,14 +115,15 @@ export function initScene02(timeline) {
   }
 
   // Ambulance enters from the LEFT and reaches contact point at s2+=0.60
+  // Hidden and offstage before s2+=0.10; becomes visible as entrance starts
   if (ambulance) {
+    timeline.set(ambulance, { visibility: 'visible', opacity: 1 }, 's2+=0.10');
     timeline.fromTo(
       ambulance,
-      { x: ambulanceStartX, y: ambulanceY, opacity: 1 },
+      { x: ambulanceStartX, y: ambulanceY },
       {
         x: ambulanceContactX,
         y: ambulanceY,
-        opacity: 1,
         duration: 0.50,
         ease: 'power1.in',
       },
@@ -132,6 +133,10 @@ export function initScene02(timeline) {
 
   // 3. Contact Beat at s2+=0.60:
   const contactTime = 's2+=0.60';
+
+  // Enable visibility for impact elements & siren atmosphere at exact impact
+  timeline.set('#bg-siren', { visibility: 'visible' }, contactTime);
+  timeline.set(['#impact-ring', '#impact-flash', '#impact-particles'], { visibility: 'visible' }, contactTime);
 
   // 2-frame hold (0.04s)
   timeline.to({}, { duration: 0.04 }, contactTime);
@@ -250,6 +255,8 @@ export function initScene02(timeline) {
         contactTime
       );
     });
+
+    timeline.set(['#impact-ring', '#impact-flash', '#impact-particles'], { visibility: 'hidden' }, 's2+=0.95');
   }
 
   // Stage Shake: <= 6px for 250ms (transform only)

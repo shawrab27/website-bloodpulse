@@ -187,10 +187,10 @@ export function getSceneActorCoordinates(vw, vh) {
     rotation: 0,
   };
 
-  // Ambulance geometry: height=277, length=720. Bumper front ~ x + 704
+  // Ambulance geometry: height=277, length=720. Bumper front ~ x + 704, headlight beam ~ x + 780
   const ambulanceY = GROUND_Y - 277;
-  // In portrait, x starts at -100 so front bumper is at 604 (~106px outside visible left) to avoid long empty scroll
-  const ambulanceStartX = isPortrait ? -100 : visible.left - 800;
+  // Always start >= 120px outside visible.left in both portrait and landscape
+  const ambulanceStartX = visible.left - 900;
   const ambulanceExitX = visible.right + 300;
 
   // Contact Point: where butterfly meets ambulance front (strictly within SAFE_RECT)

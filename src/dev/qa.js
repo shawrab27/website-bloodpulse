@@ -296,6 +296,49 @@ export function runQACheck(p, vw, vh, options = {}) {
     }
   }
 
+  // 4. Check Staging: Ambulance and FX must be strictly offstage outside their active scenes
+  const ambulance = document.getElementById('ambulance');
+  if (ambulance) {
+    checksCount++;
+    const isAmbulanceActive = t >= 1.05 && t <= 2.65;
+    if (!isAmbulanceActive) {
+      const ambOpacity = parseFloat(window.getComputedStyle(ambulance).opacity || '0');
+      const ambVis = window.getComputedStyle(ambulance).visibility;
+      const ambBox = getCanvasBBox(ambulance);
+      if (ambOpacity > 0.02 && ambVis !== 'hidden') {
+        if (ambBox && ambBox.right > vis.left + 5 && ambBox.left < vis.right - 5) {
+          violations.push({
+            type: 'AMBULANCE_PREMATURE_STAGING',
+            message: `Ambulance is visible inside VISIBLE_RECT outside its active scene window (t=${t.toFixed(2)}s, p=${p.toFixed(3)}).`,
+            element: 'ambulance',
+            progress: p,
+          });
+        }
+      }
+    }
+  }
+
+  // Check FX offstage outside contact window
+  const isFxActive = t >= 1.55 && t <= 2.05;
+  if (!isFxActive) {
+    for (const fx of fxElements) {
+      checksCount++;
+      const fxOpacity = parseFloat(window.getComputedStyle(fx).opacity || '0');
+      const fxVis = window.getComputedStyle(fx).visibility;
+      if (fxOpacity > 0.02 && fxVis !== 'hidden') {
+        const fxBox = getCanvasBBox(fx);
+        if (fxBox && fxBox.right > vis.left && fxBox.left < vis.right) {
+          violations.push({
+            type: 'FX_PREMATURE_STAGING',
+            message: `FX element ${fx.id || fx.tagName} is visible outside its scene window (t=${t.toFixed(2)}s, p=${p.toFixed(3)}).`,
+            element: fx.id || fx.tagName,
+            progress: p,
+          });
+        }
+      }
+    }
+  }
+
   return { violations, checksCount };
 }
 
