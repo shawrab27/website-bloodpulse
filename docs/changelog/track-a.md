@@ -179,3 +179,69 @@ Completed the full implementation of Stage B (Scenes 6 through 9), bringing the 
 - All scenes verified: zero console errors, zero 404s (favicon request handled), zero clamp warnings in debug HUD overlay.
 - `npm run build` passes with 0 errors.
 
+## [TASK A.2v4] - Global Systems & Scenes 1–4 Harness, Contact, Injured Pose & QA Hardening
+**Date:** 2026-11-09  
+**Commits:**
+- `630e8f4 test: harness self-test` (Item 0)
+- `8b737f0 fix: keep-out zones` (Item 1)
+- `f050dec fix: ambulance staging` (Item 2)
+- `57014bd fix: contact point` (Item 3)
+- `3b8f706 fix: injured pose` (Item 4)
+- `3f70434 fix: debug hud` (Item 5)
+- `dc2cd56 fix: color qa` (Item 6)
+- `fd0af4a fix: remove bokeh elements` (Item 7)
+
+### Summary
+Executed complete verification and hardening across Items 0 through 7 for global layout systems and Scenes 1–4. Created the automated QA harness with self-test injection, keep-out boundary enforcement, offstage ambulance and FX staging, contact point verification with overlap measurement, refined injured ground pose with folded wings and contact shadow, corrected telemetry HUD clamping logic, replaced legacy HSL with OKLCH chroma analysis with brand-aligned warm maroon palette transitions, and eradicated all blurred bokeh bubbles.
+
+### 1. Item 0: Harness Self-Test (`src/dev/qa.js`)
+- Added `?qa_selftest=1` parameter and `window.__qa.selftest(vw, vh)` routine.
+- Injects 5 deliberate layout and staging defects and asserts detection:
+  1. `OUTSIDE_SAFE_RECT`: Butterfly 1 forced 300px beyond safe margin.
+  2. `KEEPOUT_INTERSECTION`: Caption S2 forced over the Open Web App button (`.floating-cta`).
+  3. `MULTIPLE_CAPTIONS`: Simultaneous full opacity on Scene 2 and Scene 3 captions.
+  4. `GHOST_OPACITY`: Scene 4 caption forced to 0.5 opacity during Scene 1.
+  5. `FORBIDDEN_FX_SHAPE`: Filled SVG circle injected into `#impact-particles`.
+- Self-test output verified: 5/5 defects injected, 5/5 defects flagged (100% detection rate).
+- Restores pristine timeline state via `rebuildMasterTimeline()` upon completion.
+
+### 2. Item 1: Keep-Out Zones & Caption Clearance (`src/config/layout.js`, `src/engine/device.js`, `src/styles/stage.css`)
+- **Root Cause**: Captions were anchored using static vertical offsets that clipped under cover-scaling in wide aspect ratios and collided with the fixed top-right "Open Web App" CTA button.
+- **Fix**: Implemented `getKeepOutRects(vw, vh)` in `src/config/layout.js` returning interactive UI bounding boxes in canvas space. Updated `updateStageScale()` to dynamically compute `--caption-top: calc(var(--visible-top) + 104px)` and `--visible-top`, guaranteeing captions are $\ge 96\text{px}$ below the top of `VISIBLE_RECT` and never intersect keep-outs.
+
+### 3. Item 2: Ambulance & FX Staging (`src/scenes/scene02.js`, `src/config/layout.js`, `index.html`)
+- **Root Cause**: In portrait/narrow viewports, `visible.left` shifted inward, causing static offstage coordinates (`x: -100`) to peek in before entrance. Stray Siren/FX elements retained passive opacity.
+- **Fix**: Calculated `ambulanceStartX = visible.left - 900` ensuring $\ge 120\text{px}$ clearance outside `VISIBLE_RECT` across all viewport aspect ratios. Set initial style `opacity: 0; visibility: hidden;` on `#ambulance` container. Staged ambulance visible strictly at `s2+=0.10`, impact elements/siren visible strictly at `s2+=0.60` (contact beat), and hidden immediately after exit at `s3+=0.65`.
+
+### 4. Item 3: Contact Point Measurement & Visual Evidence (`src/scenes/scene02.js`, `src/dev/qa.js`)
+- Contact happens at scroll progress `p = 0.1684` (`t = 1.617s`):
+  - Butterfly 1 bounds: `[left: 673.1px, right: 950.4px, center: 811.7px]`
+  - Ambulance front bumper box: `[left: 825.2px, right: 925.2px]`
+  - Measured Overlap: **100.0 px** ($\ge 30\text{px}$ requirement -> **PASS**).
+  - Penetration past center: **113.5 px**.
+- Captured 6 forward and 6 backward sequence frames around contact into `docs/qa/contact/`.
+
+### 5. Item 4: Injured Pose (`src/scenes/scene03.js`, `src/config/layout.js`, `index.html`)
+- Scaled Butterfly 1 to `0.6` of flying size (`0.492` landscape, `0.33` portrait).
+- Body aligned to ground line (`b1Injured.y = GROUND_Y - 47`, lowest wing edge resting on `GROUND_Y = 900`).
+- Ground contact shadow `#b1-injured-shadow` added at `y = 900` (`opacity: 0.35`, soft blur).
+- Positioned at `safe.left + 180`, maintaining $\ge 80\text{px}$ margin from `safe.left` and strictly outside `CAPTION_ZONE`.
+- Folded lower hindwing pair (`scaleX: 0.60` on `#b1-hw-L, #b1-hw-R`) and oriented at `86 deg` (80 deg + 6 deg ground lean) so it no longer reads as a four-petal flower. Cropped verification captured at `docs/qa/injured-crop-1918x820.png`.
+
+### 6. Item 5: Debug HUD Truth (`src/engine/wings.js`)
+- **Root Cause**: `isClamped` checked the instantaneous un-lerped tangent velocity vector `rawAngle` on discrete scroll frames instead of the actual rendered heading `currentHeading`. This triggered false clamp warnings on angles well inside the declared range.
+- **Fix**: Re-anchored clamping and exceeding checks to `this.currentHeading`. Telemetry HUD prints declared range next to angle: `"B1 FREE_FLIGHT 7.6 deg (range -35..35) OK"`. Relocated HUD to bottom-right corner (`bottom: 16px; right: 16px;`) so it never obstructs scene subjects or captions.
+
+### 7. Item 6: Color QA & OKLCH Chroma Calibration (`src/styles/stage.css`, `tools/qa-colors.mjs`, `tools/generate-qa-colors.mjs`)
+- Replaced legacy HSL saturation with perceptual OKLCH color space chroma ($C = \sqrt{a^2 + b^2}$).
+- **Root Cause**: Dusk gradient used cold navy `#1B2140` (low chroma $0.058$) and dark vignette, which when mixed with calm pink cancelled hue into a muddy grey plateau ($C < 0.04$) during Scene 2/3 transitions.
+- **Fix**: Rethemed `.bg-dusk` to brand arterial maroon `linear-gradient(135deg, #5A1220, #35101A)` and `.bg-vignette` to `rgba(42, 14, 22, 0.85)`. All 20 scroll progress samples across mood transitions differ consecutively (`Δprev > 0.02`), and all mid-lightness frames ($L \in [0.30, 0.80]$) exceed $C \ge 0.04$ threshold.
+- Generated 20-sample contact sheet at `docs/qa/colors/sheet.webp` (38.8 KB).
+
+### 8. Item 7: Bokeh Elimination & Background Cleaning (`index.html`, `src/styles/stage.css`, `src/dev/qa.js`)
+- Eradicated 4 blurred circle bokeh elements from `<g id="parallax-far">` and removed `<filter id="far-blur">`.
+- Deleted unused `.particles-container`, `.particle-cell`, `.p-1` through `.p-4` and drift keyframe animations from `src/styles/stage.css`.
+- Added `FORBIDDEN_BOKEH_SHAPE` check to QA harness asserting no radial blurred bubble shapes exist in background layers.
+- Verified 7 viewports forward and backward sweep: 891 checks per viewport, **0 violations**.
+
+
