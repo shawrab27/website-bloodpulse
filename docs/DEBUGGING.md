@@ -29,7 +29,7 @@ Developer query flags enable targeted diagnostics and visual overlays:
 
 ## 3. Automated QA Reports (Planned Track E)
 As a deterministic replacement for manual video review, Track E introduces automated test reporting:
-- **Planned Command**: `npm run qa:report` (`package.json` TODO_CONFIRM, `tools/run-qa-suite.mjs` TODO_CONFIRM).
+- **Planned Command**: `npm run qa:report` (PLANNED, owner: Track E, commit `c865bd8` on branch `track-e-qa-security`, not merged, via runner `tools/run-qa-suite.mjs` PLANNED, owner: Track E, commit `c865bd8` on branch `track-e-qa-security`, not merged).
 - **Execution**: Runs headless browser sweeps across 7 target viewports (`1918x820`, `1366x657`, `1536x730`, `1920x940`, `2560x1080`, `390x844`, `412x915`).
 - **Artifacts**: Generates visual frame captures and programmatic assertion tables, replacing video inspection (`docs/changelog/track-a.md#L126`, `src/dev/qa.js`).
 

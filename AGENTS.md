@@ -13,7 +13,7 @@ Every AI agent working on this repository **MUST** strictly adhere to the rules 
 5. **Butterfly Wings Never Fully Stop**: The red butterfly wings must always flap (idle `timeScale: 0.3`, accelerating up to `1.8` with scroll velocity, easing back on stop). Even when injured in Scene 3, wings retain weak, faint spasms; they **never freeze**.
 6. **No Text in Story Scenes**: Scenes 1 through 10 tell an emotional narrative purely through visual animation. Do not insert dialogue boxes, explainer cards, subtitles, or speech bubbles into the animation stage.
 7. **No New Dependencies without Asking**: Do not install any additional npm packages or third-party libraries without explicit user permission. The approved stack is strictly Vite, Vanilla JS, GSAP (with ScrollTrigger), and Lenis.
-8. **Keep Files Small and Modular**: Every scene must live in its own module inside `src/scenes/sceneXX.js`. Never write monolithic animation scripts.
+8. **Keep Files Small and Modular**: Every scene must live in its own module inside `src/scenes/sceneXX.js` (PLANNED module template pattern, owner: Track A). Never write monolithic animation scripts.
 9. **Comment in Simple English**: All code comments, docstrings, and commit messages must be written in clear, concise, simple English.
 10. **Track Progress Diligently**: After completing each phase, update the respective checklist in `docs/PHASES.md` and log changes in `docs/CHANGELOG.md`.
 11. **Commit Per Phase**: Create an isolated git commit at the end of each phase (e.g. `git commit -m "phase X"`). Do not push; let the user push manually.
@@ -23,7 +23,7 @@ Every AI agent working on this repository **MUST** strictly adhere to the rules 
 ## 2. Technical Contracts for Code Changes
 
 ### Scene Module Contract
-Every scene file `src/scenes/sceneXX.js` must implement:
+Every scene file `src/scenes/sceneXX.js` (PLANNED module template pattern, owner: Track A) must implement:
 ```javascript
 /**
  * Initializes Scene XX and attaches tweens to the master timeline at label 'sXX'.
@@ -63,6 +63,6 @@ Whenever adding new animations, verify that `prefers-reduced-motion` is checked 
 | `docs/PLAN.md` | Multi-track coordination (Tracks A-E), ports & gates | Worktree & track governance |
 | `docs/SETUP.md` | Local dev setup, Node/Vite prerequisites & build | `package.json`, Vite pipeline |
 | `docs/DEBUGGING.md` | Debug HUD (key D), ?debug, ?qa_selftest & test reports | `src/engine/hud.js`, `src/dev/qa.js` |
-| `docs/SECURITY.md` | 27-point security verification matrix | Track E test harness (`npm run test:security`) |
+| `docs/SECURITY.md` | 27-point security verification matrix | Track E test harness (PLANNED, owner: Track E, commit 0f45a2a on branch track-e-qa-security, not merged: `npm run test:security`) |
 | `docs/TESTING.md` | QA protocols, viewports & automated assertions | `src/dev/qa.js`, `tools/` |
 

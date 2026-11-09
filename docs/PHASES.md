@@ -133,8 +133,8 @@ Development is strictly partitioned into linear, verifiable phases. No subsequen
 ## Phase 5: Scenes 10–11 (Revival & 6-Feature Ecosystem Tour)
 - **Status**: [ ] Pending
 - **Deliverables**:
-  - [ ] `src/scenes/scene10.js` (planned TODO_CONFIRM): Transfusion energy stream links to Butterfly 1; Butterfly 1 regains vibrant red hue, recovers, and takes flight beside Butterfly 2.
-  - [ ] `src/scenes/scene11.js` (planned TODO_CONFIRM): Phone returns to focus; Butterfly 2 conducts deep tour of 6 core app sections:
+  - [ ] `src/scenes/scene10.js` (PLANNED, owner: Track A): Transfusion energy stream links to Butterfly 1; Butterfly 1 regains vibrant red hue, recovers, and takes flight beside Butterfly 2.
+  - [ ] `src/scenes/scene11.js` (PLANNED, owner: Track A): Phone returns to focus; Butterfly 2 conducts deep tour of 6 core app sections:
     1. Feed (with community collage photos).
     2. Blood Hub.
     3. Health Hub (morphing between AI Report, Calculators, Accessories, Recovery, and Guide).
@@ -151,7 +151,7 @@ Development is strictly partitioned into linear, verifiable phases. No subsequen
 ## Phase 6: Finale, Swarm Convergence & Footer
 - **Status**: [ ] Pending
 - **Deliverables**:
-  - [ ] `src/scenes/scene12.js` (planned TODO_CONFIRM): Butterfly swarm converges from edges into central BloodPulse official logomark.
+  - [ ] `src/scenes/scene12.js` (PLANNED, owner: Track A): Butterfly swarm converges from edges into central BloodPulse official logomark.
   - [ ] Final call-to-action cluster (Open Web App, Google Play, App Store).
   - [ ] Clean institutional footer with copyright, links, and emergency helpline.
 - **Acceptance Criteria**:

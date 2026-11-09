@@ -137,7 +137,7 @@ The red butterfly is the central metaphor of the application. The flapping mecha
 ---
 
 ## 4. Scene Module Contract
-To prevent monolithic file sprawl, every scene is strictly isolated into its own file inside `src/scenes/sceneXX.js` (module template pattern TODO_CONFIRM).
+To prevent monolithic file sprawl, every scene is strictly isolated into its own file inside `src/scenes/sceneXX.js` (PLANNED module template pattern, owner: Track A).
 
 ### Contract Rules
 1. Every scene module must export a single initialization function: `export function initSceneXX(timeline)`.

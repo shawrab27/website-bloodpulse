@@ -5,40 +5,39 @@ Development is divided across five parallel tracks with strict file ownership to
 
 | Track | Focus Area | Owned Files & Directories | Dev Port |
 | :--- | :--- | :--- | :---: |
-| **Track A** | Animation, Stage & Choreography | `src/scenes/scene01.js` through `src/scenes/scene09.js`, `src/engine/`, `src/config/`, `src/assets/svg/` | `5173` |
-| **Track B** | Story Completion & Info Sections | `src/scenes/scene10.js` through `src/scenes/scene12.js` (planned TODO_CONFIRM), `src/content/`, `index.html` (info/footer) | `5174` |
-| **Track C** | National Map & Vector Assets | `src/assets/svg/bangladesh*.svg`, `src/config/districts*.js`, `docs/TODO-USER-MAP.md` | `5175` |
-| **Track D** | Documentation & Developer Ops | `docs/*.md`, `docs/changelog/track-d.md`, `README.md` | `5176` |
-| **Track E** | QA, Automated Testing & Security | `tools/`, test scripts, CI verification workflows | `5177` |
+| **Track A** | Animation, Stage & Choreography | `src/scenes/scene01.js` through `src/scenes/scene12.js` (scenes 10–12 PLANNED, owner: Track A), `src/engine/`, `src/config/`, `src/assets/svg/` | `5173` |
+| **Track B** | Info Sections (Dev-Only) | `info.html` (dev-only, not in Vite build; PLANNED, owner: Track B), `src/content/` | `5174` |
+| **Track C** | National Map & Vector Assets | `src/assets/geo/districts.svg`, `src/assets/geo/bangladesh.svg`, `src/config/districts.js` (PLANNED, owner: Track C, commit `eae7a32` on branch `phase-4-scenes-6-9`, delivered on `track-c-map-assets` `e9b36e8..f4bbdc3`, not merged into `track-d-docs`) | `5175` |
+| **Track D** | Documentation & Developer Ops | `docs/*.md`, `docs/changelog/track-d.md`, `README.md`, `AGENTS.md` | Docs only |
+| **Track E** | QA, Automated Testing & Security | `tools/`, test scripts, CI verification workflows (`npm run test:security`, `npm run qa:report`, `npm run qa:frames` PLANNED, owner: Track E, commits `0f45a2a`, `c865bd8`, `c2268be`, `324392c` on branch `track-e-qa-security`) | `5175`/`5180` |
 
 ---
 
 ## 2. Port Allocations & Development Servers
-Each track operates on a distinct port during local testing to avoid socket collisions (`package.json`):
+Each track operates on specific ports to avoid collisions:
 - `5173`: Track A (`npm run dev`)
-- `5174`: Track B (`npx vite --port 5174` TODO_CONFIRM)
-- `5175`: Track C (`npx vite --port 5175` TODO_CONFIRM)
-- `5176`: Track D (`npx vite --port 5176` TODO_CONFIRM)
-- `5177`: Track E (`npx vite --port 5177` TODO_CONFIRM)
+- `5174`: Track B (`info.html` dev server)
+- `5175`: Track C (`npx vite --port 5175`)
+- Track E operates on ports `5175`/`5180` and Chrome CDP `9222`/`9333`; `npm run qa:frames` (PLANNED, owner: Track E, commits `c2268be` and `324392c` on branch `track-e-qa-security`, not merged) uses an embedded server on `5180` and Chrome CDP `9333` (E.4b output). Note that `5175` is shared by C and E, so they must not run concurrently. Invented ports `5176` and `5177` are removed.
 
 ---
 
 ## 3. Merge Order & Dependency Chain
 To maintain stability, branch integration into `main` must follow this sequence:
 ```
-[Track A: Core Stage & Scenes 1-9] (Foundation)
+[Track A: Core Stage & Scenes 1-12] (All story scenes belong to Track A)
              │
              ▼
-[Track C: Real Map Geometry] (Plugs into Scene 07)
+[Track C: Real Map Geometry] (Delivered on track-c-map-assets, merged as eae7a32)
              │
              ▼
-[Track B: Scenes 10-12 & Info Sections] (Story & Content Complete)
+[Track B: Info Sections & Content] (info.html dev-only)
              │
              ▼
 [Track D: Documentation Suite] (Full System Truth)
              │
              ▼
-[Track E: QA Harness & Security Audit] (Release Certification)
+[Track E: QA Harness & Security Audit] (Release Certification via 5175/5180)
 ```
 
 ---

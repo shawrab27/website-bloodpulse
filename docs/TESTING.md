@@ -24,7 +24,7 @@ The dev-only automated QA harness validates layout rules and kinematic constrain
 | **07** | Bangladesh map reveal, distribution of blood-group tagged butterflies. | Map path renders cleanly. Butterfly nodes positioned accurately across divisions (`src/scenes/scene07.js`). | [ ] |
 | **08** | Candidate selection, matching pulse, peripheral node blur. | Matching node illuminates brightly. Unmatched nodes desaturate without FPS drops (`src/scenes/scene08.js`). | [ ] |
 | **09** | Live transit path, donor butterfly flight, Standby Donor indicator. | Donor trajectory draws cleanly. Standby Donor pill lights up as a fail-safe backup (`src/scenes/scene09.js`). | [ ] |
-| **10** | Healing energy transfer, Butterfly 1 recovery and flight. | Energy stream connects to corner. Butterfly 1 regains full color and takes flight (`src/scenes/scene10.js` through `src/scenes/scene12.js` TODO_CONFIRM). | [ ] |
+| **10** | Healing energy transfer, Butterfly 1 recovery and flight. | Energy stream connects to corner. Butterfly 1 regains full color and takes flight (`src/scenes/scene10.js` through `src/scenes/scene12.js` PLANNED, owner: Track A). | [ ] |
 | **11** | Phone tour of 6 features (Feed, Blood Hub, Health Hub morphs, Community, PulseAI, Profile). | All 19 screenshots load without distortion. Health Hub sub-feature morphs transition seamlessly. "Create Poster" flashes in gaps. | [ ] |
 | **12** | Swarm convergence into BP logo, final CTA cluster, footer links. | Particles converge smoothly into final brand mark. All footer and download links work properly. | [ ] |
 
@@ -86,8 +86,8 @@ The dev-only automated QA harness validates layout rules and kinematic constrain
 ---
 
 ## 7. Planned Automation Suites (Track E)
-- **`npm run qa:report`**: Automated multi-viewport screenshot and assertion report, replacing manual video review (`package.json` TODO_CONFIRM).
-- **`npm run test:security`**: Automated test runner verifying all 27 security controls and absence proofs (`docs/SECURITY.md`, `package.json` TODO_CONFIRM).
+- **`npm run qa:report`**: Automated multi-viewport screenshot and assertion report, replacing manual video review (PLANNED, owner: Track E, commit `c865bd8` on branch `track-e-qa-security`, not merged).
+- **`npm run test:security`**: Automated test runner verifying all 27 security controls and absence proofs (PLANNED, owner: Track E, commit `0f45a2a` on branch `track-e-qa-security`, not merged, `docs/SECURITY.md`).
 
 ---
 

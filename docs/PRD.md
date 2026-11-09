@@ -147,7 +147,7 @@ The platform supports strictly three user roles. There is no hospital or corpora
    - `Only Request Blood` (patients, relatives, caregivers)
    - `Community or Club` (join a club, or register one)
    - *Strictly prohibited*: No individual hospital or corporate organization role.
-2. **Six Core Features (`src/content/features.js` TODO_CONFIRM)**:
+2. **Six Core Features (`src/content/features.js` PLANNED, owner: Track B)**:
    - **Feed**: Post/story creator, react, comment, repost to profile archive; community updates.
    - **Blood Hub**: Search for Donor (filter by blood group and area, request all), Emergency Blood (national and personal requests), Blood Campaigns.
    - **Health Hub**: AI blood report analysis, BMI/weight tracker, blood science, compatibility matrix, donation guide/FAQ, resources (hospitals/hotlines), recovery/aftercare.

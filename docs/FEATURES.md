@@ -15,14 +15,14 @@ All scenes implement the `initSceneXX(timeline)` contract (`AGENTS.md`) across a
 - **Scene 06: Distress Signal (`src/scenes/scene06.js`, commit `080118f`)**: Butterfly 2 triggers "Search for Donor" and "Request to All" with radiating canvas broadcast rings.
 - **Scene 07: Nationwide Beacon (`src/scenes/scene07.js`, commit `080118f`)**: Bangladesh map reveals with Dhaka hub concentric pulse; 8 blood-group tagged donor butterflies respond across divisions.
 - **Scene 08: Algorithmic Match (`src/scenes/scene08.js`, commit `080118f`)**: Compatible B+ donor illuminates with emerald halo; travel trajectory traces toward Dhaka.
-- **Scene 09: Live Tracking & Standby (`src/scenes/scene09.js`, commit `080118f`)**: Smartphone shows live route tracking, simulates route obstacle, and standby donor activates to ensure delivery.
+- **Scene 09: Live Tracking (`src/scenes/scene09.js`, commit `080118f`)**: Smartphone shows live donor route tracking converging to emergency delivery. Standby donor is retained strictly as an authentic app feature showcase, not a story scene.
 
 ---
 
-## 3. Planned Story Scenes (Scenes 10–12)
-- **Scene 10: Revival & Flight** (`src/scenes/scene10.js` TODO_CONFIRM): Crimson life pulse heals Butterfly 1; both butterflies take flight together.
-- **Scene 11: Flutter App Tour** (`src/scenes/scene11.js` TODO_CONFIRM): Deep tour of 6 authentic app sections (Feed, Blood Hub, Health Hub morphs, Community, PulseAI, Profile) in phone chassis.
-- **Scene 12: Collective Resonance** (`src/scenes/scene12.js` TODO_CONFIRM): 50+ butterfly particle swarm converges into central BloodPulse brand logo, revealing download band and footer.
+## 3. Planned Story Scenes (Scenes 10–12, Track A)
+- **Scene 10: Revival & Flight** (`src/scenes/scene10.js` PLANNED, owner: Track A): Crimson life pulse heals Butterfly 1; both butterflies take flight together.
+- **Scene 11: Flutter App Tour** (`src/scenes/scene11.js` PLANNED, owner: Track A): Deep tour of authentic app sections (Feed, Blood Hub, Health Hub morphs, Community, PulseAI, Profile) in phone chassis.
+- **Scene 12: Collective Resonance** (`src/scenes/scene12.js` PLANNED, owner: Track A): 50+ butterfly particle swarm converges into central BloodPulse brand logo, revealing download band and footer.
 
 ---
 
