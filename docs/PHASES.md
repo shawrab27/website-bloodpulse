@@ -110,23 +110,23 @@ Development is strictly partitioned into linear, verifiable phases. No subsequen
   - [x] **A5. Two-Tone Full-Bleed Background**: Pinned CALM (`135deg #FFF4F2 -> #F5B8BC`) and EMERGENCY (`135deg #3A0A14 -> #C30121`, Scenes 2-3) crossfading via opacity. Fades back to CALM in Scene 4 with warm radial glow behind phone in Scene 5. Soft light halo behind butterfly on dark.
   - [x] **A6. Captions System (`src/content/captions.js`)**: Semantic HTML subtitles (`<h2>` max 6 words + `<p>` max 14 words), opposite frame half, WCAG AAA contrast >= 7:1.
   - [x] **A7. Modern Boxy Ambulance Redraw (`src/assets/svg/ambulance.svg`)**: 720x277 silhouette (2.6:1 ratio, 5.4 KB), white body, red stripe & Star of Life cross, roof light bar with alternating blue/red blinking via opacity, wheels touching y=900.
-  - [x] **Amendment 2 Map Stubs**: Added `src/assets/svg/bangladesh.stub.svg`, `src/config/districts.stub.js`, and `docs/TODO-USER-MAP.md`. No synthetic geometry invented.
+  - [x] **Real Bangladesh Map Delivery**: Real Bangladesh map files were delivered on branch `track-c-map-assets` (`e9b36e8..f4bbdc3`) and squash-merged into branch `phase-4-scenes-6-9` as `eae7a32` (`src/assets/geo/districts.svg`, `bangladesh.svg`, `src/config/districts.js`). Branch `track-d-docs` does not contain this merge yet. Replaced `bangladesh.stub.svg`.
 - **Acceptance Criteria**:
   - `npm run build` passes cleanly with 0 errors.
   - Full screenshot suite captured at 0%, 10%, 20%, ..., 100% into `docs/qa/b522f0c/`.
 
 ---
 
-## Phase 4: Scenes 6–9 (Dispatch, Map Beacon, Match & Standby)
+## Phase 4: Scenes 6–9 (Dispatch, Map Beacon, Match & Delivery Tracking)
 - **Status**: [ ] Pending
 - **Deliverables**:
   - [ ] `src/scenes/scene06.js`: Butterfly 2 taps "Search for Donor" and triggers "Request to All" floating action button.
   - [ ] `src/scenes/scene07.js`: Stylized vector map of Bangladesh unfolds; multiple small butterfly nodes labeled with blood types (A+, B+, O+, AB+) flare to life across districts.
   - [ ] `src/scenes/scene08.js`: Candidate matching sequence; matching donor beacon illuminates brightly while peripheral beacons soften/blur.
-  - [ ] `src/scenes/scene09.js`: Live donor transit tracking; incoming donor butterfly flies toward emergency location; Standby Donor indicator activates as fail-safe backup.
+  - [ ] `src/scenes/scene09.js`: Live donor transit tracking; incoming donor butterfly flies toward emergency location. (Note: Standby donor is retained strictly as an authentic Flutter app feature, not a story scene).
 - **Acceptance Criteria**:
   - Map coordinates accurately reflect geographic proportions of Bangladesh.
-  - Matching transition clearly distinguishes the primary donor while highlighting standby redundancy.
+  - Matching transition clearly distinguishes the primary donor route.
 
 ---
 
