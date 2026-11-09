@@ -170,6 +170,8 @@ function ensureSharedTicker() {
 
         function formatChoreoHtml(b, label) {
           if (!b) return `<div>${label}: N/A</div>`;
+          const currentRot = parseFloat(gsap.getProperty(b.root, 'rotation') || '0');
+          b.currentHeading = currentRot;
           const mode = b.headingMode;
           const angle = b.currentHeading.toFixed(1);
           let rangeStr = '-35..35';
@@ -567,6 +569,8 @@ export function getHudTelemetry() {
 
   function formatChoreoLine(b, label) {
     if (!b) return `${label}: N/A`;
+    const currentRot = parseFloat(gsap.getProperty(b.root, 'rotation') || '0');
+    b.currentHeading = currentRot;
     const mode = b.headingMode;
     const angle = b.currentHeading.toFixed(1);
     let rangeStr = '-35..35';

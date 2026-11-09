@@ -38,11 +38,13 @@ export function initScene01(timeline) {
   if (ambulance) {
     // Hidden beyond stage left before Scene 2 entry with opacity 0 to guarantee zero peeking
     gsap.set(ambulance, { x: ambulanceStartX, y: ambulanceY, opacity: 0, visibility: 'hidden' });
+    timeline.set(ambulance, { x: ambulanceStartX, y: ambulanceY, opacity: 0, visibility: 'hidden' }, 's1');
   }
 
   // Ensure road siren atmosphere and impact FX are strictly hidden in Scene 1
   gsap.set('#bg-siren', { opacity: 0, visibility: 'hidden' });
   gsap.set(['#impact-ring', '#impact-flash', '#impact-particles'], { opacity: 0, visibility: 'hidden' });
+  timeline.set(['#bg-siren', '#impact-ring', '#impact-flash', '#impact-particles'], { opacity: 0, visibility: 'hidden' }, 's1');
 
   if (heroOverlay) {
     gsap.set(heroOverlay, { opacity: 1 });

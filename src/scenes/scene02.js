@@ -126,6 +126,7 @@ export function initScene02(timeline) {
         y: ambulanceY,
         duration: 0.50,
         ease: 'power1.in',
+        immediateRender: false,
       },
       's2+=0.10'
     );

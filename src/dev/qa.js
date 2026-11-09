@@ -714,6 +714,7 @@ export function initQAHarness() {
     getSafeRect: (vw, vh) => getSafeRect(vw, vh),
     getVisibleRect: (vw, vh) => getVisibleRect(vw, vh),
     getKeepOutRects: (vw, vh) => getKeepOutRects(vw, vh),
+    rebuild: () => rebuildMasterTimeline(),
   };
 
   if (isSelfTest) {

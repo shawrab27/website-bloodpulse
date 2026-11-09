@@ -244,4 +244,19 @@ Executed complete verification and hardening across Items 0 through 7 for global
 - Added `FORBIDDEN_BOKEH_SHAPE` check to QA harness asserting no radial blurred bubble shapes exist in background layers.
 - Verified 7 viewports forward and backward sweep: 891 checks per viewport, **0 violations**.
 
+## [TASK A.2v4b] - Staging & HUD Synchronization Evidence
+**Date:** 2026-11-09  
+**Commit:** `fix: staging and hud synchronization`
+
+### 1. Ambulance Staging Initial State & fromTo ImmediateRender
+- Fixed GSAP 3 `immediateRender: false` placement (moved from `fromVars` to `toVars`) on ambulance entrance in `src/scenes/scene02.js` and exit in `src/scenes/scene03.js`.
+- Explicitly anchored initial offstage staging at `s1` in `src/scenes/scene01.js` (`x: ambulanceStartX, opacity: 0, visibility: 'hidden'`).
+- Exposed `window.__qa.rebuild()` in `src/dev/qa.js` and `window.__rebuildMasterTimeline()` in `src/engine/timeline.js`.
+- Result: 120.0px offstage clearance at $p=0$ across all 7 viewports.
+
+### 2. HUD Telemetry & Heading Sync
+- Synchronized rendered GSAP element rotation with `butterfly.currentHeading` during discrete timeline scrubbing in `src/engine/wings.js` (`formatChoreoHtml` and `formatChoreoLine`).
+- Validated exact match between actual GSAP heading and HUD readout across all 5 key progress checkpoints ($p = 0.00, 0.08, 0.1684, 0.25, 0.35$).
+
+
 

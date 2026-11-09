@@ -28,6 +28,7 @@ export function initScene03(timeline) {
         x: ambulanceExitX,
         duration: 0.65,
         ease: 'power1.out',
+        immediateRender: false,
       },
       's3'
     );

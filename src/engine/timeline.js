@@ -76,6 +76,7 @@ export function initMasterTimeline() {
   if (typeof window !== 'undefined') {
     window.__timeline = masterTimeline;
     window.__ScrollTrigger = ScrollTrigger;
+    window.__rebuildMasterTimeline = rebuildMasterTimeline;
   }
   // Sync scroll height to pacing configuration
   document.documentElement.style.setProperty('--scroll-height', `${TOTAL_SCROLL_VH}vh`);
