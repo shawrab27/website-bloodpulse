@@ -21,7 +21,7 @@ All outbound hyperlinks strictly enforce `target="_blank"` and `rel="noopener no
 ## 3. Flutter App Asset Ingestion Pipeline
 To showcase authentic application interfaces inside the phone chassis:
 1. **Asset Optimization**: Raw Flutter screenshots from `src/assets/img/` are processed with `sharp` into WebP format (`quality: 80`, max width `585px`, file size $< 200\text{ KB}`) via `tools/convert-placeholders.mjs` (commit `7b0ee69`).
-2. **Resolver Contract (`src/config/screens.js`)**: Resolves authentic assets from `src/assets/screens/screen-<name>.webp`, falling back to `placeholder/stitch-<name>.webp` with debug badges.
+2. **Resolver Contract (`src/config/screens.js`)**: Resolves authentic assets from `src/assets/screens/` (e.g. `src/assets/screens/screen-bloodhub.webp`), falling back to `src/assets/screens/placeholder/` (e.g. `src/assets/screens/placeholder/stitch-donors.webp`) with debug badges.
 3. **Release Enforcement**: `npm run check:release` executes `tools/check-release.mjs`, asserting all 10 screen entries resolve to production assets and blocking builds containing mock data (`Sarah Jenkins`, `Tanvir`, `Rahman Kabir`).
 
 ---

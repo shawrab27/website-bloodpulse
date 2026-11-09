@@ -11,7 +11,7 @@ All scenes implement the `initSceneXX(timeline)` contract (`AGENTS.md`) across a
 - **Scene 02: Sudden Trauma (`src/scenes/scene02.js`, commits `57014bd`, `d1fb33f`)**: Dark maroon ambulance rushes from left; contact beat at `(820, 790)` with 100px overlap, 10 directional feather particles (`#impact-particles`), and camera shake $\le 6\text{px}$.
 - **Scene 03: The Aftermath (`src/scenes/scene03.js`, commit `3b8f706`)**: Ambulance exits right; Butterfly 1 rests grounded at `(safe.left + 180, GROUND_Y - 47)` at `86 deg` with folded hindwings and contact shadow `#b1-injured-shadow`.
 - **Scene 04: Witness Arrival (`src/scenes/scene04.js`, commit `4ce2094`)**: Butterfly 2 enters from left edge `(-120, 720)`, hovers near Butterfly 1 in distress with $-25^\circ$ tilt.
-- **Scene 05: Digital Lifeline (`src/scenes/scene05.js`, commit `ee8551e`)**: Smartphone chassis elevates to center-right (`x: 948, y: 110`), illuminating authentic `screen-bloodhub.webp`.
+- **Scene 05: Digital Lifeline (`src/scenes/scene05.js`, commit `ee8551e`)**: Smartphone chassis elevates to center-right (`x: 948, y: 110`), illuminating authentic `src/assets/screens/screen-bloodhub.webp`.
 - **Scene 06: Distress Signal (`src/scenes/scene06.js`, commit `080118f`)**: Butterfly 2 triggers "Search for Donor" and "Request to All" with radiating canvas broadcast rings.
 - **Scene 07: Nationwide Beacon (`src/scenes/scene07.js`, commit `080118f`)**: Bangladesh map reveals with Dhaka hub concentric pulse; 8 blood-group tagged donor butterflies respond across divisions.
 - **Scene 08: Algorithmic Match (`src/scenes/scene08.js`, commit `080118f`)**: Compatible B+ donor illuminates with emerald halo; travel trajectory traces toward Dhaka.

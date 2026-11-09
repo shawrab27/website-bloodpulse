@@ -36,9 +36,9 @@ All checks must be automated and audited by Track E via `npm run test:security` 
 | **24** | Scan Git history | YES | Proof method: run `gitleaks` or git log search for tokens/passwords across all commits | NOT_RUN |
 | **25** | Revoke leaked keys | YES | Proof method: automated git secrets scan across commit log history | NOT_RUN |
 | **26** | Full security review | YES | Proof method: static architecture threat model review against static site baseline (`docs/SECURITY.md`) | NOT_RUN |
-| **27** | Test + report | YES | Proof method: execute Track E security test suite (`npm run test:security`) and verify output report | NOT_RUN |
+| **27** | Test + report | YES | Proof method: execute Track E security test suite (`npm run test:security` TODO_CONFIRM) and verify output report | NOT_RUN |
 
 ---
 
 ## 3. Automation Protocol (Track E)
-Automated verification tests are built and maintained by Track E via `npm run test:security` (`package.json` TODO_CONFIRM). No status in this matrix may transition to passing without executing programmatic proof scripts.
+Automated verification tests are built and maintained by Track E via `npm run test:security` (`package.json` TODO_CONFIRM). No status in this matrix may transition to verified without executing programmatic proof scripts.

@@ -5,8 +5,8 @@ Development is divided across five parallel tracks with strict file ownership to
 
 | Track | Focus Area | Owned Files & Directories | Dev Port |
 | :--- | :--- | :--- | :---: |
-| **Track A** | Animation, Stage & Choreography | `src/scenes/scene01.js`..`scene09.js`, `src/engine/`, `src/config/`, `src/assets/svg/` | `5173` |
-| **Track B** | Story Completion & Info Sections | `src/scenes/scene10.js`..`scene12.js`, `src/content/`, `index.html` (info/footer) | `5174` |
+| **Track A** | Animation, Stage & Choreography | `src/scenes/scene01.js` through `src/scenes/scene09.js`, `src/engine/`, `src/config/`, `src/assets/svg/` | `5173` |
+| **Track B** | Story Completion & Info Sections | `src/scenes/scene10.js` through `src/scenes/scene12.js` (planned TODO_CONFIRM), `src/content/`, `index.html` (info/footer) | `5174` |
 | **Track C** | National Map & Vector Assets | `src/assets/svg/bangladesh*.svg`, `src/config/districts*.js`, `docs/TODO-USER-MAP.md` | `5175` |
 | **Track D** | Documentation & Developer Ops | `docs/*.md`, `docs/changelog/track-d.md`, `README.md` | `5176` |
 | **Track E** | QA, Automated Testing & Security | `tools/`, test scripts, CI verification workflows | `5177` |

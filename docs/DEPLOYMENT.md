@@ -28,7 +28,7 @@ The BloodPulse marketing website is hosted as a high-performance static site on 
 
 ## 2. Nginx Server Configuration Block
 
-Create `/etc/nginx/sites-available/bloodpulse.conf`:
+Create `/etc/nginx/sites-available/bloodpulse.conf` (server configuration TODO_CONFIRM):
 
 ```nginx
 # HTTP - Redirect all traffic to HTTPS
@@ -153,7 +153,7 @@ Deployments employ an atomic symlink pattern to guarantee zero-downtime releases
 └── current -> /var/www/bloodpulse/releases/20261105_150000
 ```
 
-### Deployment Script (`deploy.sh`)
+### Deployment Script (`deploy.sh` planned TODO_CONFIRM)
 ```bash
 #!/usr/bin/env bash
 set -e

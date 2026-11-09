@@ -16,9 +16,9 @@ The dev-only automated QA harness validates layout rules and kinematic constrain
 - [ ] **Scene 02**: Ambulance enters from left, contact beat at `(820, 790)` with bumper overlap $\ge 30\text{px}$ (100px measured in commit `57014bd`), 10 feather particles, camera shake $\le 6\text{px}$.
 - [ ] **Scene 03**: Ambulance exits right; Butterfly 1 rests grounded at `(safe.left + 180, GROUND_Y - 47)` at `86 deg` with folded hindwings and contact shadow (`src/scenes/scene03.js`, commit `3b8f706`).
 - [ ] **Scene 04**: Butterfly 2 enters from left edge `(-120, 720)`, hovers near Butterfly 1 in concern (`src/scenes/scene04.js`, commit `4ce2094`).
-- [ ] **Scene 05**: Phone chassis elevates to center-right; screen displays `screen-bloodhub.webp` (`src/scenes/scene05.js`, commit `ee8551e`).
-- [ ] **Scenes 06–09**: Broadcast pulse rings, national map beacon activation, B+ match selection, and live route tracking with standby failover (`src/scenes/scene06.js`..`scene09.js`, commit `080118f`).
-- [ ] **Scenes 10–12**: Healing recovery, 6-feature phone tour, and finale butterfly swarm into logo (`src/scenes/scene10.js`..`scene12.js` TODO_CONFIRM).
+- [ ] **Scene 05**: Phone chassis elevates to center-right; screen displays `src/assets/screens/screen-bloodhub.webp` (`src/scenes/scene05.js`, commit `ee8551e`).
+- [ ] **Scenes 06–09**: Broadcast pulse rings, national map beacon activation, B+ match selection, and live route tracking with standby failover (`src/scenes/scene06.js` through `src/scenes/scene09.js`, commit `080118f`).
+- [ ] **Scenes 10–12**: Healing recovery, 6-feature phone tour, and finale butterfly swarm into logo (`src/scenes/scene10.js` through `src/scenes/scene12.js` TODO_CONFIRM).
 
 ---
 
@@ -32,7 +32,7 @@ The dev-only automated QA harness validates layout rules and kinematic constrain
 
 ## 4. Planned Automation Suites (Track E)
 - **`npm run qa:report`**: Automated multi-viewport screenshot and assertion report, replacing manual video review (`package.json` TODO_CONFIRM).
-- **`npm run test:security`**: Automated test runner verifying all 27 security controls and absence proofs (`docs/SECURITY.md`).
+- **`npm run test:security`**: Automated test runner verifying all 27 security controls and absence proofs (`docs/SECURITY.md`, `package.json` TODO_CONFIRM).
 
 ---
 

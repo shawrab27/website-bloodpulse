@@ -39,9 +39,9 @@ Development is strictly partitioned into linear, verifiable phases. No subsequen
   - [x] Vite Vanilla JS project initialization with GSAP and Lenis.
   - [x] Pinned $1920 \times 1080$ letterboxed stage with CSS scaling.
   - [x] 1200vh total scroll distance defined via `--scroll-height`.
-  - [x] Core style tokens (`tokens.css`, `base.css`, `stage.css`).
-  - [x] Scroll engine (`scroll.js`) with Lenis and GSAP ScrollTrigger sync.
-  - [x] Master timeline (`timeline.js`) with scene labels `s1`..`s9`.
+  - [x] Core style tokens (`src/styles/tokens.css`, `src/styles/base.css`, `src/styles/stage.css`).
+  - [x] Scroll engine (`src/engine/scroll.js`) with Lenis and GSAP ScrollTrigger sync.
+  - [x] Master timeline (`src/engine/timeline.js`) with scene labels `s1`..`s9`.
   - [x] Debug HUD toggled with key <kbd>D</kbd> (progress, label, FPS, velocity).
   - [x] Git repository initialized, `.gitignore` set, first commit "phase 0".
 - **Acceptance Criteria**:
@@ -133,8 +133,8 @@ Development is strictly partitioned into linear, verifiable phases. No subsequen
 ## Phase 5: Scenes 10–11 (Revival & 6-Feature Ecosystem Tour)
 - **Status**: [ ] Pending
 - **Deliverables**:
-  - [ ] `src/scenes/scene10.js`: Transfusion energy stream links to Butterfly 1; Butterfly 1 regains vibrant red hue, recovers, and takes flight beside Butterfly 2.
-  - [ ] `src/scenes/scene11.js`: Phone returns to focus; Butterfly 2 conducts deep tour of 6 core app sections:
+  - [ ] `src/scenes/scene10.js` (planned TODO_CONFIRM): Transfusion energy stream links to Butterfly 1; Butterfly 1 regains vibrant red hue, recovers, and takes flight beside Butterfly 2.
+  - [ ] `src/scenes/scene11.js` (planned TODO_CONFIRM): Phone returns to focus; Butterfly 2 conducts deep tour of 6 core app sections:
     1. Feed (with community collage photos).
     2. Blood Hub.
     3. Health Hub (morphing between AI Report, Calculators, Accessories, Recovery, and Guide).
@@ -151,7 +151,7 @@ Development is strictly partitioned into linear, verifiable phases. No subsequen
 ## Phase 6: Finale, Swarm Convergence & Footer
 - **Status**: [ ] Pending
 - **Deliverables**:
-  - [ ] `src/scenes/scene12.js`: Butterfly swarm converges from edges into central BloodPulse official logomark.
+  - [ ] `src/scenes/scene12.js` (planned TODO_CONFIRM): Butterfly swarm converges from edges into central BloodPulse official logomark.
   - [ ] Final call-to-action cluster (Open Web App, Google Play, App Store).
   - [ ] Clean institutional footer with copyright, links, and emergency helpline.
 - **Acceptance Criteria**:

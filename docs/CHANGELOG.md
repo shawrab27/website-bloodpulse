@@ -167,11 +167,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - `src/engine/timeline.js`: One global paused master timeline with 9 scene labels (`s1`..`s9`) scrubbed across 1200vh total height.
   - `src/engine/device.js`: Viewport letterbox scaling (`Math.min(vw/1920, vh/1080)`) and responsive breakpoints (`desktop`, `tablet`, `mobile`).
   - `src/engine/hud.js`: In-browser performance HUD toggled by key <kbd>D</kbd> displaying scroll progress, current label, real-time FPS, and velocity.
-- **Design System Tokens (`tokens.css`)**:
+- **Design System Tokens (`src/styles/tokens.css`)**:
   - Palette tokens: `--bg: #FFF8F7`, `--primary: #C30121`, `--maroon: #4A1A22`, `--grey: #B5B0AE`.
   - Typography: Georgia (headings) and Inter (body) with system fallbacks.
   - Spacing scale (`--space-3xs` through `--space-3xl`) and z-index scale.
-- **Stage & Letterboxed Canvas (`stage.css`, `index.html`)**:
+- **Stage & Letterboxed Canvas (`src/styles/stage.css`, `index.html`)**:
   - Pinned $1920 \times 1080$ design stage centered via CSS transform scale.
   - SVG stage configured with `viewBox="0 0 1920 1080"` for resolution-independent vector rendering.
 - **Accessibility & Motion Guards**:
