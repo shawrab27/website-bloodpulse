@@ -235,17 +235,18 @@ export async function runCaptionContrastCheck({ port = 5173, viewports = [{ widt
 
           if (cropWidth <= 0 || cropHeight <= 0) continue;
 
-          const rawBg = await sharp(shotBuf)
+          const { data: rawBg, info } = await sharp(shotBuf)
             .extract({ left: cropLeft, top: cropTop, width: cropWidth, height: cropHeight })
+            .ensureAlpha()
             .raw()
-            .toBuffer();
+            .toBuffer({ resolveWithObject: true });
 
           let minBgLum = 1.0;
           let maxBgLum = 0.0;
           let darkestPixel = { r: 0, g: 0, b: 0 };
           let lightestPixel = { r: 255, g: 255, b: 255 };
 
-          const channels = 4; // RGBA
+          const channels = 4; // Always 4 because of ensureAlpha()
           for (let y = 0; y < cropHeight; y += 4) {
             for (let x = 0; x < cropWidth; x += 4) {
               const idx = (y * cropWidth + x) * channels;
