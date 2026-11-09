@@ -1,0 +1,12 @@
+{
+  "name": "BloodPulse",
+  "short_name": "BloodPulse",
+  "description": "BloodPulse — Bangladesh's national blood network. You give today. They live today.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF8F7",
+  "theme_color": "#C30121",
+  "_comment": "TODO_ASSET: add app icon definitions (e.g. 192x192, 512x512) when brand icons are produced",
+  "icons": []
+}

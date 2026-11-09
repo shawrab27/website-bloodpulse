@@ -1,0 +1,12 @@
+# ==============================================================================
+# BloodPulse Robots Exclusion File
+# ==============================================================================
+User-agent: *
+Allow: /
+
+# Disallow build metadata and internal tools
+Disallow: /dist-manifest.json
+
+# XML Sitemap Location
+# TODO_DOMAIN: Replace __DOMAIN__ with actual production domain (e.g. bloodpulse.org)
+Sitemap: https://__DOMAIN__/sitemap.xml
