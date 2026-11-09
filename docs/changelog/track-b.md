@@ -133,3 +133,33 @@ All notable changes and deliverables implemented within the Track B worktree (`b
   - Kept exactly one confirmed bullet: "When an accepted donor cannot complete the donation, the platform can alert a standby donor."
 - **PulseAI Feature**:
   - Updated headline to: "Q&A and guided help for blood and platform questions".
+
+---
+
+## [B.5d Mechanical Audit & Count Reconciliation] - 2026-11-10
+
+### Reconciled & Audited
+- **Debug Marker Count (16 vs 15)**:
+  - Corrected reconciliation: Exactly 16 debug elements render on `info.html?debug=1`:
+    - 8 `[TODO-ASSET]` placeholder badges (7 in `src/sections/features.js:140`, 1 in `src/sections/download.js:109`).
+    - 4 `[TODO_CONFIRM]` badges (`src/sections/safety.js:88`).
+    - 3 `[TODO_SOURCE: ...]` source notes (`src/sections/impact.js:63`).
+    - 1 `[Architecture Stage · Verification Pending]` badge (`src/sections/safety.js:46`).
+    - Total: $8 + 4 + 3 + 1 = 16$ debug elements.
+    - Earlier report noted 15 based strictly on literal regex match for substring `"TODO"` (omitting the "Verification Pending" badge). The true DOM debug count is 16.
+- **Platform Features Count (7 vs 6)**:
+  - Total feature rows is confirmed at 7 (`feed`, `bloodhub`, `healthhub`, `community`, `pulseai`, `profile`, and `standby` added in Task B.4). Historical 6-count reflected initial state prior to Standby Donor addition.
+- **Unrendered Feature Copy Strings (16 vs 15 vs 14)**:
+  - Confirmed exactly 16 strings flagged `rendered: false` in `src/content/features.js`:
+    - 1 in Group A (A1: feed `bestFor`).
+    - 13 in Group B (B1-B7 headlines & bestFor, B8-B9 PulseAI roadmap bullets, B10-B13 headlines & bestFor).
+    - 2 in Group C (C1-C2: Health Hub headline & bestFor).
+    - Total in `features.js`: $1 + 13 + 2 = 16$.
+    - Reconciles earlier table of 14 (which excluded B8 & B9 from B.5b audit) and 15 (which excluded Group A).
+- **FAQ Question Count (8 Total vs 7 Rendered)**:
+  - Confirmed 8 questions defined in `src/content/faq.js`: exactly 7 rendered via `<details>/<summary>`, and 1 clinical interval question gated (`status: 'TODO_SOURCE'`, `rendered: false`).
+- **Roadmap Verification (B8 / B9)**:
+  - Confirmed `pulseai-voice` (B8) and `pulseai-travel-fare` (B9) remain `rendered: false` with `status: 'TODO_CONFIRM'`. No implementation source exists; they remain hidden from the DOM.
+- **Copy Audit Agreement**:
+  - Script-generated audit confirms 40 unapproved authored copy strings (5 Group A, 30 Group B, 5 Group C), all with `rendered: false`.
+
