@@ -32,12 +32,15 @@ function parseArgs(rawArgs) {
     port: 5180,
     cdpPort: 9333,
     selfTest: false,
+    allowDirty: false,
   };
 
   for (let i = 0; i < rawArgs.length; i++) {
     const arg = rawArgs[i];
     if (arg === '--self-test') {
       options.selfTest = true;
+    } else if (arg === '--allow-dirty') {
+      options.allowDirty = true;
     } else if (arg === '--root' && i + 1 < rawArgs.length) {
       options.root = path.resolve(rawArgs[++i]);
     } else if (arg.startsWith('--root=')) {
@@ -90,8 +93,44 @@ function getGitShortHash(dir) {
   }
 }
 
+function checkDirtyFiles(dir) {
+  try {
+    const output = execSync('git status --porcelain --untracked-files=no', {
+      cwd: dir,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    }).trim();
+    return output ? output.split('\n').map((l) => l.trim()).filter(Boolean) : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+function formatSelectors(selectors) {
+  if (!selectors || selectors.length === 0) return '[]';
+  const counts = new Map();
+  for (const s of selectors) counts.set(s, (counts.get(s) || 0) + 1);
+  const parts = [];
+  for (const [s, count] of counts.entries()) {
+    parts.push(count > 1 ? `${s} (x${count})` : s);
+  }
+  return `[${parts.join(', ')}]`;
+}
+
 async function run() {
   const options = parseArgs(process.argv.slice(2));
+
+  // 1. Requirement 3: --root must refuse to run when `git status --porcelain --untracked-files=no` in that root is non-empty
+  const dirtyFiles = checkDirtyFiles(options.root);
+  if (dirtyFiles.length > 0 && !options.allowDirty) {
+    console.error('================================================================================');
+    console.error(`[QA Frames Error] Refusing to run: root worktree "${options.root}" has dirty tracked files.`);
+    console.error('The git commit short hash would lie. Please commit or stash these files first:');
+    dirtyFiles.forEach((file) => console.error(`  ${file}`));
+    console.error('================================================================================');
+    process.exit(1);
+  }
+
   const gitHash = getGitShortHash(options.root);
   const outDir = path.join(process.cwd(), 'docs', 'qa', `frames-${gitHash}`);
 
@@ -117,7 +156,7 @@ async function run() {
   console.log(`Output Folder  : ${outDir}`);
   console.log('--------------------------------------------------------------------------------');
 
-  // 1. Start embedded Vite dev server for --root
+  // 2. Start embedded Vite dev server for --root
   console.log(`[QA Frames] Starting embedded Vite dev server (root: ${options.root}, port: ${options.port})...`);
   const viteServer = await createServer({
     root: options.root,
@@ -128,7 +167,7 @@ async function run() {
   const actualPort = viteServer.config.server.port || options.port;
   console.log(`[QA Frames] Vite dev server ready on http://localhost:${actualPort}`);
 
-  // 2. Launch headless Chrome on --cdp-port
+  // 3. Launch headless Chrome on --cdp-port
   console.log(`[QA Frames] Launching headless Chrome on port ${options.cdpPort}...`);
   const chrome = spawn(CHROME_PATH, [
     '--headless=new',
@@ -271,7 +310,6 @@ async function run() {
       const p = progressList[idx];
 
       // 1. Seek progress:
-      // "Seek with window.__qa if present, otherwise set the scroll position from progress (Lenis immediate scroll, wait 2 rAF + 150 ms)."
       await sendCommand('Runtime.evaluate', {
         expression: `
           (() => {
@@ -322,7 +360,7 @@ async function run() {
         awaitPromise: true,
       });
 
-      // 3. Capture frame screenshot via CDP
+      // 3. Capture frame screenshot of the full stage via CDP
       const shot = await sendCommand('Page.captureScreenshot', {
         format: 'jpeg',
         quality: 85,
@@ -339,8 +377,8 @@ async function run() {
         .webp({ quality: 85 })
         .toFile(singleFramePath);
 
-      // 5. Sample background color behind stage center using Sharp
-      const centerPixel = await sharp(rawBuffer)
+      // 5. Sample centerPixel separately from full frame (stop calling it "BG")
+      const centerPixelBuf = await sharp(rawBuffer)
         .extract({
           left: Math.floor(options.vw / 2),
           top: Math.floor(options.vh / 2),
@@ -349,13 +387,64 @@ async function run() {
         })
         .raw()
         .toBuffer();
+      const centerHex = `#${((1 << 24) + (centerPixelBuf[0] << 16) + (centerPixelBuf[1] << 8) + centerPixelBuf[2]).toString(16).slice(1).toUpperCase()}`;
 
-      const r = centerPixel[0];
-      const g = centerPixel[1];
-      const b = centerPixel[2];
-      const bgHex = `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase()}`;
+      // 6. Sample bgCorner = average colour of an 8x8 patch at design x=200, y=90 with foreground layers hidden
+      await sendCommand('Runtime.evaluate', {
+        expression: `
+          (() => {
+            const fgSelectors = '#captions-layer, #hero-layer, #floating-cta, #hud, #butterfly-1, #butterfly-2, #ambulance, #phone-container, #phone-broadcast-rings, #map-stage, #tracking-stage, #impact-particles, #impact-ring, #impact-flash, #b1-injured-shadow';
+            const fg = document.querySelectorAll(fgSelectors);
+            fg.forEach(el => el.style.visibility = 'hidden');
+          })()
+        `,
+      });
 
-      // 6. Query DOM telemetry: active caption, B1/B2 heading & mode, visible shapes
+      // 8x8 patch centered at x=200, y=90 (left: 196, top: 86)
+      const cornerClipShot = await sendCommand('Page.captureScreenshot', {
+        format: 'png',
+        clip: {
+          x: 196,
+          y: 86,
+          width: 8,
+          height: 8,
+          scale: 1,
+        },
+        captureBeyondViewport: false,
+      });
+
+      const { data: cornerData } = await sharp(Buffer.from(cornerClipShot.data, 'base64')).raw().toBuffer({ resolveWithObject: true });
+      let totalR = 0, totalG = 0, totalB = 0;
+      for (let i = 0; i < cornerData.length; i += 3) {
+        totalR += cornerData[i];
+        totalG += cornerData[i + 1];
+        totalB += cornerData[i + 2];
+      }
+      const cornerPixels = cornerData.length / 3;
+      const avgR = Math.round(totalR / cornerPixels);
+      const avgG = Math.round(totalG / cornerPixels);
+      const avgB = Math.round(totalB / cornerPixels);
+      const bgCornerHex = `#${((1 << 24) + (avgR << 16) + (avgG << 8) + avgB).toString(16).slice(1).toUpperCase()}`;
+
+      // Compute relative luminance (WCAG definition)
+      const toLinear = (c) => {
+        const v = c / 255;
+        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      };
+      const bgCornerLum = 0.2126 * toLinear(avgR) + 0.7152 * toLinear(avgG) + 0.0722 * toLinear(avgB);
+
+      // Restore foreground layers
+      await sendCommand('Runtime.evaluate', {
+        expression: `
+          (() => {
+            const fgSelectors = '#captions-layer, #hero-layer, #floating-cta, #hud, #butterfly-1, #butterfly-2, #ambulance, #phone-container, #phone-broadcast-rings, #map-stage, #tracking-stage, #impact-particles, #impact-ring, #impact-flash, #b1-injured-shadow';
+            const fg = document.querySelectorAll(fgSelectors);
+            fg.forEach(el => el.style.visibility = '');
+          })()
+        `,
+      });
+
+      // 7. Query DOM telemetry: active caption, B1/B2 heading & mode, ambulance front x, visible circle/ellipse/ring selectors
       const domDataRes = await sendCommand('Runtime.evaluate', {
         expression: `
           (() => {
@@ -401,9 +490,25 @@ async function run() {
             let b2Mode = 'OFFSTAGE';
             if (t >= 2.8) b2Mode = 'FREE_FLIGHT';
 
+            // Ambulance Front X in 1920x1080 design space
+            const amb = document.getElementById('ambulance');
+            let ambFrontX = null;
+            if (amb) {
+              const stage = document.getElementById('canvas-stage');
+              const stageRect = stage ? stage.getBoundingClientRect() : null;
+              const ambRect = amb.getBoundingClientRect();
+              if (stageRect && stageRect.width > 0) {
+                const scale = stageRect.width / 1920;
+                ambFrontX = Math.round(((ambRect.right - stageRect.left) / scale) * 10) / 10;
+              } else if (window.gsap) {
+                ambFrontX = Math.round((Number(window.gsap.getProperty(amb, 'x') || 0) + 704) * 10) / 10;
+              }
+            }
+
             // Visible circle / ellipse / ring elements
             const candidates = Array.from(document.querySelectorAll('circle, ellipse, [data-qa="ring"], [class*="ring"], [id*="ring"]'));
             const visibleShapes = [];
+            const visibleRings = [];
             for (const el of candidates) {
               let cur = el;
               let op = 1;
@@ -419,13 +524,20 @@ async function run() {
               if (op > 0.01) {
                 const rect = el.getBoundingClientRect();
                 if (rect.width > 0 && rect.height > 0 && rect.bottom >= 0 && rect.top <= window.innerHeight && rect.right >= 0 && rect.left <= window.innerWidth) {
-                  const clsStr = typeof el.className === 'string' ? el.className : (el.className?.baseVal || '');
-                  visibleShapes.push({
-                    tag: el.tagName.toLowerCase(),
-                    id: el.id || null,
-                    class: clsStr || null,
-                    parentId: el.parentElement?.id || null,
-                  });
+                  let sel = '';
+                  if (el.id) sel = '#' + el.id;
+                  else if (el.classList && el.classList.length > 0) sel = el.tagName.toLowerCase() + '.' + Array.from(el.classList).join('.');
+                  else sel = el.tagName.toLowerCase();
+
+                  visibleShapes.push(sel);
+
+                  const isRing = (el.id && el.id.includes('ring')) ||
+                                 (typeof el.className === 'string' && el.className.includes('ring')) ||
+                                 el.getAttribute('data-qa') === 'ring' ||
+                                 (el.id && el.id.includes('pulse'));
+                  if (isRing) {
+                    visibleRings.push(sel);
+                  }
                 }
               }
             }
@@ -436,7 +548,9 @@ async function run() {
               b1Heading,
               b2Mode,
               b2Heading,
+              ambFrontX,
               visibleShapes,
+              visibleRings,
             };
           })()
         `,
@@ -449,7 +563,9 @@ async function run() {
         b1Heading: 0,
         b2Mode: 'OFFSTAGE',
         b2Heading: 0,
+        ambFrontX: null,
         visibleShapes: [],
+        visibleRings: [],
       };
 
       framesJson.push({
@@ -459,11 +575,15 @@ async function run() {
         b1Heading: domData.b1Heading,
         b2Mode: domData.b2Mode,
         b2Heading: domData.b2Heading,
-        bgColour: bgHex,
+        ambulanceFrontX: domData.ambFrontX,
+        bgCorner: bgCornerHex,
+        bgCornerLuminance: Number(bgCornerLum.toFixed(4)),
+        centerPixel: centerHex,
         visibleShapes: domData.visibleShapes,
+        visibleRings: domData.visibleRings,
       });
 
-      // 7. Composite burned-in `p` label onto 480px contact sheet tile
+      // 8. Composite burned-in `p` label onto 480px contact sheet tile
       const labelText = `p: ${pStr}`;
       const labelSvg = Buffer.from(`
         <svg width="${thumbWidth}" height="${thumbHeight}">
@@ -479,14 +599,16 @@ async function run() {
 
       labeledThumbs.push(labeledThumbBuf);
 
+      // Single console line per frame:
       const capInfo = domData.activeCaptionId ? `Caption: "${domData.activeCaptionId}"` : 'No caption';
-      console.log(`  [Frame ${String(idx + 1).padStart(2, '0')}/${progressList.length}] p=${pStr} | B1: ${domData.b1Mode} (${domData.b1Heading}°) | ${capInfo} | BG: ${bgHex}`);
+      const shapesStr = formatSelectors(domData.visibleShapes);
+      console.log(`  [Frame ${String(idx + 1).padStart(2, '0')}/${progressList.length}] p=${pStr} | B1: ${domData.b1Mode} (${domData.b1Heading}°) | B2: ${domData.b2Mode} (${domData.b2Heading}°) | ambFrontX: ${domData.ambFrontX} | shapes: ${shapesStr} | ${capInfo} | bgCorner: ${bgCornerHex} (lum: ${bgCornerLum.toFixed(4)}) | centerPixel: ${centerHex}`);
     }
 
     ws.close();
     await cleanup();
 
-    // 8. Composite 4x3 Contact Sheets (12 tiles per sheet)
+    // 9. Composite 4x3 Contact Sheets (12 tiles per sheet)
     console.log('\nCompositing 4x3 contact sheets (480px tiles with burned-in p labels)...');
     const cols = 4;
     const rows = 3;
@@ -544,34 +666,50 @@ async function run() {
       });
     }
 
-    // 9. Write frames.json
+    // 10. Write frames.json
     const framesJsonPath = path.join(outDir, 'frames.json');
     fs.writeFileSync(framesJsonPath, JSON.stringify(framesJson, null, 2), 'utf8');
     const relFramesJsonPath = path.relative(process.cwd(), framesJsonPath).replace(/\\/g, '/');
     console.log(`  Saved ${framesJsonPath} (${framesJson.length} frames metadata)`);
 
-    // 10. Self-test validation
+    // 11. End summary: min/max bgCorner luminance and the number of frames with visible rings
+    const luminances = framesJson.map((f) => f.bgCornerLuminance);
+    const minLum = Math.min(...luminances);
+    const maxLum = Math.max(...luminances);
+    const framesWithRings = framesJson.filter((f) => f.visibleRings && f.visibleRings.length > 0).length;
+
+    console.log('\n--------------------------------------------------------------------------------');
+    console.log('SUMMARY:');
+    console.log(`  bgCorner Luminance : min ${minLum.toFixed(4)}, max ${maxLum.toFixed(4)}`);
+    console.log(`  Frames with Rings  : ${framesWithRings} / ${framesJson.length}`);
+
+    // 12. Self-test validation
     if (options.selfTest) {
-      console.log('\n--------------------------------------------------------------------------------');
+      console.log('--------------------------------------------------------------------------------');
       console.log('[SELF-TEST] Verifying generated artifacts...');
       const hasHashInDir = outDir.includes(gitHash);
       const allSheetsHaveHash = generatedSheets.every((s) => s.path.includes(gitHash));
       const sheetsWithinBudget = generatedSheets.every((s) => s.sizeKb <= 200);
       const framesCountMatch = framesJson.length === 3;
       const pValuesMatch = framesJson.map((f) => f.p).join(',') === '0,0.5,1';
+      const hasBgCorner = framesJson.every((f) => typeof f.bgCorner === 'string' && f.bgCorner.startsWith('#'));
+      const hasCenterPixel = framesJson.every((f) => typeof f.centerPixel === 'string' && f.centerPixel.startsWith('#'));
+      const hasAmbFrontX = framesJson.every((f) => typeof f.ambulanceFrontX === 'number');
 
-      if (hasHashInDir && allSheetsHaveHash && sheetsWithinBudget && framesCountMatch && pValuesMatch) {
-        console.log('[SELF-TEST] Confirmed p labels and hash in file names: PASS');
+      if (hasHashInDir && allSheetsHaveHash && sheetsWithinBudget && framesCountMatch && pValuesMatch && hasBgCorner && hasCenterPixel && hasAmbFrontX) {
+        console.log('[SELF-TEST] Confirmed p labels, hash, bgCorner, centerPixel, and ambFrontX: PASS');
         console.log(`[SELF-TEST] Hash: ${gitHash}`);
         console.log(`[SELF-TEST] Frames captured: ${framesJson.length}`);
         console.log(`[SELF-TEST] Sheets created: ${generatedSheets.length}`);
+        console.log(`[SELF-TEST] bgCorner luminance: min ${minLum.toFixed(4)}, max ${maxLum.toFixed(4)}`);
+        console.log(`[SELF-TEST] Frames with rings: ${framesWithRings}`);
       } else {
         console.error('[SELF-TEST] Verification FAILED');
         process.exit(1);
       }
     }
 
-    // 11. Last console lines: "SEND THESE:" + sheet paths + total KB + frames.json path
+    // 13. Last console lines: "SEND THESE:" + sheet paths + total KB + frames.json path
     const totalKb = (totalSheetBytes / 1024).toFixed(1);
     console.log('--------------------------------------------------------------------------------');
     console.log('SEND THESE:');

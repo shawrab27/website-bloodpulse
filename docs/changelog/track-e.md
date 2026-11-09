@@ -119,3 +119,17 @@ Built the automated full-story frame capture tool in `tools/qa-frames.mjs` repla
 - Verifies directory name and sheet file names contain short git hash `<hash>`.
 - Confirms burned-in `p` labels, single frame exports, and contact sheet within $200\text{ KB}$ budget (**18.0 KB**).
 - Terminal output finishes with mandatory `SEND THESE:` manifest block.
+
+## [WP E.4b] - Enhanced Frame Telemetry, Corner Sampler & Dirty Root Guard
+**Date:** 2026-11-09  
+**Branch:** `track-e-qa-security`  
+**Command:** `npm run qa:frames`
+
+### Summary
+Enhanced `tools/qa-frames.mjs` with:
+1. **Corner Background Sampler (`bgCorner`)**: Measures the average color of an 8x8 patch at design coordinates $x=200, y=90$ (inside SAFE_RECT top-left) while foreground layers (`#captions-layer`, `#hero-layer`, `#floating-cta`, `#hud`, butterflies, ambulance, phone, map, tracking elements, impact FX) are temporarily hidden, matching caption-contrast sampler isolation. Computes standard WCAG relative luminance.
+2. **Separated Center Pixel (`centerPixel`)**: Kept separately from `bgCorner`. The center pixel is no longer conflated with "BG".
+3. **Comprehensive Single-Line Frame Log**: Each frame now prints B1 mode+heading, B2 mode+heading, ambulance front $x$ coordinate (in design pixels), visible circle/ellipse/ring selectors (with count grouping), active caption, `bgCorner` (with luminance), and `centerPixel`. Exactly one console line per frame.
+4. **Dirty Root Guard**: Refuses to run if `git status --porcelain --untracked-files=no` in `--root` is non-empty, printing all dirty files and explaining that the short commit hash would otherwise misrepresent uncommitted code.
+5. **End Summary**: Outputs min/max `bgCorner` relative luminance and the count of frames with visible rings across the capture sweep.
+
