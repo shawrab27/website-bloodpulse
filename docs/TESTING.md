@@ -1,6 +1,6 @@
 # Quality Assurance & Testing Protocol — BloodPulse Website
 
-## 1. Automated QA Harness & Viewport Suite (`src/dev/qa.js`)
+## Automated QA Harness & Viewport Suite (`src/dev/qa.js`)
 The dev-only automated QA harness validates layout rules and kinematic constraints:
 - **Harness Access**: Exposed on `window.__qa` when URL contains `?debug=1` (`src/dev/qa.js#L699`, commit `f2a539b`).
 - **Harness Self-Test (`?qa_selftest=1`)**: Injects 5 layout/staging defects (`OUTSIDE_SAFE_RECT`, `KEEPOUT_INTERSECTION`, `MULTIPLE_CAPTIONS`, `GHOST_OPACITY`, `FORBIDDEN_FX_SHAPE`) and verifies 100% detection rate before restoring timeline (`src/dev/qa.js#L362`, commit `630e8f4`).
@@ -11,31 +11,86 @@ The dev-only automated QA harness validates layout rules and kinematic constrain
 
 ---
 
-## 2. Core Scene Verification Checklist
-- [ ] **Scene 01**: Butterfly 1 idle flap at $0.3\times$, logo render, 3 initial CTAs fade smoothly (`src/scenes/scene01.js`).
-- [ ] **Scene 02**: Ambulance enters from left, contact beat at `(820, 790)` with bumper overlap $\ge 30\text{px}$ (100px measured in commit `57014bd`), 10 feather particles, camera shake $\le 6\text{px}$.
-- [ ] **Scene 03**: Ambulance exits right; Butterfly 1 rests grounded at `(safe.left + 180, GROUND_Y - 47)` at `86 deg` with folded hindwings and contact shadow (`src/scenes/scene03.js`, commit `3b8f706`).
-- [ ] **Scene 04**: Butterfly 2 enters from left edge `(-120, 720)`, hovers near Butterfly 1 in concern (`src/scenes/scene04.js`, commit `4ce2094`).
-- [ ] **Scene 05**: Phone chassis elevates to center-right; screen displays `src/assets/screens/screen-bloodhub.webp` (`src/scenes/scene05.js`, commit `ee8551e`).
-- [ ] **Scenes 06–09**: Broadcast pulse rings, national map beacon activation, B+ match selection, and live route tracking with standby failover (`src/scenes/scene06.js` through `src/scenes/scene09.js`, commit `080118f`).
-- [ ] **Scenes 10–12**: Healing recovery, 6-feature phone tour, and finale butterfly swarm into logo (`src/scenes/scene10.js` through `src/scenes/scene12.js` TODO_CONFIRM).
+## 1. Scene-by-Scene Manual QA Checklist
+
+| Scene | Inspection Points | Expected Outcome | Pass/Fail |
+| :---: | :--- | :--- | :---: |
+| **01** | Butterfly 1 idle flap, logo rendering, 3 CTA buttons. | Wings flap smoothly at idle ($0.3\times$). CTAs clickable. No layout jump on initial scroll (`src/scenes/scene01.js`). | [ ] |
+| **02** | Ambulance entry from left, siren light flash, collision with Butterfly 1. | Ambulance accelerates smoothly across road plane. Collision frame aligns with butterfly coordinate (`src/scenes/scene02.js`). | [ ] |
+| **03** | Ambulance exit to right, Butterfly 1 tumbling to bottom-right corner. | Ambulance exits off-screen cleanly ($x > 1920$). Butterfly 1 rests in corner with faint, weak wing spasms (`src/scenes/scene03.js`). | [ ] |
+| **04** | Butterfly 2 arrival from top, observation of Butterfly 1. | Butterfly 2 glides in gracefully. Both butterflies remain on stage simultaneously (`src/scenes/scene04.js`). | [ ] |
+| **05** | Phone elevation, screen illumination, 3 segment items. | Phone rises smoothly to center. Top bar and segments render crisply without skew (`src/scenes/scene05.js`). | [ ] |
+| **06** | Butterfly 2 tapping "Search for Donor", "Request to All" trigger. | Tapping animation triggers a visual pulse. No text or dialogue cards displayed (`src/scenes/scene06.js`). | [ ] |
+| **07** | Bangladesh map reveal, distribution of blood-group tagged butterflies. | Map path renders cleanly. Butterfly nodes positioned accurately across divisions (`src/scenes/scene07.js`). | [ ] |
+| **08** | Candidate selection, matching pulse, peripheral node blur. | Matching node illuminates brightly. Unmatched nodes desaturate without FPS drops (`src/scenes/scene08.js`). | [ ] |
+| **09** | Live transit path, donor butterfly flight, Standby Donor indicator. | Donor trajectory draws cleanly. Standby Donor pill lights up as a fail-safe backup (`src/scenes/scene09.js`). | [ ] |
+| **10** | Healing energy transfer, Butterfly 1 recovery and flight. | Energy stream connects to corner. Butterfly 1 regains full color and takes flight (`src/scenes/scene10.js` through `src/scenes/scene12.js` TODO_CONFIRM). | [ ] |
+| **11** | Phone tour of 6 features (Feed, Blood Hub, Health Hub morphs, Community, PulseAI, Profile). | All 19 screenshots load without distortion. Health Hub sub-feature morphs transition seamlessly. "Create Poster" flashes in gaps. | [ ] |
+| **12** | Swarm convergence into BP logo, final CTA cluster, footer links. | Particles converge smoothly into final brand mark. All footer and download links work properly. | [ ] |
 
 ---
 
-## 3. Performance, Accessibility & Security Audits
-- **Bundle Budgets**: `dist/assets/*.js` total $< 150\text{ KB}$ gzip; `dist/assets/*.css` $< 20\text{ KB}$ gzip; total load $< 3.0\text{ MB}` (`docs/TRD.md`).
-- **Frame Rate Target**: Desktop $\ge 55\text{ fps}$ continuous scrub; mobile $\ge 30\text{ fps}$ (`src/engine/hud.js`).
-- **Reduced Motion**: Verify `prefers-reduced-motion: reduce` completely disables Lenis smooth scroll and ScrollTrigger scrubbing, running steady low-frequency wing flap (`docs/DESIGN.md#section-7`).
-- **Link Hygiene**: All outbound links enforce `target="_blank"` and `rel="noopener noreferrer"` (`docs/SECURITY.md#section-3.3`).
+## 2. Browser & Device Verification Matrix
+
+| Device Category | Browser | Operating System | Min Resolution | Target FPS | Tested By | Status |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **Desktop Workstation** | Chrome Latest | Windows 11 / 10 | $1920 \times 1080$ | 60 fps | TBD | [ ] |
+| **Desktop High-DPI** | Safari Latest | macOS Sonoma | $2560 \times 1440$ | 60 fps | TBD | [ ] |
+| **Desktop Linux** | Firefox Latest | Ubuntu 22.04+ | $1920 \times 1080$ | 60 fps | TBD | [ ] |
+| **Desktop Windows** | Edge Latest | Windows 11 | $1920 \times 1080$ | 60 fps | TBD | [ ] |
+| **Tablet (Landscape)** | Mobile Safari | iPadOS 17+ | $1024 \times 768$ | 60 fps | TBD | [ ] |
+| **Tablet (Portrait)** | Chrome Mobile | Android 13+ | $800 \times 1280$ | 45+ fps | TBD | [ ] |
+| **Budget Smartphone** | Chrome Mobile | Android (Redmi/Moto) | $360 \times 800$ | 30+ fps | TBD | [ ] |
+| **Flagship Smartphone** | Safari Mobile | iOS 17+ (iPhone 14+) | $393 \times 852$ | 60 fps | TBD | [ ] |
 
 ---
 
-## 4. Planned Automation Suites (Track E)
+## 3. Performance & Budget Audits
+
+- [ ] **JavaScript Payload Check**: Verify `dist/assets/*.js` total size is $< 150\text{ KB}$ gzipped (`docs/TRD.md`).
+- [ ] **CSS Payload Check**: Verify `dist/assets/*.css` total size is $< 20\text{ KB}$ gzipped (`docs/TRD.md`).
+- [ ] **Total Asset Weight**: Total initial network download $< 3.0\text{ MB}` (`docs/TRD.md`).
+- [ ] **HUD Telemetry Validation**:
+  - Open page and press <kbd>D</kbd> to reveal Debug HUD (`src/engine/hud.js`).
+  - Scroll from top to bottom (0% to 100%) continuously.
+  - Verify FPS does not dip below 55 fps on desktop.
+  - Verify velocity values react proportionally to scroll intensity.
+- [ ] **Lighthouse Performance Score**: Minimum score of 95 on desktop profile.
+
+---
+
+## 4. Accessibility & Inclusive Motion Checks
+
+- [ ] **Prefers-Reduced-Motion Test**:
+  - In Windows: Settings -> Accessibility -> Visual effects -> Turn off "Animation effects".
+  - In macOS: System Settings -> Accessibility -> Display -> Check "Reduce motion".
+  - In Chrome DevTools: Rendering -> Emulate CSS media feature `prefers-reduced-motion: reduce`.
+  - **Expected**: Smooth wheel scrolling is completely disabled. ScrollTrigger timeline scrub is disabled. Butterfly wings operate at a gentle, non-accelerating constant pace (`docs/DESIGN.md#section-7`).
+- [ ] **Keyboard Navigation**:
+  - Tab through all actionable links (Web App, Google Play, App Store, Footer links).
+  - Verify high-contrast focus rings appear on all active elements.
+- [ ] **Screen Reader Verification**:
+  - Test with NVDA / VoiceOver.
+  - Verify SVG stage has appropriate `role="img"` and `aria-label`.
+  - Verify visually hidden text provides a descriptive summary of the story and app links.
+
+---
+
+## 5. Security & Link Health Verification
+
+- [ ] All external links include `target="_blank"` and `rel="noopener noreferrer"` (`docs/SECURITY.md#section-3.3`).
+- [ ] Outbound links point strictly to official BloodPulse URLs (`TBD` until production store listing).
+- [ ] Content Security Policy (CSP) validates in browser console with zero blocked local asset errors.
+- [ ] Automated dependency vulnerability check via `npm audit` returns 0 vulnerabilities.
+
+---
+
+## 7. Planned Automation Suites (Track E)
 - **`npm run qa:report`**: Automated multi-viewport screenshot and assertion report, replacing manual video review (`package.json` TODO_CONFIRM).
 - **`npm run test:security`**: Automated test runner verifying all 27 security controls and absence proofs (`docs/SECURITY.md`, `package.json` TODO_CONFIRM).
 
 ---
 
-## 5. References
+## 8. References
 - For telemetry shortcuts, see [DEBUGGING.md](file:///docs/DEBUGGING.md).
 - For release gatekeeper, see [SETUP.md](file:///docs/SETUP.md).

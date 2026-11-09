@@ -216,3 +216,33 @@ sudo systemctl reload nginx
 - [ ] **CNAME Record**: Subdomain `www` pointing to `bloodpulse.org`.
 - [ ] **TTL**: Configured to 300 seconds during rollout, switching to 86400 seconds post-stabilization.
 - [ ] **DNSSEC**: Enabled on the registrar.
+
+---
+
+## 5. VPS Infrastructure Hardening Checklist
+
+When deploying to the production Ubuntu Linux VPS:
+
+- [ ] **SSH Hardening**:
+  - Disable password authentication (`PasswordAuthentication no` in `/etc/ssh/sshd_config`).
+  - Require Ed25519 or RSA 4096-bit SSH keys.
+  - Disable root SSH login (`PermitRootLogin no`).
+- [ ] **Firewall (UFW)**:
+  - Default deny incoming: `ufw default deny incoming`.
+  - Default allow outgoing: `ufw default allow outgoing`.
+  - Open only necessary ports: `ufw allow 22/tcp`, `ufw allow 80/tcp`, `ufw allow 443/tcp`.
+  - Enable: `ufw enable`.
+- [ ] **Intrusion Prevention (Fail2ban)**:
+  - Install and configure `fail2ban` targeting SSH and Nginx auth abuses.
+- [ ] **Automated OS Patching**:
+  - Install `unattended-upgrades` to automatically patch Linux kernel and critical security updates.
+- [ ] **Filesystem Isolation**:
+  - The website directory (`/var/www/bloodpulse`) must be owned by a dedicated deploy user, with Nginx (`www-data`) granted read-only permissions (`chmod 755`).
+
+---
+
+## 6. Disaster Recovery & Backup Plan
+- **Git Origin**: GitHub is the primary single source of truth.
+- **Static Artifact Snapshots**: The compiled `dist/` directory is version-tagged in deployment archives (`/var/www/bloodpulse/releases/`).
+- **Recovery Time Objective (RTO)**: Under 5 minutes (`< 5 minutes`, point symlink to previous release folder).
+- **Recovery Point Objective (RPO)**: Zero data loss (`Zero data loss`, static code repository).
