@@ -28,7 +28,7 @@ The BloodPulse marketing website is hosted as a high-performance static site on 
 
 ## 2. Nginx Server Configuration Block
 
-Create `/etc/nginx/sites-available/bloodpulse.conf` (server configuration TODO_CONFIRM):
+Create `/etc/nginx/sites-available/bloodpulse.conf`:
 
 ```nginx
 # HTTP - Redirect all traffic to HTTPS
@@ -153,7 +153,7 @@ Deployments employ an atomic symlink pattern to guarantee zero-downtime releases
 └── current -> /var/www/bloodpulse/releases/20261105_150000
 ```
 
-### Deployment Script (`deploy.sh` planned TODO_CONFIRM)
+### Deployment Script (`deploy.sh` PLANNED, owner: Track D)
 ```bash
 #!/usr/bin/env bash
 set -e
@@ -246,3 +246,11 @@ When deploying to the production Ubuntu Linux VPS:
 - **Static Artifact Snapshots**: The compiled `dist/` directory is version-tagged in deployment archives (`/var/www/bloodpulse/releases/`).
 - **Recovery Time Objective (RTO)**: Under 5 minutes (`< 5 minutes`, point symlink to previous release folder).
 - **Recovery Point Objective (RPO)**: Zero data loss (`Zero data loss`, static code repository).
+
+---
+
+## 7. Infrastructure Decisions Needing Confirmation (TODO_CONFIRM)
+- **Production Domain**: Exact root domain (`bloodpulse.org` vs `bloodpulse.com.bd`) `TODO_CONFIRM` (Who: User / Product Owner; Blocks: Production DNS records & SSL issuance).
+- **VPS Operating System**: Target Linux distribution version (Ubuntu 22.04 LTS vs 24.04 LTS) `TODO_CONFIRM` (Who: User / DevOps; Blocks: VPS base packages and hardening scripts).
+- **Porjotok+ Co-Hosting**: Reverse proxy and port configuration for Porjotok+ hosted on same VPS `TODO_CONFIRM` (Who: User / DevOps; Blocks: Nginx virtual host definitions).
+- **Certbot Status**: Automated TLS certificate provisioning and renewal status `TODO_CONFIRM` (Who: User / DevOps; Blocks: HTTPS listener activation).

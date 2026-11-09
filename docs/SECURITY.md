@@ -58,7 +58,7 @@ All outbound links to Google Play, Apple App Store, and the BloodPulse Web App m
 As an emergency healthcare platform, **trust is vital**.
 - The marketing website must accurately reflect actual features present in the current production Flutter mobile application.
 - The website must **never** claim unreleased features (e.g., automated drone delivery, commercial blood sales, blood test lab claims) unless verified and functional in the Flutter backend.
-- Mark all experimental or roadmap features in documentation as **TBD** or `TODO_CONFIRM`.
+- Mark all experimental or roadmap features in documentation as **TBD** or `TODO_CONFIRM`. Product claims and statistics (e.g. response metrics, hospital numbers) require backend owner verification `TODO_CONFIRM` (Who: Product Owner / Backend Team; Blocks: public marketing metrics on landing page).
 
 ---
 

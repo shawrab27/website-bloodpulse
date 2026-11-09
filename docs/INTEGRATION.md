@@ -8,11 +8,12 @@ The BloodPulse marketing site is an isolated client-side presentation that integ
 ## 2. Outbound Destination Routing
 Visitors are routed to operational BloodPulse platforms via secured anchor links (`index.html`, `src/scenes/scene01.js`):
 
-| Target Platform | UI Touchpoint | Destination URL | Link Security |
+| Target Platform | UI Touchpoint | Destination URL / Status | Question & Blocker |
 | :--- | :--- | :--- | :--- |
-| **BloodPulse Web App** | `.floating-cta` & Scene 01 | `https://app.bloodpulse.org` TODO_CONFIRM | `rel="noopener noreferrer"` |
-| **Google Play Store** | Scene 01 & Footer CTAs | `https://play.google.com/store/apps/details?id=org.bloodpulse` TODO_CONFIRM | `rel="noopener noreferrer"` |
-| **Apple App Store** | Scene 01 & Footer CTAs | `https://apps.apple.com/app/bloodpulse/id000000000` TODO_CONFIRM | `rel="noopener noreferrer"` |
+| **BloodPulse Web App** | `.floating-cta` & Scene 01 | `https://app.bloodpulse.org` | Web-app URL confirmation `TODO_CONFIRM` (Who: User / Product Owner; Blocks: Web App CTA navigation) |
+| **Google Play Store** | Scene 01 & Footer CTAs | `https://play.google.com/store/apps/details?id=org.bloodpulse` | Google Play Store ID & URL `TODO_CONFIRM` (Who: User / Product Owner; Blocks: Play Store CTA navigation) |
+| **Apple App Store** | Scene 01 & Footer CTAs | `https://apps.apple.com/app/bloodpulse/id000000000` | Apple App Store ID & URL `TODO_CONFIRM` (Who: User / Product Owner; Blocks: App Store CTA navigation) |
+| **Store Release Dates** | Launch Roadmap | Pending official store review | Mobile app store release dates `TODO_CONFIRM` (Who: User / Product Owner; Blocks: store download button activation) |
 
 All outbound hyperlinks strictly enforce `target="_blank"` and `rel="noopener noreferrer"` to protect visitors against reverse tabnabbing attacks (`docs/SECURITY.md#section-3.3`).
 

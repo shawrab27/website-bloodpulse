@@ -8,11 +8,11 @@
 | **Smartphone Chassis Mock** | `src/assets/svg/phone-frame.svg` | Track A | Ready | SVG | $< 15\text{ KB}$ | Modern bezel-less chassis (`src/scenes/scene05.js`). |
 | **Bangladesh Vector Map** | `src/assets/geo/districts.svg`, `src/assets/geo/bangladesh.svg` (PLANNED, owner: Track C, commit `eae7a32` on branch `phase-4-scenes-6-9`, delivered on `track-c-map-assets` `e9b36e8..f4bbdc3`, not merged into `track-d-docs`) | Track C | Merged on phase-4 | SVG | $< 30\text{ KB}$ | Real map files delivered on `track-c-map-assets` and squash-merged into `phase-4-scenes-6-9` as `eae7a32`. Replaces stub. |
 | **ECG Pulse Line** | `src/assets/svg/ecg-pulse.svg` (PLANNED, owner: Track A) | Track A | Pending | SVG | $< 4\text{ KB}$ | Vital heartbeat wave in transitions. |
-| **BloodPulse Official Logo** | `src/assets/svg/logo-bloodpulse.svg` (PLANNED, owner: User/Product Owner) | User | Pending | SVG | $< 15\text{ KB}$ | Official logomark. User will supply final SVG. |
+| **BloodPulse Official Logo** | `src/assets/svg/logo-bloodpulse.svg` (PLANNED, owner: User/Product Owner) | User | Pending | SVG | $< 15\text{ KB}$ | Official logomark SVG file supply `TODO_CONFIRM` (Who: User / Product Owner; Blocks: Scene 1 & 12 vector logomark rendering). |
 | **Store Badge: Google Play** | `src/assets/svg/badge-googleplay.svg` (PLANNED, owner: Track A) | Track A | Pending | SVG | $< 6\text{ KB}$ | Play Store download pill (currently inline in `index.html`). |
 | **Store Badge: App Store** | `src/assets/svg/badge-appstore.svg` (PLANNED, owner: Track A) | Track A | Pending | SVG | $< 6\text{ KB}$ | App Store download pill (currently inline in `index.html`). |
 | **Store Badge: Web App** | `src/assets/svg/badge-webapp.svg` (PLANNED, owner: Track A) | Track A | Pending | SVG | $< 4\text{ KB}$ | Web App crimson pill (currently inline in `index.html`). |
-| **Poster Interlude Frame** | `src/assets/svg/poster-template.svg` (PLANNED, owner: Track A) | Track A | Pending | SVG | $< 10\text{ KB}$ | Emergency blood request poster mockup. |
+| **Poster Interlude Frame** | `src/assets/svg/poster-template.svg` (PLANNED, owner: Track A) | Track A | Pending | SVG | $< 10\text{ KB}$ | Emergency blood request poster mockup template `TODO_CONFIRM` (Who: User / Product Owner; Blocks: Scene 11 poster interlude). |
 
 ---
 
@@ -41,6 +41,7 @@ Only one production screen asset is currently validated and ready:
 ---
 
 ## 3. Feed Photography Assets
+Real donation-drive and volunteer photography supply `TODO_CONFIRM` (Who: User / Product Owner; Blocks: Scene 11 feed collage image rendering):
 
 | Asset Name | Repository Path | Owner | Status | Format | Target Size |
 | :--- | :--- | :---: | :---: | :---: | :---: |
