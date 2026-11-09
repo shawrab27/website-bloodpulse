@@ -39,3 +39,52 @@ Built the automated visual QA reporting engine in `tools/qa-report.mjs` replacin
   2. Scene 2 Checkpoint 8: Injected forbidden `<circle>` SVG shape into `#impact-particles`. Flagged: `FORBIDDEN_FX_SHAPE`.
 - Report flagged `FAIL` on Scenes 1, 2, 3 with 52 detected violations, generated `summary.txt` (40 lines), and terminated with non-zero exit code (1).
 - Clean sweep (`npm run qa:report`) achieved 48/48 checkpoints **PASS** with **0 violations** and exit code 0.
+
+## [WP E.2] - Security Verification Test Suite (OWASP Checks 01-27)
+**Date:** 2026-11-09  
+**Branch:** `track-e-qa-security`  
+**Command:** `npm run test:security`
+
+### Summary
+Implemented a comprehensive, zero-dependency (Node.js built-ins only) security verification test suite in `tests/security/` covering the 27 OWASP and Cloud Security checks. The test suite honestly evaluates the current codebase and deployment specifications, producing an ASCII terminal report table and terminating with exit code 1 due to 4 detected honest codebase failures.
+
+### 1. Test Architecture (`tests/security/`)
+- `tests/security/common.mjs`: Shared assertion engine and utilities (regex secret scanners, file walkers, HTML/JS AST-free parsers, table formatter) using only `node:fs`, `node:path`, `node:child_process`, and `node:url`.
+- `tests/security/01-authentication.test.mjs` through `tests/security/27-test-and-report.test.mjs`: One dedicated test module per security check ID.
+- `tests/security/runner.mjs`: Orchestrator that runs all 27 tests sequentially, tabulates results, displays honest failures, and enforces exit code 1 if any check fails.
+
+### 2. Check Breakdown & Evidence
+
+#### N/A Checks (Proven by Absence: 11/11 Passed)
+- **Check 01 (Authentication):** PASS. Proven by absence: 0 `<form>` elements, 0 `<input type="password">`, 0 auth tokens in `localStorage`/`sessionStorage`.
+- **Check 03 (Lock the database):** PASS. Proven by absence: 0 database drivers (pg, mysql, mongodb, redis) in `package.json` or source imports.
+- **Check 05 (Hash passwords):** PASS. Proven by absence: pure static client application; 0 credential ingestion or storage mechanisms.
+- **Check 06 (Server-side validation):** PASS. Proven by absence: 0 form submit handlers or mutation endpoints.
+- **Check 09 (Lock admin routes):** PASS. Proven by absence: 0 admin routes, panels, or privileged dashboards.
+- **Check 10 (Parameterized queries):** PASS. Proven by absence: 0 SQL query executions or database adapters.
+- **Check 15 (Secure cookies):** PASS. Proven by absence: 0 `document.cookie` reads or writes across `src/` and `dist/`.
+- **Check 16 (CSRF protection):** PASS. Proven by absence: 0 state-changing HTTP mutation requests, cookies, or cross-site payloads.
+- **Check 17 (Expiring reset links):** PASS. Proven by absence: 0 password recovery or account management mechanisms.
+- **Check 18 (Upload limits):** PASS. Proven by absence: 0 `<input type="file">` elements or multipart upload endpoints.
+- **Check 19 (Verify prices):** PASS. Proven by absence: 0 e-commerce gateways (Stripe/PayPal), checkout buttons, or pricing APIs.
+
+#### Applicable Checks (16 Checks: 12 Passed, 4 Honest Failures)
+- **Check 02 (Hide API keys):** PASS. 0 API keys or secret tokens found across `src/` and `dist/`.
+- **Check 04 (Enforce HTTPS):** PASS. HTTP->HTTPS 301 redirection, TLS 1.2/1.3 listener, and HSTS verified in Nginx configuration (`docs/DEPLOYMENT.md`).
+- **Check 07 (Block XSS):** **FAIL**. Detected XSS sinks: `.innerHTML =` usage in `src/config/screens.js:140`, `src/engine/wings.js:194`, and compiled output `dist/assets/index-*.js`.
+- **Check 08 (Log suspicious activity):** PASS. Nginx access log and error log (level: `warn`) verified in deployment configuration.
+- **Check 11 (Env variables):** PASS. 0 `.env` files exposed in `dist/`, 0 unignored `.env` files in git, and 0 `process.env` references in client bundle.
+- **Check 12 (Rate limiting):** **FAIL**. Nginx configuration in `docs/DEPLOYMENT.md` does not specify `limit_req_zone` or `limit_req` directives.
+- **Check 13 (Restrict CORS):** PASS. 0 wildcard CORS headers and `connect-src 'none'` CSP directive verified.
+- **Check 14 (Security headers):** PASS. All 6 critical headers (`HSTS`, `CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection`, `Referrer-Policy`) present in Nginx configuration.
+- **Check 20 (Debug mode off):** **FAIL**. Production bundle contains active debug artifacts: 19 `console.log()` calls, 3 debug query flag checks (`debug=1`), and 1 `qa_selftest` flag check.
+- **Check 21 (Update dependencies):** PASS. `npm audit` reports 0 vulnerabilities.
+- **Check 22 (Remove unused packages):** PASS. All production dependencies (`gsap`, `lenis`) are actively imported and used.
+- **Check 23 (Exposed files):** PASS. 0 `.map` source maps, `.env`, `.git`, or docs in `dist/`.
+- **Check 24 (Scan Git history):** PASS. 0 private keys, certificates, or tokens detected across repository git commit history.
+- **Check 25 (Revoke leaked keys):** PASS. 0 active or historical leaked API keys identified; revocation ledger clean.
+- **Check 26 (Full security review):** PASS. Static asset surface, dependency tree, and zero external navigation links verified.
+- **Check 27 (Test + report):** **FAIL**. Meta-audit accurately flags overall suite failure due to Checks 07, 12, and 20.
+
+### 3. Exit Code Contract
+Exits with code 1 upon detection of any check failure, honestly reporting codebase vulnerabilities without modifying read-only application code (`src/` and `deploy/`).

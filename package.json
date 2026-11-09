@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "check:release": "node tools/check-release.mjs",
-    "qa:report": "node tools/qa-report.mjs"
+    "qa:report": "node tools/qa-report.mjs",
+    "test:security": "node tests/security/runner.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",
