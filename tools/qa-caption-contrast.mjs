@@ -212,11 +212,21 @@ export async function runCaptionContrastCheck({ port = 5173, viewports = [{ widt
           const meta = metaRes?.result?.value;
           if (!meta || meta.rect.width <= 0 || meta.rect.height <= 0) continue;
 
-          // Hide caption for background sampling and wait for repaint
+          // Hide caption text for background sampling and wait for repaint
           await send('Runtime.evaluate', {
             expression: `new Promise(resolve => {
               const el = document.getElementById('${capId}');
-              if (el) el.style.visibility = 'hidden';
+              if (el) {
+                const cs = window.getComputedStyle(el);
+                const hasPanel = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+                if (hasPanel) {
+                  el.dataset.prevOpacity = el.style.opacity;
+                  el.style.opacity = '1';
+                  el.querySelectorAll('h2, p, span, a').forEach(t => t.style.visibility = 'hidden');
+                } else {
+                  el.style.visibility = 'hidden';
+                }
+              }
               document.body.offsetHeight;
               requestAnimationFrame(() => requestAnimationFrame(resolve));
             })`,
@@ -231,7 +241,14 @@ export async function runCaptionContrastCheck({ port = 5173, viewports = [{ widt
           await send('Runtime.evaluate', {
             expression: `new Promise(resolve => {
               const el = document.getElementById('${capId}');
-              if (el) el.style.visibility = '';
+              if (el) {
+                if (el.dataset.prevOpacity !== undefined) {
+                  el.style.opacity = el.dataset.prevOpacity;
+                  delete el.dataset.prevOpacity;
+                }
+                el.style.visibility = '';
+                el.querySelectorAll('h2, p, span, a').forEach(t => t.style.visibility = '');
+              }
               document.body.offsetHeight;
               requestAnimationFrame(() => requestAnimationFrame(resolve));
             })`,
@@ -258,8 +275,11 @@ export async function runCaptionContrastCheck({ port = 5173, viewports = [{ widt
           let lightestPixel = { r: 255, g: 255, b: 255 };
 
           const channels = 4; // Always 4 because of ensureAlpha()
-          for (let y = 0; y < cropHeight; y += 4) {
-            for (let x = 0; x < cropWidth; x += 4) {
+          // Inset by 8px so we sample inside the panel surface (avoiding transparent rounded corners)
+          const insetX = cropWidth > 20 ? 8 : 0;
+          const insetY = cropHeight > 20 ? 8 : 0;
+          for (let y = insetY; y < cropHeight - insetY; y += 4) {
+            for (let x = insetX; x < cropWidth - insetX; x += 4) {
               const idx = (y * cropWidth + x) * channels;
               const r = rawBg[idx];
               const g = rawBg[idx + 1];

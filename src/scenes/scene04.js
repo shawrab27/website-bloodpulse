@@ -154,7 +154,7 @@ export function initScene04(timeline) {
 
   // 7. Scene 4 Caption: fades in, plateau >= 40%, fades out before Scene 5 (gap >= 3vh)
   if (captionS4) {
-    timeline.to(captionS4, { opacity: 1, duration: 0.08, ease: 'power1.out' }, 's4+=0.10');
+    timeline.to(captionS4, { opacity: 1, duration: 0.10, ease: 'power1.out' }, 's4+=0.25');
     timeline.to(captionS4, { opacity: 0, duration: 0.12, ease: 'power1.out' }, 's4+=0.70');
   }
 }

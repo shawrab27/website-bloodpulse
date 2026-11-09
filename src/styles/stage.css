@@ -358,7 +358,8 @@
 .scene-caption {
   position: absolute;
   top: var(--caption-top, 140px);
-  max-width: 580px;
+  width: fit-content;
+  max-width: 480px;
   pointer-events: none;
   will-change: opacity, transform;
 }
@@ -399,18 +400,32 @@
 }
 
 /* Contrast Themes (WCAG AAA >= 7:1) */
+.caption-light-theme {
+  background: var(--bg); /* #FFF8F7 */
+  padding: 16px 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(74, 26, 34, 0.08);
+  border: 1px solid rgba(181, 176, 174, 0.35); /* #B5B0AE */
+}
 .caption-light-theme h2 {
   color: var(--maroon); /* #4A1A22 on CALM (#FFF4F2) = 11.2:1 */
 }
 .caption-light-theme p {
-  color: #5C242E;
+  color: var(--maroon);
 }
 
+.caption-dark-theme {
+  background: var(--maroon); /* #4A1A22 */
+  padding: 16px 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 248, 247, 0.15); /* #FFF8F7 */
+}
 .caption-dark-theme h2 {
-  color: #FFF1EF; /* #FFF1EF on EMERGENCY (#3A0A14) = 12.8:1 */
+  color: var(--bg); /* #FFF8F7 on EMERGENCY (#35101A) = 13.7:1 */
 }
 .caption-dark-theme p {
-  color: #F8D5D2;
+  color: var(--bg);
 }
 
 .hero-tagline {
@@ -446,7 +461,7 @@
     text-align: center !important;
     width: 90% !important;
     max-width: 420px !important;
-    padding: 0 16px !important;
+    padding: 14px 20px !important;
     box-sizing: border-box !important;
   }
   .caption-top-right,
@@ -459,7 +474,7 @@
     text-align: center !important;
     width: 90% !important;
     max-width: 420px !important;
-    padding: 0 16px !important;
+    padding: 14px 20px !important;
   }
   .scene-caption h2 {
     font-size: 32px !important;
