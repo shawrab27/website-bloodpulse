@@ -88,3 +88,34 @@ Implemented a comprehensive, zero-dependency (Node.js built-ins only) security v
 
 ### 3. Exit Code Contract
 Exits with code 1 upon detection of any check failure, honestly reporting codebase vulnerabilities without modifying read-only application code (`src/` and `deploy/`).
+
+## [WP E.4] - Full-Story Frame Capture (Replaces Video Review)
+**Date:** 2026-11-09  
+**Branch:** `track-e-qa-security`  
+**Command:** `npm run qa:frames`
+
+### Summary
+Built the automated full-story frame capture tool in `tools/qa-frames.mjs` replacing manual video reviews across arbitrary worktrees. The engine serves any worktree's Vite project on demand (defaulting to current repo root), drives headless Chrome over CDP without `?debug` or HUD overlays, emulates `prefers-reduced-motion: no-preference`, samples center background colors, burns in `p` telemetry labels onto 480px contact sheet tiles, and outputs all untracked artifacts to `docs/qa/frames-<hash>/`.
+
+### 1. Flexible CLI Configuration
+- Usage: `npm run qa:frames -- [--root <path>] [--count 48] [--from 0] [--to 1] [--vw 1918] [--vh 820] [--port 5180] [--cdp-port 9333]`
+- `--root`: Serves the targeted worktree's Vite project (enables capturing Track A/B/C/D without merging).
+- Ports configurable: Defaults to Vite `5180` and CDP `9333` (strictly avoiding Track C's port `5175`).
+- Viewport emulation: Standard desktop ultrawide `1918x820` with `deviceScaleFactor: 1`.
+
+### 2. High-Fidelity Seeking & Frame Capture
+- **Seeking Mechanism**: Uses `window.__qa` if present; otherwise applies Lenis immediate scroll with 2 rAF + 150ms settling time.
+- **Single Frames (`f-<p>.webp`)**: 960px width individual frame snapshots for deep inspection.
+- **4x3 Contact Sheets (`sheet-01..NN-<hash>.webp`)**: 480px tiles with burned-in `p: 0.XXXX` SVG text labels in a 4x3 grid (12 tiles/sheet), each strictly $\le 200\text{ KB}$:
+  - `sheet-01-0f45a2a.webp`: **36.7 KB**
+  - `sheet-02-0f45a2a.webp`: **51.1 KB**
+  - `sheet-03-0f45a2a.webp`: **78.9 KB**
+  - `sheet-04-0f45a2a.webp`: **78.9 KB**
+  - Total Sheet Size: **245.5 KB**
+- **Telemetry (`frames.json`)**: Per-frame `p`, `activeCaptionId`, `b1Mode` + heading, `b2Mode` + heading, Sharp-sampled center background hex (`bgColour`), and visible SVG circles/ellipses/rings (`visibleShapes`).
+
+### 3. Self-Test Mode (`node tools/qa-frames.mjs --self-test`)
+- Captures 3 evenly spaced frames ($p=0, 0.5, 1$).
+- Verifies directory name and sheet file names contain short git hash `<hash>`.
+- Confirms burned-in `p` labels, single frame exports, and contact sheet within $200\text{ KB}$ budget (**18.0 KB**).
+- Terminal output finishes with mandatory `SEND THESE:` manifest block.
