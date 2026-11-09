@@ -212,11 +212,16 @@ export async function runCaptionContrastCheck({ port = 5173, viewports = [{ widt
           const meta = metaRes?.result?.value;
           if (!meta || meta.rect.width <= 0 || meta.rect.height <= 0) continue;
 
-          // Hide caption for background sampling
+          // Hide caption for background sampling and wait for repaint
           await send('Runtime.evaluate', {
-            expression: `document.getElementById('${capId}').style.visibility = 'hidden'`
+            expression: `new Promise(resolve => {
+              const el = document.getElementById('${capId}');
+              if (el) el.style.visibility = 'hidden';
+              document.body.offsetHeight;
+              requestAnimationFrame(() => requestAnimationFrame(resolve));
+            })`,
+            awaitPromise: true
           });
-          await wait(30);
 
           // Screenshot
           const shot = await send('Page.captureScreenshot', { format: 'png' });
@@ -224,7 +229,13 @@ export async function runCaptionContrastCheck({ port = 5173, viewports = [{ widt
 
           // Restore caption visibility
           await send('Runtime.evaluate', {
-            expression: `document.getElementById('${capId}').style.visibility = ''`
+            expression: `new Promise(resolve => {
+              const el = document.getElementById('${capId}');
+              if (el) el.style.visibility = '';
+              document.body.offsetHeight;
+              requestAnimationFrame(() => requestAnimationFrame(resolve));
+            })`,
+            awaitPromise: true
           });
 
           // Crop and sample background pixels inside caption bounding box
