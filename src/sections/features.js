@@ -17,6 +17,7 @@ import { t } from '../content/locale.js';
  */
 export function createFeaturesSection(options = {}) {
   const locale = options.locale || 'en';
+  const isDebug = options.debug ?? (typeof window !== 'undefined' && new URLSearchParams(window.location?.search).get('debug') === '1');
   const section = document.createElement('section');
   section.id = 'features';
   section.className = 'info-section info-bg-white';
@@ -133,9 +134,12 @@ export function createFeaturesSection(options = {}) {
     const screenContent = document.createElement('div');
     screenContent.className = 'info-phone-screen-content';
 
-    const badge = document.createElement('span');
-    badge.className = 'info-phone-placeholder-badge';
-    badge.textContent = `[TODO-ASSET: ${screenKey}]`;
+    if (isDebug) {
+      const badge = document.createElement('span');
+      badge.className = 'info-phone-placeholder-badge';
+      badge.textContent = `[TODO-ASSET: ${screenKey}]`;
+      screenContent.appendChild(badge);
+    }
 
     const screenTitle = document.createElement('div');
     screenTitle.className = 'info-phone-screen-title';
@@ -147,7 +151,6 @@ export function createFeaturesSection(options = {}) {
     screenSubtitle.style.marginTop = '4px';
     screenSubtitle.textContent = `Screen Key: "${screenKey}"`;
 
-    screenContent.appendChild(badge);
     screenContent.appendChild(screenTitle);
     screenContent.appendChild(screenSubtitle);
 

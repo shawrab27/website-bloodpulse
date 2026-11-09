@@ -104,11 +104,12 @@ export function createDownloadSection(options = {}) {
   const screenContent = document.createElement('div');
   screenContent.className = 'info-phone-screen-content';
 
-  const badge = document.createElement('span');
-  badge.className = 'info-phone-placeholder-badge';
-  badge.textContent = `[${DOWNLOAD_CONTENT.phoneMock.placeholder}]`;
-
-  screenContent.appendChild(badge);
+  if (isDebug) {
+    const badge = document.createElement('span');
+    badge.className = 'info-phone-placeholder-badge';
+    badge.textContent = `[${DOWNLOAD_CONTENT.phoneMock.placeholder}]`;
+    screenContent.appendChild(badge);
+  }
   chassis.appendChild(notch);
   chassis.appendChild(screenContent);
   phoneMock.appendChild(chassis);
