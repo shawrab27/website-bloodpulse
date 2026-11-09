@@ -58,7 +58,7 @@ function bootstrap() {
 
   // 3. Bind butterfly 1 injured/normal state transitions to timeline scrubbing
   if (butterfly1) {
-    bindButterflyToTimeline(butterfly1, masterTimeline, 1.60);
+    bindButterflyToTimeline(butterfly1, masterTimeline, 1.60, 2.15);
     ScrollTrigger.refresh();
   }
 

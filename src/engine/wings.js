@@ -540,7 +540,7 @@ export function getWingTimeScale() {
  * Binds Butterfly 1 modes and state to the master timeline.
  * Ensures bidirectional scrubbing restores exact modes and states.
  */
-export function bindButterflyToTimeline(butterflyInstance, masterTimeline, impactTime = 1.60, settleTime = 2.45) {
+export function bindButterflyToTimeline(butterflyInstance, masterTimeline, impactTime = 1.60, settleTime = 2.15) {
   masterTimeline.eventCallback('onUpdate', () => {
     const t = masterTimeline.time();
     if (t < 0.1) {

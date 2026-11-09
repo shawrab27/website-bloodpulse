@@ -57,7 +57,7 @@ export function initScene03(timeline) {
   const b1Shadow = document.getElementById('b1-injured-shadow');
   if (b1Shadow) {
     gsap.set(b1Shadow, { x: b1Injured.x, y: GROUND_Y, transformOrigin: '50% 50%' });
-    timeline.to(b1Shadow, { opacity: 0.35, duration: 0.55, ease: 'power2.out' }, 's3');
+    timeline.to(b1Shadow, { opacity: 0.35, duration: 0.25, ease: 'power2.out' }, 's3');
   }
 
   // 3. Butterfly 1 drops to b1Injured (safe.left + 80, GROUND_Y touching, 86 deg, scale 0.6 of flying size)
@@ -70,7 +70,7 @@ export function initScene03(timeline) {
         rotation: b1Injured.rotation,
         scaleX: b1Injured.scale,
         scaleY: b1Injured.scale,
-        duration: 0.55,
+        duration: 0.25,
         ease: 'power2.out',
       },
       's3'
@@ -86,7 +86,7 @@ export function initScene03(timeline) {
       {
         scaleX: 0.60,
         transformOrigin: '100px 100px',
-        duration: 0.55,
+        duration: 0.25,
         ease: 'power2.out',
       },
       's3'

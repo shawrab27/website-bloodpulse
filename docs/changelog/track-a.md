@@ -257,6 +257,8 @@ Executed complete verification and hardening across Items 0 through 7 for global
 ### 2. HUD Telemetry & Heading Sync
 - Synchronized rendered GSAP element rotation with `butterfly.currentHeading` during discrete timeline scrubbing in `src/engine/wings.js` (`formatChoreoHtml` and `formatChoreoLine`).
 - Validated exact match between actual GSAP heading and HUD readout across all 5 key progress checkpoints ($p = 0.00, 0.08, 0.1684, 0.25, 0.35$).
+- Fixed Scene 3 injured lying pose timing: calibrated drop duration to `0.25s` and `settleTime` to `2.15s` (`p = 0.226`) so Butterfly 1 transitions from `TUMBLE` to `INJURED` mode upon landing on the ground line ($p=0.25$ and $p=0.30$ read `INJURED 86.0 deg OK`).
+
 
 
 
