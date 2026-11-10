@@ -23,7 +23,8 @@
   <script type="module">
     import { mountInfoSections } from './src/sections/index.js';
     const root = document.getElementById('info-root');
-    const cleanup = mountInfoSections(root);
+    const isDebug = new URLSearchParams(window.location.search).get('debug') === '1';
+    const cleanup = mountInfoSections(root, { debug: isDebug });
     window.__infoCleanup = cleanup;
   </script>
 </body>

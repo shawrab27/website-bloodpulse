@@ -17,6 +17,7 @@ import { t } from '../content/locale.js';
  */
 export function createDownloadSection(options = {}) {
   const locale = options.locale || 'en';
+  const isDebug = options.debug ?? (typeof window !== 'undefined' && new URLSearchParams(window.location?.search).get('debug') === '1');
   const section = document.createElement('section');
   section.id = 'download';
   section.className = 'info-section info-bg-band';
