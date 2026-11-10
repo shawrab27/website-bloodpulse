@@ -259,6 +259,44 @@ Executed complete verification and hardening across Items 0 through 7 for global
 - Validated exact match between actual GSAP heading and HUD readout across all 5 key progress checkpoints ($p = 0.00, 0.08, 0.1684, 0.25, 0.35$).
 - Fixed Scene 3 injured lying pose timing: calibrated drop duration to `0.25s` and `settleTime` to `2.15s` (`p = 0.226`) so Butterfly 1 transitions from `TUMBLE` to `INJURED` mode upon landing on the ground line ($p=0.25$ and $p=0.30$ read `INJURED 86.0 deg OK`).
 
+## [TASK A.2v4d] - Caption Contrast, Single Ground, Z-Order Contact Stacking
+**Date:** 2026-11-10  
+**Commits:**
+- `7687013 test: caption low contrast qa harness`
+- `a0d0c0e test: caption low contrast qa harness (exact pixel decode)`
+- `444d830 test: caption low contrast qa harness (raf repaint sync)`
+- `0e263db fix: caption contrast compliance across all viewports`
+- `049e607 fix: single ground constant and road alignment`
+- `45c6b3d fix: butterfly stacking above ambulance during contact`
+
+### 1. Item 1: Caption Contrast QA Harness (`tools/qa-caption-contrast.mjs`)
+- Automated headless CDP harness testing all 9 scene captions (`caption-s2` through `caption-s9b`) across 6 points per scroll window and 2 text roles (`h2`, `p`) on `1918x820` and `390x844` (216 checks total).
+- Samples actual decoded RGBA pixel buffer behind each caption box with caption text hidden and double requestAnimationFrame repaint sync.
+- Evaluates WCAG contrast against darkest and lightest background pixels.
+- On pre-fix HEAD, verified failure: 103 violations (caption-s2 headline `1.22:1`, paragraph `1.01:1` on `#F7D7D6`).
+
+### 2. Item 2: Caption Contrast Compliance (`src/styles/stage.css`, `index.html`, `src/scenes/scene02.js`, `src/scenes/scene04.js`)
+- Assigned `caption-light-theme` to `caption-s2` in `index.html`.
+- Added opaque theme styling in `src/styles/stage.css` using tokens: `.caption-light-theme` (`background: var(--bg)`, `color: var(--maroon)`), `.caption-dark-theme` (`background: var(--maroon)`, `color: var(--bg)`).
+- Synchronized `captionS2` fade-out (`s2+=0.60`) before dusk arrival and `captionS4` fade-in (`s4+=0.25`) after peach plateau.
+- Result: **0 violations across all 216 checks (100% PASS)** on both `1918x820` and `390x844`.
+
+### 3. Item 3: Single Ground Truth (`src/config/layout.js`, `src/config/choreo.js`, `src/scenes/scene03.js`, `tools/measure-ground-gap.mjs`)
+- Consolidated conflicting ground values (`830.4` and `900`) into ONE exported constant: `export const GROUND_Y = 900` in `src/config/layout.js`.
+- Linked `ROAD_GROUND_Y` in `src/config/choreo.js` to `GROUND_Y`.
+- Aligned ambulance (`GROUND_Y - 277 = 623`), contact shadow (`y: GROUND_Y`), and calibrated injured Butterfly 1 pose (`GROUND_Y - 46.71` landscape, `GROUND_Y - 25.93` portrait).
+- Faded out flying shadow `#b1-shadow` in Scene 3 so only the contact shadow `#b1-injured-shadow` rests on the road.
+- Measured gap between lowest point of injured butterfly art and road line:
+  - `1918x820`: Screen gap **0.18px** (canvas gap 0.18px), PASS ($\le 2\text{px}$).
+  - `390x844`: Screen gap **0.04px** (canvas gap 0.05px), PASS ($\le 2\text{px}$).
+
+### 4. Item 4: Z-Order Stacking at Contact (`src/engine/wings.js`, `tools/measure-contact-zorder.mjs`)
+- Dynamic DOM order synchronization in `bindButterflyToTimeline` during the contact and tumble window ($1.60\text{s} \le t \le 2.40\text{s}$, $p \in [0.1684, 0.2300]$).
+- Outside contact ($p < 0.1684$ and after tumble): original DOM order preserved (`ambulance` drawn above `butterfly-1`).
+- Inside contact: `butterfly-1` drawn ABOVE `ambulance`. Scrub-safe forward and backward.
+- Saved contact crop screenshot to `docs/qa/contact-zorder-45c6b3d.png`.
+
+
 
 
 
