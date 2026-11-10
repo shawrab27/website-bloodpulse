@@ -9,6 +9,7 @@
 export const CANVAS_WIDTH = 1920;
 export const CANVAS_HEIGHT = 1080;
 export const SAFE_MARGIN = 80;
+export const GROUND_Y = 900;
 
 /**
  * Returns keep-out bounding rectangles (e.g. Open Web App button and fixed UI)
@@ -141,7 +142,7 @@ export function getLayoutZones(vw, vh) {
         width: safe.width,
         height: safe.height * 0.65,
       },
-      GROUND_Y: 760, // Exact ground level for portrait lower half
+      GROUND_Y: GROUND_Y,
     };
   }
 
@@ -165,7 +166,7 @@ export function getLayoutZones(vw, vh) {
       width: safe.width,
       height: safe.height * 0.60,
     },
-    GROUND_Y: Math.min(safe.bottom - 40, 850),
+    GROUND_Y: GROUND_Y,
   };
 }
 
@@ -217,7 +218,7 @@ export function getSceneActorCoordinates(vw, vh) {
   // Butterfly 1 Injured Pose in lower half (margin >= 80px, touches GROUND_Y, 86 deg)
   const b1Injured = {
     x: safe.left + 180,
-    y: isPortrait ? GROUND_Y - 32 : GROUND_Y - 47,
+    y: isPortrait ? GROUND_Y - 25.93 : GROUND_Y - 46.71,
     rotation: 86,
     scale: 0.6 * bScale,
   };

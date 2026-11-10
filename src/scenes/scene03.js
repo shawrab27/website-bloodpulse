@@ -60,6 +60,12 @@ export function initScene03(timeline) {
     timeline.to(b1Shadow, { opacity: 0.35, duration: 0.25, ease: 'power2.out' }, 's3');
   }
 
+  // Fade out airborne flight shadow when dropping onto the road
+  const b1FlightShadow = butterfly1 ? butterfly1.querySelector('#b1-shadow') : null;
+  if (b1FlightShadow) {
+    timeline.to(b1FlightShadow, { opacity: 0, duration: 0.25, ease: 'power2.out' }, 's3');
+  }
+
   // 3. Butterfly 1 drops to b1Injured (safe.left + 80, GROUND_Y touching, 86 deg, scale 0.6 of flying size)
   if (butterfly1) {
     timeline.to(

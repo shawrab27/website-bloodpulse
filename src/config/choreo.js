@@ -20,8 +20,10 @@ export const CHOREO_LIMITS = {
   INJURED_MAX: 110,
 };
 
+import { GROUND_Y } from './layout.js';
+
 // Road geometry
-export const ROAD_GROUND_Y = 900;
+export const ROAD_GROUND_Y = GROUND_Y;
 
 // Butterfly 1 Coordinates & Hits (Starts lowered with ample breathing room below heading)
 export const B1_START_POS = { x: 960, y: 440, rotation: 0 };
