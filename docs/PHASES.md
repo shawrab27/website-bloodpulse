@@ -110,7 +110,7 @@ Development is strictly partitioned into linear, verifiable phases. No subsequen
   - [x] **A5. Two-Tone Full-Bleed Background**: Pinned CALM (`135deg #FFF4F2 -> #F5B8BC`) and EMERGENCY (`135deg #3A0A14 -> #C30121`, Scenes 2-3) crossfading via opacity. Fades back to CALM in Scene 4 with warm radial glow behind phone in Scene 5. Soft light halo behind butterfly on dark.
   - [x] **A6. Captions System (`src/content/captions.js`)**: Semantic HTML subtitles (`<h2>` max 6 words + `<p>` max 14 words), opposite frame half, WCAG AAA contrast >= 7:1.
   - [x] **A7. Modern Boxy Ambulance Redraw (`src/assets/svg/ambulance.svg`)**: 720x277 silhouette (2.6:1 ratio, 5.4 KB), white body, red stripe & Star of Life cross, roof light bar with alternating blue/red blinking via opacity, wheels touching y=900.
-  - [x] **Real Bangladesh Map Delivery**: Real Bangladesh map files were delivered on branch `track-c-map-assets` (`e9b36e8..f4bbdc3`) and squash-merged into branch `phase-4-scenes-6-9` as `eae7a32` (`src/assets/geo/districts.svg`, `bangladesh.svg`, `src/config/districts.js`). Branch `track-d-docs` does not contain this merge yet. Replaced `bangladesh.stub.svg`.
+  - [x] **Real Bangladesh Map Delivery**: Real Bangladesh map files were delivered on branch `track-c-map-assets` (`e9b36e8..f4bbdc3`) and squash-merged into branch `phase-4-scenes-6-9` as `eae7a32` (`src/assets/geo/districts.svg`, `bangladesh.svg`, `src/config/districts.js`; PLANNED, owner: Track C, not merged into `track-d-docs`). Replaced `bangladesh.stub.svg`.
 - **Acceptance Criteria**:
   - `npm run build` passes cleanly with 0 errors.
   - Full screenshot suite captured at 0%, 10%, 20%, ..., 100% into `docs/qa/b522f0c/`.
