@@ -541,6 +541,9 @@ export function getWingTimeScale() {
  * Ensures bidirectional scrubbing restores exact modes and states.
  */
 export function bindButterflyToTimeline(butterflyInstance, masterTimeline, impactTime = 1.60, settleTime = 2.15) {
+  const ambulanceEl = typeof document !== 'undefined' ? document.getElementById('ambulance') : null;
+  const butterfly1El = typeof document !== 'undefined' ? document.getElementById('butterfly-1') : null;
+
   masterTimeline.eventCallback('onUpdate', () => {
     const t = masterTimeline.time();
     if (t < 0.1) {
@@ -555,6 +558,21 @@ export function bindButterflyToTimeline(butterflyInstance, masterTimeline, impac
     } else {
       butterflyInstance.setState('injured');
       butterflyInstance.setHeadingMode(HEADING_MODES.INJURED);
+    }
+
+    // Dynamic stacking order: Butterfly 1 drawn ABOVE ambulance during contact & tumble window
+    if (ambulanceEl && butterfly1El && ambulanceEl.parentNode === butterfly1El.parentNode) {
+      if (t >= impactTime && t <= settleTime + 0.25) {
+        // Butterfly 1 ABOVE ambulance
+        if (ambulanceEl.nextSibling !== butterfly1El) {
+          ambulanceEl.parentNode.insertBefore(butterfly1El, ambulanceEl.nextSibling);
+        }
+      } else {
+        // Butterfly 1 BEFORE ambulance (existing order)
+        if (butterfly1El.nextSibling !== ambulanceEl) {
+          ambulanceEl.parentNode.insertBefore(butterfly1El, ambulanceEl);
+        }
+      }
     }
   });
 }
