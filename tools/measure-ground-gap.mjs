@@ -1,5 +1,6 @@
 import { spawn } from 'child_process';
 import sharp from 'sharp';
+import { GROUND_Y } from '../src/config/layout.js';
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -63,21 +64,35 @@ export async function measureGroundGap() {
           const b1Rect = b1.getBoundingClientRect();
           const artRect = art.getBoundingClientRect();
 
-          const roadTopScreenY = sRect.top + 900 * scale;
+          const roadSurface = document.getElementById('road-surface');
+          const groundLine = document.getElementById('ground-line');
+          const roadSurfaceY = roadSurface ? Number(roadSurface.getAttribute('y')) : NaN;
+          const groundLineY1 = groundLine ? Number(groundLine.getAttribute('y1')) : NaN;
+          const groundLineY2 = groundLine ? Number(groundLine.getAttribute('y2')) : NaN;
+          const roadYMatchesGround =
+            roadSurfaceY === ${GROUND_Y} &&
+            groundLineY1 === ${GROUND_Y} &&
+            groundLineY2 === ${GROUND_Y};
+
+          const roadTopScreenY = sRect.top + ${GROUND_Y} * scale;
           const artBottomScreenY = artRect.bottom;
           const artBottomCanvasY = (artRect.bottom - sRect.top) / scale;
           const screenGap = Math.abs(artBottomScreenY - roadTopScreenY);
-          const canvasGap = Math.abs(artBottomCanvasY - 900);
+          const canvasGap = Math.abs(artBottomCanvasY - ${GROUND_Y});
 
           return {
             viewport: '${vp.name}',
             scale: Number(scale.toFixed(4)),
+            roadSurfaceY,
+            groundLineY1,
+            groundLineY2,
+            roadYMatchesGround,
             roadTopScreenY: Number(roadTopScreenY.toFixed(2)),
             artBottomScreenY: Number(artBottomScreenY.toFixed(2)),
             artBottomCanvasY: Number(artBottomCanvasY.toFixed(2)),
             screenGapPx: Number(screenGap.toFixed(2)),
             canvasGapPx: Number(canvasGap.toFixed(2)),
-            passed: screenGap <= 2.0
+            passed: roadYMatchesGround && screenGap <= 2.0
           };
         })()`,
         returnByValue: true
