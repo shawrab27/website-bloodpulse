@@ -7,7 +7,8 @@
 - `b12075b docs: item 2 path and npm script audit with planned owner annotations`
 - `31aa851 docs: item 3 factual corrections for tracks, ports, map, and scenes`
 - `ae1324f docs: item 4 collapse todo confirm to user and product owner blockers`
-- `docs: item 5 release blockers, executable absence proofs, and changelog`
+- `d9bc445 docs: item 5 release blockers, executable absence proofs, and changelog`
+- `69a8e2a docs: clarify planned track c map assets in phases and todo-user-map`
 
 ### Summary
 Executed comprehensive verification audit and evidence fixes for Track D documentation:
