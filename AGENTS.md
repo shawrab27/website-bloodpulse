@@ -65,4 +65,5 @@ Whenever adding new animations, verify that `prefers-reduced-motion` is checked 
 | `docs/DEBUGGING.md` | Debug HUD (key D), ?debug, ?qa_selftest & test reports | `src/engine/hud.js`, `src/dev/qa.js` |
 | `docs/SECURITY.md` | 27-point security verification matrix | Track E test harness (PLANNED, owner: Track E, commit 0f45a2a on branch track-e-qa-security, not merged: `npm run test:security`) |
 | `docs/TESTING.md` | QA protocols, viewports & automated assertions | `src/dev/qa.js`, `tools/` |
+| `docs/OPEN-QUESTIONS.md` | Consolidated open user/owner `TODO_CONFIRM` questions | `docs/OPEN-QUESTIONS.md` |
 

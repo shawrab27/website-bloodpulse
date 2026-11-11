@@ -25,6 +25,7 @@ Full project specifications, design rules, and operational guidelines are availa
 - [**Multi-Track Coordination Plan (PLAN.md)**](docs/PLAN.md) — Track governance, file ownership, and quality gates.
 - [**Setup & Environment Guide (SETUP.md)**](docs/SETUP.md) — Local development prerequisites, builds, and release checks.
 - [**Debugging & Telemetry Guide (DEBUGGING.md)**](docs/DEBUGGING.md) — Debug HUD, URL diagnostic flags, and QA reports.
+- [**Open Questions (OPEN-QUESTIONS.md)**](docs/OPEN-QUESTIONS.md) — Active `TODO_CONFIRM` user & product-owner questions.
 
 ---
 

@@ -152,7 +152,7 @@ The platform supports strictly three user roles. There is no hospital or corpora
    - **Blood Hub**: Search for Donor (filter by blood group and area, request all), Emergency Blood (national and personal requests), Blood Campaigns.
    - **Health Hub**: AI blood report analysis, BMI/weight tracker, blood science, compatibility matrix, donation guide/FAQ, resources (hospitals/hotlines), recovery/aftercare.
    - **Community**: National blood donation communities, hospital partners and blood banks, local clubs and personal contacts, each with its own search.
-   - **PulseAI**: Q&A about blood and the platform, guided help. Voice input and travel-fare estimate marked `TODO_CONFIRM` (planned, not confirmed) and **not rendered**.
+   - **PulseAI**: Q&A about blood and the platform, guided help. Voice input and travel-fare estimate marked `TODO_CONFIRM` (planned, not confirmed) and **not rendered** (`docs/OPEN-QUESTIONS.md#L7`: *"Does the app itself get the PulseAI roadmap and the new search step order, or are the website screens labelled illustrative?"*).
    - **Profile**: Donation history, platform rank badge, next-donation countdown, rating and XP.
 3. **Wording Standards**:
    - Approved metrics: *"Donations completed"* and *"Requests supported"*.
