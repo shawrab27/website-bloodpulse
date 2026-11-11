@@ -319,6 +319,6 @@ export function initScene02(timeline) {
   // 4. Scene 2 Caption: fades in, plateau >= 40%, fades out before dusk contact beat
   if (captionS2) {
     timeline.to(captionS2, { opacity: 1, duration: 0.08, ease: 'power1.out' }, 's2+=0.08');
-    timeline.to(captionS2, { opacity: 0, duration: 0.08, ease: 'power1.out' }, 's2+=0.60');
+    timeline.to(captionS2, { opacity: 0, duration: 0.08, ease: 'power1.out' }, 's2+=0.50');
   }
 }
