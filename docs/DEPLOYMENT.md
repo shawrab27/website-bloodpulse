@@ -35,7 +35,7 @@ Create `/etc/nginx/sites-available/bloodpulse.conf`:
 server {
     listen 80;
     listen [::]:80;
-    server_name bloodpulse.org www.bloodpulse.org; # Replace with production domain
+    server_name bloodpulse.org www.bloodpulse.org; # UNVERIFIED domain option — replace with confirmed production domain (TODO_CONFIRM)
 
     # Allow Let's Encrypt ACME challenge
     location /.well-known/acme-challenge/ {
@@ -51,15 +51,15 @@ server {
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
-    server_name bloodpulse.org www.bloodpulse.org;
+    server_name bloodpulse.org www.bloodpulse.org; # UNVERIFIED domain option
 
     # Document Root (points to the atomic symlink)
     root /var/www/bloodpulse/current/dist;
     index index.html;
 
     # SSL Certificates (managed by Certbot)
-    ssl_certificate /etc/letsencrypt/live/bloodpulse.org/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/bloodpulse.org/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/bloodpulse.org/fullchain.pem; # UNVERIFIED domain option
+    ssl_certificate_key /etc/letsencrypt/live/bloodpulse.org/privkey.pem; # UNVERIFIED domain option
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
     ssl_prefer_server_ciphers on;
@@ -124,7 +124,7 @@ sudo systemctl reload nginx
 Execute Certbot to provision TLS certificates:
 ```bash
 sudo apt install certbot python3-certbot-nginx -y
-sudo certbot --nginx -d bloodpulse.org -d www.bloodpulse.org
+sudo certbot --nginx -d bloodpulse.org -d www.bloodpulse.org # UNVERIFIED domain option
 ```
 
 ---
@@ -211,9 +211,9 @@ sudo systemctl reload nginx
 
 ## 7. Pre-Launch DNS Checklist
 
-- [ ] **A Record**: Root domain (`@` or `bloodpulse.org`) pointing to VPS static IPv4 (`TBD`).
+- [ ] **A Record**: Root domain (`@` or `bloodpulse.org` UNVERIFIED) pointing to VPS static IPv4 (`TBD`).
 - [ ] **AAAA Record**: Root domain pointing to VPS static IPv6 (`TBD`).
-- [ ] **CNAME Record**: Subdomain `www` pointing to `bloodpulse.org`.
+- [ ] **CNAME Record**: Subdomain `www` pointing to `bloodpulse.org` (UNVERIFIED domain option).
 - [ ] **TTL**: Configured to 300 seconds during rollout, switching to 86400 seconds post-stabilization.
 - [ ] **DNSSEC**: Enabled on the registrar.
 
@@ -250,7 +250,7 @@ When deploying to the production Ubuntu Linux VPS:
 ---
 
 ## 7. Infrastructure Decisions Needing Confirmation (TODO_CONFIRM)
-- **Production Domain**: Exact root domain (`bloodpulse.org` vs `bloodpulse.com.bd`) `TODO_CONFIRM` (Who: User / Product Owner; Blocks: Production DNS records & SSL issuance).
+- **Production Domain**: Exact root domain (`bloodpulse.org` UNVERIFIED vs `bloodpulse.com.bd` UNVERIFIED — neither option confirmed) `TODO_CONFIRM` (Who: User / Product Owner; Blocks: Production DNS records & SSL issuance).
 - **VPS Operating System**: Target Linux distribution version (Ubuntu 22.04 LTS vs 24.04 LTS) `TODO_CONFIRM` (Who: User / DevOps; Blocks: VPS base packages and hardening scripts).
 - **Porjotok+ Co-Hosting**: Reverse proxy and port configuration for Porjotok+ hosted on same VPS `TODO_CONFIRM` (Who: User / DevOps; Blocks: Nginx virtual host definitions).
 - **Certbot Status**: Automated TLS certificate provisioning and renewal status `TODO_CONFIRM` (Who: User / DevOps; Blocks: HTTPS listener activation).

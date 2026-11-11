@@ -116,7 +116,7 @@ Quick Nginx configuration snippet (`/etc/nginx/sites-available/bloodpulse`):
 ```nginx
 server {
     listen 80;
-    server_name bloodpulse.example.com;
+    server_name bloodpulse.example.com; # UNVERIFIED placeholder domain (TODO_CONFIRM)
 
     root /var/www/bloodpulse/current/dist;
     index index.html;
