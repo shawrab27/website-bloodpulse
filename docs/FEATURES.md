@@ -21,7 +21,7 @@ All scenes implement the `initSceneXX(timeline)` contract (`AGENTS.md`) across a
 
 ## 3. Planned Story Scenes (Scenes 10–12, Track A)
 - **Scene 10: Revival & Flight** (`src/scenes/scene10.js` PLANNED, owner: Track A): Crimson life pulse heals Butterfly 1; both butterflies take flight together.
-- **Scene 11: Flutter App Tour** (`src/scenes/scene11.js` PLANNED, owner: Track A): Deep tour of authentic app sections (Feed, Blood Hub, Health Hub morphs, Community, PulseAI, Profile) in phone chassis.
+- **Scene 11: Flutter App Tour** (`src/scenes/scene11.js` PLANNED, owner: Track A): Deep tour of app sections (7 feature rows confirmed in Track B `features.js`: Feed, Blood Hub, Health Hub, Community, PulseAI, Profile, Standby Donor; Scene 11 screen scope `TODO_CONFIRM`) in phone chassis.
 - **Scene 12: Collective Resonance** (`src/scenes/scene12.js` PLANNED, owner: Track A): 50+ butterfly particle swarm converges into central BloodPulse brand logo, revealing download band and footer.
 
 ---

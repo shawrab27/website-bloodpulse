@@ -25,7 +25,7 @@ The dev-only automated QA harness validates layout rules and kinematic constrain
 | **08** | Candidate selection, matching pulse, peripheral node blur. | Matching node illuminates brightly. Unmatched nodes desaturate without FPS drops (`src/scenes/scene08.js`). | [ ] |
 | **09** | Live transit path, donor butterfly flight, Standby Donor indicator. | Donor trajectory draws cleanly. Standby Donor pill lights up as a fail-safe backup (`src/scenes/scene09.js`). | [ ] |
 | **10** | Healing energy transfer, Butterfly 1 recovery and flight. | Energy stream connects to corner. Butterfly 1 regains full color and takes flight (`src/scenes/scene10.js` through `src/scenes/scene12.js` PLANNED, owner: Track A). | [ ] |
-| **11** | Phone tour of 6 features (Feed, Blood Hub, Health Hub morphs, Community, PulseAI, Profile). | All 19 screenshots load without distortion. Health Hub sub-feature morphs transition seamlessly. "Create Poster" flashes in gaps. | [ ] |
+| **11** | Phone tour of 7 feature rows (Feed, Blood Hub, Health Hub morphs, Community, PulseAI, Profile, Standby Donor; Scene 11 scope `TODO_CONFIRM`). | All screens render without distortion. Health Hub sub-feature morphs transition seamlessly. "Create Poster" flashes in gaps. | [ ] |
 | **12** | Swarm convergence into BP logo, final CTA cluster, footer links. | Particles converge smoothly into final brand mark. All footer and download links work properly. | [ ] |
 
 ---

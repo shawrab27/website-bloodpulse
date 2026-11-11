@@ -19,7 +19,7 @@ Development is strictly partitioned into linear, verifiable phases. No subsequen
 [Phase 4: Scenes 6-9 (Dispatch, Map Beacon, Match & Standby)]
           │
           ▼
-[Phase 5: Scenes 10-11 (Revival & 6-Feature Tour)]
+[Phase 5: Scenes 10-11 (Revival & 7-Feature Tour)]
           │
           ▼
 [Phase 6: Finale, Swarm Convergence & Footer CTA]
@@ -130,17 +130,18 @@ Development is strictly partitioned into linear, verifiable phases. No subsequen
 
 ---
 
-## Phase 5: Scenes 10–11 (Revival & 6-Feature Ecosystem Tour)
+## Phase 5: Scenes 10–11 (Revival & 7-Feature Ecosystem Tour)
 - **Status**: [ ] Pending
 - **Deliverables**:
   - [ ] `src/scenes/scene10.js` (PLANNED, owner: Track A): Transfusion energy stream links to Butterfly 1; Butterfly 1 regains vibrant red hue, recovers, and takes flight beside Butterfly 2.
-  - [ ] `src/scenes/scene11.js` (PLANNED, owner: Track A): Phone returns to focus; Butterfly 2 conducts deep tour of 6 core app sections:
+  - [ ] `src/scenes/scene11.js` (PLANNED, owner: Track A): Phone returns to focus; Butterfly 2 conducts deep tour of 7 feature rows (confirmed by Track B `features.js`; Scene 11 screen count `TODO_CONFIRM`):
     1. Feed (with community collage photos).
     2. Blood Hub.
     3. Health Hub (morphing between AI Report, Calculators, Accessories, Recovery, and Guide).
     4. Community.
     5. PulseAI (question prompt, voice interaction, hospital route and cost estimate).
     6. Profile.
+    7. Standby Donor (confirmed app feature in Track B `features.js`, not part of story; Scene 11 inclusion `TODO_CONFIRM`).
     - "Create Poster" appears in transitional gaps.
 - **Acceptance Criteria**:
   - All 19 WebP app screenshots render crisply inside phone viewport without distortion.

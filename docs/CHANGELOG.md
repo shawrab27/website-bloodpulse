@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 ### Planned
 - **Phase 4**: Implementation of Scene 06 through Scene 09 (national map, matching, standby fail-safe).
-- **Phase 5**: Implementation of Scene 10 (revival) and Scene 11 (19 Flutter app screens & 6 features).
+- **Phase 5**: Implementation of Scene 10 (revival) and Scene 11 (app screens & 7 features confirmed in Track B `features.js`; Scene 11 scope `TODO_CONFIRM`).
 - **Phase 6**: Implementation of Scene 12 (swarm convergence, logo lockup, footer CTAs).
 - **Phase 7**: Responsive tablet and mobile layouts, strict node capping, reduced-motion audit.
 - **Phase 8**: Production performance audit, cross-browser verification, and Nginx deployment pipeline.

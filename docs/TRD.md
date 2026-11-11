@@ -85,7 +85,7 @@ website-bloodpulse/
 │   │   ├── scene08.js        # Scene 8: Matching sequence
 │   │   ├── scene09.js        # Scene 9: Live tracking & standby fail-safe
 │   │   ├── scene10.js        # Scene 10: Revival and takeoff
-│   │   ├── scene11.js        # Scene 11: 6-feature tour inside phone frame
+│   │   ├── scene11.js        # Scene 11: 7-feature tour inside phone frame (scope TODO_CONFIRM)
 │   │   └── scene12.js        # Scene 12: Particle convergence & final CTAs
 │   ├── styles/
 │   │   ├── base.css          # CSS resets, Lenis utilities, fallback styles

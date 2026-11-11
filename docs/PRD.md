@@ -72,7 +72,7 @@ The platform supports strictly three user roles. There is no hospital or corpora
 8. **Match Found**: The optimal matching donor butterfly illuminates sharply while peripheral candidates gently blur.
 9. **Dispatch & Fail-Safe**: Donor tracking initiates in real time. A Standby Donor indicator activates to provide fail-safe redundancy.
 10. **Recovery**: Butterfly 1 absorbs the vital red energy, regenerates, and ascends back into flight alongside Butterfly 2.
-11. **Platform Deep Dive**: Butterfly 2 guides the viewer through 6 core app sections inside the phone (Feed, Blood Hub, Health Hub with 5 sub-feature morphs, Community, PulseAI, Profile), with "Create Poster" interludes.
+11. **Platform Deep Dive**: Butterfly 2 guides the viewer through the 7 feature rows confirmed in Track B `features.js` inside the phone (Feed, Blood Hub, Health Hub, Community, PulseAI, Profile, Standby Donor; Scene 11 screen scope `TODO_CONFIRM`), with "Create Poster" interludes.
 12. **Finale**: Multitudes of butterflies converge from all directions, coalescing into the BloodPulse logomark, resolving into final store download CTAs and footer.
 
 ---
@@ -147,13 +147,14 @@ The platform supports strictly three user roles. There is no hospital or corpora
    - `Only Request Blood` (patients, relatives, caregivers)
    - `Community or Club` (join a club, or register one)
    - *Strictly prohibited*: No individual hospital or corporate organization role.
-2. **Six Core Features (`src/content/features.js` PLANNED, owner: Track B)**:
+2. **Seven Core Features (7 feature rows confirmed in Track B `src/content/features.js` PLANNED, owner: Track B)**:
    - **Feed**: Post/story creator, react, comment, repost to profile archive; community updates.
    - **Blood Hub**: Search for Donor (filter by blood group and area, request all), Emergency Blood (national and personal requests), Blood Campaigns.
    - **Health Hub**: AI blood report analysis, BMI/weight tracker, blood science, compatibility matrix, donation guide/FAQ, resources (hospitals/hotlines), recovery/aftercare.
    - **Community**: National blood donation communities, hospital partners and blood banks, local clubs and personal contacts, each with its own search.
    - **PulseAI**: Q&A about blood and the platform, guided help. Voice input and travel-fare estimate marked `TODO_CONFIRM` (planned, not confirmed) and **not rendered** (`docs/OPEN-QUESTIONS.md#L7`: *"Does the app itself get the PulseAI roadmap and the new search step order, or are the website screens labelled illustrative?"*).
    - **Profile**: Donation history, platform rank badge, next-donation countdown, rating and XP.
+   - **Standby Donor**: Confirmed platform feature (not part of the story); alerts a standby donor when an accepted donor cannot complete the donation.
 3. **Wording Standards**:
    - Approved metrics: *"Donations completed"* and *"Requests supported"*.
    - Strictly forbidden: *"Life saved"*, *"Lives saved"*, *"Successfully transfused"*.
