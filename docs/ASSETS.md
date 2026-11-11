@@ -33,7 +33,7 @@
 
 | Decision Item | Status | Owner | Impact |
 | :--- | :--- | :---: | :--- |
-| **Screenshot vs own HTML/CSS** | Decision pending: Story phone screens may be rebuilt as the site's own HTML/CSS instead of app screenshots | Product Owner / User | Blocks final asset export / screen chassis rendering mode |
+| **Screenshot vs own HTML/CSS** | **Decided (2026-11-12)**: Phone screens are built as the site's own HTML/CSS; Stitch screenshots used only where impossible to build (`docs/DESIGN.md`, `docs/PLAN.md`) | Product Owner / User | Eliminates reliance on Stitch placeholders |
 
 Only one production screen asset is currently validated and ready:
 - `src/assets/screens/screen-bloodhub.webp` (119 KB, commit `7b0ee69`).

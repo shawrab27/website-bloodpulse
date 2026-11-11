@@ -57,7 +57,7 @@ The color scheme reflects blood, warmth, medical precision, and human care.
    - Ambulance: length 720px (2.6:1 ratio, height 277px), wheels touch street line at y=900 (y=623).
    - Road surface with dashed white lane markings at y=990.
 4. **Depth & 3D Layering**:
-   - Far parallax layer (0.2x speed) with soft bokeh circles.
+   - Far parallax layer (0.2x speed) with non-circular atmospheric depth elements (zero rings, circles, or bokeh orbs; decided 2026-11-12).
    - Midground props (road, street ground line).
    - Near subject layer (1x speed: butterfly, smartphone, ambulance).
    - Foreground parallax layer (1.4x speed) with out-of-focus drifting shapes.
@@ -118,13 +118,13 @@ All story transitions are continuous: the final frame of Scene $N$ is identicall
 | Scene | Label | Scroll Range | Visual Elements | Core Motion & Narrative Action | Transition into Next Scene |
 | :---: | :---: | :---: | :--- | :--- | :--- |
 | **01** | `s1` | 0% – 8.3% | Butterfly 1 (center-left), BloodPulse logo, 3 CTAs (Web, Play, App Store). | Butterfly 1 hovers at idle ($x=700, y=500$). Logo and buttons gently fade on scroll. | Butterfly 1 drifts downward toward street level ($y \to 750$). |
-| **02** | `s2` | 8.3% – 16.6% | Butterfly 1, Vector Ambulance entering from left ($x=-400$), Siren beacon flashing. | Ambulance accelerates from left across road plane, colliding with Butterfly 1 at $(x=900, y=750)$. | Screen flashes subtle crimson impact ring; ambulance continues moving right. |
+| **02** | `s2` | 8.3% – 16.6% | Butterfly 1, Vector Ambulance entering from left ($x=-400$), Siren beacon flashing. | Ambulance accelerates from left across road plane, colliding with Butterfly 1 at $(x=900, y=750)$. | 2-frame impact hold and directional feather particles (no rings/circles; decided 2026-11-12); ambulance continues moving right. |
 | **03** | `s3` | 16.6% – 25.0% | Ambulance speeding off stage right ($x \to 2300$), Butterfly 1 injured in bottom-right corner. | Ambulance exits. Butterfly 1 tumbles into lower corner ($x=1600, y=920$), wings faintly trembling. | Camera focus pivots to upper sky area; Butterfly 1 remains visible in corner. |
-| **04** | `s4` | 25.0% – 33.3% | Butterfly 1 in corner, Butterfly 2 descending from top ($y=-100$). | Butterfly 2 glides in from top, sweeps in an arc, notices Butterfly 1, and hovers in distress. | Butterfly 2 ascends to center stage as digital glow emerges from below. |
+| **04** | `s4` | 25.0% – 33.3% | Butterfly 1 in corner, Butterfly 2 descending from top ($y=-100$). | Butterfly 2 glides in from top, sweeps in an arc, notices Butterfly 1, and hovers in distress. | Butterfly 2 ascends to center stage as smartphone frame emerges from below (no glows; decided 2026-11-12). |
 | **05** | `s5` | 33.3% – 41.6% | Smartphone device frame, BloodPulse top bar, 3 segment cards (Search, Emergency, Campaigns). | Phone elevates from bottom ($y=1200 \to 540$); screen glass illuminates. | Butterfly 2 hovers directly above the "Search for Donor" segment. |
 | **06** | `s6` | 41.6% – 50.0% | Phone screen showing Search UI, "Request to All" floating action button. | Butterfly 2 touches the button; pulse wave expands across screen. | Phone smoothly scales down and recedes to reveal national map. |
 | **07** | `s7` | 50.0% – 58.3% | Bangladesh stylized vector map, 15+ small butterfly beacons with blood labels (A+, B+, O+, AB+). | Map outlines draw on; butterfly beacons appear across Dhaka, Chittagong, Sylhet, etc. | Camera zooms into matching region; peripheral beacons desaturate. |
-| **08** | `s8` | 58.3% – 66.6% | Candidate donor beacons, 1 matching beacon, glowing focus halo. | Matching donor beacon pulses with bright crimson energy; unmatched beacons gently blur. | Matching donor node expands into an active dispatch trajectory. |
+| **08** | `s8` | 58.3% – 66.6% | Candidate donor beacons, 1 matching beacon, crisp subject highlight (no glow or ring; decided 2026-11-12). | Matching donor beacon pulses cleanly; unmatched beacons gently blur. Intra-district distance shown (`TODO_CONFIRM` exact point method). | Matching donor node expands into an active dispatch trajectory. |
 | **09** | `s9` | 66.6% – 75.0% | Live route path, Donor butterfly in transit, "Standby Donor" fail-safe indicator. | Donor butterfly flies along trajectory line. Standby indicator illuminates as backup. | Energy stream connects from incoming donor to injured Butterfly 1. |
 | **10** | `s10`| 75.0% – 83.3% | Butterfly 1 in corner, Butterfly 2, healing energy particle stream. | Butterfly 1 absorbs crimson life pulse; wings expand and beat rapidly; ascends to center. | Both butterflies fly side-by-side toward the phone frame. |
 | **11** | `s11`| 83.3% – 91.6% | Phone frame displaying 7 feature rows confirmed in Track B `features.js` (Feed, Blood Hub, Health Hub morphs, Community, PulseAI, Profile, Standby Donor; Scene 11 scope `TODO_CONFIRM`). | Butterfly 2 navigates through features: Health Hub morphs across AI report, calculators, recovery. "Create Poster" flashes. | Phone gracefully slides downward into the backdrop; butterflies swarm the canvas. |
@@ -164,15 +164,26 @@ All story transitions are continuous: the final frame of Scene $N$ is identicall
 
 ### 8.2 Contact Beat & Impact FX (`src/scenes/scene02.js`, commits `d1fb33f`, `57014bd`)
 - Contact coordinate: `(HIT_X: 820, HIT_Y: 790)` with measured bumper overlap of 100px ($\ge 30\text{px}$ threshold).
-- Impact FX: 2-frame hold (0.04s), `#impact-ring` expansion/fade, 10 directional feather `<path>` particles in maroon `#4A1A22` and red `#C30121` (zero `<circle>` or `<ellipse>` elements), stage shake $\le 6\text{px}$ for 250ms, and squash-and-stretch on Butterfly 1.
+- Impact FX (historical `d1fb33f`): 2-frame hold (0.04s), 10 directional feather `<path>` particles in maroon `#4A1A22` and red `#C30121` (zero `<circle>` or `<ellipse>` elements), stage shake $\le 6\text{px}$ for 250ms, and squash-and-stretch on Butterfly 1. *Note: Prior `#impact-ring` superseded by 2026-11-12 decided rule (no rings/circles/glows anywhere).*
 - Butterfly 2 entry: Enters from stage left edge `(-120, 720)` in Scene 4 (`src/scenes/scene04.js`, commit `4ce2094`).
 
 ### 8.3 Ambulance Palette & Background Gradients (`src/assets/svg/ambulance.svg`, `src/styles/stage.css`, commits `ee49dbb`, `dc2cd56`, `fd0af4a`)
 - Ambulance: Dark maroon `#4A1A22` chassis, arterial crimson `#C30121` stripe, dark bumpers `#2E0E14`, white windows `#FFF8F7`, beacons `#E82C40`.
-- Gradients: Calm (`#FFF4F2 -> #F5B8BC`), Dusk (`#5A1220 -> #35101A` arterial maroon), Peach (`#FFD9C9`), Siren (alternating red `#C30121` and blue `#6FA8FF` at 1.25 Hz), Spotlight (`#FFE9D6`), Vignette (`rgba(42, 14, 22, 0.85)`). All blurred bokeh circles eliminated (`fd0af4a`).
+- Gradients (historical `dc2cd56`, `fd0af4a`): Calm (`#FFF4F2 -> #F5B8BC`), Peach (`#FFD9C9`), Siren, Spotlight (`#FFE9D6`). *Note: Prior dark Dusk (`#5A1220 -> #35101A` arterial maroon) and dark Vignette superseded by 2026-11-12 decided rule (all-light backgrounds only; no dark maroon scenes).* All blurred bokeh circles eliminated (`fd0af4a`).
 - Color space: All transitions verified in perceptual OKLCH space with chroma $C \ge 0.04$ on mid-lightness frames (`tools/qa-colors.mjs`, commit `dc2cd56`).
 
 ### 8.4 Mathematical Safe Area & Keep-Outs (`src/config/layout.js`, commit `8b737f0`)
 - Dynamic design space mapping: `VISIBLE_RECT` and `SAFE_RECT` computed via `Math.max(vw/1920, vh/1080)`.
 - Interactive keep-outs: `getKeepOutRects(vw, vh)` reserves interactive CTA bounding boxes. Captions positioned $\ge 96\text{px}$ below top of `VISIBLE_RECT` via `--caption-top: calc(var(--visible-top) + 104px)`.
+
+---
+
+## 9. User Decisions (2026-11-12 — Decided)
+
+The following visual and architectural decisions are **decided** as of `2026-11-12` and supersede conflicting earlier notes:
+
+1. **No Rings, Circles, or Glows Anywhere (`decided`)**: Eliminate all decorative rings, circles, bokeh orbs, halos, and radial glows across every SVG scene, impact beat, and UI element.
+2. **All-Light Backgrounds Only (`decided`)**: Use exclusively light backgrounds across all story scenes (**no dark maroon scenes**).
+3. **Own HTML/CSS Phone Screens (`decided`)**: Phone screens are built as the website's own HTML/CSS; use Stitch screenshots only where a screen is impossible to build.
+4. **Intra-District Map Distance (`decided`)**: Map distance is shown between the requester and the donor inside one district (exact point placement/calculation method `TODO_CONFIRM`, tracked in `docs/OPEN-QUESTIONS.md#L12`).
 

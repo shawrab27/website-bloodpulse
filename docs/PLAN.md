@@ -51,6 +51,14 @@ To maintain stability, branch integration into `main` must follow this sequence:
 
 ---
 
-## 5. References
+## 5. User Decisions (2026-11-12 — Decided)
+1. **No Rings, Circles, or Glows (`decided`)**: Zero decorative rings, circles, bokeh, halos, or glows anywhere.
+2. **All-Light Backgrounds (`decided`)**: Story scenes use light backgrounds only; no dark maroon scenes.
+3. **HTML/CSS Phone Screens (`decided`)**: Phone screens are the site's own HTML/CSS; Stitch screenshots only where impossible to build.
+4. **Intra-District Map Distance (`decided`)**: Map distance is shown between requester and donor inside one district (exact point method `TODO_CONFIRM`).
+
+---
+
+## 6. References
 - For sequential roadmap, see [PHASES.md](file:///docs/PHASES.md).
 - For technical contracts, see [TRD.md](file:///docs/TRD.md).
