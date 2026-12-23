@@ -26,6 +26,8 @@ tap target min 48x48 | input text min 16
 Type and spacing in rem (16px = 1rem). Text size setting 90-130% must not break layout. No fixed heights on text containers. H1 may use clamp().
 
 ## Shell (shared components, never copied per page)
+- TopBar, hero, page content, and footer share one container (`max-width: 1200px` / `75rem`), with identical left and right edges at every width.
+- One fixed gap from TopBar to H1 (`--topbar-to-h1-gap`); all pages get it from `PageShell`/`PageHero`, never page CSS.
 TopBar: official logo + wordmark, pill tabs with icons (Blood, Near You, Health, Stories; active = filled red), globe, theme, red profile circle. Profile sign-in is hidden or "Coming soon" in Release 1.
 Sub page: back button + breadcrumb. Footer: one component, includes Get the app + Open web app.
 Phone: bottom bar with the 4 tabs.

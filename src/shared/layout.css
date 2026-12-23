@@ -224,7 +224,7 @@ html[lang='bn'] * {
 .bp-main {
   flex: 1 0 auto;
   width: 100%;
-  max-width: var(--content-max);
+  max-width: calc(var(--content-max) + 2 * var(--space-md));
   margin: 0 auto;
   padding: var(--topbar-to-h1-gap) var(--space-md) var(--space-3xl);
   min-width: 0;
@@ -232,10 +232,11 @@ html[lang='bn'] * {
 
 .bp-hero__title {
   margin: 0 0 var(--space-md);
+  padding-block: 0.1em;
   font-family: var(--font-heading);
   font-weight: 800;
   font-size: clamp(2rem, 4vw, 3.75rem);
-  line-height: 1.02;
+  line-height: 1.25;
   background: linear-gradient(90deg, var(--h1-grad-start), var(--h1-grad-end));
   -webkit-background-clip: text;
   background-clip: text;
@@ -419,7 +420,7 @@ html[lang='bn'] * {
 /* Mobile Layout (<= 768px): Top bar compact + bottom 4-tab bar */
 @media (max-width: 48rem) {
   .bp-topbar {
-    padding: var(--space-xs) var(--space-sm) 0;
+    padding: var(--space-xs) var(--space-md) 0;
   }
 
   .bp-tabs {
