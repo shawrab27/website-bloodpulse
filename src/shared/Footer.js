@@ -11,36 +11,36 @@ const FOOTER_COLUMNS = [
       { key: 'navNearYou', href: ROUTES.nearYou },
       { key: 'navHealth', href: ROUTES.health },
       { key: 'navStories', href: ROUTES.stories },
-      { key: 'playAndLearn', label: 'Play and learn', href: ROUTES.playAndLearn },
+      { key: 'playAndLearn', href: ROUTES.playAndLearn },
     ],
   },
   {
     titleKey: 'footerJoinUs',
     items: [
-      { key: 'beADonor', label: 'Be a donor', href: ROUTES.beADonor },
-      { key: 'registerClub', label: 'Register your club', href: ROUTES.registerClub },
-      { key: 'volunteer', label: 'Volunteer', href: ROUTES.volunteer },
-      { key: 'becomePartner', label: 'Become a partner', href: ROUTES.becomePartner },
+      { key: 'beADonor', href: ROUTES.beADonor },
+      { key: 'registerClub', href: ROUTES.registerClub },
+      { key: 'volunteer', href: ROUTES.volunteer },
+      { key: 'becomePartner', href: ROUTES.becomePartner },
     ],
   },
   {
     titleKey: 'footerTrustHelp',
     items: [
-      { key: 'howItWorks', label: 'How BloodPulse works', href: ROUTES.howItWorks },
-      { key: 'safetyRules', label: 'Safety rules', href: ROUTES.safetyRules },
-      { key: 'reportScammer', label: 'Report a scammer', href: ROUTES.reportScammer },
-      { key: 'checkDonorCard', label: 'Check a donor card', href: ROUTES.checkDonorCard },
-      { key: 'faq', label: 'FAQ', href: ROUTES.faq },
-      { key: 'contact', label: 'Contact', href: ROUTES.contact },
+      { key: 'howItWorks', href: ROUTES.howItWorks },
+      { key: 'safetyRules', href: ROUTES.safetyRules },
+      { key: 'reportScammer', href: ROUTES.reportScammer },
+      { key: 'checkDonorCard', href: ROUTES.checkDonorCard },
+      { key: 'faq', href: ROUTES.faq },
+      { key: 'contact', href: ROUTES.contact },
     ],
   },
   {
     titleKey: 'footerLegal',
     items: [
-      { key: 'privacy', label: 'Privacy', href: ROUTES.privacy },
-      { key: 'terms', label: 'Terms', href: ROUTES.terms },
-      { key: 'deleteMyData', label: 'Delete my data', href: ROUTES.deleteMyData },
-      { key: 'medicalDisclaimer', label: 'Medical disclaimer', href: ROUTES.medicalDisclaimer },
+      { key: 'privacy', href: ROUTES.privacy },
+      { key: 'terms', href: ROUTES.terms },
+      { key: 'deleteMyData', href: ROUTES.deleteMyData },
+      { key: 'medicalDisclaimer', href: ROUTES.medicalDisclaimer },
     ],
   },
 ];
@@ -76,14 +76,7 @@ export function createFooter() {
   brandCol.append(brandRow, slogan, ruleNote);
   top.appendChild(brandCol);
 
-  const cols = document.createElement('div');
-  cols.className = 'bp-footer__cols';
-
-  const renderedCols = [];
-  FOOTER_COLUMNS.forEach((col) => {
-    const visibleItems = col.items.filter((item) => Boolean(item.href));
-    if (visibleItems.length === 0) return;
-
+  const renderedCols = FOOTER_COLUMNS.map((col) => {
     const section = document.createElement('div');
     section.className = 'bp-footer__col';
 
@@ -93,22 +86,32 @@ export function createFooter() {
     const list = document.createElement('ul');
     list.className = 'bp-footer__list';
 
-    const links = visibleItems.map((item) => {
+    const entries = col.items.map((item) => {
       const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.className = 'bp-footer__link';
-      a.href = item.href;
-      li.appendChild(a);
+      li.className = 'bp-footer__item';
+
+      if (item.href) {
+        const a = document.createElement('a');
+        a.className = 'bp-footer__link';
+        a.href = item.href;
+        li.appendChild(a);
+        list.appendChild(li);
+        return { labelEl: a, badgeEl: null, key: item.key };
+      }
+
+      const text = document.createElement('span');
+      text.className = 'bp-footer__text';
+      const badge = document.createElement('span');
+      badge.className = 'bp-footer__soon';
+      li.append(text, badge);
       list.appendChild(li);
-      return { el: a, item };
+      return { labelEl: text, badgeEl: badge, key: item.key };
     });
 
     section.append(h, list);
-    cols.appendChild(section);
-    renderedCols.push({ titleEl: h, titleKey: col.titleKey, links });
+    top.appendChild(section);
+    return { titleEl: h, titleKey: col.titleKey, entries };
   });
-
-  top.appendChild(cols);
 
   const bottom = document.createElement('div');
   bottom.className = 'bp-footer__bottom';
@@ -150,8 +153,9 @@ export function createFooter() {
     ruleNote.textContent = t('noAdvanceMoney', lang);
     renderedCols.forEach((col) => {
       col.titleEl.textContent = t(col.titleKey, lang);
-      col.links.forEach(({ el, item }) => {
-        el.textContent = item.label ? item.label : t(item.key, lang);
+      col.entries.forEach(({ labelEl, badgeEl, key }) => {
+        labelEl.textContent = t(key, lang);
+        if (badgeEl) badgeEl.textContent = t('soon', lang);
       });
     });
     copyEl.textContent = t('footerCopyright', lang);
