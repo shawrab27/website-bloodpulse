@@ -1,0 +1,107 @@
+const LANG_KEY = 'bp_lang';
+
+const STRINGS = {
+  en: {
+    brandName: 'BloodPulse',
+    navBlood: 'Blood',
+    navNearYou: 'Near You',
+    navHealth: 'Health',
+    navStories: 'Stories',
+    langLabel: 'EN',
+    langToggleAria: 'Switch language to Bangla',
+    themeToggleAria: 'Toggle light and dark theme',
+    personMenuAria: 'Display settings',
+    textSizeLabel: 'Text size',
+    slogan: 'You give today, They live today',
+    noAdvanceMoney: 'No advance money. Ever.',
+    footerExplore: 'Explore',
+    footerJoinUs: 'Join us',
+    footerTrustHelp: 'Trust & Help',
+    footerLegal: 'Legal',
+    footerCopyright: '© 2026 BloodPulse',
+    footerMadeIn: 'Made in Bangladesh',
+    getApp: 'Get the app',
+    openWebApp: 'Open web app',
+    previewTitle: 'You give today, They live today',
+    previewLead: 'Shared layout preview for BloodPulse Release 1.',
+    previewPrimaryBtn: 'I Need Blood',
+    previewSecondaryBtn: 'I Want to Give',
+    previewCard1Title: 'Light & Dark Themes',
+    previewCard1Body: 'Uses CSS variables in tokens.css with verified WCAG contrast ratios.',
+    previewCard2Title: 'EN / BN & Text Size',
+    previewCard2Body: 'Switch language or adjust text size from 90% to 130% in the person menu.',
+  },
+  bn: {
+    brandName: 'BloodPulse',
+    navBlood: 'রক্ত',
+    navNearYou: 'কাছাকাছি',
+    navHealth: 'স্বাস্থ্য',
+    navStories: 'গল্প',
+    langLabel: 'বাং',
+    langToggleAria: 'ভাষা ইংরেজিতে পরিবর্তন করুন',
+    themeToggleAria: 'লাইট ও ডার্ক থিম পরিবর্তন করুন',
+    personMenuAria: 'ডিসপ্লে সেটিংস',
+    textSizeLabel: 'লেখার আকার',
+    slogan: 'আজ আপনার দান, আজ ওদের প্রাণ।',
+    noAdvanceMoney: 'কোনো অগ্রিম টাকা নয়। কখনোই না।',
+    footerExplore: 'ঘুরে দেখুন',
+    footerJoinUs: 'যুক্ত হোন',
+    footerTrustHelp: 'আস্থা ও সহায়তা',
+    footerLegal: 'আইনি তথ্য',
+    footerCopyright: '© ২০২৬ BloodPulse',
+    footerMadeIn: 'বাংলাদেশে নির্মিত',
+    getApp: 'অ্যাপ ডাউনলোড',
+    openWebApp: 'ওয়েব অ্যাপ খুলুন',
+    previewTitle: 'আজ আপনার দান, আজ ওদের প্রাণ।',
+    previewLead: 'BloodPulse রিলিজ ১-এর শেয়ার্ড লেআউট প্রিভিউ।',
+    previewPrimaryBtn: 'রক্ত প্রয়োজন',
+    previewSecondaryBtn: 'রক্ত দিতে চাই',
+    previewCard1Title: 'লাইট ও ডার্ক থিম',
+    previewCard1Body: 'যাচাইকৃত WCAG কনট্রাস্টসহ tokens.css ভেরিয়েবল ব্যবহার করে।',
+    previewCard2Title: 'বাংলা / ইংরেজি ও লেখার আকার',
+    previewCard2Body: 'পার্সন মেনু থেকে ভাষা পরিবর্তন করুন বা লেখার আকার ৯০% থেকে ১৩০% করুন।',
+  },
+};
+
+const listeners = new Set();
+
+export function getLang() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'en' || saved === 'bn') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'en';
+}
+
+export function applyLang(lang) {
+  const next = lang === 'bn' ? 'bn' : 'en';
+  document.documentElement.lang = next;
+  return next;
+}
+
+export function setLang(lang) {
+  const next = applyLang(lang);
+  try {
+    localStorage.setItem(LANG_KEY, next);
+  } catch {
+    // Ignore storage errors
+  }
+  listeners.forEach((fn) => fn(next));
+  return next;
+}
+
+export function toggleLang() {
+  return setLang(getLang() === 'en' ? 'bn' : 'en');
+}
+
+export function t(key, lang = getLang()) {
+  const dict = STRINGS[lang] || STRINGS.en;
+  return dict[key] ?? STRINGS.en[key] ?? key;
+}
+
+export function onLangChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
