@@ -50,12 +50,13 @@ The platform supports strictly three user roles. There is no hospital or corpora
 - Butterfly wing kinematics modulated dynamically by user scroll velocity.
 - 12 continuous scenes connected by seamless spatial/elemental transitions without cuts or textual narration.
 - Integration of 19 authentic BloodPulse Flutter mobile app UI screenshots within an animated phone viewport.
-- Accessibility compliance (`prefers-reduced-motion`, WCAG 2.1 AA keyboard & contrast guidelines).
-- Production-ready static Nginx deployment configurations with security hardening.
+- Accessibility compliance (`prefers-reduced-motion`, Light/Dark themes, EN/BN languages, widths `360–1920`, text size `90–130%`).
+- Release 1 pages: Home, I Need Blood popup (web app + install link), I Want to Give, Thalassemia, Dengue, Health, Near You, District map (no donor numbers), Hospital & ambulance, Poster, Family shield, PulseAI (small server-side key + rate limit; not fully static), Play + 404 game, Stories (read-only, real or empty), Safety, Privacy, Terms.
+- Production-ready Nginx deployment with PulseAI server-side proxy (TBD) and security hardening.
 
-### Non-Goals (Out of Scope)
-- Direct user authentication or blood request submission on the marketing website itself (all transaction flows occur inside the Flutter mobile app or Web App).
-- Backend database or server-side dynamic rendering (the site is purely static HTML/JS/CSS/SVG).
+### Non-Goals (Out of Scope for Release 1)
+- Sign-in, profile, XP, story posting, pledge, or blood request submission on the website (Release 2 covers login, profile, XP, story posting, pledge; blood requests occur in the app).
+- Fake data in release.
 - Heavy raster 3D assets or WebGL shaders that penalize low-end devices.
 - Video playback embeds (all animations are native SVG transforms).
 
@@ -122,7 +123,7 @@ The platform supports strictly three user roles. There is no hospital or corpora
 | **NFR-03** | First Render | Largest Contentful Paint (LCP) $< 2.5\text{ seconds}$ on standard broadband connection. | Must Have |
 | **NFR-04** | GPU Optimization | Animation strictly restricted to GPU-composited CSS properties (`transform`, `opacity`). | Must Have |
 | **NFR-05** | Reduced Motion | Complete bypass of smooth scroll and timeline scrubbing when `prefers-reduced-motion` is active. | Must Have |
-| **NFR-06** | Security | Zero third-party runtime tracking scripts; strict Content Security Policy; 100% static output. | Must Have |
+| **NFR-06** | Security | Zero third-party runtime tracking scripts; strict CSP; PulseAI uses server-side key + rate limit (never in client code). | Must Have |
 | **NFR-07** | Browser Matrix | Modern Chromium (Chrome, Edge, Brave), Safari 15+, and Firefox 100+ on Windows, macOS, Linux, Android, iOS. | Must Have |
 
 ---
@@ -148,12 +149,12 @@ The platform supports strictly three user roles. There is no hospital or corpora
    - `Community or Club` (join a club, or register one)
    - *Strictly prohibited*: No individual hospital or corporate organization role.
 2. **Six Core Features (`src/content/features.js`)**:
-   - **Feed**: Post/story creator, react, comment, repost to profile archive; community updates.
+   - **Stories (Release 1)**: Read-only stories (real data or empty state; no fake data). Story posting, login, profile, XP, and pledge are **Release 2**.
    - **Blood Hub**: Search for Donor (filter by blood group and area, request all), Emergency Blood (national and personal requests), Blood Campaigns.
    - **Health Hub**: AI blood report analysis, BMI/weight tracker, blood science, compatibility matrix, donation guide/FAQ, resources (hospitals/hotlines), recovery/aftercare.
    - **Community**: National blood donation communities, hospital partners and blood banks, local clubs and personal contacts, each with its own search.
-   - **PulseAI**: Q&A about blood and the platform, guided help. Voice input and travel-fare estimate marked `TODO_CONFIRM` (planned, not confirmed) and **not rendered**.
-   - **Profile**: Donation history, platform rank badge, next-donation countdown, rating and XP.
+   - **PulseAI**: Q&A about blood and the platform, guided help (server-side API key + rate limit; never in website). Voice input and travel-fare estimate marked `TODO_CONFIRM` (planned, not confirmed) and **not rendered**.
+   - **Profile (Release 2)**: Donation history, platform rank badge, next-donation countdown, rating and XP.
 3. **Wording Standards**:
    - Approved metrics: *"Donations completed"* and *"Requests supported"*.
    - Strictly forbidden: *"Life saved"*, *"Lives saved"*, *"Successfully transfused"*.
@@ -166,8 +167,8 @@ The platform supports strictly three user roles. There is no hospital or corpora
    - Only the following 4 claims are permitted:
      1. Donor cards show limited info before accept.
      2. Contact details stay hidden until a donor accepts.
-     3. A one-time email code confirms emergency requests.
+     3. OTP is used only for forgot password and after a blood request is sent (in the app).
      4. Fake-account detection exists.
    - Mark each `TODO_CONFIRM` (not yet verified end to end) in the data file and render them framed as *"How it is designed to work"*.
-   - Do NOT state donation interval in days as medical guidance (`TODO_SOURCE`).
+   - **Donor Eligibility**: Donor age `18–65`; donation interval `90 days` for everyone.
 6. **Compatibility Selector**: Stays as specified (8-type ABO/Rh matrix and interactive selector).

@@ -1,7 +1,7 @@
 # Deployment & Infrastructure Guide — BloodPulse Website
 
 ## 1. Hosting Architecture
-The BloodPulse marketing website is hosted as a high-performance static site on a Linux Virtual Private Server (VPS) running Ubuntu 22.04+ LTS and Nginx. It operates in isolation from other web services or backend API microservices hosted on the same server.
+The BloodPulse Release 1 website is hosted on a Linux Virtual Private Server (VPS) running Ubuntu 22.04+ LTS and Nginx. Because PulseAI requires a small server-side component (server-side API key and rate limit), the site is **not fully static**; Nginx serves the compiled `dist/` assets and proxies PulseAI API requests to the server-side handler (exact backend service configuration: TBD).
 
 ```
 +-------------------------------------------------------------------------+

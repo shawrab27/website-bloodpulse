@@ -1,7 +1,8 @@
 # Security Architecture & Operations — BloodPulse Website
 
-## 1. Threat Model for Static Storytelling Site
-The BloodPulse marketing site is 100% static client-side code (HTML, CSS, JS, SVG, WebP). It possesses **no server-side runtime, no API endpoints, no database connections, and handles zero user credentials or financial transactions**.
+## 1. Threat Model for Release 1 Website
+The BloodPulse Release 1 website is primarily client-side (HTML, CSS, JS, SVG, WebP) with a **small server-side component for PulseAI** (so the site is not fully static). Release 1 handles **no user sign-in, no blood request submissions, and no financial transactions**.
+- **PulseAI Server-Side Boundary**: PulseAI requires a server-side API key and rate limit; **never** embed any API key in client-side website code.
 
 ### Assets to Protect
 1. **Domain & Brand Integrity**: Preventing DNS hijacking, defacement, or unauthorized modifications that erode public trust in Bangladesh's emergency blood network.
@@ -13,7 +14,7 @@ The BloodPulse marketing site is 100% static client-side code (HTML, CSS, JS, SV
 ## 2. Secrets & Repository Hygiene
 - **Zero Secrets Policy**: No API keys, server passwords, SSH keys, or environment credentials are ever committed to this repository.
 - **Git Guardian Auditing**: Pre-commit hooks reject any files matching `.env`, `id_rsa`, or high-entropy credentials.
-- **No Private Data**: No personally identifiable information (PII) of real blood donors or patients is stored in markup or assets. All mock records depicted in UI screenshots are anonymized test fixtures.
+- **No Private or Fake Data**: No personally identifiable information (PII) of real blood donors or patients is stored in markup or assets, and **no fake data** is permitted in release.
 
 ---
 
