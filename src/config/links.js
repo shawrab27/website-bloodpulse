@@ -1,0 +1,31 @@
+/**
+ * External URLs and route targets for BloodPulse Release 1.
+ * Items with `null` href have no built page yet and are hidden by Footer.
+ */
+export const EXTERNAL_LINKS = {
+  webApp: 'https://bloodpulse-283dc.web.app/',
+  playStore: 'https://play.google.com/store/apps/details?id=com.bloodpulse.app',
+};
+
+export const ROUTES = {
+  home: './layout-preview.html',
+  blood: '#blood',
+  nearYou: '#near-you',
+  health: '#health',
+  stories: '#stories',
+  playAndLearn: null,
+  beADonor: null,
+  registerClub: null,
+  volunteer: null,
+  becomePartner: null,
+  howItWorks: null,
+  safetyRules: null,
+  reportScammer: null,
+  checkDonorCard: null,
+  faq: null,
+  contact: null,
+  privacy: null,
+  terms: null,
+  deleteMyData: null,
+  medicalDisclaimer: null,
+};

@@ -1,0 +1,180 @@
+import logoUrl from '../assets/img/launcher_icon_transparent.png';
+import { ROUTES } from '../config/links.js';
+import { ICONS } from './icons.js';
+import { getLang, toggleLang, t } from './i18n.js';
+import { getTheme, toggleTheme, getTextSize, setTextSize } from './theme.js';
+
+const TABS = [
+  { id: 'blood', labelKey: 'navBlood', icon: ICONS.blood, href: ROUTES.blood },
+  { id: 'nearYou', labelKey: 'navNearYou', icon: ICONS.nearYou, href: ROUTES.nearYou },
+  { id: 'health', labelKey: 'navHealth', icon: ICONS.health, href: ROUTES.health },
+  { id: 'stories', labelKey: 'navStories', icon: ICONS.stories, href: ROUTES.stories },
+];
+
+export function createTopBar({ activeTab = 'blood' } = {}) {
+  const header = document.createElement('header');
+  header.className = 'bp-topbar';
+
+  const navWrap = document.createElement('div');
+  navWrap.className = 'bp-topbar__inner';
+
+  const brand = document.createElement('a');
+  brand.className = 'bp-brand';
+  brand.href = ROUTES.home;
+
+  const logo = document.createElement('img');
+  logo.src = logoUrl;
+  logo.alt = 'BloodPulse';
+  logo.width = 28;
+  logo.height = 28;
+  logo.className = 'bp-brand__logo';
+
+  const wordmark = document.createElement('span');
+  wordmark.className = 'bp-brand__name';
+  wordmark.textContent = t('brandName');
+
+  brand.append(logo, wordmark);
+
+  const tabsNav = document.createElement('nav');
+  tabsNav.className = 'bp-tabs';
+  tabsNav.setAttribute('aria-label', 'Primary navigation');
+
+  const tabLinks = TABS.map((tab) => {
+    const a = document.createElement('a');
+    a.className = `bp-tab${tab.id === activeTab ? ' is-active' : ''}`;
+    a.href = tab.href || '#';
+    if (tab.id === activeTab) a.setAttribute('aria-current', 'page');
+    a.innerHTML = `<span class="bp-tab__icon">${tab.icon}</span><span class="bp-tab__label"></span>`;
+    a.querySelector('.bp-tab__label').textContent = t(tab.labelKey);
+    tabsNav.appendChild(a);
+    return { el: a, labelKey: tab.labelKey };
+  });
+
+  const actions = document.createElement('div');
+  actions.className = 'bp-topbar__actions';
+
+  const langBtn = document.createElement('button');
+  langBtn.type = 'button';
+  langBtn.className = 'bp-icon-btn bp-lang-btn';
+  langBtn.innerHTML = `${ICONS.globe}<span class="bp-lang-btn__code"></span>`;
+
+  const themeBtn = document.createElement('button');
+  themeBtn.type = 'button';
+  themeBtn.className = 'bp-icon-btn bp-theme-btn';
+
+  const personWrap = document.createElement('div');
+  personWrap.className = 'bp-person-wrap';
+
+  const personBtn = document.createElement('button');
+  personBtn.type = 'button';
+  personBtn.className = 'bp-person-btn';
+  personBtn.setAttribute('aria-expanded', 'false');
+  personBtn.setAttribute('aria-controls', 'bp-person-menu');
+  personBtn.innerHTML = ICONS.person;
+
+  const menu = document.createElement('div');
+  menu.id = 'bp-person-menu';
+  menu.className = 'bp-person-menu';
+  menu.setAttribute('role', 'dialog');
+  menu.hidden = true;
+
+  const sliderLabel = document.createElement('label');
+  sliderLabel.className = 'bp-textsize-label';
+  sliderLabel.htmlFor = 'bp-textsize-range';
+
+  const sliderTitle = document.createElement('span');
+  const sliderVal = document.createElement('span');
+  sliderVal.className = 'bp-textsize-val';
+  sliderLabel.append(sliderTitle, sliderVal);
+
+  const sliderTrack = document.createElement('div');
+  sliderTrack.className = 'bp-textsize-track';
+
+  const range = document.createElement('input');
+  range.id = 'bp-textsize-range';
+  range.type = 'range';
+  range.min = '90';
+  range.max = '130';
+  range.step = '5';
+  range.className = 'bp-textsize-range';
+
+  const dropThumb = document.createElement('span');
+  dropThumb.className = 'bp-drop-thumb';
+  dropThumb.setAttribute('aria-hidden', 'true');
+  dropThumb.innerHTML = '<svg viewBox="0 0 24 28" fill="currentColor"><path d="M12 1C12 1 3 11.2 3 17.5a9 9 0 0 0 18 0C21 11.2 12 1 12 1z"/></svg>';
+
+  sliderTrack.append(range, dropThumb);
+  menu.append(sliderLabel, sliderTrack);
+  personWrap.append(personBtn, menu);
+  actions.append(langBtn, themeBtn, personWrap);
+  navWrap.append(brand, tabsNav, actions);
+  header.appendChild(navWrap);
+
+  function updateThumb(val) {
+    const pct = (val - 90) / 40;
+    const scale = 0.8 + pct * 0.55;
+    dropThumb.style.setProperty('--thumb-pct', String(pct));
+    dropThumb.style.setProperty('--thumb-scale', scale.toFixed(2));
+    sliderVal.textContent = `${val}%`;
+  }
+
+  function syncLabels() {
+    const lang = getLang();
+    wordmark.textContent = t('brandName', lang);
+    tabLinks.forEach((item) => {
+      item.el.querySelector('.bp-tab__label').textContent = t(item.labelKey, lang);
+    });
+    langBtn.querySelector('.bp-lang-btn__code').textContent = t('langLabel', lang);
+    langBtn.setAttribute('aria-label', t('langToggleAria', lang));
+    themeBtn.setAttribute('aria-label', t('themeToggleAria', lang));
+    themeBtn.innerHTML = getTheme() === 'dark' ? ICONS.sun : ICONS.moon;
+    personBtn.setAttribute('aria-label', t('personMenuAria', lang));
+    menu.setAttribute('aria-label', t('personMenuAria', lang));
+    sliderTitle.textContent = t('textSizeLabel', lang);
+  }
+
+  function setMenuOpen(open) {
+    menu.hidden = !open;
+    personBtn.setAttribute('aria-expanded', String(open));
+    if (open) range.focus();
+  }
+
+  range.value = String(getTextSize());
+  updateThumb(getTextSize());
+  syncLabels();
+
+  langBtn.addEventListener('click', () => {
+    toggleLang();
+    syncLabels();
+  });
+
+  themeBtn.addEventListener('click', () => {
+    toggleTheme();
+    syncLabels();
+  });
+
+  personBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setMenuOpen(menu.hidden);
+  });
+
+  range.addEventListener('input', () => {
+    const next = setTextSize(range.value);
+    updateThumb(next);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!menu.hidden && !personWrap.contains(e.target)) {
+      setMenuOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) {
+      setMenuOpen(false);
+      personBtn.focus();
+    }
+  });
+
+  return { el: header, syncLabels };
+}

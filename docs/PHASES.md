@@ -9,6 +9,7 @@ Development is partitioned into linear, verifiable phases. Start each phase on a
 - **Acceptance Criteria**: One source per topic, all moved-file references fixed, locked facts applied, `npm run build` passes.
 
 ## Phase 1: Common Layout
+- **Status**: [x] Completed (`phase-1-common-layout`)
 - **Deliverables**: Shared header/footer, theme toggle (Light/Dark), language toggle (EN/BN), responsive shell (`360–1920`), text size (`90–130%`).
 - **Acceptance Criteria**: Build passes, zero console errors, all links valid, works at `360–1920`px, both themes/languages, keyboard navigable, `prefers-reduced-motion` respected, secret scan clean.
 

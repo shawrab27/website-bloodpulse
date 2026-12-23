@@ -1,5 +1,4 @@
 import gsap from 'gsap';
-import { initQAHarness } from './dev/qa.js';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/stage.css';
@@ -7,7 +6,6 @@ import './styles/stage.css';
 import { initScroll } from './engine/scroll.js';
 import { initMasterTimeline, masterTimeline, registerSceneInitializers } from './engine/timeline.js';
 import { initDeviceBreakpoints } from './engine/device.js';
-import { initDebugHud } from './engine/hud.js';
 import {
   createButterfly,
   bindButterflyToTimeline,
@@ -31,8 +29,10 @@ function bootstrap() {
   initScroll();
   initMasterTimeline();
   initDeviceBreakpoints();
-  initDebugHud();
-  initQAHarness();
+  if (import.meta.env.DEV) {
+    import('./engine/hud.js').then(({ initDebugHud }) => initDebugHud());
+    import('./dev/qa.js').then(({ initQAHarness }) => initQAHarness());
+  }
 
   // 1. Initialize Butterfly 1 (Victim) and Butterfly 2 (Witness)
   const butterfly1 = createButterfly('#butterfly-1');

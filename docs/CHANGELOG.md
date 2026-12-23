@@ -183,3 +183,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Consolidated documentation to one source per topic (`AGENTS.md`, `README.md`, `docs/PRD.md`, `DESIGN.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API.md`, `SECURITY.md`, `TESTING.md`, `PHASES.md`, `DECISIONS.md`, `DEPLOYMENT.md`, `ASSETS.md`, `CHANGELOG.md`).
 - Absorbed `docs/TRD.md` into `docs/ARCHITECTURE.md`; removed duplicate/outdated docs (`TRD.md`, `deploy.md`, `ATTRIBUTION.md`, `PERFORMANCE.md`, `TODO-USER-MAP.md`, `changelog/track-a.md`, `changelog/track-c.md`).
 - Applied locked facts and Phase 0–6 + Release Check acceptance criteria.
+
+## [phase-1-common-layout] - Phase 1 Common Layout
+- Added Light/Dark theme tokens, self-hosted `Anek Latin` & `Anek Bangla` woff2 fonts, and `90–130%` text size scaling in `src/styles/tokens.css` and `src/shared/`.
+- Built `TopBar`, `Footer`, `PageShell`, `PageHero`, `Button`, `Card`, `i18n.js`, `theme.js`, `src/config/links.js`, and `layout-preview.html`.
+- Fixed `KNOWN_ISSUES` #1 (`#webapp` -> `https://bloodpulse-283dc.web.app/`), #2 (dev-only QA harness & debug HUD), #6 (`Anek Latin` / `Anek Bangla`), and #7 (approved dark palette).
