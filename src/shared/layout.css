@@ -68,6 +68,12 @@ html[lang='bn'] * {
   display: block;
 }
 
+[data-theme='dark'] .bp-brand__logo {
+  background: var(--on-maroon);
+  border-radius: 0.375rem;
+  padding: 0.125rem;
+}
+
 .bp-tabs {
   display: flex;
   align-items: center;
