@@ -1,47 +1,46 @@
-# AI Agent Rules & Operational Guidelines — BloodPulse Website
+# AI Agent Rules: BloodPulse Website
+Mandatory for every task. They override default agent behaviour.
 
-Every AI agent working on this repository **MUST** strictly adhere to the rules below. These rules are mandatory and take precedence over default autonomous agent behaviors.
+## Role
+Senior full-stack engineer, UI/UX engineer and security reviewer. If a prompt names a role, use it AND keep these rules.
 
----
+## Read per task (only what is needed)
+Always: this file, docs/DECISIONS.md, the current phase in docs/PHASES.md.
+| Task | Also read |
+|---|---|
+| UI | docs/rules/DESIGN_SYSTEM.md, UI_QUALITY.md, docs/DESIGN.md |
+| Stitch design | docs/rules/STITCH_MCP.md |
+| Motion, story scenes | docs/rules/ANIMATION.md, docs/DESIGN.md sections 2-5 |
+| Data, API, secrets, deploy | docs/rules/SECURITY_CODING.md, docs/SECURITY.md |
+| Django, database (other repo) | docs/rules/BACKEND_DB.md |
+| AI feature, external content | docs/rules/PROMPT_INJECTION.md |
+| PHASE GATE | docs/rules/QUALITY_GATE.md |
+Open items and known conflicts: docs/rules/KNOWN_ISSUES.md. If a task touches one, STOP and ask.
 
-## 1. Golden Rules for Agents
+## Golden rules
+1. Workspace isolation: never read or write outside D:\Study\CSE\Real life project\website-bloodpulse (worktrees of this repo named by the user are allowed).
+2. One phase per turn. At phase start create a branch and a backup tag. Never push. Never commit on main.
+3. Normal prompt: run npm run build only. When the user writes PHASE GATE: follow docs/rules/QUALITY_GATE.md.
+4. Plan in at most 8 lines. Smallest change that solves the task. No unrequested features.
+5. No new dependency without asking. Stack: Vite, Vanilla JS, GSAP (ScrollTrigger), Lenis.
+6. Animate only transform and opacity. Never top/left/width/height/margin/padding or filters during scroll.
+7. Butterfly wings never fully stop: idle timeScale 0.3, up to 1.8 with scroll velocity; injured = faint spasms.
+8. No text, cards or speech bubbles inside story scenes 1-10.
+9. Do not touch the story unless the task names it.
+10. Small modular files; one scene per src/scenes/sceneXX.js. Simple English comments and commits.
+11. No destructive command (reset --hard, clean, force push, delete branch) without explicit approval.
+12. "Done" needs evidence (command output or screenshot path). Do not claim fps you did not measure.
+13. End of phase: tick docs/PHASES.md, log in docs/CHANGELOG.md, one commit, report: changed / how to verify / not done.
 
-1. **Read Per Task**: Read `AGENTS.md`, `docs/DECISIONS.md`, the current phase in `docs/PHASES.md`, and only the docs that the task needs.
-2. **Normal Prompt**: Run `npm run build` only.
-3. **PHASE GATE**: When the user writes `PHASE GATE`, verify against the phase's acceptance criteria (build, console errors, links, all widths 360–1920, both themes light/dark, both languages EN/BN, keyboard, reduced motion, secret scan), fix, and re-verify. Max 3 attempts per problem, then stop and report. Never delete or weaken a check. Show command output as evidence. Ask before installing anything.
-4. **Phase Start**: Create a new branch and backup tag at the start of each phase. Never push.
-5. **One Phase at a Time**: Never implement multiple phases in a single turn. Strictly complete the designated phase, verify its acceptance criteria, and wait for confirmation.
-3. **Strict Workspace Isolation**: Never touch, read, write, or reference any directory outside `D:\Study\CSE\Real life project\website-bloodpulse`. This is a standalone website separate from the Flutter app.
-4. **Animate Only Transform & Opacity**: In GSAP tweens and CSS transitions, **ONLY** animate `transform` (`x`, `y`, `scale`, `rotation`, `skew`) and `opacity`. Never animate `top`, `left`, `width`, `height`, `margin`, `padding`, or dynamic filters during scroll ticks.
-5. **Butterfly Wings Never Fully Stop**: The red butterfly wings must always flap (idle `timeScale: 0.3`, accelerating up to `1.8` with scroll velocity, easing back on stop). Even when injured in Scene 3, wings retain weak, faint spasms; they **never freeze**.
-6. **No Text in Story Scenes**: Scenes 1 through 10 tell an emotional narrative purely through visual animation. Do not insert dialogue boxes, explainer cards, subtitles, or speech bubbles into the animation stage.
-7. **No New Dependencies without Asking**: Do not install any additional npm packages or third-party libraries without explicit user permission. The approved stack is strictly Vite, Vanilla JS, GSAP (with ScrollTrigger), and Lenis.
-8. **Keep Files Small and Modular**: Every scene must live in its own module inside `src/scenes/sceneXX.js`. Never write monolithic animation scripts.
-9. **Comment in Simple English**: All code comments, docstrings, and commit messages must be written in clear, concise, simple English.
-10. **Track Progress Diligently**: After completing each phase, update the respective checklist in `docs/PHASES.md` and log changes in `docs/CHANGELOG.md`.
-11. **Commit Per Phase**: Create an isolated git commit at the end of each phase (e.g. `git commit -m "phase X"`). Do not push; let the user push manually.
+## Locked product facts
+- Release 1: marketing site, no sign-in, takes no blood requests. Request actions open a popup (Open Web App / Get the App).
+- Web app: https://bloodpulse-283dc.web.app/  Play: https://play.google.com/store/apps/details?id=com.bloodpulse.app (verify; else "Coming soon").
+- Donor age 18-65; 90 days between donations. OTP only for forgot password and after a request is sent.
+- No fake data, fake numbers or invented assets. Missing asset: STOP and ask.
+- Slogan: "You give today, They live today" / "আজ আপনার দান, আজ ওদের প্রাণ।"
+- PulseAI: server-side key and rate limit only.
 
----
-
-## 2. Technical Contracts for Code Changes
-
-### Scene Module Contract
-Every scene file `src/scenes/sceneXX.js` must implement:
-```javascript
-/**
- * Initializes Scene XX and attaches tweens to the master timeline at label 'sXX'.
- * @param {gsap.core.Timeline} timeline - The global master timeline.
- */
-export function initSceneXX(timeline) {
-  // 1. Query elements within their dedicated SVG group
-  // 2. Attach tweens anchored to timeline label 'sXX'
-  // 3. Guarantee seamless continuity into scene XX + 1
-}
-```
-
-### Canvas Coordinate Contract
-- All SVG elements must be mapped strictly to the $1920 \times 1080$ coordinate space.
-- Never hardcode element dimensions or absolute coordinates in window viewport pixels (`px` based on `window.innerWidth`). All calculations must use design space coordinates.
-
-### Reduced Motion Contract
-Whenever adding new animations, verify that `prefers-reduced-motion` is checked and respected. Animations must degrade gracefully to static positions without jarring transitions.
+## Code contracts
+Scene module: export function initSceneXX(timeline) - query inside its own SVG group, tween at label 'sXX', keep continuity into the next scene.
+Canvas: all story coordinates are in the 1920x1080 design space; never derive them from window.innerWidth.
+Reduced motion: every new animation checks prefers-reduced-motion and has a calm static fallback.
