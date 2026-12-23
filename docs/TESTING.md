@@ -10,7 +10,7 @@
 | **04** | Butterfly 2 arrival from top, observation of Butterfly 1. | Butterfly 2 glides in gracefully. Both butterflies remain on stage simultaneously. | [ ] |
 | **05** | Phone elevation, screen illumination, 3 segment items. | Phone rises smoothly to center. Top bar and segments render crisply without skew. | [ ] |
 | **06** | Butterfly 2 tapping "Search for Donor", "Request to All" trigger. | Tapping animation triggers a visual pulse. No text or dialogue cards displayed. | [ ] |
-| **07** | Bangladesh map reveal, distribution of blood-group tagged butterflies. | Map path renders cleanly. Butterfly nodes positioned accurately across divisions. | [ ] |
+| **07** | Bangladesh map reveal, district beacons (no donor numbers). | Map path renders cleanly. District beacons positioned accurately without donor counts. | [ ] |
 | **08** | Candidate selection, matching pulse, peripheral node blur. | Matching node illuminates brightly. Unmatched nodes desaturate without FPS drops. | [ ] |
 | **09** | Live transit path, donor butterfly flight, Standby Donor indicator. | Donor trajectory draws cleanly. Standby Donor pill lights up as a fail-safe backup. | [ ] |
 | **10** | Healing energy transfer, Butterfly 1 recovery and flight. | Energy stream connects to corner. Butterfly 1 regains full color and takes flight. | [ ] |
@@ -70,4 +70,5 @@
 - [ ] All external links include `target="_blank"` and `rel="noopener noreferrer"`.
 - [ ] Outbound links point strictly to official BloodPulse URLs (`TBD` until production store listing).
 - [ ] Content Security Policy (CSP) validates in browser console with zero blocked local asset errors.
-- [ ] Automated dependency vulnerability check via `npm audit` returns 0 vulnerabilities.
+- [ ] **Themes & Languages**: Verify Light/Dark themes and EN/BN languages across all Release 1 pages (`360–1920`px, text size `90–130%`).
+- [ ] **Data & Secrets**: Verify zero fake data in release, zero console errors, and clean secret scan (no PulseAI or other keys in client bundle).

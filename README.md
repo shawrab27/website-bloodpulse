@@ -12,9 +12,11 @@ Full project specifications, design rules, and operational guidelines are availa
 
 - [**AGENTS.md**](AGENTS.md) — Mandatory execution rules and constraints for all AI agents.
 - [**Product Requirements Document (PRD)**](docs/PRD.md) — Vision, user personas, success metrics, user journey, scene catalog, and requirements matrix.
-- [**Technical Requirements Document (TRD)**](docs/TRD.md) — Architecture, engine subsystems, scene module contracts, data flow, and architectural decision records.
+- [**Architecture Specification (ARCHITECTURE.md)**](docs/ARCHITECTURE.md) — Architecture, engine subsystems, scene module contracts, and data flow (absorbs `TRD.md`).
 - [**Design System & Storyboard (DESIGN.md)**](docs/DESIGN.md) — Tokens, canvas rules, motion principles, butterfly kinematics, and scene-by-scene storyboard.
-- [**Performance Budgets (PERFORMANCE.md)**](docs/PERFORMANCE.md) — Size & FPS budgets, compositor rules, node capping, telemetry HUD, and low-end device testing.
+- [**Decisions (DECISIONS.md)**](docs/DECISIONS.md) — Locked product and architectural decisions.
+- [**API Specification (API.md)**](docs/API.md) — Release 1/2 API boundaries and PulseAI server-side key policy.
+- [**Database Specification (DATABASE.md)**](docs/DATABASE.md) — Release 1 static boundary and Release 2 persistence scope.
 - [**Security Policy (SECURITY.md)**](docs/SECURITY.md) — Static site threat model, HTTPS/HSTS, CSP headers, outbound link hygiene, and VPS hardening.
 - [**Deployment Guide (DEPLOYMENT.md)**](docs/DEPLOYMENT.md) — Production Nginx configuration, SSL setup, atomic symlink releases, and rollback protocols.
 - [**Asset Registry (ASSETS.md)**](docs/ASSETS.md) — Master inventory of vectors, app UI screenshots (19 screens), ownership, and size budgets.

@@ -178,3 +178,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - Automatic motion preference detection disabling smooth scroll and scrub when `prefers-reduced-motion` is active.
 - **Project Documentation (`README.md`, `docs/`)**:
   - Comprehensive PRD, TRD, Design System, Performance Budgets, Security Architecture, Deployment Guide, Asset Registry, Phase Roadmap, and Testing Protocol.
+
+## [docs-r1] - Phase 0 Docs Consolidation
+- Consolidated documentation to one source per topic (`AGENTS.md`, `README.md`, `docs/PRD.md`, `DESIGN.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API.md`, `SECURITY.md`, `TESTING.md`, `PHASES.md`, `DECISIONS.md`, `DEPLOYMENT.md`, `ASSETS.md`, `CHANGELOG.md`).
+- Absorbed `docs/TRD.md` into `docs/ARCHITECTURE.md`; removed duplicate/outdated docs (`TRD.md`, `deploy.md`, `ATTRIBUTION.md`, `PERFORMANCE.md`, `TODO-USER-MAP.md`, `changelog/track-a.md`, `changelog/track-c.md`).
+- Applied locked facts and Phase 0–6 + Release Check acceptance criteria.

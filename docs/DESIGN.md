@@ -7,7 +7,7 @@ The color scheme reflects blood, warmth, medical precision, and human care.
 
 | Token Name | Hex Code | Role & Usage | Contrast Ratio on `--bg` |
 | :--- | :--- | :--- | :--- |
-| `--bg` | `#FFF8F7` | Warm porcelain / sterile ivory background. | Base Canvas |
+| `--bg` | `#FFF8F7` | Light theme base canvas (Dark theme palette: TBD). | Base Canvas |
 | `--primary` | `#C30121` | Crimson pulse / Arterial red. Butterfly bodies, accents, primary buttons. | $5.9:1$ (WCAG AA pass) |
 | `--maroon` | `#4A1A22` | Deep venous maroon. Headings, high-contrast typography, shadows. | $12.4:1$ (WCAG AAA pass) |
 | `--grey` | `#B5B0AE` | Clinical titanium grey. Secondary labels, subtle borders, inactive indicators. | $2.3:1$ (Decorative / disabled only) |
@@ -123,7 +123,7 @@ All story transitions are continuous: the final frame of Scene $N$ is identicall
 | **04** | `s4` | 25.0% – 33.3% | Butterfly 1 in corner, Butterfly 2 descending from top ($y=-100$). | Butterfly 2 glides in from top, sweeps in an arc, notices Butterfly 1, and hovers in distress. | Butterfly 2 ascends to center stage as digital glow emerges from below. |
 | **05** | `s5` | 33.3% – 41.6% | Smartphone device frame, BloodPulse top bar, 3 segment cards (Search, Emergency, Campaigns). | Phone elevates from bottom ($y=1200 \to 540$); screen glass illuminates. | Butterfly 2 hovers directly above the "Search for Donor" segment. |
 | **06** | `s6` | 41.6% – 50.0% | Phone screen showing Search UI, "Request to All" floating action button. | Butterfly 2 touches the button; pulse wave expands across screen. | Phone smoothly scales down and recedes to reveal national map. |
-| **07** | `s7` | 50.0% – 58.3% | Bangladesh stylized vector map, 15+ small butterfly beacons with blood labels (A+, B+, O+, AB+). | Map outlines draw on; butterfly beacons appear across Dhaka, Chittagong, Sylhet, etc. | Camera zooms into matching region; peripheral beacons desaturate. |
+| **07** | `s7` | 50.0% – 58.3% | Bangladesh district map (no donor numbers), butterfly beacons. | Map outlines draw on; district beacons appear across Bangladesh. | Camera zooms into matching region; peripheral beacons desaturate. |
 | **08** | `s8` | 58.3% – 66.6% | Candidate donor beacons, 1 matching beacon, glowing focus halo. | Matching donor beacon pulses with bright crimson energy; unmatched beacons gently blur. | Matching donor node expands into an active dispatch trajectory. |
 | **09** | `s9` | 66.6% – 75.0% | Live route path, Donor butterfly in transit, "Standby Donor" fail-safe indicator. | Donor butterfly flies along trajectory line. Standby indicator illuminates as backup. | Energy stream connects from incoming donor to injured Butterfly 1. |
 | **10** | `s10`| 75.0% – 83.3% | Butterfly 1 in corner, Butterfly 2, healing energy particle stream. | Butterfly 1 absorbs crimson life pulse; wings expand and beat rapidly; ascends to center. | Both butterflies fly side-by-side toward the phone frame. |
@@ -148,6 +148,7 @@ All story transitions are continuous: the final frame of Scene $N$ is identicall
   - Disable Lenis smoothing (`smoothWheel: false`).
   - ScrollTrigger `scrub` is disabled (`scrub: false`).
   - Wing animation runs at a continuous, steady low frequency without sudden bursts.
+- **Themes, Languages & Responsive**: Support Light/Dark themes, EN/BN languages, widths `360–1920`px, and text size `90–130%`.
 - **Color Contrast**: All textual typography conforms to WCAG 2.1 AA (minimum $4.5:1$ for regular text, $3.0:1$ for large text).
 - **Assistive Technology**:
   - The animated SVG stage includes `<svg role="img" aria-label="Animated story depicting blood donation in Bangladesh">`.

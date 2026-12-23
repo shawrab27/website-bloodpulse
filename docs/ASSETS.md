@@ -9,7 +9,7 @@ Every visual, vector, and raster asset required for the 12-scene animation exper
 | **Butterfly Master Vector** | `src/assets/svg/butterfly.svg` | Agent | Ready | SVG | Vector ($200 \times 150$) | $< 8\text{ KB}$ (3.2 KB) | Articulated left/right wings + body. Reused in Scenes 1, 4, 7, 8, 9, 10, 12. |
 | **Emergency Ambulance** | `src/assets/svg/ambulance.svg` | Agent | Ready | SVG | Vector ($440 \times 220$) | $< 12\text{ KB}$ (3.7 KB) | High-contrast emergency vehicle with active siren light layer. Scenes 2 & 3. |
 | **Smartphone Chassis Mock** | `src/assets/svg/phone-frame.svg` | Agent | Ready | SVG | Vector ($404 \times 860$) | $< 15\text{ KB}$ (1.1 KB) | Modern bezel-less chassis with speaker notch and display mask cutout. Scene 5 & 11. |
-| **Bangladesh Vector Map** | `src/assets/svg/bangladesh-map.svg`| Agent | Pending | SVG | Vector ($800 \times 1000$)| $< 30\text{ KB}$ | Stylized administrative district borders of Bangladesh. Scene 7 & 8. |
+| **Bangladesh Vector Map** | `src/assets/svg/bangladesh.stub.svg` / `bangladesh-map.svg` | User (App) | Stub | SVG | Vector ($800 \times 1000$)| $< 30\text{ KB}$ | Supplied from BloodPulse app (do not invent synthetic geometry). See [ATTRIBUTION.md](file:///docs/ATTRIBUTION.md). |
 | **ECG Pulse Line** | `src/assets/svg/ecg-pulse.svg` | Agent | Pending | SVG | Vector ($600 \times 120$) | $< 4\text{ KB}$ | Vital sign heartbeat wave used in transitions and loading pulses. |
 | **BloodPulse Official Logo** | `src/assets/svg/logo-bloodpulse.svg`| User | TBD | SVG | Vector | $< 15\text{ KB}$ | Official logomark. User will supply final production SVG. Scene 1 & 12. |
 | **Store Badge: Google Play** | `src/assets/svg/badge-googleplay.svg`| Agent | Ready | SVG | $180 \times 54$ | $< 6\text{ KB}$ | Official Play Store download pill. Scene 1 & 12. |
@@ -27,7 +27,7 @@ All app screenshots are provided by the **User** (exported from the Flutter app)
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **01** | `screen-search-donor.webp` | Search for Donor segment with blood type selector | User | TBD | WebP | $840 \times 1720$ | $< 90\text{ KB}$ |
 | **02** | `screen-emergency-blood.webp` | Emergency urgent requests broadcast list | User | TBD | WebP | $840 \times 1720$ | $< 90\text{ KB}$ |
-| **03** | `screen-blood-campaigns.webp` | Scheduled nationwide university / red crescent drives | User | TBD | WebP | $840 \times 1720$ | $< 90\text{ KB}$ |
+| **03** | `screen-blood-campaigns.webp` | Scheduled nationwide blood drives | User | TBD | WebP | $840 \times 1720$ | $< 90\text{ KB}$ |
 | **04** | `screen-request-to-all.webp` | "Request to All" confirmation dialog & broadcast trigger | User | TBD | WebP | $840 \times 1720$ | $< 80\text{ KB}$ |
 | **05** | `screen-map-view.webp` | Geographic donor proximity radius | User | TBD | WebP | $840 \times 1720$ | $< 95\text{ KB}$ |
 | **06** | `screen-matching-donor.webp` | Verified matching donor profile card | User | TBD | WebP | $840 \times 1720$ | $< 85\text{ KB}$ |
@@ -42,7 +42,7 @@ All app screenshots are provided by the **User** (exported from the Flutter app)
 | **15** | `screen-health-guide.webp` | Pre-donation guidelines and health prerequisites | User | TBD | WebP | $840 \times 1720$ | $< 85\text{ KB}$ |
 | **16** | `screen-community.webp` | Donor ranking, discussion clubs, badges | User | TBD | WebP | $840 \times 1720$ | $< 90\text{ KB}$ |
 | **17** | `screen-pulseai-prompt.webp` | PulseAI clinical chat assistance interface | User | TBD | WebP | $840 \times 1720$ | $< 85\text{ KB}$ |
-| **18** | `screen-pulseai-route-cost.webp`| PulseAI voice triage, hospital route & cost estimate | User | TBD | WebP | $840 \times 1720$ | $< 95\text{ KB}$ |
+| **18** | `screen-pulseai-route-cost.webp`| PulseAI guided help (voice/fare `TODO_CONFIRM`, not rendered) | User | TBD | WebP | $840 \times 1720$ | $< 95\text{ KB}$ |
 | **19** | `screen-profile.webp` | User donor card, blood type, digital donor certificate | User | TBD | WebP | $840 \times 1720$ | $< 85\text{ KB}$ |
 
 ---

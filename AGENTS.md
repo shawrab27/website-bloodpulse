@@ -6,8 +6,11 @@ Every AI agent working on this repository **MUST** strictly adhere to the rules 
 
 ## 1. Golden Rules for Agents
 
-1. **Read Docs First**: Always consult `docs/PRD.md`, `docs/TRD.md`, `docs/DESIGN.md`, and `docs/PHASES.md` before generating or modifying any code.
-2. **One Phase at a Time**: Never implement multiple phases in a single turn. Strictly complete the designated phase, verify its acceptance criteria, and wait for confirmation.
+1. **Read Per Task**: Read `AGENTS.md`, `docs/DECISIONS.md`, the current phase in `docs/PHASES.md`, and only the docs that the task needs.
+2. **Normal Prompt**: Run `npm run build` only.
+3. **PHASE GATE**: When the user writes `PHASE GATE`, verify against the phase's acceptance criteria (build, console errors, links, all widths 360–1920, both themes light/dark, both languages EN/BN, keyboard, reduced motion, secret scan), fix, and re-verify. Max 3 attempts per problem, then stop and report. Never delete or weaken a check. Show command output as evidence. Ask before installing anything.
+4. **Phase Start**: Create a new branch and backup tag at the start of each phase. Never push.
+5. **One Phase at a Time**: Never implement multiple phases in a single turn. Strictly complete the designated phase, verify its acceptance criteria, and wait for confirmation.
 3. **Strict Workspace Isolation**: Never touch, read, write, or reference any directory outside `D:\Study\CSE\Real life project\website-bloodpulse`. This is a standalone website separate from the Flutter app.
 4. **Animate Only Transform & Opacity**: In GSAP tweens and CSS transitions, **ONLY** animate `transform` (`x`, `y`, `scale`, `rotation`, `skew`) and `opacity`. Never animate `top`, `left`, `width`, `height`, `margin`, `padding`, or dynamic filters during scroll ticks.
 5. **Butterfly Wings Never Fully Stop**: The red butterfly wings must always flap (idle `timeScale: 0.3`, accelerating up to `1.8` with scroll velocity, easing back on stop). Even when injured in Scene 3, wings retain weak, faint spasms; they **never freeze**.
