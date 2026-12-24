@@ -120,7 +120,16 @@ export function createFooter() {
   meta.className = 'bp-footer__meta';
   const copyEl = document.createElement('span');
   const madeEl = document.createElement('span');
-  meta.append(copyEl, madeEl);
+
+  const trustPhone = document.createElement('span');
+  trustPhone.className = 'bp-footer__trust bp-footer__trust--strong';
+  trustPhone.innerHTML = `${ICONS.lock}<span class="bp-footer__trust-text"></span>`;
+
+  const trustGuidance = document.createElement('span');
+  trustGuidance.className = 'bp-footer__trust';
+  trustGuidance.innerHTML = `${ICONS.info}<span class="bp-footer__trust-text"></span>`;
+
+  meta.append(copyEl, madeEl, trustPhone, trustGuidance);
 
   const bottomActions = document.createElement('div');
   bottomActions.className = 'bp-footer__actions';
@@ -160,6 +169,8 @@ export function createFooter() {
     });
     copyEl.textContent = t('footerCopyright', lang);
     madeEl.textContent = t('footerMadeIn', lang);
+    trustPhone.querySelector('.bp-footer__trust-text').textContent = t('trustPhonePrivate', lang);
+    trustGuidance.querySelector('.bp-footer__trust-text').textContent = t('trustGuidanceOnly', lang);
     langBtn.querySelector('.bp-lang-btn__code').textContent = t('langLabel', lang);
     langBtn.setAttribute('aria-label', t('langToggleAria', lang));
     getAppLink.textContent = t('getApp', lang);

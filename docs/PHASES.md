@@ -25,11 +25,11 @@ Backend work lives in the app repo: docs/BACKEND_TASKS.md. B1 (urgent security) 
 - [ ] Skills into .agents/skills: frontend-design, web-design-guidelines, emilkowalski. Show source and content, then ask
 - [ ] Check docs/design-ref/ (view, phone, dark theme, bangla): list missing or inconsistent frames; do not re-export
 
-## Phase 1: Common layout  [~] fix pending, not approved
-- [ ] Home slogan in two lines: "You give today," / "They live today", clearly visible gradient (match approved frame)
-- [ ] TopBar matches the master frame "topvar refferance" (list differences in px first)
-- [ ] Collect the user's other layout problems
-- [ ] Check widths 1920, 1366, 1280, 1024, 768, 390, 360; light/dark; EN/BN; text 90/130%
+## Phase 1: Common layout  [x] approved
+- [x] Home slogan in two lines: "You give today," / "They live today", clearly visible gradient (match approved frame)
+- [x] TopBar matches the master frame "topvar refferance" (list differences in px first)
+- [x] Collect the user's other layout problems
+- [x] Check widths 1920, 1366, 1280, 1024, 768, 390, 360; light/dark; EN/BN; text 90/130%
 
 ## Phase 2: Home + butterfly  [ ]
 - [ ] Read-only plan first: shared TopBar/Footer on index.html without breaking the scroll story; wait for approval

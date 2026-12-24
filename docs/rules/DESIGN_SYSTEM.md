@@ -13,13 +13,15 @@ Home slogan: two lines, "You give today," / "They live today", with a clearly vi
 
 ## Desktop (design frame 1440)
 content max 1200 | section gap 64 | card gap 24
-H1 60 | H2 36 | card title 24 | body 18 | secondary min 16 | button 18 semibold
+H1 64 | H2 36 | card title 24 | body 18 | secondary min 16 | button 18 semibold
+H1 line-height: 1.1 EN, 1.3 BN (no clipping)
 Hero height: tool/form page 200-240, feature page about 420.
 
 ## Phone (design frame 390; must also pass 360)
 side padding 16 | section gap 32 | card gap 12
-H1 32 | H2 24 | card title 20 | body 16 | secondary min 14 | button 16
-tap target min 48x48 | input text min 16
+H1 32 (Home H1 40, two lines at 360 and 390) | H2 24 | card title 20 | body 16 | secondary min 14 | button 16
+tap target min 44x44 (TopBar controls 44x44; primary CTA min 48px height) | input text min 16
+TopBar: 56px height, 16px radius, keeps EN/বাং label.
 
 ## Breakpoints to test
 1920, 1366, 1280, 1024, 768, 390, 360
