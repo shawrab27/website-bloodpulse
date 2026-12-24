@@ -1,7 +1,7 @@
 # Deployment & Infrastructure Guide — BloodPulse Website
 
 ## 1. Hosting Architecture
-The BloodPulse Release 1 website is hosted on a Linux Virtual Private Server (VPS) running Ubuntu 22.04+ LTS and Nginx. Because PulseAI requires a small server-side component (server-side API key and rate limit), the site is **not fully static**; Nginx serves the compiled `dist/` assets and proxies PulseAI API requests to the server-side handler (exact backend service configuration: TBD).
+Per `docs/PHASES.md` and `docs/DECISIONS.md`, hosting may use a free tier or a Linux Virtual Private Server (VPS) running Ubuntu 22.04+ LTS and Nginx (exact hosting target: TBD). Because PulseAI requires a small server-side component (server-side API key and rate limit) and the website talks to public Django API endpoints (shared Django + Neon backend per `docs/DATA_AND_API.md`), the site is **not fully static**; Nginx (or the chosen host) serves the compiled `dist/` assets and proxies PulseAI API requests to the server-side handler (exact backend service configuration: TBD).
 
 ```
 +-------------------------------------------------------------------------+

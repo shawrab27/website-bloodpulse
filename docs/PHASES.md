@@ -17,13 +17,13 @@ Commit, merge, push, deploy, installing anything, deleting, changing a locked ru
 ## Global rules: docs/rules/WORKFLOW.md (every task)
 Backend work lives in the app repo: docs/BACKEND_TASKS.md. B1 (urgent security) comes first.
 
-## Phase 0: Foundation  [~]
-- [ ] Add to AGENTS.md: "For every task read docs/rules/WORKFLOW.md first"
-- [ ] Correct DATABASE.md, API.md, SECURITY.md, ARCHITECTURE.md to match docs/DATA_AND_API.md
-- [ ] Fix stale docs: Georgia -> Anek Latin / Anek Bangla; old phase numbers in CHANGELOG; DEPLOYMENT vs DECISIONS
-- [ ] Add docs/SETUP.md, FEATURES.md (per-feature flow), INTEGRATIONS.md, DEBUGGING.md from real repo facts only
-- [ ] Skills into .agents/skills: frontend-design, web-design-guidelines, emilkowalski. Show source and content, then ask
-- [ ] Check docs/design-ref/ (view, phone, dark theme, bangla): list missing or inconsistent frames; do not re-export
+## Phase 0: Foundation  [x]
+- [x] Add to AGENTS.md: "For every task read docs/rules/WORKFLOW.md first"
+- [x] Correct DATABASE.md, API.md, SECURITY.md, ARCHITECTURE.md to match docs/DATA_AND_API.md
+- [x] Fix stale docs: Georgia -> Anek Latin / Anek Bangla; old phase numbers in CHANGELOG; DEPLOYMENT vs DECISIONS
+- [x] Add docs/SETUP.md, FEATURES.md (per-feature flow), INTEGRATIONS.md, DEBUGGING.md from real repo facts only
+- [x] Skills into .agents/skills: frontend-design, web-design-guidelines, emilkowalski. Show source and content, then ask
+- [x] Check docs/design-ref/ (view, phone, dark theme, bangla): list missing or inconsistent frames; do not re-export
 
 ## Phase 1: Common layout  [x] approved
 - [x] Home slogan in two lines: "You give today," / "They live today", clearly visible gradient (match approved frame)
