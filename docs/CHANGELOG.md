@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ---
 
 ## [Unreleased]
+### Added / Changed
+- **Phase 1: Common layout (`phase-1-layout-polish`)**:
+  - Updated `docs/rules/DESIGN_SYSTEM.md` (Desktop H1 64px, Phone H1 40px two lines at 360/390, Phone TopBar 56px/16px radius, 44x44 tap targets).
+  - Home H1: solid line 1 (`#4A1A22` light / `#F5EEEE` dark) and gradient line 2 (`#7A0C20`->`#C4001D` light / `#FFFFFF`->`#FFB3BD` dark) in EN and BN.
+  - TopBar: borderless language and theme buttons with 44x44 tap areas, dark logo backdrop, and mobile 360/390 fit across 90%–130% text sizes.
+  - Footer: 2px maroon top border, locked slogan, both trust badges, no social icons, footer language button, `Get the app` then `Open web app`.
+
 ### Planned
 - **Phase 4**: Implementation of Scene 06 through Scene 09 (national map, matching, standby fail-safe).
 - **Phase 5**: Implementation of Scene 10 (revival) and Scene 11 (19 Flutter app screens & 6 features).

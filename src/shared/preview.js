@@ -15,7 +15,8 @@ function renderPreviewContent(main) {
   main.innerHTML = '';
 
   const hero = createPageHero({
-    title: t('previewTitle'),
+    lines: [t('previewTitleLine1'), t('previewTitleLine2')],
+    isHome: true,
     lead: t('previewLead'),
     actions: [
       createButton({
