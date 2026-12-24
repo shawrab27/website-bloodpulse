@@ -61,7 +61,8 @@ html[lang='bn'] * {
   font-family: var(--font-heading);
   font-weight: 800;
   font-size: 1.25rem;
-  flex-shrink: 0;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .bp-brand__logo {
@@ -547,24 +548,32 @@ html[lang='bn'] .bp-hero__title {
   }
 
   .bp-topbar {
-    padding: calc(var(--space-xs) + env(safe-area-inset-top, 0px)) var(--space-md) 0;
+    padding: calc(var(--space-xs) + env(safe-area-inset-top, 0px)) 16px 0;
   }
 
   .bp-topbar__inner {
     min-height: 56px;
     border-radius: var(--radius-lg);
-    padding: 5px 12px;
-    gap: 8px;
+    padding: 5px 10px;
+    gap: 6px;
   }
 
   .bp-topbar .bp-brand {
-    font-size: 18px;
+    font-size: clamp(16px, 4.5vw, 18px);
     gap: 6px;
+  }
+
+  .bp-topbar .bp-brand__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .bp-topbar .bp-brand__logo {
     width: 28px;
     height: 28px;
+    flex-shrink: 0;
   }
 
   .bp-topbar .bp-topbar__actions {
@@ -586,6 +595,12 @@ html[lang='bn'] .bp-hero__title {
   .bp-topbar .bp-person-btn {
     width: 44px;
     height: 44px;
+  }
+
+  .bp-topbar .bp-icon-btn svg,
+  .bp-topbar .bp-person-btn svg {
+    width: 20px;
+    height: 20px;
   }
 
   .bp-hero__title--home {
