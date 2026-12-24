@@ -5,6 +5,7 @@ Mandatory for every task. They override default agent behaviour.
 Senior full-stack engineer, UI/UX engineer and security reviewer. If a prompt names a role, use it AND keep these rules.
 
 ## Read per task (only what is needed)
+For every task read docs/rules/WORKFLOW.md first.
 Always: this file, docs/DECISIONS.md, the current phase in docs/PHASES.md.
 | Task | Also read |
 |---|---|

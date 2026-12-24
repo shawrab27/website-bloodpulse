@@ -1,5 +1,5 @@
 # Design system
-Order: approved Stitch frame > this file (layout sizes) > docs/DESIGN.md (brand, story stage).
+Order: locked rules > approved frame in docs/design-ref/ (view, phone, dark theme, bangla) > this file (layout sizes) > docs/DESIGN.md (brand, story stage).
 Reuse tokens in src/styles/tokens.css; add missing ones there, do not create a second token file.
 Story stage rules (1920x1080) stay as in docs/DESIGN.md; sizes below are for normal pages.
 
@@ -8,6 +8,8 @@ bg #FFF8F7 | primary #C30121 | deep red #8E0016 | maroon #4A1A22 | grey #B5B0AE
 heading #1F1A1A | body #4A4343 or darker | info/success soft blue #6FA8FF (no green)
 H1 gradient (H1 only): light #7A0C20 to #C4001D; dark #FFFFFF to #FFB3BD; contrast 4.5:1.
 Where the app color pattern in docs/DESIGN.md differs, report it before choosing.
+
+Home slogan: two lines, "You give today," / "They live today", with a clearly visible gradient as in the approved frame. TopBar must match the master frame "topvar refferance".
 
 ## Desktop (design frame 1440)
 content max 1200 | section gap 64 | card gap 24
@@ -35,5 +37,5 @@ Shared: PageShell, PageHero, Button, Card, Modal, Field.
 
 ## Themes and language
 Light and dark through variables. English and Bangla through one strings file; no hard-coded text.
-Heading: Georgia until KNOWN_ISSUES #6 is decided. Body: Inter. Bangla: Anek Bangla (self-hosted), letter-spacing 0. Bengali numerals for counts and dates; Latin for phone numbers and blood groups.
+Fonts: Anek Latin (heading, body), matching design-ref code.html; if a frame differs, ask. Bangla: Anek Bangla (self-hosted), letter-spacing 0. Bengali numerals for counts and dates; Latin for phone numbers and blood groups.
 No emoji as icons. Use the app's icon set.

@@ -1,3 +1,7 @@
 node_modules
 dist
+*.zip
+.env*
+!.env.example
 .DS_Store
+docs/design-ref/

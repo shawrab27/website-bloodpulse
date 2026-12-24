@@ -1,38 +1,71 @@
-# Implementation Roadmap & Phase Deliverables — BloodPulse Website
+# BloodPulse Website: Phases (single source of "what next")
 
-## Overview
-Development is partitioned into linear, verifiable phases. Start each phase on a new branch with a backup tag. Never push.
+## 0. When the user says "Continue"
+1. Read AGENTS.md, this file, docs/DECISIONS.md, and only the rule files the task needs.
+2. Run `git status`, `git log --oneline -5`, `git branch`. If they disagree with this file, STOP and report.
+3. Take the first task not marked `[x]`. Do one phase at a time.
+4. State: role, goal, plan (max 8 lines).
+5. Loop: execute -> check -> fix -> re-check (max 3 tries per problem, then stop).
+6. Report: changed files, evidence (command output, screenshot paths), yes/no table, not tested, next task.
+7. Update the status here.
 
-## Phase 0: Docs
-- **Status**: [x] In Progress (`docs-r1`)
-- **Deliverables**: Consolidated single-source documentation in `AGENTS.md`, `README.md`, and `docs/`.
-- **Acceptance Criteria**: One source per topic, all moved-file references fixed, locked facts applied, `npm run build` passes.
+Status: `[ ]` to do, `[~]` in progress or waiting for user, `[x]` user approved. Only the user's approval gives `[x]`.
 
-## Phase 1: Common Layout
-- **Status**: [x] Completed (`phase-1-common-layout`)
-- **Deliverables**: Shared header/footer, theme toggle (Light/Dark), language toggle (EN/BN), responsive shell (`360–1920`), text size (`90–130%`).
-- **Acceptance Criteria**: Build passes, zero console errors, all links valid, works at `360–1920`px, both themes/languages, keyboard navigable, `prefers-reduced-motion` respected, secret scan clean.
+## Always STOP and ask before
+Commit, merge, push, deploy, installing anything, deleting, changing a locked rule, touching story code when the task does not name it, or when a design frame, asset or decision is missing. Never guess.
 
-## Phase 2: Home + Butterfly
-- **Deliverables**: Home page narrative and interactive red butterfly engine.
-- **Acceptance Criteria**: Build passes, zero console errors, butterfly wings never freeze, only `transform`/`opacity` animated, works at `360–1920`px, both themes/languages, keyboard & reduced motion verified.
+## Global rules: docs/rules/WORKFLOW.md (every task)
+Backend work lives in the app repo: docs/BACKEND_TASKS.md. B1 (urgent security) comes first.
 
-## Phase 3: Give, Thalassemia, Dengue, Health
-- **Deliverables**: Give, Thalassemia, Dengue, and Health pages/sections.
-- **Acceptance Criteria**: Build passes, zero console errors, donor age `18–65` and `90 days` interval reflected, no fake data, works at `360–1920`px, both themes/languages, keyboard & reduced motion verified.
+## Phase 0: Foundation  [~]
+- [ ] Add to AGENTS.md: "For every task read docs/rules/WORKFLOW.md first"
+- [ ] Correct DATABASE.md, API.md, SECURITY.md, ARCHITECTURE.md to match docs/DATA_AND_API.md
+- [ ] Fix stale docs: Georgia -> Anek Latin / Anek Bangla; old phase numbers in CHANGELOG; DEPLOYMENT vs DECISIONS
+- [ ] Add docs/SETUP.md, FEATURES.md (per-feature flow), INTEGRATIONS.md, DEBUGGING.md from real repo facts only
+- [ ] Skills into .agents/skills: frontend-design, web-design-guidelines, emilkowalski. Show source and content, then ask
+- [ ] Check docs/design-ref/ (view, phone, dark theme, bangla): list missing or inconsistent frames; do not re-export
 
-## Phase 4: Near You, District Map, Hospital
-- **Deliverables**: Near You, District map, and Hospital directory views.
-- **Acceptance Criteria**: Build passes, zero console errors, no fake data, works at `360–1920`px, both themes/languages, keyboard & reduced motion verified.
+## Phase 1: Common layout  [~] fix pending, not approved
+- [ ] Home slogan in two lines: "You give today," / "They live today", clearly visible gradient (match approved frame)
+- [ ] TopBar matches the master frame "topvar refferance" (list differences in px first)
+- [ ] Collect the user's other layout problems
+- [ ] Check widths 1920, 1366, 1280, 1024, 768, 390, 360; light/dark; EN/BN; text 90/130%
 
-## Phase 5: Poster, Family Shield, PulseAI
-- **Deliverables**: Poster, Family shield, and PulseAI integration/UI.
-- **Acceptance Criteria**: Build passes, zero console errors, PulseAI uses server-side key + rate limit (no key in website), works at `360–1920`px, both themes/languages, keyboard & reduced motion verified.
+## Phase 2: Home + butterfly  [ ]
+- [ ] Read-only plan first: shared TopBar/Footer on index.html without breaking the scroll story; wait for approval
+- [ ] Move story to src/features/story (no visual change), then add as one Home section
+- [ ] Story changes: butterfly heads the way it moves; remove red circles; more engaging text; background matches site; better map
+- [ ] Clickable story features: 5-6 s preview, then log-in prompt linking to the web app
+- [ ] Phone layout of the butterfly; scenes 10-12; real screenshots (ask if missing)
 
-## Phase 6: Play, 404 Game, Stories, Safety, Privacy, Terms
-- **Deliverables**: Play, 404 game, Stories, Safety, Privacy, and Terms pages.
-- **Acceptance Criteria**: Build passes, zero console errors, all links valid, no fake data, works at `360–1920`px, both themes/languages, keyboard & reduced motion verified.
+## Phase 3: Give, Thalassemia, Dengue, Health  [ ]
+## Phase 4: Near You, District map, Hospital  [ ]
+## Phase 5: Poster, Family shield, PulseAI  [ ]
+## Phase 6: Play, 404 game, Stories, Safety, Privacy, Terms  [ ]
+For phases 3-6, per page: match design frame -> build with shared components -> all states (loading, empty, error, offline) -> gate.
 
-## Release Check
-- **Deliverables**: Final `npm run check:release` and full `PHASE GATE` verification.
-- **Acceptance Criteria**: `npm run build` and `npm run check:release` pass, zero console errors, all links valid, `360–1920`px, Light/Dark, EN/BN, `90–130%` text size, keyboard, reduced motion, and secret scan clean.
+## Animation (after each page's static design is approved)  [ ]
+Follow docs/ANIMATIONS.md, one animation at a time.
+
+## Release check  [ ]
+docs/rules/QUALITY_GATE.md, `npm run check:release`, secret scan, all links, rollback ready.
+
+## Where direction may change (keep in one place, never hard-code)
+| Topic | Keep change local to |
+|---|---|
+| App and store links | src/config/links.js |
+| Text, EN/BN | src/shared/i18n.js |
+| Colors, sizes | src/styles/tokens.css |
+| Medical values (age 18-65, 90 days) | one config file; doctor review before launch |
+| Hosting (free tier or VPS) | deploy/ and docs/DEPLOYMENT.md |
+| PulseAI server | one adapter module; no key in client |
+| Release 2 (login, stories, pledge) | new feature folders; do not build early |
+| Story redesign | src/features/story only |
+
+## Code standards
+- One job per file; aim under 200 lines. Reuse shared components; no copied markup.
+- Clear names, no dead code, no debug logs in production.
+- No raw colors or hard-coded text. Config over constants in code.
+- Handle missing elements and failed requests; one broken section must not blank the page.
+- Animate transform/opacity only; clean up listeners, timers and ScrollTriggers.
+- No new dependency without approval. `npm run build` with 0 errors before reporting.

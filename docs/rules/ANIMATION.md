@@ -1,5 +1,5 @@
 # Motion rules
-Full approved list is in docs/ANIMATIONS.md if present; newest section wins. If it is missing, do not invent animations; ask.
+Full approved list: docs/ANIMATIONS.md. Do not invent animations; ask.
 - Fast and light. CSS transform/opacity first; GSAP for sequences.
 - One shared motion token file (durations, easings) and shared components.
 - Always honor prefers-reduced-motion: no flight, bounce or loop; simple fade only.
