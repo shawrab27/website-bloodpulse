@@ -50,7 +50,7 @@ Backend work lives in the app repo: docs/BACKEND_TASKS.md. B1 (urgent security) 
 ## Phase 5: Poster, Family shield, PulseAI  [~]
 - [~] Poster (`poster.html`)
 - [~] Family shield (`family-shield.html`)
-- [ ] PulseAI (`pulseai.html`)
+- [~] PulseAI (`pulseai.html`)
 ## Phase 6: Play, 404 game, Stories, Safety, Privacy, Terms  [ ]
 For phases 3-6, per page: match design frame -> build with shared components -> all states (loading, empty, error, offline) -> gate.
 
