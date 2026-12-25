@@ -14,14 +14,18 @@ import {
 function renderStories(main) {
   main.appendChild(createBreadcrumb('Stories'));
 
-  const hero = createPageHero({
-    title: 'Stories',
-    lead: 'Real donors share what giving blood felt like, and families say thank you.',
-    actions: [
-      createButton({ label: 'Share your story in app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
-    ],
-  });
-  main.appendChild(hero.el);
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(
+    createPageHero({
+      title: 'Stories',
+      lead: 'Real donors share what giving blood felt like, and families say thank you.',
+      actions: [
+        createButton({ label: 'Share your story in app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+      ],
+    }).el
+  );
+  main.appendChild(heroBand);
 
   // Real counts (0 until API connected)
   const kpiGrid = document.createElement('div');
@@ -74,8 +78,8 @@ function renderStories(main) {
   const latestSec = createSection('Latest stories & thank-you wall');
   latestSec.appendChild(
     createEmptyState({
-      title: 'No verified stories loaded yet',
-      body: 'Published donor stories and family thank-you notes load from the public BloodPulse API once connected. You can write a story inside the BloodPulse Web App.',
+      title: 'No verified stories yet',
+      body: 'Published donor stories and family thank-you notes will appear here soon. You can write a story inside the BloodPulse Web App.',
       action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
     })
   );
