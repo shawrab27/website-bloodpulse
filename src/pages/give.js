@@ -23,7 +23,13 @@ function renderGive(main) {
       lead: t('giveLead'),
       actions: [
         createButton({ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
-        createButton({ label: t('commonGetApp'), variant: 'secondary', href: EXTERNAL_LINKS.playStore, external: true }),
+        createButton({
+          label: t(EXTERNAL_LINKS.playStoreLive ? 'commonGetApp' : 'getAppSoon'),
+          variant: 'secondary',
+          href: EXTERNAL_LINKS.playStoreLive ? EXTERNAL_LINKS.playStore : null,
+          external: EXTERNAL_LINKS.playStoreLive,
+          disabled: !EXTERNAL_LINKS.playStoreLive,
+        }),
       ],
     }).el
   );

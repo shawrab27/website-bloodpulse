@@ -4,7 +4,9 @@
  */
 export const EXTERNAL_LINKS = {
   webApp: 'https://bloodpulse-283dc.web.app/',
+  // Single switch: set playStoreLive to true once the Play Store listing is published.
   playStore: 'https://play.google.com/store/apps/details?id=com.bloodpulse.app',
+  playStoreLive: false,
 };
 
 export const ROUTES = {

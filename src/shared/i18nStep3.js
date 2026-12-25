@@ -24,7 +24,7 @@ export const STEP3_STRINGS = {
     reqPopupBody: 'BloodPulse takes blood requests in the web app and mobile app — never on this website. Phone numbers stay private.',
     reqPopupWebApp: 'Open Web App',
     reqPopupGetApp: 'Get the App',
-    reqPopupPlayNote: 'Play Store listing may not be live yet.',
+    reqPopupPlayNote: 'Android app coming soon on Google Play.',
     reqPopupClose: 'Close',
 
     // Near You
@@ -219,7 +219,7 @@ export const STEP3_STRINGS = {
     reqPopupBody: 'BloodPulse ওয়েব অ্যাপ ও মোবাইল অ্যাপে রক্তের অনুরোধ নেওয়া হয় — এই ওয়েবসাইটে নয়। আপনার ফোন নম্বর গোপন থাকে।',
     reqPopupWebApp: 'ওয়েব অ্যাপ খুলুন',
     reqPopupGetApp: 'অ্যাপ ডাউনলোড',
-    reqPopupPlayNote: 'Play Store লিস্টিং এখনো প্রকাশ নাও হতে পারে।',
+    reqPopupPlayNote: 'অ্যান্ড্রয়েড অ্যাপ শীঘ্রই Google Play-তে আসছে।',
     reqPopupClose: 'বন্ধ করুন',
 
     // Near You
