@@ -85,10 +85,10 @@ function renderHealth(main) {
       actions: [{ label: 'Explore', variant: 'secondary', href: '#guide' }],
     }),
     createRichCard({
-      title: 'Recovery & Aftercare',
-      body: 'Rest, hydration, and 90-day recovery between whole blood donations.',
-      badges: [{ text: 'Aftercare' }],
-      actions: [{ label: 'Read guide', variant: 'secondary', href: '#guide' }],
+      title: 'Accessories',
+      body: 'Donor kit & gear for hydration, rest, and donor ID.',
+      badges: [{ text: '3 kits' }],
+      actions: [{ label: 'View guide', variant: 'secondary', href: '#guide' }],
     })
   );
   toolsSec.appendChild(toolsGrid);
