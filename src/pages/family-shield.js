@@ -13,6 +13,8 @@ import {
 function renderFamilyShield(main) {
   main.appendChild(createBreadcrumb('Family shield'));
 
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
   const heroSplit = document.createElement('div');
   heroSplit.className = 'bp-hero-split';
 
@@ -43,7 +45,8 @@ function renderFamilyShield(main) {
   );
 
   heroSplit.append(hero.el, lockMock);
-  main.appendChild(heroSplit);
+  heroBand.appendChild(heroSplit);
+  main.appendChild(heroBand);
 
   const stepsSec = createSection('How it works');
   const stepsGrid = document.createElement('div');
