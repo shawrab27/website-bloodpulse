@@ -17,11 +17,10 @@ const GUIDANCE_ANSWERS = {
 };
 
 function renderPulseAI(main) {
-  main.appendChild(createBreadcrumb('PulseAI', { label: 'Health', href: './health.html' }));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(
+  heroBand.append(
+    createBreadcrumb('PulseAI', { label: 'Health', href: './health.html' }),
     createPageHero({
       title: 'PulseAI',
       lead: 'Clear answers on eligibility, 90-day rest windows, and blood reports.',

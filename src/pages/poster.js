@@ -31,11 +31,10 @@ const RATIOS = {
 };
 
 function renderPoster(main) {
-  main.appendChild(createBreadcrumb('Make a poster'));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(
+  heroBand.append(
+    createBreadcrumb('Make a poster'),
     createPageHero({
       title: 'Make a poster',
       lead: 'Create and share a clear blood request poster in seconds.',
@@ -54,22 +53,30 @@ function renderPoster(main) {
     photoDataUrl: '',
     bloodGroup: 'B+',
     bags: '2 bags needed',
-    hospital: 'Hospital name & ward',
-    time: 'Today, as soon as possible',
+    hospital: 'Dhaka Medical College',
+    time: 'Today, 6:00 PM',
     phone: '01XXXXXXXXX',
-    note: 'Voluntary donation only. No advance money.',
+    note: 'Emergency ward · Voluntary donation only.',
   };
+
+  // ONE bordered editor container
+  const editorShell = document.createElement('div');
+  editorShell.className = 'bp-card';
+  editorShell.style.padding = '1.5rem';
 
   const layout = document.createElement('div');
   layout.className = 'bp-grid-2';
+  layout.style.alignItems = 'stretch';
 
-  // Left: Preview
+  // Left: Preview column
   const previewCol = document.createElement('div');
-  previewCol.className = 'bp-card';
-  previewCol.style.display = 'grid';
-  previewCol.style.gap = '1rem';
-  previewCol.style.justifyItems = 'center';
-  previewCol.style.alignContent = 'start';
+  previewCol.style.display = 'flex';
+  previewCol.style.flexDirection = 'column';
+  previewCol.style.alignItems = 'center';
+  previewCol.style.justifyContent = 'center';
+  previewCol.style.padding = '1rem';
+  previewCol.style.borderRadius = 'var(--radius-md)';
+  previewCol.style.background = 'var(--surface-container-low)';
 
   const posterBox = document.createElement('div');
   posterBox.style.width = '100%';
@@ -81,6 +88,24 @@ function renderPoster(main) {
   posterBox.style.flexDirection = 'column';
   posterBox.style.justifyContent = 'space-between';
   posterBox.style.position = 'relative';
+
+  function iconLine(svg, text) {
+    const row = document.createElement('div');
+    row.style.display = 'flex';
+    row.style.alignItems = 'center';
+    row.style.gap = '0.5rem';
+    row.style.fontSize = '0.9375rem';
+    const ic = document.createElement('span');
+    ic.style.width = '1rem';
+    ic.style.height = '1rem';
+    ic.style.flexShrink = '0';
+    ic.style.display = 'inline-flex';
+    ic.innerHTML = svg;
+    const t = document.createElement('span');
+    t.textContent = text;
+    row.append(ic, t);
+    return row;
+  }
 
   function drawPreview() {
     const th = TEMPLATES[state.template];
@@ -95,12 +120,26 @@ function renderPoster(main) {
     posterBox.style.color = th.fg;
     posterBox.innerHTML = '';
 
+    // Large watermark drop
+    const watermark = document.createElement('div');
+    watermark.setAttribute('aria-hidden', 'true');
+    watermark.style.position = 'absolute';
+    watermark.style.right = '-1.5rem';
+    watermark.style.top = '18%';
+    watermark.style.width = '11rem';
+    watermark.style.height = '13.5rem';
+    watermark.style.opacity = '0.12';
+    watermark.style.pointerEvents = 'none';
+    watermark.innerHTML = `<svg viewBox="0 0 64 80" width="176" height="216" style="width:100%;height:100%;display:block;"><path d="M32 4C32 4 8 31 8 50a24 24 0 0 0 48 0C56 31 32 4 32 4z" fill="currentColor"/></svg>`;
+    posterBox.appendChild(watermark);
+
     const top = document.createElement('div');
     top.style.padding = '1.25rem';
     top.style.display = 'flex';
     top.style.justifyContent = 'space-between';
     top.style.alignItems = 'center';
     top.style.gap = '0.5rem';
+    top.style.position = 'relative';
 
     const brandWrap = document.createElement('div');
     brandWrap.style.display = 'inline-flex';
@@ -131,7 +170,8 @@ function renderPoster(main) {
     const mid = document.createElement('div');
     mid.style.padding = '0 1.25rem';
     mid.style.display = 'grid';
-    mid.style.gap = '0.625rem';
+    mid.style.gap = '0.75rem';
+    mid.style.position = 'relative';
 
     const heroRow = document.createElement('div');
     heroRow.style.display = 'flex';
@@ -175,21 +215,9 @@ function renderPoster(main) {
 
     const details = document.createElement('div');
     details.style.display = 'grid';
-    details.style.gap = '0.25rem';
-    details.style.fontSize = '0.9375rem';
-    const hosp = document.createElement('div');
-    hosp.textContent = `Hospital: ${state.hospital}`;
-    const time = document.createElement('div');
-    time.textContent = `When: ${state.time}`;
-    details.append(hosp, time);
-
-    if (state.showNote) {
-      const note = document.createElement('div');
-      note.style.fontSize = '0.875rem';
-      note.style.opacity = '0.9';
-      note.textContent = state.note;
-      details.appendChild(note);
-    }
+    details.style.gap = '0.375rem';
+    details.append(iconLine(ICONS.hospitalPlus, state.hospital), iconLine(ICONS.clock, state.time));
+    if (state.showNote) details.appendChild(iconLine(ICONS.info, state.note));
 
     mid.append(heroRow, details);
 
@@ -197,10 +225,14 @@ function renderPoster(main) {
     bar.style.padding = '0.875rem 1.25rem';
     bar.style.background = th.barBg;
     bar.style.color = '#FFFFFF';
-    bar.style.textAlign = 'center';
+    bar.style.display = 'flex';
+    bar.style.alignItems = 'center';
+    bar.style.justifyContent = 'center';
+    bar.style.gap = '0.5rem';
     bar.style.fontWeight = '800';
     bar.style.fontSize = '1.125rem';
-    bar.textContent = `Call: ${state.phone}`;
+    bar.style.position = 'relative';
+    bar.innerHTML = `<span style="width:1.125rem;height:1.125rem;display:inline-flex">${ICONS.phone}</span><span>${state.phone}</span>`;
 
     posterBox.append(top, mid, bar);
   }
@@ -219,7 +251,7 @@ function renderPoster(main) {
 
     ctx.fillStyle = th.fg;
     ctx.font = 'bold 42px sans-serif';
-    ctx.fillText('BloodPulse — Blood Needed Today', 72, 110);
+    ctx.fillText('BloodPulse — Blood needed today', 72, 110);
 
     ctx.font = 'bold 150px sans-serif';
     ctx.fillText(state.bloodGroup, 72, 310);
@@ -229,8 +261,8 @@ function renderPoster(main) {
 
     ctx.font = '38px sans-serif';
     if (state.showBags) ctx.fillText(state.bags, 72, 505);
-    ctx.fillText(`Hospital: ${state.hospital}`, 72, 575);
-    ctx.fillText(`When: ${state.time}`, 72, 645);
+    ctx.fillText(state.hospital, 72, 575);
+    ctx.fillText(state.time, 72, 645);
     if (state.showNote) ctx.fillText(state.note, 72, 725);
 
     ctx.fillStyle = th.barBg;
@@ -238,7 +270,7 @@ function renderPoster(main) {
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 52px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`Call: ${state.phone}`, r.w / 2, r.h - 65);
+    ctx.fillText(state.phone, r.w / 2, r.h - 65);
 
     const link = document.createElement('a');
     link.download = `bloodpulse-poster-${state.bloodGroup}.png`;
@@ -248,16 +280,79 @@ function renderPoster(main) {
 
   previewCol.appendChild(posterBox);
 
-  // Right: Single Editor Panel
+  // Right: Controls column with Download/Share pinned at bottom
   const ctrlCol = document.createElement('div');
-  ctrlCol.className = 'bp-card';
-  ctrlCol.style.display = 'grid';
+  ctrlCol.style.display = 'flex';
+  ctrlCol.style.flexDirection = 'column';
+  ctrlCol.style.justifyContent = 'space-between';
   ctrlCol.style.gap = '1rem';
-  ctrlCol.style.alignContent = 'start';
+
+  const ctrlTop = document.createElement('div');
+  ctrlTop.style.display = 'grid';
+  ctrlTop.style.gap = '1rem';
 
   const panelBody = document.createElement('div');
   panelBody.style.display = 'grid';
   panelBody.style.gap = '0.875rem';
+
+  function createMiniThumb(key, tpl) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.style.padding = '0';
+    btn.style.border = 'none';
+    btn.style.background = 'transparent';
+    btn.style.cursor = 'pointer';
+    btn.style.textAlign = 'left';
+    btn.style.display = 'grid';
+    btn.style.gap = '0.375rem';
+
+    const mini = document.createElement('div');
+    mini.style.borderRadius = 'var(--radius-md)';
+    mini.style.overflow = 'hidden';
+    mini.style.border = state.template === key ? '2px solid var(--primary)' : '1px solid var(--outline-variant)';
+    mini.style.background = key === 'urgent' ? state.accent : tpl.bg;
+    mini.style.color = tpl.fg;
+    mini.style.display = 'grid';
+    mini.style.gap = '0.25rem';
+
+    const mTop = document.createElement('div');
+    mTop.style.padding = '0.375rem 0.5rem 0';
+    mTop.style.display = 'flex';
+    mTop.style.justifyContent = 'space-between';
+    mTop.style.fontSize = '0.625rem';
+    mTop.style.fontWeight = '700';
+    mTop.innerHTML = `<span>BloodPulse</span><span>Today</span>`;
+
+    const mMid = document.createElement('div');
+    mMid.style.padding = '0.25rem 0.5rem';
+    mMid.style.display = 'flex';
+    mMid.style.alignItems = 'center';
+    mMid.style.gap = '0.375rem';
+    mMid.innerHTML = `
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:1.5rem;height:1.5rem;border-radius:9999px;background:#fff;color:${state.accent};font-size:0.625rem;font-weight:800;flex-shrink:0">${state.bloodGroup}</span>
+      <span style="font-size:0.625rem;font-weight:800;line-height:1.1">URGENT<br>BLOOD</span>
+    `;
+
+    const mBar = document.createElement('div');
+    mBar.style.padding = '0.25rem 0.5rem';
+    mBar.style.background = tpl.barBg;
+    mBar.style.color = '#FFFFFF';
+    mBar.style.fontSize = '0.5625rem';
+    mBar.style.fontWeight = '700';
+    mBar.style.textAlign = 'center';
+    mBar.textContent = '01XXXXXXXXX';
+
+    mini.append(mTop, mMid, mBar);
+
+    const lbl = document.createElement('span');
+    lbl.style.fontWeight = '700';
+    lbl.style.fontSize = '0.875rem';
+    lbl.style.color = state.template === key ? 'var(--primary-text)' : 'var(--heading)';
+    lbl.textContent = tpl.label;
+
+    btn.append(mini, lbl);
+    return btn;
+  }
 
   function renderPanel() {
     panelBody.innerHTML = '';
@@ -270,33 +365,7 @@ function renderPoster(main) {
       thumbGrid.className = 'bp-grid-2';
 
       Object.entries(TEMPLATES).forEach(([key, tpl]) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'bp-card';
-        btn.style.padding = '0.625rem';
-        btn.style.cursor = 'pointer';
-        btn.style.textAlign = 'left';
-        btn.style.borderColor = state.template === key ? 'var(--primary)' : 'var(--outline-variant)';
-        btn.style.borderWidth = state.template === key ? '2px' : '1px';
-
-        const swatch = document.createElement('div');
-        swatch.style.height = '4rem';
-        swatch.style.borderRadius = 'var(--radius-sm)';
-        swatch.style.background = key === 'urgent' ? state.accent : tpl.bg;
-        swatch.style.color = tpl.fg;
-        swatch.style.padding = '0.5rem';
-        swatch.style.fontSize = '0.75rem';
-        swatch.style.fontWeight = '700';
-        swatch.style.border = '1px solid var(--outline-variant)';
-        swatch.textContent = `${state.bloodGroup} · ${tpl.label}`;
-
-        const lbl = document.createElement('div');
-        lbl.style.marginTop = '0.375rem';
-        lbl.style.fontWeight = '700';
-        lbl.style.color = state.template === key ? 'var(--primary-text)' : 'var(--heading)';
-        lbl.textContent = tpl.label;
-
-        btn.append(swatch, lbl);
+        const btn = createMiniThumb(key, tpl);
         btn.addEventListener('click', () => {
           state.template = key;
           drawPreview();
@@ -313,7 +382,7 @@ function renderPoster(main) {
         const fileLbl = document.createElement('label');
         fileLbl.className = 'bp-field__label';
         fileLbl.htmlFor = 'bp-poster-photo';
-        fileLbl.textContent = 'Choose photo (stays in browser, never uploaded)';
+        fileLbl.textContent = 'Choose photo (stays in your browser)';
         const fileIn = document.createElement('input');
         fileIn.id = 'bp-poster-photo';
         fileIn.type = 'file';
@@ -336,7 +405,7 @@ function renderPoster(main) {
       [
         ['showDrop', 'Show blood drop badge'],
         ['showBags', 'Show bags needed pill'],
-        ['showNote', 'Show voluntary donation note'],
+        ['showNote', 'Show emergency ward note'],
       ].forEach(([key, text]) => {
         const row = document.createElement('label');
         row.className = 'bp-card';
@@ -409,18 +478,29 @@ function renderPoster(main) {
     }
   }
 
-  const ctrlTabs = createSegmentedTabs({
-    tabs: [
-      { id: 'design', label: 'Design' },
-      { id: 'elements', label: 'Elements' },
-      { id: 'text', label: 'Text' },
-      { id: 'color', label: 'Color' },
-    ],
-    activeId: state.tab,
-    onChange: (id) => {
-      state.tab = id;
+  // Underlined tab bar
+  const tabNav = document.createElement('div');
+  tabNav.className = 'bp-underline-tabs';
+  tabNav.setAttribute('role', 'tablist');
+  const tabDefs = [
+    { id: 'design', label: 'Design' },
+    { id: 'elements', label: 'Elements' },
+    { id: 'text', label: 'Text' },
+    { id: 'color', label: 'Color' },
+  ];
+  const tabBtns = tabDefs.map((t) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.role = 'tab';
+    b.className = `bp-underline-tab${t.id === state.tab ? ' is-active' : ''}`;
+    b.textContent = t.label;
+    b.addEventListener('click', () => {
+      state.tab = t.id;
+      tabBtns.forEach((el, i) => el.classList.toggle('is-active', tabDefs[i].id === state.tab));
       renderPanel();
-    },
+    });
+    tabNav.appendChild(b);
+    return b;
   });
 
   const ratioLabel = document.createElement('div');
@@ -439,11 +519,24 @@ function renderPoster(main) {
     },
   });
 
+  ctrlTop.append(tabNav, panelBody, ratioLabel, ratioTabs);
+
+  // Pinned bottom actions
+  const ctrlBottom = document.createElement('div');
+  ctrlBottom.style.display = 'grid';
+  ctrlBottom.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+  ctrlBottom.style.gap = '0.75rem';
+  ctrlBottom.style.paddingTop = '1rem';
+  ctrlBottom.style.borderTop = '1px solid var(--outline-variant)';
+
+  const dlBtn = createButton({ label: 'Download', variant: 'primary', onClick: downloadPng });
+  dlBtn.innerHTML = `<span style="width:1.125rem;height:1.125rem;margin-right:0.375rem;display:inline-flex">${ICONS.download}</span><span>Download</span>`;
+
   const shareBtn = createButton({
     label: 'Share',
     variant: 'secondary',
     onClick: async () => {
-      const msg = `${state.bloodGroup} Blood Needed (${state.bags}) — ${state.hospital}, ${state.time}. Call: ${state.phone}. ${state.note}`;
+      const msg = `${state.bloodGroup} Blood Needed (${state.bags}) — ${state.hospital}, ${state.time}. Call: ${state.phone}.`;
       if (navigator.share) {
         try {
           await navigator.share({ title: 'BloodPulse Blood Request', text: msg });
@@ -458,19 +551,15 @@ function renderPoster(main) {
   });
   shareBtn.innerHTML = `<span style="width:1.125rem;height:1.125rem;margin-right:0.375rem;display:inline-flex">${ICONS.share}</span><span>Share</span>`;
 
-  const dlBtn = createButton({ label: 'Download', variant: 'primary', onClick: downloadPng });
-  dlBtn.innerHTML = `<span style="width:1.125rem;height:1.125rem;margin-right:0.375rem;display:inline-flex">${ICONS.download}</span><span>Download</span>`;
-
-  const actionRow = document.createElement('div');
-  actionRow.className = 'bp-hero__actions';
-  actionRow.append(dlBtn, shareBtn);
+  ctrlBottom.append(dlBtn, shareBtn);
 
   drawPreview();
   renderPanel();
-  ctrlCol.append(ctrlTabs, panelBody, ratioLabel, ratioTabs, actionRow);
+  ctrlCol.append(ctrlTop, ctrlBottom);
 
   layout.append(previewCol, ctrlCol);
-  main.appendChild(layout);
+  editorShell.appendChild(layout);
+  main.appendChild(editorShell);
 
   const noteSec = createSection('');
   noteSec.appendChild(

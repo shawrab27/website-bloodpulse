@@ -29,11 +29,10 @@ const QUIZ_QUESTIONS = [
 ];
 
 function renderPlay(main) {
-  main.appendChild(createBreadcrumb('Play and learn'));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(
+  heroBand.append(
+    createBreadcrumb('Play and learn'),
     createPageHero({
       title: 'Play and learn',
       lead: 'Quizzes, games, and step-by-step guides on blood donation and donor safety.',

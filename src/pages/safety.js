@@ -4,11 +4,10 @@ import { createPageHero } from '../shared/PageHero.js';
 import { createBreadcrumb, createSection, createRichCard, createCallout } from '../shared/ui.js';
 
 function renderSafety(main) {
-  main.appendChild(createBreadcrumb('Safety rules'));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(
+  heroBand.append(
+    createBreadcrumb('Safety rules'),
     createPageHero({
       title: 'Safety rules',
       lead: 'All donations on BloodPulse are strictly voluntary and free. No advance money. Ever.',

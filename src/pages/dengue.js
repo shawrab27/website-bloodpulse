@@ -40,10 +40,9 @@ function createListCard(title, items, badge) {
 }
 
 function renderDengue(main) {
-  main.appendChild(createBreadcrumb('Dengue donor', { label: 'Become a donor', href: './give.html' }));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(createBreadcrumb('Dengue donor', { label: 'Become a donor', href: './give.html' }));
   const heroSplit = document.createElement('div');
   heroSplit.className = 'bp-hero-split';
 

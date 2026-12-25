@@ -23,11 +23,10 @@ const COMPATIBILITY = {
 };
 
 function renderHealth(main) {
-  main.appendChild(createBreadcrumb('Health'));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(
+  heroBand.append(
+    createBreadcrumb('Health'),
     createPageHero({
       title: 'Health',
       lead: 'Check your readiness, blood tools, and donation guides.',

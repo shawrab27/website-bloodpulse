@@ -12,6 +12,30 @@ import {
   createStepStrip,
 } from '../shared/ui.js';
 
+const INNER_SEATS = [
+  [160, 80],
+  [240, 160],
+  [160, 240],
+  [80, 160],
+];
+
+const OUTER_SEATS = [
+  [160, 28],
+  [292, 160],
+  [252, 252],
+  [160, 292],
+  [68, 252],
+  [28, 160],
+  [68, 68],
+];
+
+function personIconSvg(x, y, fill) {
+  return `
+    <circle cx="${x}" cy="${y - 4}" r="3.5" fill="${fill}"/>
+    <path d="M${x - 6} ${y + 7} C${x - 6} ${y + 3} ${x - 3} ${y + 1} ${x} ${y + 1} C${x + 3} ${y + 1} ${x + 6} ${y + 3} ${x + 6} ${y + 7}" fill="none" stroke="${fill}" stroke-width="2" stroke-linecap="round"/>
+  `;
+}
+
 function createTwoRingCircle() {
   const wrap = document.createElement('div');
   wrap.style.display = 'flex';
@@ -19,26 +43,26 @@ function createTwoRingCircle() {
   wrap.style.alignItems = 'center';
   wrap.style.gap = '0.75rem';
 
+  const seatNodes = [...INNER_SEATS, ...OUTER_SEATS]
+    .map(
+      ([x, y]) =>
+        `<circle cx="${x}" cy="${y}" r="18" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>${personIconSvg(x, y, 'var(--primary)')}`
+    )
+    .join('');
+
   const svgWrap = document.createElement('div');
   svgWrap.style.width = '100%';
-  svgWrap.style.maxWidth = '19rem';
+  svgWrap.style.maxWidth = '19.5rem';
   svgWrap.innerHTML = `
-    <svg viewBox="0 0 320 320" width="320" height="320" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="Two-ring Donor Circle diagram with 1 patient shield in the center and 12 donor seats around">
-      <circle cx="160" cy="160" r="132" fill="none" stroke="var(--outline-variant)" stroke-width="2"/>
-      <circle cx="160" cy="160" r="80" fill="none" stroke="var(--primary-container)" stroke-width="2"/>
+    <svg viewBox="0 0 320 320" width="320" height="320" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="Two-ring Donor Circle diagram with 1 patient shield in the center and 12 donor seats with person icons">
+      <circle cx="160" cy="160" r="132" fill="none" stroke="rgba(195, 1, 33, 0.25)" stroke-width="2"/>
+      <circle cx="160" cy="160" r="80" fill="none" stroke="rgba(195, 1, 33, 0.45)" stroke-width="2"/>
       <path d="M160 128 L136 138 V156 C136 172 146 186 160 190 C174 186 184 172 184 156 V138 Z" fill="var(--primary)"/>
       <circle cx="160" cy="154" r="6" fill="var(--on-primary)"/>
       <path d="M148 172 C148 166 153 162 160 162 C167 162 172 166 172 172" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round"/>
-
-      <g fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5">
-        <circle cx="160" cy="80" r="18"/><circle cx="240" cy="160" r="18"/>
-        <circle cx="160" cy="240" r="18"/><circle cx="80" cy="160" r="18"/>
-        <circle cx="160" cy="28" r="18"/><circle cx="292" cy="160" r="18"/>
-        <circle cx="252" cy="252" r="18"/><circle cx="160" cy="292" r="18"/>
-        <circle cx="68" cy="252" r="18"/><circle cx="28" cy="160" r="18"/>
-        <circle cx="68" cy="68" r="18"/>
-      </g>
+      ${seatNodes}
       <circle cx="252" cy="68" r="22" fill="var(--primary)" stroke="var(--surface-container)" stroke-width="2.5"/>
+      ${personIconSvg(252, 68, 'var(--on-primary)')}
       <rect x="242" y="28" width="70" height="22" rx="11" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
       <text x="277" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">Your seat</text>
     </svg>
@@ -53,11 +77,56 @@ function createTwoRingCircle() {
   return wrap;
 }
 
-function renderThalassemia(main) {
-  main.appendChild(createBreadcrumb('Thalassemia donor', { label: 'Become a donor', href: './give.html' }));
+function createOptionCard({ icon, title, desc, selected }) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `bp-option-card${selected ? ' is-selected' : ''}`;
+  btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
 
+  const left = document.createElement('div');
+  left.style.display = 'flex';
+  left.style.alignItems = 'flex-start';
+  left.style.gap = '0.875rem';
+
+  const iconBox = document.createElement('span');
+  iconBox.className = 'bp-choice-row__icon';
+  iconBox.innerHTML = icon;
+
+  const textCol = document.createElement('div');
+  textCol.style.display = 'grid';
+  textCol.style.gap = '0.25rem';
+  const h = document.createElement('span');
+  h.className = 'bp-card__title';
+  h.style.fontSize = '1.125rem';
+  h.textContent = title;
+  const p = document.createElement('span');
+  p.className = 'bp-card__body';
+  p.textContent = desc;
+  textCol.append(h, p);
+
+  left.append(iconBox, textCol);
+
+  const radio = document.createElement('span');
+  radio.setAttribute('aria-hidden', 'true');
+  radio.style.width = '1.375rem';
+  radio.style.height = '1.375rem';
+  radio.style.borderRadius = '9999px';
+  radio.style.border = '2px solid currentColor';
+  radio.style.flexShrink = '0';
+  radio.style.display = 'inline-flex';
+  radio.style.alignItems = 'center';
+  radio.style.justifyContent = 'center';
+  radio.innerHTML = selected ? '<span style="width:0.625rem;height:0.625rem;border-radius:9999px;background:currentColor;"></span>' : '';
+
+  btn.append(left, radio);
+  return { btn, radio };
+}
+
+function renderThalassemia(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(createBreadcrumb('Thalassemia donor', { label: 'Become a donor', href: './give.html' }));
+
   const heroSplit = document.createElement('div');
   heroSplit.className = 'bp-hero-split';
 
@@ -83,13 +152,17 @@ function renderThalassemia(main) {
   heroBand.appendChild(heroSplit);
   main.appendChild(heroBand);
 
-  // Your steps card with locked steps + 2 selectable option cards
-  const stepsSec = createSection('Your steps');
+  // "Your steps" heading INSIDE the card
+  const stepsSec = createSection('');
   stepsSec.id = 'steps';
   const stepsCard = document.createElement('div');
   stepsCard.className = 'bp-card';
   stepsCard.style.display = 'grid';
   stepsCard.style.gap = '1.25rem';
+
+  const stepsTitle = document.createElement('h2');
+  stepsTitle.className = 'bp-section__title';
+  stepsTitle.textContent = 'Your steps';
 
   const stepStrip = createStepStrip(
     [
@@ -110,35 +183,39 @@ function renderThalassemia(main) {
   const optGrid = document.createElement('div');
   optGrid.className = 'bp-grid-2';
 
-  const optA = document.createElement('button');
-  optA.type = 'button';
-  optA.className = 'bp-option-card is-selected';
-  optA.innerHTML = `
-    <span class="bp-card__title">Thalassemia donor</span>
-    <span class="bp-card__body">Help when you are available for single transfusion requests. Respond only when your schedule and 90-day rest window allow.</span>
-  `;
-
-  const optB = document.createElement('button');
-  optB.type = 'button';
-  optB.className = 'bp-option-card';
-  optB.innerHTML = `
-    <span class="bp-card__title">Join a Donor Circle</span>
-    <span class="bp-card__body">6 to 8 donors take turns for one patient. Leave anytime. Take turns safely while others rest.</span>
-  `;
+  const optA = createOptionCard({
+    icon: ICONS.heart,
+    title: 'Thalassemia donor',
+    desc: 'Help when you are available for single transfusion requests. Respond only when your schedule and 90-day rest window allow.',
+    selected: true,
+  });
+  const optB = createOptionCard({
+    icon: ICONS.nearYou,
+    title: 'Join a Donor Circle',
+    desc: '6 to 8 donors take turns for one patient. Leave anytime. Take turns safely while others rest.',
+    selected: false,
+  });
 
   function syncOptions() {
-    optA.classList.toggle('is-selected', selectedMode === 'single');
-    optB.classList.toggle('is-selected', selectedMode === 'circle');
+    const aSel = selectedMode === 'single';
+    optA.btn.classList.toggle('is-selected', aSel);
+    optA.btn.setAttribute('aria-pressed', aSel ? 'true' : 'false');
+    optA.radio.innerHTML = aSel ? '<span style="width:0.625rem;height:0.625rem;border-radius:9999px;background:currentColor;"></span>' : '';
+
+    optB.btn.classList.toggle('is-selected', !aSel);
+    optB.btn.setAttribute('aria-pressed', !aSel ? 'true' : 'false');
+    optB.radio.innerHTML = !aSel ? '<span style="width:0.625rem;height:0.625rem;border-radius:9999px;background:currentColor;"></span>' : '';
   }
-  optA.addEventListener('click', () => {
+
+  optA.btn.addEventListener('click', () => {
     selectedMode = 'single';
     syncOptions();
   });
-  optB.addEventListener('click', () => {
+  optB.btn.addEventListener('click', () => {
     selectedMode = 'circle';
     syncOptions();
   });
-  optGrid.append(optA, optB);
+  optGrid.append(optA.btn, optB.btn);
 
   const footRow = document.createElement('div');
   footRow.style.display = 'flex';
@@ -163,11 +240,11 @@ function renderThalassemia(main) {
   });
   footRow.append(footNote, contBtn);
 
-  stepsCard.append(stepStrip, subH, optGrid, footRow);
+  stepsCard.append(stepsTitle, stepStrip, subH, optGrid, footRow);
   stepsSec.appendChild(stepsCard);
   main.appendChild(stepsSec);
 
-  // "When a patient needs blood" timeline labelled Example
+  // "When a patient needs blood" timeline in ONE ROW with connector line
   const timeSec = createSection('When a patient needs blood', 'Donor Circle shares these dates');
   timeSec.id = 'timeline';
   const headBadge = timeSec.querySelector('.bp-section__head');
@@ -175,8 +252,22 @@ function renderThalassemia(main) {
 
   const timeCard = document.createElement('div');
   timeCard.className = 'bp-card';
-  const timeGrid = document.createElement('div');
-  timeGrid.className = 'bp-grid-auto';
+
+  const timeRow = document.createElement('div');
+  timeRow.style.position = 'relative';
+  timeRow.style.display = 'grid';
+  timeRow.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
+  timeRow.style.gap = '0.5rem';
+
+  const connector = document.createElement('div');
+  connector.setAttribute('aria-hidden', 'true');
+  connector.style.position = 'absolute';
+  connector.style.left = '12.5%';
+  connector.style.right = '12.5%';
+  connector.style.top = '1rem';
+  connector.style.height = '2px';
+  connector.style.background = 'var(--outline-variant)';
+  timeRow.appendChild(connector);
 
   [
     ['1', 'Dec 18', 'Donor 1', true],
@@ -185,6 +276,7 @@ function renderThalassemia(main) {
     ['4', 'Mar 03', 'Donor 4', false],
   ].forEach(([num, date, donor, active]) => {
     const item = document.createElement('div');
+    item.style.position = 'relative';
     item.style.display = 'grid';
     item.style.justifyItems = 'center';
     item.style.gap = '0.25rem';
@@ -194,8 +286,9 @@ function renderThalassemia(main) {
     dot.className = 'bp-step-pill__num';
     dot.style.width = '2rem';
     dot.style.height = '2rem';
-    dot.style.background = active ? 'var(--primary)' : 'var(--outline-variant)';
+    dot.style.background = active ? 'var(--primary)' : 'var(--surface-container)';
     dot.style.color = active ? 'var(--on-primary)' : 'var(--heading)';
+    dot.style.border = active ? 'none' : '1px solid var(--outline-variant)';
     dot.textContent = num;
 
     const dEl = document.createElement('strong');
@@ -206,14 +299,14 @@ function renderThalassemia(main) {
     pEl.style.fontWeight = active ? '700' : '400';
     pEl.textContent = donor;
     item.append(dot, dEl, pEl);
-    timeGrid.appendChild(item);
+    timeRow.appendChild(item);
   });
-  timeCard.appendChild(timeGrid);
+  timeCard.appendChild(timeRow);
   timeSec.appendChild(timeCard);
   main.appendChild(timeSec);
 
-  // Open patient list (empty, no sample names, plain language)
-  const listSec = createSection('Open patient list', 'Live thalassemia patient circles needing donors.');
+  // Open patient list (empty, no sample names)
+  const listSec = createSection('Open patient list', 'Thalassemia patient circles needing donors.');
   listSec.appendChild(
     createEmptyState({
       title: 'No open patient circles right now',

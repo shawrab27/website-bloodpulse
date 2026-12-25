@@ -13,11 +13,10 @@ import {
 } from '../shared/ui.js';
 
 function renderGive(main) {
-  main.appendChild(createBreadcrumb('Become a donor'));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(
+  heroBand.append(
+    createBreadcrumb('Become a donor'),
     createPageHero({
       title: 'Become a donor',
       lead: 'Choose how you want to help. All donations on BloodPulse are strictly voluntary and free.',

@@ -30,11 +30,10 @@ const PRIVACY_SECTIONS = [
 ];
 
 function renderPrivacy(main) {
-  main.appendChild(createBreadcrumb('Privacy Policy'));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(
+  heroBand.append(
+    createBreadcrumb('Privacy Policy'),
     createPageHero({
       title: 'Privacy Policy',
       lead: 'How we protect donor records, contact masking, and transfusion safety across BloodPulse.',

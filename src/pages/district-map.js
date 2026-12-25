@@ -24,14 +24,13 @@ const DENSITY_SWATCHES = [
 ];
 
 function renderDistrictMap(main) {
-  main.appendChild(createBreadcrumb('Donor map', { label: 'Near You', href: './near-you.html' }));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(
+  heroBand.append(
+    createBreadcrumb('Donor map', { label: 'Near You', href: './near-you.html' }),
     createPageHero({
       title: 'Donor map',
-      lead: '0 active donors across 64 districts.',
+      lead: 'Explore all 64 districts of Bangladesh.',
       actions: [
         createButton({ label: 'Search in web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
       ],
@@ -47,7 +46,7 @@ function renderDistrictMap(main) {
   const listWrap = document.createElement('div');
   listWrap.style.display = 'grid';
   listWrap.style.gap = '0.5rem';
-  listWrap.style.maxHeight = '18rem';
+  listWrap.style.maxHeight = '16rem';
   listWrap.style.overflowY = 'auto';
 
   const selectedBox = document.createElement('div');
@@ -58,7 +57,7 @@ function renderDistrictMap(main) {
     selectedBox.innerHTML = '';
     const meta = document.createElement('div');
     meta.className = 'bp-card__meta';
-    meta.append(createBadge(`${d.division} Division`, 'info'), createBadge('0 active donors'));
+    meta.append(createBadge(`${d.division} Division`, 'info'));
 
     const h = document.createElement('h3');
     h.className = 'bp-card__title';
@@ -67,7 +66,7 @@ function renderDistrictMap(main) {
 
     const p = document.createElement('p');
     p.className = 'bp-card__body';
-    p.textContent = 'No public donors listed for this district yet. Open the BloodPulse Web App to search.';
+    p.textContent = 'Open the BloodPulse Web App to view active donors in this district.';
 
     const actions = document.createElement('div');
     actions.className = 'bp-card__actions';
@@ -103,11 +102,11 @@ function renderDistrictMap(main) {
       btn.style.borderRadius = 'var(--radius-md)';
 
       const name = document.createElement('span');
-      name.textContent = `${d.nameEn} (${d.division})`;
-      const count = document.createElement('span');
-      count.textContent = '0';
+      name.textContent = d.nameEn;
+      const div = document.createElement('small');
+      div.textContent = d.division;
 
-      btn.append(name, count);
+      btn.append(name, div);
       btn.addEventListener('click', () => {
         selectedId = d.id;
         syncMapHighlight();
@@ -118,6 +117,21 @@ function renderDistrictMap(main) {
     });
   }
 
+  // ONE unified bordered panel
+  const panel = document.createElement('div');
+  panel.className = 'bp-card';
+  panel.style.padding = '1.5rem';
+
+  const layout = document.createElement('div');
+  layout.className = 'bp-grid-2';
+  layout.style.alignItems = 'stretch';
+
+  // Left (and first on phone): Division chips + Map filling column height + zoom bottom-right
+  const leftCol = document.createElement('div');
+  leftCol.style.display = 'flex';
+  leftCol.style.flexDirection = 'column';
+  leftCol.style.gap = '1rem';
+
   const divTabs = createSegmentedTabs({
     tabs: DIVISIONS.map((div) => ({ id: div, label: div })),
     activeId: activeDivision,
@@ -126,14 +140,11 @@ function renderDistrictMap(main) {
       renderList();
     },
   });
-  main.appendChild(divTabs);
+  divTabs.style.marginBottom = '0';
 
-  const layout = document.createElement('div');
-  layout.className = 'bp-grid-2';
-
-  // Left (and first on phone): Interactive 64-district SVG map + zoom controls
-  const mapCard = document.createElement('div');
-  mapCard.className = 'bp-card bp-map-svg';
+  const mapBox = document.createElement('div');
+  mapBox.className = 'bp-map-svg';
+  mapBox.style.flex = '1 1 auto';
 
   const viewport = document.createElement('div');
   viewport.className = 'bp-map-svg__viewport';
@@ -177,15 +188,16 @@ function renderDistrictMap(main) {
   });
   zoomCtrl.append(zoomIn, zoomOut, zoomReset);
 
-  mapCard.append(viewport, zoomCtrl);
+  mapBox.append(viewport, zoomCtrl);
+  leftCol.append(divTabs, mapBox);
 
   function syncMapHighlight() {
-    mapCard.querySelectorAll('path[id]').forEach((el) => {
+    mapBox.querySelectorAll('path[id]').forEach((el) => {
       el.classList.toggle('is-selected', el.id === selectedId);
     });
   }
 
-  mapCard.querySelectorAll('path[id]').forEach((el) => {
+  mapBox.querySelectorAll('path[id]').forEach((el) => {
     if (!el.id) return;
     el.addEventListener('click', () => {
       selectedId = el.id;
@@ -195,11 +207,11 @@ function renderDistrictMap(main) {
     });
   });
 
-  // Right: Search + KPIs + Density Legend + Districts
-  const sideCol = document.createElement('div');
-  sideCol.style.display = 'grid';
-  sideCol.style.gap = '1rem';
-  sideCol.style.alignContent = 'start';
+  // Right: Search + Stats (64 Districts covered) + Density Legend + Selected + Districts list
+  const rightCol = document.createElement('div');
+  rightCol.style.display = 'grid';
+  rightCol.style.gap = '1rem';
+  rightCol.style.alignContent = 'start';
 
   const searchField = createField({ id: 'bp-district-search', label: 'Find a district', placeholder: 'Type district name...' });
   searchField.input.addEventListener('input', () => {
@@ -207,17 +219,10 @@ function renderDistrictMap(main) {
     renderList();
   });
 
-  const kpiRow = document.createElement('div');
-  kpiRow.className = 'bp-grid-2';
-  const kpi1 = document.createElement('div');
-  kpi1.className = 'bp-card';
-  kpi1.innerHTML = '<h2 class="bp-card__title">0</h2><p class="bp-card__body">Active donors</p>';
-  const kpi2 = document.createElement('div');
-  kpi2.className = 'bp-card';
-  kpi2.innerHTML = '<h2 class="bp-card__title">64</h2><p class="bp-card__body">Districts covered</p>';
-  kpiRow.append(kpi1, kpi2);
+  const kpiCard = document.createElement('div');
+  kpiCard.className = 'bp-card';
+  kpiCard.innerHTML = '<h2 class="bp-card__title">64</h2><p class="bp-card__body">Districts covered</p>';
 
-  // Donor density legend
   const legendCard = document.createElement('div');
   legendCard.className = 'bp-card';
   const legendHead = document.createElement('div');
@@ -257,15 +262,16 @@ function renderDistrictMap(main) {
   renderSelected();
   renderList();
 
-  sideCol.append(searchField.el, kpiRow, legendCard, selectedBox, listWrap);
-  layout.append(mapCard, sideCol);
-  main.appendChild(layout);
+  rightCol.append(searchField.el, kpiCard, legendCard, selectedBox, listWrap);
+  layout.append(leftCol, rightCol);
+  panel.appendChild(layout);
+  main.appendChild(panel);
 
   const noteSec = createSection('');
   noteSec.appendChild(
     createCallout({
-      title: 'Real donor counts only',
-      text: 'District counts update from verified donor records. Neutral fill means no live records loaded yet.',
+      title: 'District donor counts',
+      text: 'Donor counts appear once verified donor totals are available for each district.',
     })
   );
   main.appendChild(noteSec);

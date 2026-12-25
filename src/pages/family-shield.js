@@ -11,10 +11,9 @@ import {
 } from '../shared/ui.js';
 
 function renderFamilyShield(main) {
-  main.appendChild(createBreadcrumb('Family shield'));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(createBreadcrumb('Family shield'));
   const heroSplit = document.createElement('div');
   heroSplit.className = 'bp-hero-split';
 

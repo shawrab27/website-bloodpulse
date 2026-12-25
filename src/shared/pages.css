@@ -56,17 +56,46 @@
   color: var(--heading);
 }
 
-/* Warm blush-to-rose hero band matching design-ref */
+/* Full-width soft gradient hero band behind breadcrumb and title (no border, box or radius) */
 .bp-hero-band {
-  padding: var(--space-lg) var(--space-xl);
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: calc(-1 * var(--topbar-to-h1-gap));
+  padding: var(--space-lg) max(var(--space-md), calc(50vw - var(--content-max) / 2)) var(--space-xl);
   margin-bottom: var(--space-xl);
-  border-radius: var(--radius-lg);
-  background: radial-gradient(circle at 85% 25%, var(--primary-container) 0%, var(--bg) 68%);
-  border: 1px solid var(--outline-variant);
+  background: radial-gradient(circle at 82% 28%, var(--primary-container) 0%, var(--bg) 68%);
+  border: none;
+  border-radius: 0;
 }
 
 .bp-hero-band .bp-hero {
   margin-bottom: 0;
+}
+
+/* Underlined tab bar (used in Poster editor) */
+.bp-underline-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--outline-variant);
+  gap: var(--space-md);
+}
+
+.bp-underline-tab {
+  min-height: 2.75rem;
+  padding: 0 var(--space-xs);
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--neutral-text);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bp-underline-tab.is-active {
+  color: var(--primary-text);
+  border-bottom-color: var(--primary);
 }
 
 .bp-hero__actions {
@@ -148,10 +177,13 @@
   border: 1.5px solid var(--outline-variant);
   background: var(--surface-container);
   color: var(--heading);
+  font-family: inherit;
   text-align: left;
   cursor: pointer;
-  display: grid;
-  gap: var(--space-xs);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
   transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
 }
 
@@ -246,17 +278,30 @@
 .bp-map-svg {
   position: relative;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26rem;
+  height: 100%;
+  border-radius: var(--radius-md);
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
 }
 
 .bp-map-svg__viewport {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transform-origin: center center;
   transition: transform 150ms ease-out;
 }
 
 .bp-map-svg svg {
   width: 100%;
-  height: auto;
-  max-height: 32rem;
+  height: 100%;
+  max-height: 36rem;
   display: block;
 }
 

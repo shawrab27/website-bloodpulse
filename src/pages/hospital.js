@@ -12,11 +12,10 @@ import {
 } from '../shared/ui.js';
 
 function renderHospital(main) {
-  main.appendChild(createBreadcrumb('Hospital & ambulance', { label: 'Near You', href: './near-you.html' }));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(
+  heroBand.append(
+    createBreadcrumb('Hospital & ambulance', { label: 'Near You', href: './near-you.html' }),
     createPageHero({
       title: 'Hospital & ambulance',
       lead: 'Find verified hospitals, blood banks, and emergency ambulances.',

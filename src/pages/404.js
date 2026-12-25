@@ -4,11 +4,10 @@ import { createButton } from '../shared/Button.js';
 import { createBreadcrumb, createSection, createBadge } from '../shared/ui.js';
 
 function render404(main) {
-  main.appendChild(createBreadcrumb('404'));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(
+  heroBand.append(
+    createBreadcrumb('404'),
     createPageHero({
       title: 'Page not found',
       lead: 'We could not find that page. Return home, or play a quick blood-drop catcher game while you are here.',

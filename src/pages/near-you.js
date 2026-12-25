@@ -13,11 +13,10 @@ import {
 } from '../shared/ui.js';
 
 function renderNearYou(main) {
-  main.appendChild(createBreadcrumb('Near You'));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(
+  heroBand.append(
+    createBreadcrumb('Near You'),
     createPageHero({
       title: 'Near You',
       lead: 'Verified donors, communities, campaigns, and hospitals near you.',

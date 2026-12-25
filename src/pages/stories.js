@@ -12,11 +12,10 @@ import {
 } from '../shared/ui.js';
 
 function renderStories(main) {
-  main.appendChild(createBreadcrumb('Stories'));
-
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(
+  heroBand.append(
+    createBreadcrumb('Stories'),
     createPageHero({
       title: 'Stories',
       lead: 'Real donors share what giving blood felt like, and families say thank you.',
