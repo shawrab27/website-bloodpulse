@@ -31,11 +31,15 @@ const QUIZ_QUESTIONS = [
 function renderPlay(main) {
   main.appendChild(createBreadcrumb('Play and learn'));
 
-  const hero = createPageHero({
-    title: 'Play and learn',
-    lead: 'Quizzes, games, and step-by-step guides on blood donation and donor safety.',
-  });
-  main.appendChild(hero.el);
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(
+    createPageHero({
+      title: 'Play and learn',
+      lead: 'Quizzes, games, and step-by-step guides on blood donation and donor safety.',
+    }).el
+  );
+  main.appendChild(heroBand);
 
   let activeTab = 'quizzes';
   const contentWrap = document.createElement('div');
@@ -167,7 +171,7 @@ function renderPlay(main) {
         }),
         createRichCard({
           title: 'Save XP in the Web App',
-          body: 'XP tracking and leaderboards require signing in inside the BloodPulse Web App (Release 2 on website).',
+          body: 'XP tracking and leaderboards require signing in inside the BloodPulse Web App.',
           badges: [{ text: 'Account required', variant: 'info' }],
           actions: [{ label: 'Open web app', variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true }],
         })
