@@ -6,11 +6,15 @@ import { createBreadcrumb, createSection, createRichCard, createCallout } from '
 function renderSafety(main) {
   main.appendChild(createBreadcrumb('Safety rules'));
 
-  const hero = createPageHero({
-    title: 'Safety rules',
-    lead: 'All donations on BloodPulse are strictly voluntary and free. No advance money. Ever.',
-  });
-  main.appendChild(hero.el);
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(
+    createPageHero({
+      title: 'Safety rules',
+      lead: 'All donations on BloodPulse are strictly voluntary and free. No advance money. Ever.',
+    }).el
+  );
+  main.appendChild(heroBand);
 
   const rulesSec = createSection('Core safety rules');
   const grid = document.createElement('div');
