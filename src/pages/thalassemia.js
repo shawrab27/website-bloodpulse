@@ -10,6 +10,7 @@ import {
   createEmptyState,
   createCallout,
   createSegmentedTabs,
+  createStepStrip,
 } from '../shared/ui.js';
 
 function createCircleDiagram() {
@@ -50,6 +51,10 @@ function createCircleDiagram() {
 function renderThalassemia(main) {
   main.appendChild(createBreadcrumb('Thalassemia donor', { label: 'Become a donor', href: './give.html' }));
 
+  const heroSplit = document.createElement('div');
+  heroSplit.className = 'bp-hero-split';
+
+  const heroLeft = document.createElement('div');
   const hero = createPageHero({
     title: 'Thalassemia donor',
     lead: 'People with severe thalassemia need safe blood every 2 to 5 weeks, for life.',
@@ -58,7 +63,6 @@ function renderThalassemia(main) {
       createButton({ label: 'How it works', variant: 'secondary', href: '#steps' }),
     ],
   });
-  main.appendChild(hero.el);
 
   const pills = document.createElement('div');
   pills.className = 'bp-card__meta';
@@ -67,11 +71,21 @@ function renderThalassemia(main) {
     createBadge('6 to 8 donors per patient', 'info'),
     createBadge('Leave anytime')
   );
-  main.appendChild(pills);
+  heroLeft.append(hero.el, pills);
+  heroSplit.append(heroLeft, createCircleDiagram());
+  main.appendChild(heroSplit);
 
   // Choose how you help
   const stepsSec = createSection('Your steps', 'Choose how you want to support thalassemia patients.');
   stepsSec.id = 'steps';
+
+  const stepStrip = createStepStrip([
+    'Verify account',
+    'Upload blood report',
+    'Confirm donor details',
+    'Last donation date',
+    'Voluntary consent',
+  ]);
 
   let mode = 'single';
   const modeCard = document.createElement('div');
@@ -104,21 +118,17 @@ function renderThalassemia(main) {
   });
   renderMode();
 
-  const twoCol = document.createElement('div');
-  twoCol.className = 'bp-grid-2';
-  twoCol.style.marginTop = '1.5rem';
-
-  const stepsListCard = createRichCard({
-    title: '5-step registration in the app',
-    body: '1. Verify your account · 2. Upload your latest blood report · 3. Confirm your donor details (age 18–65) · 4. Add your last donation date · 5. Give voluntary donor consent.',
+  const stepsCard = createRichCard({
+    title: 'Complete in the BloodPulse Web App',
+    body: 'Only active donors aged 18–65 with a 90-day rest window can offer help. Respond only when your schedule allows.',
     badges: [{ text: '90-day rest rule', variant: 'info' }],
     actions: [
       { label: 'Continue in web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
     ],
   });
+  stepsCard.style.marginTop = '1rem';
 
-  twoCol.append(stepsListCard, createCircleDiagram());
-  stepsSec.append(tabs, modeCard, twoCol);
+  stepsSec.append(stepStrip, tabs, modeCard, stepsCard);
   main.appendChild(stepsSec);
 
   // Open patient list (API missing -> clean empty state)
