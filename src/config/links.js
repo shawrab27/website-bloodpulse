@@ -11,7 +11,7 @@ export const ROUTES = {
   home: './layout-preview.html',
   blood: './give.html',
   nearYou: '#near-you',
-  health: '#health',
+  health: './health.html',
   stories: '#stories',
   playAndLearn: null,
   beADonor: './give.html',

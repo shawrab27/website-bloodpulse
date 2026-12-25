@@ -42,7 +42,7 @@ Backend work lives in the app repo: docs/BACKEND_TASKS.md. B1 (urgent security) 
 - [~] Give (`give.html`)
 - [~] Thalassemia (`thalassemia.html`)
 - [~] Dengue (`dengue.html`)
-- [ ] Health (`health.html`)
+- [~] Health (`health.html`)
 ## Phase 4: Near You, District map, Hospital  [ ]
 ## Phase 5: Poster, Family shield, PulseAI  [ ]
 ## Phase 6: Play, 404 game, Stories, Safety, Privacy, Terms  [ ]
