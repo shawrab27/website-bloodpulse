@@ -59,8 +59,8 @@ function createTwoRingCircle() {
       ${seatNodes}
       <circle cx="${YOUR_SEAT[0]}" cy="${YOUR_SEAT[1]}" r="22" fill="var(--primary)" stroke="var(--surface-container)" stroke-width="2.5"/>
       ${personIconSvg(YOUR_SEAT[0], YOUR_SEAT[1], 'var(--on-primary)')}
-      <rect x="208" y="32" width="96" height="24" rx="12" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
-      <text x="256" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">${t('thalYourSeat')}</text>
+      <rect x="196" y="30" width="112" height="26" rx="13" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
+      <text x="252" y="47" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">${t('thalYourSeat')}</text>
     </svg>
   `;
 

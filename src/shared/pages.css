@@ -353,6 +353,19 @@
   gap: var(--space-xs);
 }
 
+.bp-dengue-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+.bp-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
 .bp-fact-pill {
   display: flex;
   align-items: center;
@@ -377,11 +390,44 @@
   .bp-health-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .bp-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 56rem) {
+  .bp-dengue-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 48rem) {
   .bp-step-strip {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 36rem) {
+  .bp-grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bp-option-card {
+    position: relative;
+    padding: var(--space-md);
+  }
+
+  .bp-option-card > div:first-child {
+    flex-direction: column;
+    width: 100%;
+    padding-right: 0;
+  }
+
+  .bp-option-card > span:last-child {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-md);
   }
 }
 

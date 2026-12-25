@@ -154,8 +154,7 @@ function renderDengue(main) {
   heroBand.appendChild(createBreadcrumb(t('dengueTitle'), { label: t('giveTitle'), href: './give.html' }));
 
   const heroGrid = document.createElement('div');
-  heroGrid.className = 'bp-grid-3';
-  heroGrid.style.alignItems = 'center';
+  heroGrid.className = 'bp-dengue-hero';
 
   const heroLeft = document.createElement('div');
   const hero = createPageHero({
@@ -320,7 +319,7 @@ function renderDengue(main) {
   processCard.className = 'bp-card';
 
   const row = document.createElement('div');
-  row.className = 'bp-grid-auto';
+  row.className = 'bp-grid-4';
   [
     ['1', t('dengueP1Title'), t('dengueP1Desc'), true],
     ['2', t('dengueP2Title'), t('dengueP2Desc'), false],
