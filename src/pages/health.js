@@ -25,11 +25,15 @@ const COMPATIBILITY = {
 function renderHealth(main) {
   main.appendChild(createBreadcrumb('Health'));
 
-  const hero = createPageHero({
-    title: 'Health',
-    lead: 'Check your readiness, blood tools, and donation guides.',
-  });
-  main.appendChild(hero.el);
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(
+    createPageHero({
+      title: 'Health',
+      lead: 'Check your readiness, blood tools, and donation guides.',
+    }).el
+  );
+  main.appendChild(heroBand);
 
   // Top summary banner
   const summaryGrid = document.createElement('div');
