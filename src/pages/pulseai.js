@@ -13,17 +13,21 @@ import {
 const GUIDANCE_ANSWERS = {
   ready: 'To donate whole blood, you must be 18–65 years old, wait at least 90 days since your last whole blood donation, and pass hospital screening on the day.',
   match: 'Use our Blood Compatibility calculator on the Health page to check red blood cell compatibility. Hospitals always run a direct cross-match test before every transfusion.',
-  report: 'Lab report AI reading requires a signed-in BloodPulse account with server-side rate limiting. Open the BloodPulse Web App to analyze your report.',
+  report: 'Lab report reading requires a signed-in BloodPulse account. Open the BloodPulse Web App to analyze your report.',
 };
 
 function renderPulseAI(main) {
   main.appendChild(createBreadcrumb('PulseAI', { label: 'Health', href: './health.html' }));
 
-  const hero = createPageHero({
-    title: 'PulseAI',
-    lead: 'Clear answers on eligibility, 90-day rest windows, and blood reports.',
-  });
-  main.appendChild(hero.el);
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(
+    createPageHero({
+      title: 'PulseAI',
+      lead: 'Clear answers on eligibility, 90-day rest windows, and blood reports.',
+    }).el
+  );
+  main.appendChild(heroBand);
 
   const layout = document.createElement('div');
   layout.className = 'bp-grid-2';
@@ -50,7 +54,7 @@ function renderPulseAI(main) {
 
   const sub = document.createElement('p');
   sub.className = 'bp-card__body';
-  sub.textContent = 'Sign in inside the app to chat and save your history. Live AI responses require server-side authentication and rate limiting.';
+  sub.textContent = 'Sign in inside the app to chat and save your history.';
 
   const replyBox = document.createElement('div');
   replyBox.className = 'bp-card';
@@ -86,7 +90,7 @@ function renderPulseAI(main) {
   signInBar.style.alignItems = 'center';
   signInBar.style.gap = '0.75rem';
   const signInText = document.createElement('div');
-  signInText.innerHTML = '<strong>Sign in to chat</strong><br><small>Server-side API &amp; daily limit apply in the app.</small>';
+  signInText.innerHTML = '<strong>Sign in to chat</strong><br><small>Daily usage limits apply inside the app.</small>';
   signInBar.append(
     signInText,
     createButton({ label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true })
@@ -127,7 +131,7 @@ function renderPulseAI(main) {
   noteSec.appendChild(
     createCallout({
       title: 'AI-assisted guidance — not a medical diagnosis',
-      text: 'Always consult a qualified doctor. No API keys are stored in the website.',
+      text: 'Always consult a qualified doctor.',
     })
   );
   main.appendChild(noteSec);
