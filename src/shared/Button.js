@@ -1,8 +1,9 @@
-export function createButton({ label, variant = 'primary', href = null, external = false, onClick = null } = {}) {
-  const el = document.createElement(href ? 'a' : 'button');
-  el.className = `bp-btn bp-btn--${variant}`;
+export function createButton({ label, variant = 'primary', href = null, external = false, disabled = false, onClick = null } = {}) {
+  const useLink = Boolean(href) && !disabled;
+  const el = document.createElement(useLink ? 'a' : 'button');
+  el.className = `bp-btn bp-btn--${variant}${disabled ? ' bp-btn--disabled' : ''}`;
   el.textContent = label || '';
-  if (href) {
+  if (useLink) {
     el.href = href;
     if (external) {
       el.target = '_blank';
@@ -10,7 +11,12 @@ export function createButton({ label, variant = 'primary', href = null, external
     }
   } else {
     el.type = 'button';
-    if (onClick) el.addEventListener('click', onClick);
+    if (disabled) {
+      el.disabled = true;
+      el.setAttribute('aria-disabled', 'true');
+    } else if (onClick) {
+      el.addEventListener('click', onClick);
+    }
   }
   return el;
 }

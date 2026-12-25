@@ -401,6 +401,15 @@ html[lang='bn'] .bp-hero__title {
   border-color: var(--outline);
 }
 
+.bp-btn:disabled,
+.bp-btn--disabled {
+  background: var(--surface-container-low);
+  color: var(--neutral-text);
+  border-color: var(--outline-variant);
+  cursor: not-allowed;
+  opacity: 0.78;
+}
+
 /* Footer */
 .bp-footer {
   background: var(--surface-container);

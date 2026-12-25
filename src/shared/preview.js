@@ -26,10 +26,11 @@ function renderPreviewContent(main) {
         external: true,
       }),
       createButton({
-        label: t('previewSecondaryBtn'),
+        label: EXTERNAL_LINKS.playStoreLive ? t('previewSecondaryBtn') : t('getAppSoon'),
         variant: 'secondary',
-        href: EXTERNAL_LINKS.playStore,
-        external: true,
+        href: EXTERNAL_LINKS.playStoreLive ? EXTERNAL_LINKS.playStore : null,
+        external: EXTERNAL_LINKS.playStoreLive,
+        disabled: !EXTERNAL_LINKS.playStoreLive,
       }),
     ],
   });

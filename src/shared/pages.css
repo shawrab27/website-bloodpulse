@@ -234,6 +234,69 @@
   margin-bottom: var(--space-lg);
 }
 
+/* Step 3: offline notice, request popup, mobile district dropdown, legend wrapping, bottom CTA row */
+.bp-offline-banner {
+  margin-bottom: var(--space-md);
+}
+
+.bp-offline-banner[hidden] {
+  display: none !important;
+}
+
+.bp-req-actions {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.bp-bottom-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.bp-field.bp-map-mobile-select,
+.bp-map-mobile-select {
+  display: none;
+}
+
+.bp-legend-grid {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.bp-legend-grid small {
+  font-size: 0.7rem;
+  line-height: 1.25;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.bp-hosp-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: auto;
+}
+
+.bp-fuzzy-hint {
+  margin: 0.375rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+@media (max-width: 48rem) {
+  .bp-field.bp-map-mobile-select,
+  .bp-map-mobile-select {
+    display: grid;
+  }
+
+  .bp-field.bp-map-desktop-search,
+  .bp-map-desktop-search {
+    display: none;
+  }
+}
+
 /* Health Hub (r12 featured AI card + compact 2-col grid + full-width Recovery) */
 .bp-ai-featured {
   display: grid;

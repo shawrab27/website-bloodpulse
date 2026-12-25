@@ -1,5 +1,6 @@
 import { STEP2_STRINGS } from './i18nStep2.js';
 import { STEP2_EXTRA_STRINGS } from './i18nStep2Extra.js';
+import { STEP3_STRINGS } from './i18nStep3.js';
 
 const LANG_KEY = 'bp_lang';
 
@@ -7,6 +8,7 @@ const STRINGS = {
   en: {
     ...STEP2_STRINGS.en,
     ...STEP2_EXTRA_STRINGS.en,
+    ...STEP3_STRINGS.en,
     brandName: 'BloodPulse',
     navBlood: 'Blood',
     navNearYou: 'Near You',
@@ -44,6 +46,7 @@ const STRINGS = {
     trustPhonePrivate: 'Your phone is never public',
     trustGuidanceOnly: 'Health info is guidance only',
     getApp: 'Get the app',
+    getAppSoon: 'Get the app — Coming soon',
     openWebApp: 'Open web app',
     previewTitleLine1: 'You give today,',
     previewTitleLine2: 'They live today',
@@ -59,6 +62,7 @@ const STRINGS = {
   bn: {
     ...STEP2_STRINGS.bn,
     ...STEP2_EXTRA_STRINGS.bn,
+    ...STEP3_STRINGS.bn,
     brandName: 'BloodPulse',
     navBlood: 'রক্ত',
     navNearYou: 'কাছাকাছি',
@@ -96,6 +100,7 @@ const STRINGS = {
     trustPhonePrivate: 'আপনার ফোন নম্বর কখনো প্রকাশ করা হয় না',
     trustGuidanceOnly: 'স্বাস্থ্যতথ্য শুধু দিকনির্দেশনার জন্য',
     getApp: 'অ্যাপ ডাউনলোড',
+    getAppSoon: 'অ্যাপ ডাউনলোড — শীঘ্রই আসছে',
     openWebApp: 'ওয়েব অ্যাপ খুলুন',
     previewTitleLine1: 'আজ আপনার দান,',
     previewTitleLine2: 'আজ ওদের প্রাণ।',

@@ -159,20 +159,33 @@ export async function getLocalClubs() {
   return { ok: true, data: items };
 }
 
-export async function getHospitals({ q = '', district = '' } = {}) {
+function safePhone(val) {
+  if (typeof val !== 'string') return '';
+  const cleaned = val.trim().replace(/[^\d+\-() ]/g, '');
+  return /\d{3,}/.test(cleaned) ? cleaned : '';
+}
+
+export async function getHospitals({ q = '', district = '', upazila = '' } = {}) {
   const params = {};
   if (q && q.trim()) params.q = q.trim();
   if (district && district !== 'All districts') params.district = district;
+  if (upazila && upazila !== 'All areas') params.upazila = upazila;
 
   const res = await apiGet('/api/hospitals/directory/', params);
   if (!res.ok) return res;
-  // Strict allowlist: NEVER return phone, email, or private contact fields
+  // Institutional records only (hospital / blood bank / ambulance). Donor phones remain strictly stripped.
   const items = unwrapList(res.data).map((h) => ({
     name: safeStr(h?.name_en || h?.name, 'Hospital'),
+    nameBn: safeStr(h?.name_bn),
+    category: safeStr(h?.category || (h?.is_ambulance ? 'ambulance' : 'hospital')).toLowerCase(),
+    type: safeStr(h?.facility_type || h?.type),
     district: safeStr(h?.district),
     division: safeStr(h?.division),
     upazila: safeStr(h?.upazila),
     address: safeStr(h?.address),
+    phone: safePhone(h?.phone || h?.hotline || h?.contact_phone),
+    lastChecked: safeStr(h?.last_checked || h?.last_verified_at || h?.updated_at),
+    ambulanceTypes: Array.isArray(h?.ambulance_types) ? h.ambulance_types.map((x) => safeStr(x)).filter(Boolean) : [],
     isVerified: Boolean(h?.is_verified),
     isReferralCenter: Boolean(h?.is_referral_center),
   }));
