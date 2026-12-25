@@ -15,15 +15,19 @@ import {
 function renderNearYou(main) {
   main.appendChild(createBreadcrumb('Near You'));
 
-  const hero = createPageHero({
-    title: 'Near You',
-    lead: 'Verified donors, communities, campaigns, and hospitals near you.',
-    actions: [
-      createButton({ label: 'Request in web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
-      createButton({ label: 'Be a donor', variant: 'secondary', href: './give.html' }),
-    ],
-  });
-  main.appendChild(hero.el);
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(
+    createPageHero({
+      title: 'Near You',
+      lead: 'Verified donors, communities, campaigns, and hospitals near you.',
+      actions: [
+        createButton({ label: 'Request in web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+        createButton({ label: 'Be a donor', variant: 'secondary', href: './give.html' }),
+      ],
+    }).el
+  );
+  main.appendChild(heroBand);
 
   // Quick section jumps
   const jumpNav = document.createElement('div');
@@ -75,8 +79,8 @@ function renderNearYou(main) {
   donorResults.style.marginTop = '1rem';
   donorResults.appendChild(
     createEmptyState({
-      title: 'No public donors loaded yet',
-      body: 'Public donor search requires the BloodPulse Django API (opted-in donors only: name, photo, blood group, district, tier, active/passive). Open the Web App to search and send a request.',
+      title: 'No donors listed yet',
+      body: 'Only donors who choose to appear in public search are shown here, and phone numbers are never public. Open the BloodPulse Web App to search or send a request.',
       action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
     })
   );
@@ -102,8 +106,8 @@ function renderNearYou(main) {
   commSec.append(
     commTabs,
     createEmptyState({
-      title: 'No communities loaded yet',
-      body: 'Verified national networks, local clubs, and campus chapters will appear here once connected to the public API.',
+      title: 'No communities listed yet',
+      body: 'Verified national networks, local clubs, and campus chapters will appear here soon. You can also browse them in the BloodPulse Web App.',
       action: { label: 'Open web app', variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true },
     })
   );
@@ -116,7 +120,7 @@ function renderNearYou(main) {
   exploreGrid.append(
     createRichCard({
       title: 'Donors across Bangladesh',
-      body: 'Select any of the 64 districts to inspect real active donor counts (0 until API connected).',
+      body: 'Select any of the 64 districts to inspect active donor counts.',
       badges: [{ text: '64 districts', variant: 'info' }],
       actions: [{ label: 'Open full map', variant: 'primary', href: './district-map.html' }],
     }),
@@ -135,8 +139,8 @@ function renderNearYou(main) {
   campSec.id = 'campaigns';
   campSec.appendChild(
     createEmptyState({
-      title: 'No upcoming campaigns loaded',
-      body: 'Live blood donation drives will appear here when the campaigns API is connected.',
+      title: 'No upcoming campaigns right now',
+      body: 'Upcoming blood donation drives near you will appear here soon.',
     })
   );
   main.appendChild(campSec);
