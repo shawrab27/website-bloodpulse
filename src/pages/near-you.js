@@ -1,9 +1,15 @@
-import { EXTERNAL_LINKS } from '../config/links.js';
+import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
 import { DISTRICTS } from '../config/districts.js';
 import { searchPublicDonors, getNationalCommunities, getLocalClubs } from '../shared/api.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
+import { getLang, t } from '../shared/i18n.js';
+import { divisionLabel } from '../shared/i18nStep3.js';
+import { openRequestPopup } from '../shared/requestPopup.js';
+import { createOfflineNotice } from '../shared/offlineNotice.js';
+import { fuzzyMatchDistricts } from '../shared/fuzzyMatch.js';
+import { loadDistrictAreas } from '../shared/geoAreas.js';
 import {
   createBreadcrumb,
   createSection,
@@ -16,32 +22,59 @@ import {
   createErrorState,
 } from '../shared/ui.js';
 
+const DIVISIONS = ['All', 'Dhaka', 'Chattogram', 'Rajshahi', 'Khulna', 'Barishal', 'Sylhet', 'Rangpur', 'Mymensingh'];
+const DISTRICT_BY_EN = new Map(DISTRICTS.map((d) => [d.nameEn, d]));
+
+function distLabel(d, lang) {
+  return lang === 'bn' && d.nameBn ? d.nameBn : d.nameEn;
+}
+
+function fillSelect(selectEl, items, currentValue = '') {
+  selectEl.innerHTML = '';
+  items.forEach(({ value, label }) => {
+    const opt = document.createElement('option');
+    opt.value = value;
+    opt.textContent = label;
+    selectEl.appendChild(opt);
+  });
+  if (items.some((i) => i.value === currentValue)) {
+    selectEl.value = currentValue;
+  }
+}
+
 function renderNearYou(main) {
+  const lang = getLang();
+
+  const heroReqBtn = createButton({ label: t('nyReqBtn'), variant: 'primary' });
+  heroReqBtn.addEventListener('click', () => openRequestPopup(heroReqBtn));
+
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
   heroBand.append(
-    createBreadcrumb('Near You'),
+    createBreadcrumb(t('nyTitle'), { label: t('commonHome'), href: ROUTES.home }),
     createPageHero({
-      title: 'Near You',
-      lead: 'Find donors, communities, campaigns, and hospitals near you.',
+      title: t('nyTitle'),
+      lead: t('nyLead'),
       actions: [
-        createButton({ label: 'Request in web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
-        createButton({ label: 'Be a donor', variant: 'secondary', href: './give.html' }),
+        heroReqBtn,
+        createButton({ label: t('nyBeDonor'), variant: 'secondary', href: './give.html' }),
       ],
     }).el
   );
   main.appendChild(heroBand);
 
+  main.appendChild(createOfflineNotice());
+
   // Quick section jumps
   const jumpNav = document.createElement('div');
   jumpNav.className = 'bp-seg-tabs';
   [
-    { label: 'Donors', href: '#donors' },
-    { label: 'Communities', href: '#communities' },
-    { label: 'District map', href: './district-map.html' },
-    { label: 'Campaigns', href: '#campaigns' },
-    { label: 'Hospitals', href: './hospital.html' },
-    { label: 'How it works', href: '#how-it-works' },
+    { label: t('nyJumpDonors'), href: '#donors' },
+    { label: t('nyJumpComm'), href: '#communities' },
+    { label: t('nyJumpMap'), href: './district-map.html' },
+    { label: t('nyJumpCamp'), href: '#campaigns' },
+    { label: t('nyJumpHosp'), href: './hospital.html' },
+    { label: t('nyJumpHow'), href: '#how-it-works' },
   ].forEach((item) => {
     const a = document.createElement('a');
     a.className = 'bp-seg-tab';
@@ -52,47 +85,80 @@ function renderNearYou(main) {
   });
   main.appendChild(jumpNav);
 
-  // Find donors (strict privacy: blood group + district ONLY)
-  const donorsSec = createSection(
-    'Find donors',
-    'Filter public donor listings by blood group and district. Phone numbers and exact locations are never public.'
-  );
+  // Find donors (typo-tolerant district search + blood group + district select)
+  const donorsSec = createSection(t('nyDonorsTitle'), t('nyDonorsSub'));
   donorsSec.id = 'donors';
 
   const searchBar = document.createElement('div');
   searchBar.className = 'bp-card';
+
+  const fuzzyField = createField({
+    id: 'bp-donor-fuzzy',
+    label: t('nySearchAreaLabel'),
+    placeholder: t('nySearchAreaPh'),
+  });
+  const fuzzyHint = document.createElement('p');
+  fuzzyHint.className = 'bp-fuzzy-hint';
+  fuzzyHint.hidden = true;
+  fuzzyHint.setAttribute('aria-live', 'polite');
+
   const searchGrid = document.createElement('div');
   searchGrid.className = 'bp-grid-2';
+  searchGrid.style.marginTop = '0.75rem';
 
-  const distField = createField({
-    id: 'bp-donor-district',
-    label: 'District',
-    type: 'select',
-    options: ['All districts', ...DISTRICTS.map((d) => d.nameEn)],
-  });
-  const groupField = createField({
-    id: 'bp-donor-group',
-    label: 'Blood group',
-    type: 'select',
-    options: ['All blood groups', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
-  });
+  const distField = createField({ id: 'bp-donor-district', label: t('nyDistLabel'), type: 'select' });
+  fillSelect(distField.input, [
+    { value: 'All districts', label: t('nyAllDists') },
+    ...DISTRICTS.map((d) => ({ value: d.nameEn, label: distLabel(d, lang) })),
+  ], 'All districts');
+
+  const groupField = createField({ id: 'bp-donor-group', label: t('nyGroupLabel'), type: 'select' });
+  fillSelect(groupField.input, [
+    { value: 'All blood groups', label: t('nyAllGroups') },
+    ...['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((g) => ({ value: g, label: g })),
+  ], 'All blood groups');
+
   searchGrid.append(groupField.el, distField.el);
 
   const searchActionRow = document.createElement('div');
   searchActionRow.className = 'bp-hero__actions';
   searchActionRow.style.marginTop = '1rem';
   searchActionRow.style.marginBottom = '0';
+  searchActionRow.appendChild(createButton({ label: t('nySearchBtn'), variant: 'primary', onClick: loadDonors }));
 
-  const searchBtn = createButton({ label: 'Search donors', variant: 'primary', onClick: loadDonors });
-  searchActionRow.appendChild(searchBtn);
-  searchBar.append(searchGrid, searchActionRow);
+  searchBar.append(fuzzyField.el, fuzzyHint, searchGrid, searchActionRow);
+
+  fuzzyField.input.addEventListener('input', () => {
+    const q = fuzzyField.input.value.trim();
+    if (!q) {
+      fuzzyHint.hidden = true;
+      distField.input.value = 'All districts';
+      return;
+    }
+    const matches = fuzzyMatchDistricts(q, DISTRICTS);
+    if (matches.length > 0) {
+      const top = matches[0];
+      fuzzyHint.hidden = false;
+      fuzzyHint.textContent = `${t('nyDidYouMean')} ${distLabel(top, lang)}`;
+      distField.input.value = top.nameEn;
+    } else {
+      fuzzyHint.hidden = false;
+      fuzzyHint.textContent = t('nyNoAreaFound');
+    }
+  });
+  fuzzyField.input.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      loadDonors();
+    }
+  });
 
   const donorResults = document.createElement('div');
   donorResults.style.marginTop = '1rem';
 
   async function loadDonors() {
     donorResults.innerHTML = '';
-    donorResults.appendChild(createLoadingState('Searching available donors… This may take a moment if the service is waking up.'));
+    donorResults.appendChild(createLoadingState(t('nySearching')));
 
     const res = await searchPublicDonors({
       bloodGroup: groupField.input.value,
@@ -104,8 +170,8 @@ function renderNearYou(main) {
     if (!res.ok) {
       donorResults.appendChild(
         createErrorState({
-          title: 'Could not load donors',
-          body: 'Please check your connection and try again.',
+          title: t('nyErrTitle'),
+          body: t('nyErrBody'),
           onRetry: loadDonors,
         })
       );
@@ -113,21 +179,22 @@ function renderNearYou(main) {
     }
 
     if (res.data.results.length === 0) {
-      donorResults.appendChild(
-        createEmptyState({
-          title: 'No matching donors right now',
-          body: 'Try selecting All districts or All blood groups, or open the BloodPulse Web App to post a request.',
-          action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
-        })
-      );
+      const emptyBox = createEmptyState({
+        title: t('nyEmptyDonorsTitle'),
+        body: t('nyEmptyDonorsBody'),
+      });
+      const reqBtn = createButton({ label: t('nyReqBtn'), variant: 'primary' });
+      reqBtn.addEventListener('click', () => openRequestPopup(reqBtn));
+      emptyBox.appendChild(reqBtn);
+      donorResults.appendChild(emptyBox);
       return;
     }
 
     const summary = document.createElement('p');
     summary.className = 'bp-section__sub';
     summary.style.marginBottom = '0.75rem';
-    const word = res.data.total === 1 ? 'donor' : 'donors';
-    summary.textContent = `Showing ${res.data.results.length} of ${res.data.total} available ${word}`;
+    const word = res.data.total === 1 ? t('nyDonorSing') : t('nyDonorPl');
+    summary.textContent = `${t('nyShowing')} ${res.data.results.length} ${t('nyOf')} ${res.data.total} ${t('nyAvailable')} ${word}`;
     donorResults.appendChild(summary);
 
     const grid = document.createElement('div');
@@ -136,14 +203,13 @@ function renderNearYou(main) {
       const badges = [];
       if (d.bloodGroup) badges.push({ text: d.bloodGroup, variant: 'primary' });
       if (d.badge) badges.push({ text: d.badge, variant: 'info' });
-      grid.appendChild(
-        createRichCard({
-          title: d.name,
-          body: d.district || 'District not shared',
-          badges,
-          actions: [{ label: 'Request in web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }],
-        })
-      );
+      const dObj = DISTRICT_BY_EN.get(d.district);
+      const dText = dObj ? distLabel(dObj, lang) : (d.district || t('nyDistNotShared'));
+      const reqBtn = createButton({ label: t('nyReqBtn'), variant: 'primary' });
+      reqBtn.addEventListener('click', () => openRequestPopup(reqBtn));
+      const card = createRichCard({ title: d.name, body: dText, badges });
+      card.appendChild(reqBtn);
+      grid.appendChild(card);
     });
     donorResults.appendChild(grid);
   }
@@ -154,46 +220,100 @@ function renderNearYou(main) {
   donorsSec.append(searchBar, donorResults);
   main.appendChild(donorsSec);
 
-  // Communities
-  const commSec = createSection('Communities', 'National networks, local clubs, and campus blood groups.');
+  // Communities (National / Local / Campus)
+  const commSec = createSection(t('nyCommTitle'), t('nyCommSub'));
   commSec.id = 'communities';
   const commResults = document.createElement('div');
   let commTab = 'national';
+  let localDiv = 'All';
+  let localDist = 'All districts';
+  let localUpz = 'All areas';
+  let cachedLocalClubs = [];
 
-  async function loadCommunities() {
-    commResults.innerHTML = '';
-    if (commTab === 'campus') {
-      commResults.appendChild(
-        createEmptyState({
-          title: 'No campus chapters listed yet',
-          body: 'Campus blood groups will appear here as they are added.',
-          action: { label: 'Open web app', variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true },
-        })
-      );
-      return;
+  async function renderLocalTab(pickerHost, listHost) {
+    pickerHost.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'bp-card';
+    card.style.marginBottom = '1rem';
+
+    const grid = document.createElement('div');
+    grid.className = 'bp-grid-3';
+
+    const divF = createField({ id: 'bp-local-div', label: t('nyDivLabel'), type: 'select' });
+    fillSelect(divF.input, DIVISIONS.map((d) => ({ value: d, label: divisionLabel(d, lang) })), localDiv);
+
+    const filteredDists = DISTRICTS.filter((d) => localDiv === 'All' || d.division === localDiv);
+    if (!filteredDists.some((d) => d.nameEn === localDist)) localDist = 'All districts';
+    const distF = createField({ id: 'bp-local-dist', label: t('nyDistLabel'), type: 'select' });
+    fillSelect(distF.input, [
+      { value: 'All districts', label: t('nyAllDists') },
+      ...filteredDists.map((d) => ({ value: d.nameEn, label: distLabel(d, lang) })),
+    ], localDist);
+
+    const upzF = createField({ id: 'bp-local-upz', label: t('nyUpzLabel'), type: 'select' });
+    fillSelect(upzF.input, [{ value: 'All areas', label: t('nyAllUpz') }], 'All areas');
+    upzF.input.disabled = localDist === 'All districts';
+
+    if (localDist !== 'All districts') {
+      const dObj = DISTRICT_BY_EN.get(localDist);
+      if (dObj) {
+        loadDistrictAreas(dObj.id).then((areas) => {
+          fillSelect(upzF.input, [
+            { value: 'All areas', label: t('nyAllUpz') },
+            ...areas.map((u) => ({ value: u.nameEn, label: lang === 'bn' && u.nameBn ? u.nameBn : u.nameEn })),
+          ], localUpz);
+          upzF.input.disabled = areas.length === 0;
+        });
+      }
     }
 
-    commResults.appendChild(createLoadingState('Loading communities…'));
-    const res = commTab === 'national' ? await getNationalCommunities() : await getLocalClubs();
-    commResults.innerHTML = '';
+    divF.input.addEventListener('change', () => {
+      localDiv = divF.input.value;
+      localDist = 'All districts';
+      localUpz = 'All areas';
+      renderLocalTab(pickerHost, listHost);
+    });
+    distF.input.addEventListener('change', () => {
+      localDist = distF.input.value;
+      localUpz = 'All areas';
+      renderLocalTab(pickerHost, listHost);
+    });
+    upzF.input.addEventListener('change', () => {
+      localUpz = upzF.input.value;
+      renderLocalClubList(listHost);
+    });
 
-    if (!res.ok) {
-      commResults.appendChild(
-        createErrorState({
-          title: 'Could not load communities',
-          body: 'Please try again in a moment.',
-          onRetry: loadCommunities,
-        })
-      );
-      return;
-    }
+    grid.append(divF.el, distF.el, upzF.el);
+    const note = document.createElement('p');
+    note.className = 'bp-card__body';
+    note.style.margin = '0.75rem 0 0';
+    note.textContent = t('nyLocalPickerNote');
 
-    if (res.data.length === 0) {
-      commResults.appendChild(
+    const ctaRow = document.createElement('div');
+    ctaRow.className = 'bp-bottom-cta';
+    ctaRow.style.marginTop = '0.75rem';
+    ctaRow.append(
+      createButton({ label: t('nyBecomeLocalBtn'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+      createButton({ label: t('nyRegisterClubBtn'), variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true })
+    );
+
+    card.append(grid, note, ctaRow);
+    pickerHost.appendChild(card);
+    renderLocalClubList(listHost);
+  }
+
+  function renderLocalClubList(listHost) {
+    listHost.innerHTML = '';
+    const filtered = cachedLocalClubs.filter((c) => {
+      if (localDist !== 'All districts' && c.district && c.district.toLowerCase() !== localDist.toLowerCase()) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      listHost.appendChild(
         createEmptyState({
-          title: commTab === 'national' ? 'No national networks listed yet' : 'No local clubs listed yet',
-          body: 'Communities will appear here as they are added. You can also check inside the BloodPulse Web App.',
-          action: { label: 'Open web app', variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true },
+          title: t('nyEmptyLocalTitle'),
+          body: t('nyEmptyLocalBody'),
         })
       );
       return;
@@ -201,23 +321,88 @@ function renderNearYou(main) {
 
     const grid = document.createElement('div');
     grid.className = 'bp-grid-2';
-    res.data.forEach((c) => {
+    filtered.forEach((c) => {
       const badges = [];
-      if (c.acronym) badges.push({ text: c.acronym });
       if (c.district) badges.push({ text: c.district });
-      const desc =
-        c.description ||
-        (c.establishedYear ? `Established ${c.establishedYear}` : 'Voluntary blood community');
+      const desc = c.description || (c.establishedYear ? `${t('nyEstLabel')} ${c.establishedYear}` : t('nyVolComm'));
       grid.appendChild(createRichCard({ title: c.name, body: desc, badges }));
     });
-    commResults.appendChild(grid);
+    listHost.appendChild(grid);
+  }
+
+  async function loadCommunities() {
+    commResults.innerHTML = '';
+    if (commTab === 'campus') {
+      commResults.appendChild(
+        createEmptyState({
+          title: t('nyEmptyCampusTitle'),
+          body: t('nyEmptyCampusBody'),
+          action: { label: t('commonOpenWebApp'), variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true },
+        })
+      );
+      return;
+    }
+
+    commResults.appendChild(createLoadingState(t('nyLoadingComm')));
+    const res = commTab === 'national' ? await getNationalCommunities() : await getLocalClubs();
+    commResults.innerHTML = '';
+
+    if (!res.ok) {
+      commResults.appendChild(
+        createErrorState({
+          title: t('nyErrCommTitle'),
+          body: t('nyErrCommBody'),
+          onRetry: loadCommunities,
+        })
+      );
+      return;
+    }
+
+    if (commTab === 'local') {
+      cachedLocalClubs = res.data;
+      const pickerHost = document.createElement('div');
+      const listHost = document.createElement('div');
+      commResults.append(pickerHost, listHost);
+      renderLocalTab(pickerHost, listHost);
+      return;
+    }
+
+    // National tab: clear headings for Organizations & Medical Partners (no duplicate empty box)
+    const orgWrap = document.createElement('div');
+    orgWrap.className = 'bp-grid-2';
+
+    const orgCard = document.createElement('article');
+    orgCard.className = 'bp-card bp-card--stack';
+    const orgH = document.createElement('h3');
+    orgH.className = 'bp-card__title';
+    orgH.textContent = t('nyOrgHead');
+    orgCard.appendChild(orgH);
+    if (res.data.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'bp-card__body';
+      p.textContent = t('nyNoOrgs');
+      orgCard.appendChild(p);
+    } else {
+      res.data.forEach((c) => {
+        const badges = c.acronym ? [{ text: c.acronym }] : [];
+        orgCard.appendChild(createRichCard({ title: c.name, body: c.description || t('nyVolComm'), badges }));
+      });
+    }
+
+    const medCard = createRichCard({
+      title: t('nyMedHead'),
+      body: t('nyNoMed'),
+    });
+
+    orgWrap.append(orgCard, medCard);
+    commResults.appendChild(orgWrap);
   }
 
   const commTabs = createSegmentedTabs({
     tabs: [
-      { id: 'national', label: 'National' },
-      { id: 'local', label: 'Local' },
-      { id: 'campus', label: 'Campus' },
+      { id: 'national', label: t('nyTabNational') },
+      { id: 'local', label: t('nyTabLocal') },
+      { id: 'campus', label: t('nyTabCampus') },
     ],
     activeId: commTab,
     onChange: (id) => {
@@ -229,46 +414,46 @@ function renderNearYou(main) {
   main.appendChild(commSec);
 
   // District Map & Hospitals preview cards
-  const exploreSec = createSection('Explore across Bangladesh');
+  const exploreSec = createSection(t('nyExploreHead'));
   const exploreGrid = document.createElement('div');
   exploreGrid.className = 'bp-grid-2';
   exploreGrid.append(
     createRichCard({
-      title: 'Donors across Bangladesh',
-      body: 'Select any of the 64 districts to inspect local area boundaries and public donor data.',
-      badges: [{ text: '64 districts', variant: 'default' }],
-      actions: [{ label: 'Open full map', variant: 'primary', href: './district-map.html' }],
+      title: t('nyMapCardTitle'),
+      body: t('nyMapCardBody'),
+      badges: [{ text: t('nyMapBadge'), variant: 'default' }],
+      actions: [{ label: t('nyOpenMapBtn'), variant: 'primary', href: './district-map.html' }],
     }),
     createRichCard({
-      title: 'Hospitals & ambulance',
-      body: 'Hospitals, blood banks, and emergency transport directory (being added).',
-      badges: [{ text: 'Directory in progress', variant: 'default' }],
-      actions: [{ label: 'View hospitals', variant: 'secondary', href: './hospital.html' }],
+      title: t('nyHospCardTitle'),
+      body: t('nyHospCardBody'),
+      badges: [{ text: t('nyHospBadge'), variant: 'default' }],
+      actions: [{ label: t('nyViewHospBtn'), variant: 'secondary', href: './hospital.html' }],
     })
   );
   exploreSec.appendChild(exploreGrid);
   main.appendChild(exploreSec);
 
   // Campaigns
-  const campSec = createSection('Campaigns', 'Upcoming blood donation drives near you.');
+  const campSec = createSection(t('nyCampTitle'), t('nyCampSub'));
   campSec.id = 'campaigns';
   campSec.appendChild(
     createEmptyState({
-      title: 'No upcoming campaigns right now',
-      body: 'Upcoming blood donation drives near you will appear here soon.',
+      title: t('nyCampEmptyTitle'),
+      body: t('nyCampEmptyBody'),
     })
   );
   main.appendChild(campSec);
 
   // How BloodPulse works (3 numbered steps)
-  const howSec = createSection('How BloodPulse works', 'From urgent request to safe recovery.');
+  const howSec = createSection(t('nyHowTitle'), t('nyHowSub'));
   howSec.id = 'how-it-works';
   const howGrid = document.createElement('div');
   howGrid.className = 'bp-grid-3';
   howGrid.append(
-    createRichCard({ title: '1. Request', body: 'Share blood group, bags needed, and hospital location inside the app.' }),
-    createRichCard({ title: '2. Nearby donors notified', body: 'Eligible matched donors in your area receive an alert.' }),
-    createRichCard({ title: '3. Thank-you + 90-day reminder', body: 'Send gratitude and track the next safe donation date.' })
+    createRichCard({ title: t('nyHow1Title'), body: t('nyHow1Body') }),
+    createRichCard({ title: t('nyHow2Title'), body: t('nyHow2Body') }),
+    createRichCard({ title: t('nyHow3Title'), body: t('nyHow3Body') })
   );
   howSec.appendChild(howGrid);
   main.appendChild(howSec);
@@ -277,20 +462,27 @@ function renderNearYou(main) {
   const trackingSec = createSection('');
   trackingSec.appendChild(
     createRichCard({
-      title: 'Live tracking + standby',
-      body: 'Follow donor arrival and keep a backup donor ready.',
-      actions: [{ label: 'Open in app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }],
+      title: t('nyTrackTitle'),
+      body: t('nyTrackBody'),
+      actions: [{ label: t('nyTrackBtn'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }],
     })
   );
   main.appendChild(trackingSec);
 
-  const noteSec = createSection('');
-  noteSec.appendChild(
-    createCallout({
-      title: 'Your phone is never public',
-      text: 'All donations on BloodPulse are strictly voluntary and free. No advance money. Ever.',
-    })
+  // Bottom action row: Be a donor / Open web app / Get the app
+  const bottomSec = createSection(t('nyBottomHead'));
+  const bottomRow = document.createElement('div');
+  bottomRow.className = 'bp-bottom-cta';
+  bottomRow.append(
+    createButton({ label: t('nyBeDonor'), variant: 'primary', href: './give.html' }),
+    createButton({ label: t('commonOpenWebApp'), variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true }),
+    createButton({ label: t('commonGetApp'), variant: 'secondary', href: EXTERNAL_LINKS.playStore, external: true })
   );
+  bottomSec.appendChild(bottomRow);
+  main.appendChild(bottomSec);
+
+  const noteSec = createSection('');
+  noteSec.appendChild(createCallout({ title: t('nySafeTitle'), text: t('nySafeBody') }));
   main.appendChild(noteSec);
 
   loadDonors();
