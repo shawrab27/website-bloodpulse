@@ -1,231 +1,233 @@
-import { EXTERNAL_LINKS } from '../config/links.js';
+import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
+import { createButton } from '../shared/Button.js';
+import { ICONS } from '../shared/icons.js';
+import { t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
-  createBadge,
-  createRichCard,
   createCallout,
-  createSegmentedTabs,
-  createField,
 } from '../shared/ui.js';
+import { renderHealthSubView } from './healthViews.js';
 
-const COMPATIBILITY = {
-  'O-': { give: ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'], receive: ['O-'] },
-  'O+': { give: ['O+', 'A+', 'B+', 'AB+'], receive: ['O+', 'O-'] },
-  'A-': { give: ['A-', 'A+', 'AB-', 'AB+'], receive: ['A-', 'O-'] },
-  'A+': { give: ['A+', 'AB+'], receive: ['A+', 'A-', 'O+', 'O-'] },
-  'B-': { give: ['B-', 'B+', 'AB-', 'AB+'], receive: ['B-', 'O-'] },
-  'B+': { give: ['B+', 'AB+'], receive: ['B+', 'B-', 'O+', 'O-'] },
-  'AB-': { give: ['AB-', 'AB+'], receive: ['AB-', 'A-', 'B-', 'O-'] },
-  'AB+': { give: ['AB+'], receive: ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'] },
-};
+const HEALTH_TILES = [
+  { id: 'ai-analysis', titleKey: 'htAiTitle', descKey: 'htAiDesc', ctaKey: 'htAiCta', icon: ICONS.health },
+  { id: 'calculators', titleKey: 'htCalcTitle', descKey: 'htCalcDesc', ctaKey: 'htCalcCta', icon: ICONS.check },
+  { id: 'accessories', titleKey: 'htAccTitle', descKey: 'htAccDesc', ctaKey: 'htAccCta', icon: ICONS.photo },
+  { id: 'blood-science', titleKey: 'htSciTitle', descKey: 'htSciDesc', ctaKey: 'htSciCta', icon: ICONS.blood },
+  { id: 'compatibility', titleKey: 'htCompTitle', descKey: 'htCompDesc', ctaKey: 'htCompCta', icon: ICONS.nearYou },
+  { id: 'donation-guide', titleKey: 'htGuideTitle', descKey: 'htGuideDesc', ctaKey: 'htGuideCta', icon: ICONS.stories },
+  { id: 'resources', titleKey: 'htResTitle', descKey: 'htResDesc', ctaKey: 'htResCta', icon: ICONS.hospitalPlus },
+  { id: 'recovery-aftercare', titleKey: 'htRecTitle', descKey: 'htRecDesc', ctaKey: 'htRecCta', icon: ICONS.heart },
+];
+
+const HUB_GRID_IDS = [
+  'calculators',
+  'accessories',
+  'blood-science',
+  'compatibility',
+  'donation-guide',
+  'resources',
+  'recovery-aftercare',
+];
+
+const TILE_BY_ID = new Map(HEALTH_TILES.map((item) => [item.id, item]));
+
+function currentViewFromUrl() {
+  try {
+    const v = new URLSearchParams(window.location.search).get('view') || '';
+    return TILE_BY_ID.has(v) ? v : '';
+  } catch {
+    return '';
+  }
+}
+
+let healthPopHandler = null;
 
 function renderHealth(main) {
-  const heroBand = document.createElement('div');
-  heroBand.className = 'bp-hero-band';
-  heroBand.append(
-    createBreadcrumb('Health'),
-    createPageHero({
-      title: 'Health',
-      lead: 'Check your readiness, blood tools, and donation guides.',
-    }).el
-  );
-  main.appendChild(heroBand);
+  let activeView = currentViewFromUrl();
 
-  // Top summary banner
-  const summaryGrid = document.createElement('div');
-  summaryGrid.className = 'bp-grid-2';
-  summaryGrid.append(
-    createRichCard({
-      title: 'Health Hub',
-      body: 'Check your readiness, blood tools & guides.',
-      badges: [{ text: '6 tools', variant: 'primary' }],
-    }),
-    createRichCard({
-      title: 'Sign in required for saved results',
-      body: 'Health Hub requires a BloodPulse account to save results and open AI analysis in the Web App.',
-      badges: [{ text: 'Web App / Mobile App', variant: 'info' }],
-      actions: [{ label: 'Open web app', variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true }],
-    })
-  );
-  main.appendChild(summaryGrid);
-
-  // 6 Tools Grid
-  const toolsSec = createSection('Health tools & guides');
-  const toolsGrid = document.createElement('div');
-  toolsGrid.className = 'bp-grid-3';
-  toolsGrid.append(
-    createRichCard({
-      title: 'AI Analysis',
-      body: 'Read blood test values with PulseAI inside your signed-in account.',
-      badges: [{ text: 'New', variant: 'primary' }],
-      actions: [{ label: 'Open PulseAI', variant: 'secondary', href: './pulseai.html' }],
-    }),
-    createRichCard({
-      title: 'Calculators',
-      body: 'Blood group compatibility & 90-day readiness check.',
-      badges: [{ text: 'Tools', variant: 'info' }],
-      actions: [{ label: 'Use below', variant: 'secondary', href: '#compatibility' }],
-    }),
-    createRichCard({
-      title: 'Resources',
-      body: 'Labs, hospitals & apheresis centers across 64 districts.',
-      badges: [{ text: '64 districts' }],
-      actions: [{ label: 'View hospitals', variant: 'secondary', href: './hospital.html' }],
-    }),
-    createRichCard({
-      title: 'Donation Guide',
-      body: 'Before, during & after your blood donation.',
-      badges: [{ text: 'Guide' }],
-      actions: [{ label: 'Read guide', variant: 'secondary', href: '#guide' }],
-    }),
-    createRichCard({
-      title: 'Blood Science',
-      body: 'What is in your blood: red blood cells, platelets, and plasma.',
-      badges: [{ text: '3 topics' }],
-      actions: [{ label: 'Explore', variant: 'secondary', href: '#guide' }],
-    }),
-    createRichCard({
-      title: 'Accessories',
-      body: 'Donor kit & gear for hydration, rest, and donor ID.',
-      badges: [{ text: '3 kits' }],
-      actions: [{ label: 'View guide', variant: 'secondary', href: '#guide' }],
-    })
-  );
-  toolsSec.appendChild(toolsGrid);
-  main.appendChild(toolsSec);
-
-  // Compatibility Calculator
-  const compatSec = createSection(
-    'Blood compatibility',
-    'Pick your blood group to see who you can give red blood cells to and receive from.'
-  );
-  compatSec.id = 'compatibility';
-
-  let selectedGroup = 'O+';
-  const compatResult = document.createElement('div');
-  compatResult.className = 'bp-grid-2';
-
-  function renderCompat() {
-    compatResult.innerHTML = '';
-    const info = COMPATIBILITY[selectedGroup];
-
-    const giveCard = document.createElement('article');
-    giveCard.className = 'bp-card bp-card--stack';
-    const giveTitle = document.createElement('h3');
-    giveTitle.className = 'bp-card__title';
-    giveTitle.textContent = `Can give blood to (${selectedGroup} donor)`;
-    const givePills = document.createElement('div');
-    givePills.className = 'bp-card__meta';
-    info.give.forEach((g) => givePills.appendChild(createBadge(g, 'primary')));
-    giveCard.append(giveTitle, givePills);
-
-    const recCard = document.createElement('article');
-    recCard.className = 'bp-card bp-card--stack';
-    const recTitle = document.createElement('h3');
-    recTitle.className = 'bp-card__title';
-    recTitle.textContent = `Can receive blood from (${selectedGroup} recipient)`;
-    const recPills = document.createElement('div');
-    recPills.className = 'bp-card__meta';
-    info.receive.forEach((g) => recPills.appendChild(createBadge(g, 'info')));
-    recCard.append(recTitle, recPills);
-
-    compatResult.append(giveCard, recCard);
+  function navigateTo(viewId = '') {
+    const next = TILE_BY_ID.has(viewId) ? viewId : '';
+    activeView = next;
+    const url = next ? `./health.html?view=${encodeURIComponent(next)}` : './health.html';
+    if (window.location.search !== (next ? `?view=${next}` : '')) {
+      history.pushState({ view: next }, '', url);
+    }
+    paint();
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
-  const groupTabs = createSegmentedTabs({
-    tabs: Object.keys(COMPATIBILITY).map((g) => ({ id: g, label: g })),
-    activeId: selectedGroup,
-    onChange: (g) => {
-      selectedGroup = g;
-      renderCompat();
-    },
-  });
-  renderCompat();
+  function paint() {
+    main.innerHTML = '';
 
-  compatSec.append(groupTabs, compatResult);
-  main.appendChild(compatSec);
+    if (activeView) {
+      const tile = TILE_BY_ID.get(activeView);
+      const tileTitle = t(tile.titleKey);
+      const tileDesc = t(tile.descKey);
+      const heroBand = document.createElement('div');
+      heroBand.className = 'bp-hero-band';
+      const bc = createBreadcrumb(tileTitle, { label: t('healthTitle'), href: './health.html' });
+      bc.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          navigateTo('');
+        });
+      });
+      heroBand.append(
+        bc,
+        createPageHero({
+          title: tileTitle,
+          lead: tileDesc,
+        }).el
+      );
+      main.appendChild(heroBand);
 
-  // Readiness Check (Age 18-65, 90-day interval)
-  const readySec = createSection(
-    'Am I ready today?',
-    'Quick self-check based on BloodPulse donor rules (age 18–65, 90 days between whole blood donations).'
-  );
-  const readyCard = document.createElement('div');
-  readyCard.className = 'bp-card';
+      const contentSec = createSection('');
+      contentSec.style.marginTop = '0';
+      renderHealthSubView(contentSec, activeView, navigateTo);
+      main.appendChild(contentSec);
 
-  const formGrid = document.createElement('div');
-  formGrid.className = 'bp-grid-2';
+      const backSec = createSection('');
+      backSec.appendChild(
+        createCallout({
+          title: t('healthSubCalloutTitle'),
+          text: t('healthSubCalloutText'),
+        })
+      );
+      main.appendChild(backSec);
+      return;
+    }
 
-  const ageField = createField({ id: 'bp-ready-age', label: 'Your age (years)', type: 'number', placeholder: '18–65', value: '24' });
-  const daysField = createField({
-    id: 'bp-ready-days',
-    label: 'Days since last whole blood donation',
-    type: 'number',
-    placeholder: '90 or more (or 999 if never)',
-    value: '90',
-  });
-  formGrid.append(ageField.el, daysField.el);
+    const heroBand = document.createElement('div');
+    heroBand.className = 'bp-hero-band';
+    heroBand.append(
+      createBreadcrumb(t('healthTitle'), { label: t('commonHome'), href: ROUTES.home }),
+      createPageHero({
+        title: t('healthTitle'),
+        lead: t('healthLead'),
+      }).el
+    );
+    main.appendChild(heroBand);
 
-  const readyOut = document.createElement('div');
-  readyOut.style.marginTop = '1rem';
+    // Featured AI Analysis card on top (matching r12 mobile hub; no upload on web)
+    const aiCard = document.createElement('section');
+    aiCard.className = 'bp-ai-featured';
+    aiCard.setAttribute('aria-labelledby', 'bp-ai-feat-title');
 
-  function updateReadiness() {
-    readyOut.innerHTML = '';
-    const age = Number(ageField.input.value);
-    const days = Number(daysField.input.value);
-    const eligible = Number.isFinite(age) && age >= 18 && age <= 65 && Number.isFinite(days) && days >= 90;
-    readyOut.appendChild(
-      createCallout({
-        title: eligible ? 'You meet the age & 90-day interval check' : 'Not eligible yet based on age or 90-day interval',
-        text: eligible
-          ? 'Final eligibility is always confirmed by hospital screening on the day of donation.'
-          : 'Donors must be 18–65 years old with at least 90 days since their last whole blood donation.',
-        variant: eligible ? 'info' : 'warn',
+    const aiTop = document.createElement('div');
+    aiTop.className = 'bp-ai-featured__head';
+
+    const aiIcon = document.createElement('span');
+    aiIcon.className = 'bp-ai-featured__icon';
+    aiIcon.innerHTML = ICONS.health;
+
+    const aiCopy = document.createElement('div');
+    aiCopy.className = 'bp-ai-featured__copy';
+    const aiTitle = document.createElement('h2');
+    aiTitle.id = 'bp-ai-feat-title';
+    aiTitle.className = 'bp-ai-featured__title';
+    aiTitle.textContent = t('htAiTitle');
+    const aiDesc = document.createElement('p');
+    aiDesc.className = 'bp-ai-featured__desc';
+    aiDesc.textContent = t('htAiDesc');
+    aiCopy.append(aiTitle, aiDesc);
+    aiTop.append(aiIcon, aiCopy);
+
+    const aiActions = document.createElement('div');
+    aiActions.className = 'bp-ai-featured__actions';
+    aiActions.appendChild(
+      createButton({
+        label: t('htAiCta'),
+        variant: 'primary',
+        href: EXTERNAL_LINKS.webApp,
+        external: true,
       })
     );
+    const aiMore = document.createElement('a');
+    aiMore.className = 'bp-ai-featured__more';
+    aiMore.href = './health.html?view=ai-analysis';
+    aiMore.textContent = `${t('htAiLearnMore')} →`;
+    aiMore.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      navigateTo('ai-analysis');
+    });
+    aiActions.appendChild(aiMore);
+
+    aiCard.append(aiTop, aiActions);
+    main.appendChild(aiCard);
+
+    // Compact 2-column grid for the 6 tiles + Recovery & Aftercare full width
+    const toolsSec = createSection(t('healthSectionTitle'));
+    toolsSec.style.marginTop = '1.5rem';
+    const grid = document.createElement('div');
+    grid.className = 'bp-hub-grid';
+
+    HUB_GRID_IDS.forEach((id) => {
+      const tile = TILE_BY_ID.get(id);
+      const a = document.createElement('a');
+      a.className = `bp-hub-tile${id === 'recovery-aftercare' ? ' bp-hub-tile--wide' : ''}`;
+      a.href = `./health.html?view=${encodeURIComponent(tile.id)}`;
+      a.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        navigateTo(tile.id);
+      });
+
+      const iconBox = document.createElement('span');
+      iconBox.className = 'bp-hub-tile__icon';
+      iconBox.innerHTML = tile.icon;
+
+      const textWrap = document.createElement('span');
+      textWrap.className = 'bp-hub-tile__text';
+
+      const h = document.createElement('span');
+      h.className = 'bp-hub-tile__title';
+      h.textContent = t(tile.titleKey);
+
+      const cta = document.createElement('span');
+      cta.className = 'bp-hub-tile__cta';
+      cta.textContent = `${t(tile.ctaKey)} →`;
+
+      textWrap.append(h, cta);
+      a.append(iconBox, textWrap);
+      grid.appendChild(a);
+    });
+    toolsSec.appendChild(grid);
+    main.appendChild(toolsSec);
+
+    // Small quiet "Save results in the web app" note below the grid
+    const saveNote = document.createElement('p');
+    saveNote.className = 'bp-hub-save-note';
+    const saveSpan = document.createElement('span');
+    saveSpan.textContent = `${t('healthSaveNote')} — `;
+    const saveLink = document.createElement('a');
+    saveLink.href = EXTERNAL_LINKS.webApp;
+    saveLink.target = '_blank';
+    saveLink.rel = 'noopener noreferrer';
+    saveLink.textContent = t('commonOpenWebApp');
+    saveNote.append(saveSpan, saveLink);
+    main.appendChild(saveNote);
+
+    const noteSec = createSection('');
+    noteSec.style.marginTop = '1rem';
+    noteSec.appendChild(
+      createCallout({
+        title: t('commonCrossMatchTitle'),
+        text: t('commonGuidanceOnly'),
+      })
+    );
+    main.appendChild(noteSec);
   }
 
-  ageField.input.addEventListener('input', updateReadiness);
-  daysField.input.addEventListener('input', updateReadiness);
-  updateReadiness();
+  if (healthPopHandler) window.removeEventListener('popstate', healthPopHandler);
+  healthPopHandler = () => {
+    activeView = currentViewFromUrl();
+    paint();
+  };
+  window.addEventListener('popstate', healthPopHandler);
 
-  readyCard.append(formGrid, readyOut);
-  readySec.appendChild(readyCard);
-  main.appendChild(readySec);
-
-  // Guide & Blood Science
-  const guideSec = createSection('Donation guide & blood science');
-  guideSec.id = 'guide';
-  const guideGrid = document.createElement('div');
-  guideGrid.className = 'bp-grid-3';
-  guideGrid.append(
-    createRichCard({
-      title: 'Before donating',
-      body: 'Eat a balanced meal, drink water, and bring a valid ID. Sleep well the night before.',
-    }),
-    createRichCard({
-      title: 'During donation',
-      body: 'Whole blood collection takes about 8–12 minutes. Single-donor platelet apheresis takes 60–90 minutes.',
-    }),
-    createRichCard({
-      title: 'Aftercare & 90-day rest',
-      body: 'Rest for 10–15 minutes, drink fluids, avoid heavy lifting for 24 hours, and wait 90 days before your next whole blood donation.',
-    })
-  );
-  guideSec.appendChild(guideGrid);
-  main.appendChild(guideSec);
-
-  const noteSec = createSection('');
-  noteSec.appendChild(
-    createCallout({
-      title: 'Hospitals always run a direct cross-match test before every transfusion.',
-      text: 'Health info is guidance only.',
-    })
-  );
-  main.appendChild(noteSec);
+  paint();
 }
 
 bootPage({ activeTab: 'health', render: renderHealth });

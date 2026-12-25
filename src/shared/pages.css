@@ -198,6 +198,14 @@
   color: var(--on-primary);
 }
 
+.bp-option-card .bp-card__title {
+  line-height: 1.45;
+}
+
+.bp-option-card .bp-card__body {
+  line-height: 1.55;
+}
+
 .bp-section {
   margin-top: var(--space-2xl);
   min-width: 0;
@@ -224,6 +232,620 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
   gap: var(--space-xs);
   margin-bottom: var(--space-lg);
+}
+
+/* Health Hub (r12 featured AI card + compact 2-col grid + full-width Recovery) */
+.bp-ai-featured {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-xl, var(--radius-lg));
+  background: var(--maroon);
+  color: var(--on-maroon);
+}
+
+.bp-ai-featured__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.bp-ai-featured__icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--on-maroon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bp-ai-featured__icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.bp-ai-featured__copy {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.bp-ai-featured__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--on-maroon);
+}
+
+.bp-ai-featured__desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--on-maroon);
+  opacity: 0.92;
+}
+
+.bp-ai-featured__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.bp-ai-featured__more {
+  color: var(--on-maroon);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bp-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.bp-hub-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+  transition: border-color 120ms ease-out, background-color 120ms ease-out;
+}
+
+.bp-hub-tile:hover {
+  border-color: var(--primary);
+  background: var(--surface-container-low);
+}
+
+.bp-hub-tile--wide {
+  grid-column: 1 / -1;
+}
+
+.bp-hub-tile__icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--primary-container);
+  color: var(--primary-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bp-hub-tile__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.bp-hub-tile__text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.bp-hub-tile__title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--heading);
+  line-height: 1.35;
+}
+
+.bp-hub-tile__cta {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+.bp-hub-save-note {
+  margin: var(--space-md) 0 0;
+  font-size: 0.875rem;
+  color: var(--neutral-text);
+  text-align: center;
+}
+
+.bp-hub-save-note a {
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+/* Calculator chip/tabs */
+.bp-calc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.bp-calc-tab {
+  min-height: 2.5rem;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--heading);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bp-calc-tab.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.bp-check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--heading);
+  cursor: pointer;
+}
+
+.bp-check-inline input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--primary);
+}
+
+/* Emergency tap-to-call tiles */
+.bp-emerg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.bp-emerg-tile {
+  display: grid;
+  gap: 0.25rem;
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--primary);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  text-decoration: none;
+}
+
+.bp-emerg-tile__num {
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--on-primary-container);
+}
+
+.bp-emerg-tile__label {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--on-primary-container);
+}
+
+.bp-emerg-tile__cta {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+@media (max-width: 28rem) {
+  .bp-emerg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Health Hub 8-tile grid & Blood Science circulation diagram */
+.bp-health-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.bp-health-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+  transition: border-color 120ms ease-out, background-color 120ms ease-out;
+}
+
+.bp-health-tile:hover {
+  border-color: var(--primary);
+  background: var(--surface-container-low);
+}
+
+.bp-health-tile__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.bp-health-tile__icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--primary-container);
+  color: var(--primary-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bp-health-tile__icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.bp-health-tile__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.bp-health-tile__desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--neutral-text);
+}
+
+.bp-health-tile__cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.bp-check-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.bp-check-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  color: var(--body);
+}
+
+.bp-check-list__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  color: var(--primary-text);
+}
+
+.bp-soft-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline-variant);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.bp-soft-banner .bp-card__title,
+.bp-soft-banner .bp-card__body {
+  color: var(--on-primary-container);
+}
+
+.bp-circ-diagram {
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+  display: block;
+}
+
+.bp-dengue-facts {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.bp-dengue-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+.bp-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
+/* Yes/No calculator rows */
+.bp-yesno-list {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.bp-yesno-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
+}
+
+.bp-yesno-row__label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--heading);
+  flex: 1 1 14rem;
+}
+
+.bp-yesno-group {
+  display: inline-flex;
+  gap: var(--space-xs);
+}
+
+/* 48h Recovery Tracker */
+.bp-tracker-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.bp-tracker-step {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  padding: var(--space-sm) var(--space-xs);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--outline-variant);
+  background: var(--surface-container-low);
+  color: var(--neutral-text);
+  font-family: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.bp-tracker-step strong {
+  color: var(--heading);
+  font-size: 0.9375rem;
+}
+
+.bp-tracker-step.is-done {
+  border-color: var(--primary);
+  color: var(--heading);
+}
+
+.bp-tracker-step.is-active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.bp-tracker-step.is-active strong {
+  color: var(--on-primary);
+}
+
+/* Donor Circle interactive seats & modal */
+.bp-seat-btn {
+  cursor: pointer;
+  outline: none;
+}
+
+.bp-seat-btn:focus-visible circle:first-child {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+
+.bp-circle-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-md);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--neutral-text);
+}
+
+.bp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 10, 12, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+}
+
+.bp-modal {
+  width: 100%;
+  max-width: 26rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--body);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+
+.bp-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.bp-modal__close {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
+  color: var(--heading);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bp-modal__body {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.bp-modal__rows {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
+}
+
+.bp-modal__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 0.9375rem;
+}
+
+.bp-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+
+@media (max-width: 36rem) {
+  .bp-tracker-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.bp-fact-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.bp-fact-pill__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  color: var(--primary-text);
+}
+
+@media (max-width: 64rem) {
+  .bp-health-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bp-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 56rem) {
+  .bp-dengue-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 48rem) {
+  .bp-step-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 36rem) {
+  .bp-grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bp-option-card {
+    position: relative;
+    padding: var(--space-md);
+  }
+
+  .bp-option-card > div:first-child {
+    flex-direction: column;
+    width: 100%;
+    padding-right: 0;
+  }
+
+  .bp-option-card > span:last-child {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-md);
+  }
+}
+
+@media (max-width: 26rem) {
+  .bp-health-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .bp-step-pill {

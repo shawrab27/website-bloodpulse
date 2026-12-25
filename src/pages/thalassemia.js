@@ -3,6 +3,7 @@ import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
+import { t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
@@ -12,21 +13,17 @@ import {
   createStepStrip,
 } from '../shared/ui.js';
 
-const INNER_SEATS = [
-  [160, 80],
-  [240, 160],
-  [160, 240],
-  [80, 160],
-];
-
-const OUTER_SEATS = [
-  [160, 28],
-  [292, 160],
-  [252, 252],
-  [160, 292],
-  [68, 252],
-  [28, 160],
-  [68, 68],
+// 2 clearly separate concentric orbit rings, 4 seats each (6 example taken + 2 open "+")
+// Inner ring r=70 (cardinal angles), outer ring r=122 (diagonal angles) -> zero overlap even at 360px
+const CIRCLE_SEATS = [
+  { num: 1, ring: 'inner', x: 160, y: 90, open: false },
+  { num: 2, ring: 'inner', x: 230, y: 160, open: false },
+  { num: 3, ring: 'inner', x: 160, y: 230, open: false },
+  { num: 4, ring: 'inner', x: 90, y: 160, open: true },
+  { num: 5, ring: 'outer', x: 246, y: 74, open: true },
+  { num: 6, ring: 'outer', x: 246, y: 246, open: false },
+  { num: 7, ring: 'outer', x: 74, y: 246, open: false },
+  { num: 8, ring: 'outer', x: 74, y: 74, open: false },
 ];
 
 function personIconSvg(x, y, fill) {
@@ -36,6 +33,114 @@ function personIconSvg(x, y, fill) {
   `;
 }
 
+function plusIconSvg(x, y, stroke) {
+  return `
+    <line x1="${x}" y1="${y - 6}" x2="${x}" y2="${y + 6}" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="${x - 6}" y1="${y}" x2="${x + 6}" y2="${y}" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>
+  `;
+}
+
+function openSeatModal(seat) {
+  const existing = document.querySelector('.bp-modal-backdrop');
+  if (existing) existing.remove();
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'bp-modal-backdrop';
+
+  const dialog = document.createElement('div');
+  dialog.className = 'bp-modal';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-labelledby', 'bp-seat-modal-title');
+
+  const head = document.createElement('div');
+  head.className = 'bp-modal__head';
+  const title = document.createElement('h3');
+  title.id = 'bp-seat-modal-title';
+  title.className = 'bp-card__title';
+  title.style.margin = '0';
+  title.textContent = seat.open
+    ? `${t('circlePopupOpenTitle')} (#${seat.num})`
+    : `${t('circlePopupTakenTitle')} (#${seat.num})`;
+
+  const closeX = document.createElement('button');
+  closeX.type = 'button';
+  closeX.className = 'bp-modal__close';
+  closeX.setAttribute('aria-label', t('circleCloseBtn'));
+  closeX.textContent = '×';
+  head.append(title, closeX);
+
+  const body = document.createElement('div');
+  body.className = 'bp-modal__body';
+
+  if (seat.open) {
+    const p = document.createElement('p');
+    p.className = 'bp-card__body';
+    p.textContent = t('circlePopupOpenBody');
+    body.appendChild(p);
+  } else {
+    const rows = document.createElement('div');
+    rows.className = 'bp-modal__rows';
+    [
+      [t('circlePopupSeatNum'), `#${seat.num}`],
+      [t('circlePopupStatus'), t('circlePopupTakenStatus')],
+    ].forEach(([k, v]) => {
+      const r = document.createElement('div');
+      r.className = 'bp-modal__row';
+      const kl = document.createElement('span');
+      kl.textContent = k;
+      const vl = document.createElement('strong');
+      vl.textContent = v;
+      r.append(kl, vl);
+      rows.appendChild(r);
+    });
+    const note = document.createElement('p');
+    note.className = 'bp-card__body';
+    note.style.margin = '0';
+    note.textContent = t('circlePopupNote');
+    body.append(rows, note);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'bp-modal__actions';
+
+  function close() {
+    document.removeEventListener('keydown', onKey);
+    backdrop.remove();
+  }
+  function onKey(ev) {
+    if (ev.key === 'Escape') close();
+  }
+
+  if (seat.open) {
+    actions.appendChild(
+      createButton({
+        label: t('circlePopupTakeBtn'),
+        variant: 'primary',
+        href: EXTERNAL_LINKS.webApp,
+        external: true,
+      })
+    );
+  }
+  const closeBtn = createButton({
+    label: t('circleCloseBtn'),
+    variant: seat.open ? 'secondary' : 'primary',
+    onClick: close,
+  });
+  actions.appendChild(closeBtn);
+
+  closeX.addEventListener('click', close);
+  backdrop.addEventListener('click', (ev) => {
+    if (ev.target === backdrop) close();
+  });
+  document.addEventListener('keydown', onKey);
+
+  dialog.append(head, body, actions);
+  backdrop.appendChild(dialog);
+  document.body.appendChild(backdrop);
+  closeX.focus();
+}
+
 function createTwoRingCircle() {
   const wrap = document.createElement('div');
   wrap.style.display = 'flex';
@@ -43,37 +148,64 @@ function createTwoRingCircle() {
   wrap.style.alignItems = 'center';
   wrap.style.gap = '0.75rem';
 
-  const seatNodes = [...INNER_SEATS, ...OUTER_SEATS]
-    .map(
-      ([x, y]) =>
-        `<circle cx="${x}" cy="${y}" r="18" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>${personIconSvg(x, y, 'var(--primary)')}`
-    )
-    .join('');
+  const seatNodes = CIRCLE_SEATS.map((s) => {
+    const label = s.open
+      ? `${t('circleSeatOpenLabel')} ${s.num}`
+      : `${t('circleSeatTakenLabel')} ${s.num} (${t('commonExample')})`;
+    const circleMarkup = s.open
+      ? `<circle cx="${s.x}" cy="${s.y}" r="18" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="4 3"/>${plusIconSvg(s.x, s.y, 'var(--primary)')}`
+      : `<circle cx="${s.x}" cy="${s.y}" r="18" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>${personIconSvg(s.x, s.y, 'var(--primary)')}`;
+    return `<g class="bp-seat-btn" data-seat-num="${s.num}" role="button" tabindex="0" aria-label="${label}">${circleMarkup}</g>`;
+  }).join('');
 
   const svgWrap = document.createElement('div');
   svgWrap.style.width = '100%';
-  svgWrap.style.maxWidth = '19.5rem';
+  svgWrap.style.maxWidth = '20rem';
   svgWrap.innerHTML = `
-    <svg viewBox="0 0 320 320" width="320" height="320" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="Two-ring Donor Circle diagram with 1 patient shield in the center and 12 donor seats with person icons">
-      <circle cx="160" cy="160" r="132" fill="none" stroke="rgba(195, 1, 33, 0.25)" stroke-width="2"/>
-      <circle cx="160" cy="160" r="80" fill="none" stroke="rgba(195, 1, 33, 0.45)" stroke-width="2"/>
+    <svg viewBox="0 0 320 320" width="320" height="320" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="${t('thalCircleAria')}">
+      <circle cx="160" cy="160" r="122" fill="none" stroke="rgba(195, 1, 33, 0.34)" stroke-width="2" stroke-dasharray="5 5"/>
+      <circle cx="160" cy="160" r="70" fill="none" stroke="rgba(195, 1, 33, 0.55)" stroke-width="2"/>
+      <circle cx="160" cy="160" r="44" fill="var(--primary-container)" opacity="0.55"/>
       <path d="M160 128 L136 138 V156 C136 172 146 186 160 190 C174 186 184 172 184 156 V138 Z" fill="var(--primary)"/>
       <circle cx="160" cy="154" r="6" fill="var(--on-primary)"/>
       <path d="M148 172 C148 166 153 162 160 162 C167 162 172 166 172 172" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round"/>
       ${seatNodes}
-      <circle cx="252" cy="68" r="22" fill="var(--primary)" stroke="var(--surface-container)" stroke-width="2.5"/>
-      ${personIconSvg(252, 68, 'var(--on-primary)')}
-      <rect x="242" y="28" width="70" height="22" rx="11" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
-      <text x="277" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">Your seat</text>
     </svg>
   `;
+
+  CIRCLE_SEATS.forEach((seat) => {
+    const g = svgWrap.querySelector(`[data-seat-num="${seat.num}"]`);
+    if (!g) return;
+    g.addEventListener('click', () => openSeatModal(seat));
+    g.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        openSeatModal(seat);
+      }
+    });
+  });
 
   const lbl = document.createElement('span');
   lbl.style.fontWeight = '700';
   lbl.style.color = 'var(--heading)';
-  lbl.textContent = 'Donor Circle';
+  lbl.textContent = t('thalCircleLabel');
 
-  wrap.append(svgWrap, lbl);
+  const legend = document.createElement('div');
+  legend.className = 'bp-circle-legend';
+  const takenDot = document.createElement('span');
+  takenDot.textContent = `● ${t('circleLegendTaken')}`;
+  const openDot = document.createElement('span');
+  openDot.textContent = `○ ${t('circleLegendOpen')}`;
+  legend.append(takenDot, openDot);
+
+  const hint = document.createElement('span');
+  hint.style.fontSize = '0.8125rem';
+  hint.style.color = 'var(--neutral-text)';
+  hint.style.textAlign = 'center';
+  hint.style.maxWidth = '18rem';
+  hint.textContent = t('circleHint');
+
+  wrap.append(svgWrap, lbl, legend, hint);
   return wrap;
 }
 
@@ -125,34 +257,33 @@ function createOptionCard({ icon, title, desc, selected }) {
 function renderThalassemia(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(createBreadcrumb('Thalassemia donor', { label: 'Become a donor', href: './give.html' }));
+  heroBand.appendChild(createBreadcrumb(t('thalTitle'), { label: t('giveTitle'), href: './give.html' }));
 
   const heroSplit = document.createElement('div');
   heroSplit.className = 'bp-hero-split';
 
   const heroLeft = document.createElement('div');
   const hero = createPageHero({
-    title: 'Thalassemia donor',
-    lead: 'People with severe thalassemia need safe blood every 2 to 5 weeks, for life.',
+    title: t('thalTitle'),
+    lead: t('thalLead'),
     actions: [
-      createButton({ label: 'Start now', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
-      createButton({ label: 'How it works', variant: 'secondary', href: '#timeline' }),
+      createButton({ label: t('commonStartNow'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+      createButton({ label: t('commonHowItWorks'), variant: 'secondary', href: '#timeline' }),
     ],
   });
 
   const pills = document.createElement('div');
   pills.className = 'bp-pill-row';
   pills.append(
-    createBadge('Every 2 to 5 weeks'),
-    createBadge('6 to 8 donors per patient'),
-    createBadge('Leave anytime')
+    createBadge(t('thalPill1')),
+    createBadge(t('thalPill2')),
+    createBadge(t('thalPill3'))
   );
   heroLeft.append(hero.el, pills);
   heroSplit.append(heroLeft, createTwoRingCircle());
   heroBand.appendChild(heroSplit);
   main.appendChild(heroBand);
 
-  // "Your steps" heading INSIDE the card
   const stepsSec = createSection('');
   stepsSec.id = 'steps';
   const stepsCard = document.createElement('div');
@@ -162,22 +293,22 @@ function renderThalassemia(main) {
 
   const stepsTitle = document.createElement('h2');
   stepsTitle.className = 'bp-section__title';
-  stepsTitle.textContent = 'Your steps';
+  stepsTitle.textContent = t('thalYourSteps');
 
   const stepStrip = createStepStrip(
     [
-      { label: 'Verify your email', locked: false },
-      { label: 'Upload your latest blood report', locked: true },
-      { label: 'Confirm your donor details', locked: true },
-      { label: 'Add your last donation date', locked: true },
-      { label: 'Give voluntary donor consent', locked: true },
+      { label: t('thalS1'), locked: false },
+      { label: t('thalS2'), locked: true },
+      { label: t('thalS3'), locked: true },
+      { label: t('thalS4'), locked: true },
+      { label: t('thalS5'), locked: true },
     ],
     0
   );
 
   const subH = document.createElement('h3');
   subH.className = 'bp-card__title';
-  subH.textContent = 'Choose how you help';
+  subH.textContent = t('thalChooseHead');
 
   let selectedMode = 'single';
   const optGrid = document.createElement('div');
@@ -185,14 +316,14 @@ function renderThalassemia(main) {
 
   const optA = createOptionCard({
     icon: ICONS.heart,
-    title: 'Thalassemia donor',
-    desc: 'Help when you are available for single transfusion requests. Respond only when your schedule and 90-day rest window allow.',
+    title: t('thalOptATitle'),
+    desc: t('thalOptADesc'),
     selected: true,
   });
   const optB = createOptionCard({
     icon: ICONS.nearYou,
-    title: 'Join a Donor Circle',
-    desc: '6 to 8 donors take turns for one patient. Leave anytime. Take turns safely while others rest.',
+    title: t('thalOptBTitle'),
+    desc: t('thalOptBDesc'),
     selected: false,
   });
 
@@ -230,10 +361,17 @@ function renderThalassemia(main) {
   footNote.style.gap = '0.5rem';
   footNote.style.color = 'var(--neutral-text)';
   footNote.style.fontSize = '0.9375rem';
-  footNote.innerHTML = `<span style="width:1rem;height:1rem;flex-shrink:0">${ICONS.info}</span><span>Only active donors can offer help. If you are not an active donor, Offer to help stays off.</span>`;
+  const noteIc = document.createElement('span');
+  noteIc.style.width = '1rem';
+  noteIc.style.height = '1rem';
+  noteIc.style.flexShrink = '0';
+  noteIc.innerHTML = ICONS.info;
+  const noteTx = document.createElement('span');
+  noteTx.textContent = t('thalFootNote');
+  footNote.append(noteIc, noteTx);
 
   const contBtn = createButton({
-    label: 'Continue →',
+    label: t('commonContinue'),
     variant: 'primary',
     href: EXTERNAL_LINKS.webApp,
     external: true,
@@ -244,11 +382,10 @@ function renderThalassemia(main) {
   stepsSec.appendChild(stepsCard);
   main.appendChild(stepsSec);
 
-  // "When a patient needs blood" timeline in ONE ROW with connector line
-  const timeSec = createSection('When a patient needs blood', 'Donor Circle shares these dates');
+  const timeSec = createSection(t('thalTimeHead'), t('thalTimeSub'));
   timeSec.id = 'timeline';
   const headBadge = timeSec.querySelector('.bp-section__head');
-  if (headBadge) headBadge.appendChild(createBadge('Example'));
+  if (headBadge) headBadge.appendChild(createBadge(t('commonExample')));
 
   const timeCard = document.createElement('div');
   timeCard.className = 'bp-card';
@@ -270,10 +407,10 @@ function renderThalassemia(main) {
   timeRow.appendChild(connector);
 
   [
-    ['1', 'Dec 18', 'Donor 1', true],
-    ['2', 'Jan 12', 'Donor 2', false],
-    ['3', 'Feb 06', 'Donor 3', false],
-    ['4', 'Mar 03', 'Donor 4', false],
+    ['1', t('thalT1Date'), t('thalT1Donor'), true],
+    ['2', t('thalT2Date'), t('thalT2Donor'), false],
+    ['3', t('thalT3Date'), t('thalT3Donor'), false],
+    ['4', t('thalT4Date'), t('thalT4Donor'), false],
   ].forEach(([num, date, donor, active]) => {
     const item = document.createElement('div');
     item.style.position = 'relative';
@@ -305,13 +442,12 @@ function renderThalassemia(main) {
   timeSec.appendChild(timeCard);
   main.appendChild(timeSec);
 
-  // Open patient list (empty, no sample names)
-  const listSec = createSection('Open patient list', 'Thalassemia patient circles needing donors.');
+  const listSec = createSection(t('thalListHead'), t('thalListSub'));
   listSec.appendChild(
     createEmptyState({
-      title: 'No open patient circles right now',
-      body: 'Open the BloodPulse Web App to view and join active thalassemia support circles when available.',
-      action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
+      title: t('thalEmptyTitle'),
+      body: t('thalEmptyBody'),
+      action: { label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
     })
   );
   main.appendChild(listSec);
@@ -319,8 +455,8 @@ function renderThalassemia(main) {
   const noteSec = createSection('');
   noteSec.appendChild(
     createCallout({
-      title: 'Eligibility & privacy',
-      text: 'Only active donors aged 18–65 with a 90-day rest window can offer help. Your phone number is never public.',
+      title: t('thalCalloutTitle'),
+      text: t('thalCalloutText'),
     })
   );
   main.appendChild(noteSec);
