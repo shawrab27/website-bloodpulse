@@ -1,10 +1,12 @@
 import { STEP2_STRINGS } from './i18nStep2.js';
+import { STEP2_EXTRA_STRINGS } from './i18nStep2Extra.js';
 
 const LANG_KEY = 'bp_lang';
 
 const STRINGS = {
   en: {
     ...STEP2_STRINGS.en,
+    ...STEP2_EXTRA_STRINGS.en,
     brandName: 'BloodPulse',
     navBlood: 'Blood',
     navNearYou: 'Near You',
@@ -56,6 +58,7 @@ const STRINGS = {
   },
   bn: {
     ...STEP2_STRINGS.bn,
+    ...STEP2_EXTRA_STRINGS.bn,
     brandName: 'BloodPulse',
     navBlood: 'রক্ত',
     navNearYou: 'কাছাকাছি',

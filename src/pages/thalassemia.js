@@ -13,23 +13,131 @@ import {
   createStepStrip,
 } from '../shared/ui.js';
 
-// 7 regular seats + 1 "Your seat" = 8 seats total (matching "6 to 8 donors")
+// 8 static seats around the outer ring: 6 example taken seats + 2 open "+" seats
 const CIRCLE_SEATS = [
-  [160, 44],
-  [276, 160],
-  [242, 242],
-  [160, 276],
-  [78, 242],
-  [44, 160],
-  [78, 78],
+  { num: 1, x: 160, y: 44, open: false },
+  { num: 2, x: 242, y: 78, open: true },
+  { num: 3, x: 276, y: 160, open: false },
+  { num: 4, x: 242, y: 242, open: false },
+  { num: 5, x: 160, y: 276, open: true },
+  { num: 6, x: 78, y: 242, open: false },
+  { num: 7, x: 44, y: 160, open: false },
+  { num: 8, x: 78, y: 78, open: false },
 ];
-const YOUR_SEAT = [242, 78];
 
 function personIconSvg(x, y, fill) {
   return `
     <circle cx="${x}" cy="${y - 4}" r="3.5" fill="${fill}"/>
     <path d="M${x - 6} ${y + 7} C${x - 6} ${y + 3} ${x - 3} ${y + 1} ${x} ${y + 1} C${x + 3} ${y + 1} ${x + 6} ${y + 3} ${x + 6} ${y + 7}" fill="none" stroke="${fill}" stroke-width="2" stroke-linecap="round"/>
   `;
+}
+
+function plusIconSvg(x, y, stroke) {
+  return `
+    <line x1="${x}" y1="${y - 6}" x2="${x}" y2="${y + 6}" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="${x - 6}" y1="${y}" x2="${x + 6}" y2="${y}" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>
+  `;
+}
+
+function openSeatModal(seat) {
+  const existing = document.querySelector('.bp-modal-backdrop');
+  if (existing) existing.remove();
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'bp-modal-backdrop';
+
+  const dialog = document.createElement('div');
+  dialog.className = 'bp-modal';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-labelledby', 'bp-seat-modal-title');
+
+  const head = document.createElement('div');
+  head.className = 'bp-modal__head';
+  const title = document.createElement('h3');
+  title.id = 'bp-seat-modal-title';
+  title.className = 'bp-card__title';
+  title.style.margin = '0';
+  title.textContent = seat.open
+    ? `${t('circlePopupOpenTitle')} (#${seat.num})`
+    : `${t('circlePopupTakenTitle')} (#${seat.num})`;
+
+  const closeX = document.createElement('button');
+  closeX.type = 'button';
+  closeX.className = 'bp-modal__close';
+  closeX.setAttribute('aria-label', t('circleCloseBtn'));
+  closeX.textContent = '×';
+  head.append(title, closeX);
+
+  const body = document.createElement('div');
+  body.className = 'bp-modal__body';
+
+  if (seat.open) {
+    const p = document.createElement('p');
+    p.className = 'bp-card__body';
+    p.textContent = t('circlePopupOpenBody');
+    body.appendChild(p);
+  } else {
+    const rows = document.createElement('div');
+    rows.className = 'bp-modal__rows';
+    [
+      [t('circlePopupSeatNum'), `#${seat.num}`],
+      [t('circlePopupStatus'), t('circlePopupTakenStatus')],
+    ].forEach(([k, v]) => {
+      const r = document.createElement('div');
+      r.className = 'bp-modal__row';
+      const kl = document.createElement('span');
+      kl.textContent = k;
+      const vl = document.createElement('strong');
+      vl.textContent = v;
+      r.append(kl, vl);
+      rows.appendChild(r);
+    });
+    const note = document.createElement('p');
+    note.className = 'bp-card__body';
+    note.style.margin = '0';
+    note.textContent = t('circlePopupNote');
+    body.append(rows, note);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'bp-modal__actions';
+
+  function close() {
+    document.removeEventListener('keydown', onKey);
+    backdrop.remove();
+  }
+  function onKey(ev) {
+    if (ev.key === 'Escape') close();
+  }
+
+  if (seat.open) {
+    actions.appendChild(
+      createButton({
+        label: t('circlePopupTakeBtn'),
+        variant: 'primary',
+        href: EXTERNAL_LINKS.webApp,
+        external: true,
+      })
+    );
+  }
+  const closeBtn = createButton({
+    label: t('circleCloseBtn'),
+    variant: seat.open ? 'secondary' : 'primary',
+    onClick: close,
+  });
+  actions.appendChild(closeBtn);
+
+  closeX.addEventListener('click', close);
+  backdrop.addEventListener('click', (ev) => {
+    if (ev.target === backdrop) close();
+  });
+  document.addEventListener('keydown', onKey);
+
+  dialog.append(head, body, actions);
+  backdrop.appendChild(dialog);
+  document.body.appendChild(backdrop);
+  closeX.focus();
 }
 
 function createTwoRingCircle() {
@@ -39,12 +147,15 @@ function createTwoRingCircle() {
   wrap.style.alignItems = 'center';
   wrap.style.gap = '0.75rem';
 
-  const seatNodes = CIRCLE_SEATS
-    .map(
-      ([x, y]) =>
-        `<circle cx="${x}" cy="${y}" r="19" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>${personIconSvg(x, y, 'var(--primary)')}`
-    )
-    .join('');
+  const seatNodes = CIRCLE_SEATS.map((s) => {
+    const label = s.open
+      ? `${t('circleSeatOpenLabel')} ${s.num}`
+      : `${t('circleSeatTakenLabel')} ${s.num} (${t('commonExample')})`;
+    const circleMarkup = s.open
+      ? `<circle cx="${s.x}" cy="${s.y}" r="19" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="4 3"/>${plusIconSvg(s.x, s.y, 'var(--primary)')}`
+      : `<circle cx="${s.x}" cy="${s.y}" r="19" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>${personIconSvg(s.x, s.y, 'var(--primary)')}`;
+    return `<g class="bp-seat-btn" data-seat-num="${s.num}" role="button" tabindex="0" aria-label="${label}">${circleMarkup}</g>`;
+  }).join('');
 
   const svgWrap = document.createElement('div');
   svgWrap.style.width = '100%';
@@ -57,19 +168,42 @@ function createTwoRingCircle() {
       <circle cx="160" cy="154" r="6" fill="var(--on-primary)"/>
       <path d="M148 172 C148 166 153 162 160 162 C167 162 172 166 172 172" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round"/>
       ${seatNodes}
-      <circle cx="${YOUR_SEAT[0]}" cy="${YOUR_SEAT[1]}" r="22" fill="var(--primary)" stroke="var(--surface-container)" stroke-width="2.5"/>
-      ${personIconSvg(YOUR_SEAT[0], YOUR_SEAT[1], 'var(--on-primary)')}
-      <rect x="196" y="30" width="112" height="26" rx="13" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
-      <text x="252" y="47" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">${t('thalYourSeat')}</text>
     </svg>
   `;
+
+  CIRCLE_SEATS.forEach((seat) => {
+    const g = svgWrap.querySelector(`[data-seat-num="${seat.num}"]`);
+    if (!g) return;
+    g.addEventListener('click', () => openSeatModal(seat));
+    g.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        openSeatModal(seat);
+      }
+    });
+  });
 
   const lbl = document.createElement('span');
   lbl.style.fontWeight = '700';
   lbl.style.color = 'var(--heading)';
   lbl.textContent = t('thalCircleLabel');
 
-  wrap.append(svgWrap, lbl);
+  const legend = document.createElement('div');
+  legend.className = 'bp-circle-legend';
+  const takenDot = document.createElement('span');
+  takenDot.textContent = `● ${t('circleLegendTaken')}`;
+  const openDot = document.createElement('span');
+  openDot.textContent = `○ ${t('circleLegendOpen')}`;
+  legend.append(takenDot, openDot);
+
+  const hint = document.createElement('span');
+  hint.style.fontSize = '0.8125rem';
+  hint.style.color = 'var(--neutral-text)';
+  hint.style.textAlign = 'center';
+  hint.style.maxWidth = '18rem';
+  hint.textContent = t('circleHint');
+
+  wrap.append(svgWrap, lbl, legend, hint);
   return wrap;
 }
 

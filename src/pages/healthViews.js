@@ -2,6 +2,7 @@ import { EXTERNAL_LINKS } from '../config/links.js';
 import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
 import { t } from '../shared/i18n.js';
+import { buildCalculatorsView } from './healthCalculators.js';
 import {
   createSection,
   createBadge,
@@ -295,24 +296,7 @@ export function renderHealthSubView(container, viewId, navigateTo) {
   }
 
   if (viewId === 'calculators') {
-    const readyBlock = buildReadinessBlock();
-    const linksSec = createSection(t('calcMoreHead'));
-    const grid = document.createElement('div');
-    grid.className = 'bp-grid-2';
-    grid.append(
-      createRichCard({
-        title: t('htCompTitle'),
-        body: t('calcCompDesc'),
-        actions: [{ label: t('htCompCta'), variant: 'primary', onClick: () => navigateTo('compatibility') }],
-      }),
-      createRichCard({
-        title: t('htRecTitle'),
-        body: t('calcRecDesc'),
-        actions: [{ label: t('htRecCta'), variant: 'secondary', onClick: () => navigateTo('recovery-aftercare') }],
-      })
-    );
-    linksSec.appendChild(grid);
-    container.append(readyBlock, linksSec);
+    container.appendChild(buildCalculatorsView(buildReadinessBlock(), navigateTo));
     return;
   }
 
@@ -360,7 +344,7 @@ export function renderHealthSubView(container, viewId, navigateTo) {
 
   if (viewId === 'blood-science') {
     const grid = document.createElement('div');
-    grid.className = 'bp-grid-3';
+    grid.className = 'bp-grid-4';
     grid.append(
       createRichCard({
         title: t('sciPlasmaTitle'),
@@ -373,9 +357,28 @@ export function renderHealthSubView(container, viewId, navigateTo) {
         badges: [{ text: '~44%', variant: 'primary' }],
       }),
       createRichCard({
-        title: t('sciPltTitle'),
-        body: t('sciPltBody'),
-        badges: [{ text: '~1%', variant: 'primary' }],
+        title: t('sciWbcTitle'),
+        body: t('sciWbcBody'),
+        badges: [{ text: t('sciCombinedBadge'), variant: 'default' }],
+      }),
+      createRichCard({
+        title: t('sciPlateletTitle'),
+        body: t('sciPlateletBody'),
+        badges: [{ text: t('sciCombinedBadge'), variant: 'default' }],
+      })
+    );
+
+    const infoGrid = document.createElement('div');
+    infoGrid.className = 'bp-grid-2';
+    infoGrid.style.marginTop = '1.5rem';
+    infoGrid.append(
+      createCheckListCard({
+        title: t('sciHbTitle'),
+        items: [t('sciHbWhat'), t('sciHbAnemia'), t('sciHbHelp')],
+      }),
+      createRichCard({
+        title: t('sciClotTitle'),
+        body: t('sciClotBody'),
       })
     );
 
@@ -443,7 +446,7 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     });
     split.append(left, right);
     loopCard.appendChild(split);
-    container.append(grid, loopCard);
+    container.append(grid, infoGrid, loopCard);
     return;
   }
 
@@ -489,11 +492,49 @@ export function renderHealthSubView(container, viewId, navigateTo) {
   }
 
   if (viewId === 'resources') {
-    const empty = createEmptyState({
-      title: t('resEmptyTitle'),
-      body: t('resEmptyBody'),
-      action: { label: t('resMapBtn'), variant: 'primary', href: './district-map.html' },
-    });
+    const topGrid = document.createElement('div');
+    topGrid.className = 'bp-grid-2';
+    topGrid.append(
+      createEmptyState({
+        title: t('resEmergEmptyTitle'),
+        body: t('resEmergEmptyBody'),
+      }),
+      createRichCard({
+        title: t('resGuideTitle'),
+        body: t('resGuideBody'),
+        actions: [{ label: t('resGuideBtn'), variant: 'primary', onClick: () => navigateTo('donation-guide') }],
+      })
+    );
+
+    const searchEmpty = document.createElement('div');
+    searchEmpty.style.marginTop = '1.5rem';
+    searchEmpty.appendChild(
+      createCallout({
+        title: t('resSearchEmptyTitle'),
+        text: t('resSearchEmptyBody'),
+        variant: 'info',
+      })
+    );
+
+    const dirGrid = document.createElement('div');
+    dirGrid.className = 'bp-grid-3';
+    dirGrid.style.marginTop = '1.5rem';
+    dirGrid.append(
+      createEmptyState({
+        title: t('resNearbyEmptyTitle'),
+        body: t('resNearbyEmptyBody'),
+        action: { label: t('resMapBtn'), variant: 'secondary', href: './district-map.html' },
+      }),
+      createEmptyState({
+        title: t('resTestEmptyTitle'),
+        body: t('resTestEmptyBody'),
+      }),
+      createEmptyState({
+        title: t('resAphEmptyTitle'),
+        body: t('resAphEmptyBody'),
+        action: { label: t('commonOpenWebApp'), variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true },
+      })
+    );
 
     const linksGrid = document.createElement('div');
     linksGrid.className = 'bp-grid-2';
@@ -510,7 +551,7 @@ export function renderHealthSubView(container, viewId, navigateTo) {
         actions: [{ label: t('resHospBtn'), variant: 'secondary', href: './hospital.html' }],
       })
     );
-    container.append(empty, linksGrid);
+    container.append(topGrid, searchEmpty, dirGrid, linksGrid);
     return;
   }
 
@@ -535,6 +576,83 @@ export function renderHealthSubView(container, viewId, navigateTo) {
       })
     );
 
+    // 48h Recovery Tracker (interactive example milestones)
+    const trackerCard = document.createElement('div');
+    trackerCard.className = 'bp-card';
+    trackerCard.style.marginTop = '1.5rem';
+    const trHead = document.createElement('div');
+    trHead.style.display = 'flex';
+    trHead.style.justifyContent = 'space-between';
+    trHead.style.alignItems = 'center';
+    trHead.style.flexWrap = 'wrap';
+    trHead.style.gap = '0.5rem';
+    const trTitle = document.createElement('h2');
+    trTitle.className = 'bp-card__title';
+    trTitle.style.margin = '0';
+    trTitle.textContent = t('recTrackerTitle');
+    trHead.append(trTitle, createBadge(t('commonExample')));
+    const trSub = document.createElement('p');
+    trSub.className = 'bp-card__body';
+    trSub.style.margin = '0.375rem 0 1rem';
+    trSub.textContent = t('recTrackerSub');
+
+    const milestones = [
+      { id: '0', time: t('recM0Time'), short: t('recM0Short'), detail: t('recM0Detail') },
+      { id: '2', time: t('recM2Time'), short: t('recM2Short'), detail: t('recM2Detail') },
+      { id: '6', time: t('recM6Time'), short: t('recM6Short'), detail: t('recM6Detail') },
+      { id: '24', time: t('recM24Time'), short: t('recM24Short'), detail: t('recM24Detail') },
+      { id: '48', time: t('recM48Time'), short: t('recM48Short'), detail: t('recM48Detail') },
+    ];
+    let activeIdx = 0;
+    const trRow = document.createElement('div');
+    trRow.className = 'bp-tracker-row';
+    const trOut = document.createElement('div');
+    trOut.id = 'bp-rec-tracker-out';
+    trOut.style.marginTop = '1rem';
+    trOut.setAttribute('aria-live', 'polite');
+
+    function paintTracker() {
+      trRow.innerHTML = '';
+      milestones.forEach((m, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `bp-tracker-step${i === activeIdx ? ' is-active' : i < activeIdx ? ' is-done' : ''}`;
+        b.setAttribute('aria-pressed', i === activeIdx ? 'true' : 'false');
+        b.innerHTML = '';
+        const tm = document.createElement('strong');
+        tm.textContent = m.time;
+        const sh = document.createElement('span');
+        sh.textContent = m.short;
+        b.append(tm, sh);
+        b.addEventListener('click', () => {
+          activeIdx = i;
+          paintTracker();
+        });
+        trRow.appendChild(b);
+      });
+      trOut.innerHTML = '';
+      trOut.appendChild(createCallout({ title: `${milestones[activeIdx].time} — ${milestones[activeIdx].short}`, text: milestones[activeIdx].detail, variant: 'info' }));
+    }
+    paintTracker();
+    trackerCard.append(trHead, trSub, trRow, trOut);
+
+    // Activity Guidelines
+    const actSec = createSection(t('recActTitle'));
+    const actGrid = document.createElement('div');
+    actGrid.className = 'bp-grid-3';
+    actGrid.append(
+      createRichCard({ title: t('recActSafeTitle'), body: t('recActSafeBody'), badges: [{ text: t('recM0Time'), variant: 'info' }] }),
+      createRichCard({ title: t('recAct24Title'), body: t('recAct24Body'), badges: [{ text: t('recM24Time'), variant: 'default' }] }),
+      createRichCard({ title: t('recAct48Title'), body: t('recAct48Body'), badges: [{ text: t('recM48Time'), variant: 'primary' }] })
+    );
+    actSec.appendChild(actGrid);
+
+    // When to see a doctor
+    const docWrap = document.createElement('div');
+    docWrap.style.marginTop = '1.5rem';
+    docWrap.appendChild(createCallout({ title: t('recDocTitle'), text: t('recDocText'), variant: 'warn' }));
+
+    // Aftercare + Track next date
     const row = document.createElement('div');
     row.className = 'bp-grid-2';
     row.style.marginTop = '1.5rem';
@@ -553,6 +671,21 @@ export function renderHealthSubView(container, viewId, navigateTo) {
       })
     );
 
-    container.append(grid, row);
+    // Hb food guide for deferred donors
+    const hbRow = document.createElement('div');
+    hbRow.className = 'bp-grid-2';
+    hbRow.style.marginTop = '1.5rem';
+    hbRow.append(
+      createCheckListCard({
+        title: t('recHbTitle'),
+        items: [t('recHb1'), t('recHb2'), t('recHb3'), t('recHb4')],
+      }),
+      createRichCard({
+        title: t('recHbTipTitle'),
+        body: t('recHbTipBody'),
+      })
+    );
+
+    container.append(grid, trackerCard, actSec, docWrap, row, hbRow);
   }
 }
