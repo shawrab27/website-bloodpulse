@@ -144,6 +144,7 @@ function renderNearYou(main) {
     } else {
       fuzzyHint.hidden = false;
       fuzzyHint.textContent = t('nyNoAreaFound');
+      distField.input.value = 'All districts';
     }
   });
   fuzzyField.input.addEventListener('keydown', (ev) => {

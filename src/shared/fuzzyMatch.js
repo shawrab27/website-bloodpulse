@@ -2,6 +2,27 @@
  * Lightweight client-side typo-tolerant matcher for districts and local areas.
  * Handles case, punctuation, substring, and small typos (Levenshtein distance <= 2).
  */
+const SPELLING_ALIASES = {
+  chittagong: 'chattogram',
+  chitagong: 'chattogram',
+  ctg: 'chattogram',
+  barisal: 'barishal',
+  comilla: 'cumilla',
+  jessore: 'jashore',
+  bogra: 'bogura',
+  laxmipur: 'lakshmipur',
+  laksmipur: 'lakshmipur',
+  laxmi: 'lakshmipur',
+  bbaria: 'brahmanbaria',
+  bramanbaria: 'brahmanbaria',
+  mymensing: 'mymensingh',
+  narayangonj: 'narayanganj',
+  munshigonj: 'munshiganj',
+  sirajgonj: 'sirajganj',
+  chapainawabganj: 'chapai nawabganj',
+  coxsbazar: 'coxs bazar',
+};
+
 function normalize(str) {
   return String(str || '')
     .toLowerCase()
@@ -30,8 +51,10 @@ export function editDistance(a, b) {
 }
 
 export function fuzzyMatchDistricts(query, districts) {
-  const q = normalize(query);
-  if (!q) return [];
+  const raw = normalize(query);
+  if (!raw) return [];
+  const compact = raw.replace(/\s+/g, '');
+  const q = SPELLING_ALIASES[raw] || SPELLING_ALIASES[compact] || raw;
   const maxDist = q.length <= 4 ? 1 : 2;
   const scored = [];
 

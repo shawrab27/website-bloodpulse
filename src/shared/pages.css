@@ -254,6 +254,7 @@
   gap: var(--space-xs);
 }
 
+.bp-field.bp-map-mobile-select,
 .bp-map-mobile-select {
   display: none;
 }
@@ -285,10 +286,12 @@
 }
 
 @media (max-width: 48rem) {
+  .bp-field.bp-map-mobile-select,
   .bp-map-mobile-select {
-    display: block;
+    display: grid;
   }
 
+  .bp-field.bp-map-desktop-search,
   .bp-map-desktop-search {
     display: none;
   }
