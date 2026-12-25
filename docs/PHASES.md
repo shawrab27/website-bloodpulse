@@ -40,7 +40,7 @@ Backend work lives in the app repo: docs/BACKEND_TASKS.md. B1 (urgent security) 
 
 ## Phase 3: Give, Thalassemia, Dengue, Health  [~]
 - [~] Give (`give.html`)
-- [ ] Thalassemia (`thalassemia.html`)
+- [~] Thalassemia (`thalassemia.html`)
 - [ ] Dengue (`dengue.html`)
 - [ ] Health (`health.html`)
 ## Phase 4: Near You, District map, Hospital  [ ]
