@@ -23,16 +23,19 @@ function renderHospital(main) {
     createBreadcrumb('Hospital & ambulance', { label: 'Near You', href: './near-you.html' }),
     createPageHero({
       title: 'Hospital & ambulance',
-      lead: 'Hospitals, blood banks, and emergency ambulances — this directory is being added.',
+      lead: 'Hospitals, blood banks, and emergency ambulances across Bangladesh.',
     }).el
   );
   main.appendChild(heroBand);
 
   let mode = 'hospitals';
   let subFilter = 'All';
+  let hasAnyData = false;
 
   const filterCard = document.createElement('div');
   filterCard.className = 'bp-card';
+  filterCard.hidden = true;
+
   const searchGrid = document.createElement('div');
   searchGrid.className = 'bp-grid-2';
 
@@ -54,14 +57,50 @@ function renderHospital(main) {
   filterCard.append(searchGrid, searchActions);
   main.appendChild(filterCard);
 
+  const modeSec = createSection('Directory');
+  const modeTabs = createSegmentedTabs({
+    tabs: [
+      { id: 'hospitals', label: 'Hospitals & Blood Banks' },
+      { id: 'ambulance', label: 'Ambulance' },
+    ],
+    activeId: mode,
+    onChange: (id) => {
+      mode = id;
+      subFilter = 'All';
+      renderResults();
+    },
+  });
+  modeTabs.hidden = true;
+
   const subWrap = document.createElement('div');
+  subWrap.hidden = true;
   const resultsWrap = document.createElement('div');
+  modeSec.append(modeTabs, subWrap, resultsWrap);
+  main.appendChild(modeSec);
+
+  const noteSec = createSection('');
+  noteSec.hidden = true;
+  noteSec.appendChild(
+    createCallout({
+      title: 'Safety reminder',
+      text: 'Always confirm availability by phone, and never send advance money.',
+    })
+  );
+  main.appendChild(noteSec);
+
+  function setControlsVisible(visible) {
+    filterCard.hidden = !visible;
+    modeTabs.hidden = !visible;
+    subWrap.hidden = !visible;
+    noteSec.hidden = !visible;
+  }
 
   async function renderResults() {
     subWrap.innerHTML = '';
     resultsWrap.innerHTML = '';
 
-    if (mode === 'ambulance') {
+    if (mode === 'ambulance' && hasAnyData) {
+      setControlsVisible(true);
       subWrap.appendChild(
         createSegmentedTabs({
           tabs: ['All', 'ICU', 'AC', 'Non-AC', 'Freezer', '24/7'].map((s) => ({ id: s, label: s })),
@@ -74,8 +113,8 @@ function renderHospital(main) {
       );
       resultsWrap.appendChild(
         createEmptyState({
-          title: 'Ambulance directory is being added',
-          body: 'Emergency ambulance listings are being added. Always confirm availability by phone.',
+          title: 'No ambulance listings yet',
+          body: 'Always confirm availability by phone, and never send advance money.',
           action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
         })
       );
@@ -91,6 +130,7 @@ function renderHospital(main) {
 
     resultsWrap.innerHTML = '';
     if (!res.ok) {
+      setControlsVisible(false);
       resultsWrap.appendChild(
         createErrorState({
           title: 'Could not load hospitals',
@@ -101,11 +141,30 @@ function renderHospital(main) {
       return;
     }
 
+    const hasActiveFilter = Boolean(queryField.input.value.trim()) || distField.input.value !== 'All districts';
+
+    if (res.data.length === 0 && !hasActiveFilter) {
+      hasAnyData = false;
+      setControlsVisible(false);
+      // State "directory is being added" only ONCE on the page
+      resultsWrap.appendChild(
+        createEmptyState({
+          title: 'Hospital & ambulance directory is being added',
+          body: 'Always confirm availability by phone, and never send advance money.',
+          action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
+        })
+      );
+      return;
+    }
+
+    hasAnyData = true;
+    setControlsVisible(true);
+
     if (res.data.length === 0) {
       resultsWrap.appendChild(
         createEmptyState({
-          title: 'Hospital directory is being added',
-          body: 'No hospital or blood bank listings are available yet. The directory is being added — you can also check nearby resources in the BloodPulse Web App.',
+          title: 'No matching hospitals found',
+          body: 'Try another search term or district, or open the BloodPulse Web App.',
           action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
         })
       );
@@ -140,7 +199,7 @@ function renderHospital(main) {
       resultsWrap.appendChild(
         createEmptyState({
           title: 'No matching hospitals found',
-          body: 'Try another filter or search term, or open the BloodPulse Web App to check nearby resources.',
+          body: 'Try another filter or search term.',
           action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
         })
       );
@@ -166,32 +225,6 @@ function renderHospital(main) {
   }
 
   distField.input.addEventListener('change', renderResults);
-
-  const modeSec = createSection('Directory');
-  const modeTabs = createSegmentedTabs({
-    tabs: [
-      { id: 'hospitals', label: 'Hospitals & Blood Banks' },
-      { id: 'ambulance', label: 'Ambulance' },
-    ],
-    activeId: mode,
-    onChange: (id) => {
-      mode = id;
-      subFilter = 'All';
-      renderResults();
-    },
-  });
-  modeSec.append(modeTabs, subWrap, resultsWrap);
-  main.appendChild(modeSec);
-
-  const noteSec = createSection('');
-  noteSec.appendChild(
-    createCallout({
-      title: 'Directory is being added',
-      text: 'Hospital, blood bank, and ambulance listings are being added to BloodPulse. Always confirm availability by phone, and never send advance money.',
-    })
-  );
-  main.appendChild(noteSec);
-
   renderResults();
 }
 

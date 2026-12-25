@@ -235,7 +235,7 @@ function renderNearYou(main) {
   exploreGrid.append(
     createRichCard({
       title: 'Donors across Bangladesh',
-      body: 'Select any of the 64 districts to inspect upazila boundaries and public donor data.',
+      body: 'Select any of the 64 districts to inspect local area boundaries and public donor data.',
       badges: [{ text: '64 districts', variant: 'default' }],
       actions: [{ label: 'Open full map', variant: 'primary', href: './district-map.html' }],
     }),
@@ -260,19 +260,29 @@ function renderNearYou(main) {
   );
   main.appendChild(campSec);
 
-  // How BloodPulse works
+  // How BloodPulse works (3 numbered steps)
   const howSec = createSection('How BloodPulse works', 'From urgent request to safe recovery.');
   howSec.id = 'how-it-works';
   const howGrid = document.createElement('div');
-  howGrid.className = 'bp-grid-auto';
+  howGrid.className = 'bp-grid-3';
   howGrid.append(
     createRichCard({ title: '1. Request', body: 'Share blood group, bags needed, and hospital location inside the app.' }),
     createRichCard({ title: '2. Nearby donors notified', body: 'Eligible matched donors in your area receive an alert.' }),
-    createRichCard({ title: '3. Live tracking + standby', body: 'Follow donor arrival and keep a backup donor ready.' }),
-    createRichCard({ title: '4. Thank-you + 90-day reminder', body: 'Send gratitude and track the next safe donation date.' })
+    createRichCard({ title: '3. Thank-you + 90-day reminder', body: 'Send gratitude and track the next safe donation date.' })
   );
   howSec.appendChild(howGrid);
   main.appendChild(howSec);
+
+  // Separate feature card: Live tracking + standby
+  const trackingSec = createSection('');
+  trackingSec.appendChild(
+    createRichCard({
+      title: 'Live tracking + standby',
+      body: 'Follow donor arrival and keep a backup donor ready.',
+      actions: [{ label: 'Open in app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }],
+    })
+  );
+  main.appendChild(trackingSec);
 
   const noteSec = createSection('');
   noteSec.appendChild(

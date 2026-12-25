@@ -690,6 +690,10 @@ function build() {
       });
     }
 
+    const cityCorpCount = upazilaEntries.filter((u) => /city corporation/i.test(u.nameEn)).length;
+    const upazilaOnlyCount = upazilaEntries.length - cityCorpCount;
+    const hasCityCorp = cityCorpCount > 0;
+
     const districtPayload = {
       id: meta.id,
       nameEn: meta.nameEn,
@@ -698,6 +702,9 @@ function build() {
       pcode,
       areaSqkm: Number((feat.properties.area_sqkm || 0).toFixed(1)),
       upazilaCount: upazilaEntries.length,
+      upazilaOnlyCount,
+      cityCorpCount,
+      hasCityCorp,
       source: SOURCE_LABEL,
       license: SOURCE_LICENSE,
       sourceUrl: SOURCE_URL,
@@ -722,6 +729,9 @@ function build() {
       nameBn: meta.nameBn,
       division,
       upazilaCount: upazilaEntries.length,
+      upazilaOnlyCount,
+      cityCorpCount,
+      hasCityCorp,
       areaSqkm: Number((feat.properties.area_sqkm || 0).toFixed(1)),
       x: Number((px / NAT_W).toFixed(4)),
       y: Number((py / NAT_H).toFixed(4)),
