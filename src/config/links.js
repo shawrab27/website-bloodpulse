@@ -25,7 +25,7 @@ export const ROUTES = {
   faq: null,
   contact: null,
   privacy: './privacy.html',
-  terms: null,
+  terms: './terms.html',
   deleteMyData: null,
   medicalDisclaimer: null,
 };
