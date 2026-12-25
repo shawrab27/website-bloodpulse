@@ -13,12 +13,37 @@ import {
 function renderFamilyShield(main) {
   main.appendChild(createBreadcrumb('Family shield'));
 
+  const heroSplit = document.createElement('div');
+  heroSplit.className = 'bp-hero-split';
+
   const hero = createPageHero({
     title: 'Family shield',
     lead: "If something happens, your family's number is on your lock screen. Works offline. Your data stays on your device.",
-    actions: [createButton({ label: 'Create card below', variant: 'primary', href: '#builder' })],
+    actions: [createButton({ label: 'Start', variant: 'primary', href: '#builder' })],
   });
-  main.appendChild(hero.el);
+
+  const lockMock = document.createElement('div');
+  lockMock.className = 'bp-card bp-maroon-banner';
+  lockMock.style.display = 'grid';
+  lockMock.style.gap = '0.5rem';
+  lockMock.append(
+    createBadge('Lock screen preview', 'primary'),
+    (() => {
+      const h = document.createElement('h2');
+      h.className = 'bp-card__title';
+      h.textContent = 'Emergency Contact · O+';
+      return h;
+    })(),
+    (() => {
+      const p = document.createElement('p');
+      p.className = 'bp-card__body';
+      p.textContent = 'Anyone who finds you can see your blood group and who to call, without unlocking your phone.';
+      return p;
+    })()
+  );
+
+  heroSplit.append(hero.el, lockMock);
+  main.appendChild(heroSplit);
 
   const stepsSec = createSection('How it works');
   const stepsGrid = document.createElement('div');
@@ -138,29 +163,36 @@ function renderFamilyShield(main) {
     canvas.height = 640;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    ctx.fillStyle = '#FFF8F7';
+    const styles = getComputedStyle(document.documentElement);
+    const bg = styles.getPropertyValue('--bg').trim() || '#FFF8F7';
+    const primary = styles.getPropertyValue('--primary').trim() || '#C30121';
+    const maroon = styles.getPropertyValue('--maroon').trim() || '#4A1A22';
+    const heading = styles.getPropertyValue('--heading').trim() || '#1F1A1A';
+    const neutral = styles.getPropertyValue('--neutral-text').trim() || '#514345';
+
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1020, 640);
-    ctx.strokeStyle = '#C30121';
+    ctx.strokeStyle = primary;
     ctx.lineWidth = 8;
     ctx.strokeRect(16, 16, 988, 608);
 
-    ctx.fillStyle = '#4A1A22';
+    ctx.fillStyle = maroon;
     ctx.font = 'bold 34px sans-serif';
     ctx.fillText('BloodPulse · Family Shield (In emergency call)', 56, 96);
 
-    ctx.fillStyle = '#1F1A1A';
+    ctx.fillStyle = heading;
     ctx.font = 'bold 56px sans-serif';
     ctx.fillText(state.name || 'Your Name', 56, 210);
 
-    ctx.fillStyle = '#C30121';
+    ctx.fillStyle = primary;
     ctx.font = 'bold 72px sans-serif';
     ctx.fillText(state.bloodGroup, 820, 215);
 
-    ctx.fillStyle = '#1F1A1A';
+    ctx.fillStyle = heading;
     ctx.font = '30px sans-serif';
     ctx.fillText(`Call first (${state.c1Label}): ${state.c1Phone}`, 56, 360);
     ctx.fillText(`Call second (${state.c2Label}): ${state.c2Phone}`, 56, 430);
-    ctx.fillStyle = '#514345';
+    ctx.fillStyle = neutral;
     ctx.font = '26px sans-serif';
     ctx.fillText('Keep this card in your wallet beside your NID.', 56, 540);
 
