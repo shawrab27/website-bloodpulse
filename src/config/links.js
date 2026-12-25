@@ -19,7 +19,7 @@ export const ROUTES = {
   volunteer: null,
   becomePartner: null,
   howItWorks: null,
-  safetyRules: null,
+  safetyRules: './safety.html',
   reportScammer: null,
   checkDonorCard: null,
   faq: null,
