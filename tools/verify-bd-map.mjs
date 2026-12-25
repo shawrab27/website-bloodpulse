@@ -182,6 +182,10 @@ async function verify() {
     assert.strictEqual(data.pcode, d.pcode);
     assert(Array.isArray(data.upazilas) && data.upazilas.length > 0, `${d.id} has no upazilas`);
     assert.strictEqual(data.upazilas.length, d.upazilaCount, `${d.id} upazilaCount mismatch`);
+    const actualCC = data.upazilas.filter((u) => /city corporation/i.test(u.nameEn)).length;
+    assert.strictEqual(d.cityCorpCount, actualCC, `${d.id} cityCorpCount mismatch`);
+    assert.strictEqual(d.upazilaOnlyCount + d.cityCorpCount, d.upazilaCount, `${d.id} area sum mismatch`);
+    assert.strictEqual(d.hasCityCorp, actualCC > 0, `${d.id} hasCityCorp mismatch`);
 
     const localEdgeCounts = new Map();
     for (const u of data.upazilas) {
