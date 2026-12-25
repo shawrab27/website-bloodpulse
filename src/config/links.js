@@ -13,7 +13,7 @@ export const ROUTES = {
   nearYou: './near-you.html',
   health: './health.html',
   stories: '#stories',
-  playAndLearn: null,
+  playAndLearn: './play.html',
   beADonor: './give.html',
   registerClub: null,
   volunteer: null,
