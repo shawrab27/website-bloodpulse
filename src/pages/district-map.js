@@ -1,6 +1,6 @@
 import { EXTERNAL_LINKS } from '../config/links.js';
 import { DISTRICTS } from '../config/districts.js';
-import districtsSvgUrl from '../assets/geo/districts.svg';
+import districtsSvgRaw from '../assets/geo/districts.svg?raw';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -97,6 +97,7 @@ function renderDistrictMap(main) {
       btn.append(name, count);
       btn.addEventListener('click', () => {
         selectedId = d.id;
+        syncMapHighlight();
         renderSelected();
         renderList();
       });
@@ -117,18 +118,33 @@ function renderDistrictMap(main) {
   const layout = document.createElement('div');
   layout.className = 'bp-grid-2';
 
-  // Left: Map card
+  // Left: Map card (inlined SVG with interactive district selection)
   const mapCard = document.createElement('div');
-  mapCard.className = 'bp-card';
-  const mapImg = document.createElement('img');
-  mapImg.src = districtsSvgUrl;
-  mapImg.alt = 'Map of 64 districts of Bangladesh';
-  mapImg.style.width = '100%';
-  mapImg.style.height = 'auto';
-  mapImg.style.maxHeight = '32rem';
-  mapImg.style.objectFit = 'contain';
-  mapImg.style.display = 'block';
-  mapCard.appendChild(mapImg);
+  mapCard.className = 'bp-card bp-map-svg';
+  mapCard.innerHTML = districtsSvgRaw;
+  const svgEl = mapCard.querySelector('svg');
+  if (svgEl) {
+    svgEl.setAttribute('role', 'img');
+    svgEl.setAttribute('aria-label', 'Interactive map of 64 districts of Bangladesh');
+  }
+
+  function syncMapHighlight() {
+    mapCard.querySelectorAll('path[id]').forEach((el) => {
+      const id = el.id;
+      el.classList.toggle('is-selected', id === selectedId);
+    });
+  }
+
+  mapCard.querySelectorAll('path[id]').forEach((el) => {
+    const id = el.id;
+    if (!id) return;
+    el.addEventListener('click', () => {
+      selectedId = id;
+      syncMapHighlight();
+      renderSelected();
+      renderList();
+    });
+  });
 
   // Right: Search + KPIs + District list
   const sideCol = document.createElement('div');
@@ -152,6 +168,7 @@ function renderDistrictMap(main) {
   kpi2.innerHTML = '<h2 class="bp-card__title">64</h2><p class="bp-card__body">Districts covered</p>';
   kpiRow.append(kpi1, kpi2);
 
+  syncMapHighlight();
   renderSelected();
   renderList();
 
