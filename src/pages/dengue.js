@@ -361,20 +361,11 @@ function renderDengue(main) {
   const noteSec = createSection('');
   noteSec.appendChild(
     createCallout({
-      title: t('dengueActiveBannerTitle'),
-      text: t('dengueActiveBannerBody'),
+      title: t('dengueCalloutTitle'),
+      text: t('dengueCalloutText'),
       variant: 'info',
     })
   );
-  const medNote = document.createElement('div');
-  medNote.style.marginTop = '0.75rem';
-  medNote.appendChild(
-    createCallout({
-      title: t('dengueCalloutTitle'),
-      text: t('dengueCalloutText'),
-    })
-  );
-  noteSec.appendChild(medNote);
   main.appendChild(noteSec);
 }
 

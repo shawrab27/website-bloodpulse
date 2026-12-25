@@ -198,6 +198,14 @@
   color: var(--on-primary);
 }
 
+.bp-option-card .bp-card__title {
+  line-height: 1.45;
+}
+
+.bp-option-card .bp-card__body {
+  line-height: 1.55;
+}
+
 .bp-section {
   margin-top: var(--space-2xl);
   min-width: 0;
@@ -224,6 +232,240 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
   gap: var(--space-xs);
   margin-bottom: var(--space-lg);
+}
+
+/* Health Hub (r12 featured AI card + compact 2-col grid + full-width Recovery) */
+.bp-ai-featured {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-xl, var(--radius-lg));
+  background: var(--maroon);
+  color: var(--on-maroon);
+}
+
+.bp-ai-featured__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.bp-ai-featured__icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--on-maroon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bp-ai-featured__icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.bp-ai-featured__copy {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.bp-ai-featured__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--on-maroon);
+}
+
+.bp-ai-featured__desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--on-maroon);
+  opacity: 0.92;
+}
+
+.bp-ai-featured__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.bp-ai-featured__more {
+  color: var(--on-maroon);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bp-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.bp-hub-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+  transition: border-color 120ms ease-out, background-color 120ms ease-out;
+}
+
+.bp-hub-tile:hover {
+  border-color: var(--primary);
+  background: var(--surface-container-low);
+}
+
+.bp-hub-tile--wide {
+  grid-column: 1 / -1;
+}
+
+.bp-hub-tile__icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--primary-container);
+  color: var(--primary-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bp-hub-tile__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.bp-hub-tile__text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.bp-hub-tile__title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--heading);
+  line-height: 1.35;
+}
+
+.bp-hub-tile__cta {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+.bp-hub-save-note {
+  margin: var(--space-md) 0 0;
+  font-size: 0.875rem;
+  color: var(--neutral-text);
+  text-align: center;
+}
+
+.bp-hub-save-note a {
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+/* Calculator chip/tabs */
+.bp-calc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.bp-calc-tab {
+  min-height: 2.5rem;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--heading);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bp-calc-tab.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.bp-check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--heading);
+  cursor: pointer;
+}
+
+.bp-check-inline input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--primary);
+}
+
+/* Emergency tap-to-call tiles */
+.bp-emerg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.bp-emerg-tile {
+  display: grid;
+  gap: 0.25rem;
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--primary);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  text-decoration: none;
+}
+
+.bp-emerg-tile__num {
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--on-primary-container);
+}
+
+.bp-emerg-tile__label {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--on-primary-container);
+}
+
+.bp-emerg-tile__cta {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+@media (max-width: 28rem) {
+  .bp-emerg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Health Hub 8-tile grid & Blood Science circulation diagram */

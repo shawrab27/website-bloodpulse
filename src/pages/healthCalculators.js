@@ -347,24 +347,110 @@ function buildThreeSecCard() {
   return card;
 }
 
+const TOOL_IDS = ['ready', 'bmi', 'hydration', 'next-date', 'checklist', 'pre-screen', 'wellness'];
+
+function readToolFromUrl() {
+  try {
+    const val = new URLSearchParams(window.location.search).get('tool') || '';
+    return TOOL_IDS.includes(val) ? val : 'ready';
+  } catch {
+    return 'ready';
+  }
+}
+
 export function buildCalculatorsView(readyBlock, navigateTo) {
   const wrap = document.createElement('div');
   wrap.style.display = 'grid';
   wrap.style.gap = '1.25rem';
 
-  const row1 = document.createElement('div');
-  row1.className = 'bp-grid-2';
-  row1.append(buildBmiCard(), buildHydrationCard());
+  const tools = [
+    { id: 'ready', label: t('calcTabReady'), build: () => readyBlock },
+    { id: 'bmi', label: t('calcTabBmi'), build: buildBmiCard },
+    { id: 'hydration', label: t('calcTabHyd'), build: buildHydrationCard },
+    { id: 'next-date', label: t('calcTabNext'), build: buildNextDateCard },
+    { id: 'checklist', label: t('calcTabCheck'), build: buildThreeSecCard },
+    { id: 'pre-screen', label: t('calcTabPre'), build: buildPreScreenCard },
+    {
+      id: 'wellness',
+      label: t('calcTabWell'),
+      build: () =>
+        createRichCard({
+          title: t('calcWellTitle'),
+          body: t('calcWellBody'),
+          badges: [{ text: t('commonSoon') }],
+        }),
+    },
+  ];
 
-  const row2 = document.createElement('div');
-  row2.className = 'bp-grid-2';
-  row2.append(buildNextDateCard(), buildThreeSecCard());
-
-  const wellnessCard = createRichCard({
-    title: t('calcWellTitle'),
-    body: t('calcWellBody'),
-    badges: [{ text: t('commonSoon') }],
+  // Build panels once so user input stays preserved when switching tabs
+  const panels = new Map();
+  tools.forEach((tool) => {
+    const panel = document.createElement('div');
+    panel.setAttribute('role', 'tabpanel');
+    panel.id = `bp-calc-panel-${tool.id}`;
+    panel.setAttribute('aria-labelledby', `bp-calc-tab-${tool.id}`);
+    panel.appendChild(tool.build());
+    panels.set(tool.id, panel);
   });
+
+  const tablist = document.createElement('div');
+  tablist.className = 'bp-calc-tabs';
+  tablist.setAttribute('role', 'tablist');
+  tablist.setAttribute('aria-label', t('calcTabsAria'));
+
+  let activeId = readToolFromUrl();
+  const tabButtons = [];
+
+  function selectTool(id, { focus = false, updateUrl = true } = {}) {
+    activeId = TOOL_IDS.includes(id) ? id : 'ready';
+    tabButtons.forEach(({ id: tid, btn }) => {
+      const sel = tid === activeId;
+      btn.classList.toggle('is-active', sel);
+      btn.setAttribute('aria-selected', sel ? 'true' : 'false');
+      btn.setAttribute('tabindex', sel ? '0' : '-1');
+      if (sel && focus) btn.focus();
+    });
+    panels.forEach((panel, pid) => {
+      panel.hidden = pid !== activeId;
+    });
+    if (updateUrl) {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        params.set('view', 'calculators');
+        params.set('tool', activeId);
+        history.replaceState({ view: 'calculators', tool: activeId }, '', `./health.html?${params.toString()}`);
+      } catch {}
+    }
+  }
+
+  tools.forEach((tool, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = `bp-calc-tab-${tool.id}`;
+    btn.className = 'bp-calc-tab';
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-controls', `bp-calc-panel-${tool.id}`);
+    btn.textContent = tool.label;
+    btn.addEventListener('click', () => selectTool(tool.id));
+    btn.addEventListener('keydown', (ev) => {
+      let nextIdx = -1;
+      if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % tools.length;
+      else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + tools.length) % tools.length;
+      else if (ev.key === 'Home') nextIdx = 0;
+      else if (ev.key === 'End') nextIdx = tools.length - 1;
+      if (nextIdx >= 0) {
+        ev.preventDefault();
+        selectTool(tools[nextIdx].id, { focus: true });
+      }
+    });
+    tabButtons.push({ id: tool.id, btn });
+    tablist.appendChild(btn);
+  });
+
+  const panelHost = document.createElement('div');
+  panels.forEach((panel) => panelHost.appendChild(panel));
+
+  selectTool(activeId, { updateUrl: false });
 
   const linksSec = createSection(t('calcMoreHead'));
   const linksGrid = document.createElement('div');
@@ -383,6 +469,6 @@ export function buildCalculatorsView(readyBlock, navigateTo) {
   );
   linksSec.appendChild(linksGrid);
 
-  wrap.append(readyBlock, row1, row2, buildPreScreenCard(), wellnessCard, linksSec);
+  wrap.append(tablist, panelHost, linksSec);
   return wrap;
 }

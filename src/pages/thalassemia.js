@@ -13,16 +13,17 @@ import {
   createStepStrip,
 } from '../shared/ui.js';
 
-// 8 static seats around the outer ring: 6 example taken seats + 2 open "+" seats
+// 2 clearly separate concentric orbit rings, 4 seats each (6 example taken + 2 open "+")
+// Inner ring r=70 (cardinal angles), outer ring r=122 (diagonal angles) -> zero overlap even at 360px
 const CIRCLE_SEATS = [
-  { num: 1, x: 160, y: 44, open: false },
-  { num: 2, x: 242, y: 78, open: true },
-  { num: 3, x: 276, y: 160, open: false },
-  { num: 4, x: 242, y: 242, open: false },
-  { num: 5, x: 160, y: 276, open: true },
-  { num: 6, x: 78, y: 242, open: false },
-  { num: 7, x: 44, y: 160, open: false },
-  { num: 8, x: 78, y: 78, open: false },
+  { num: 1, ring: 'inner', x: 160, y: 90, open: false },
+  { num: 2, ring: 'inner', x: 230, y: 160, open: false },
+  { num: 3, ring: 'inner', x: 160, y: 230, open: false },
+  { num: 4, ring: 'inner', x: 90, y: 160, open: true },
+  { num: 5, ring: 'outer', x: 246, y: 74, open: true },
+  { num: 6, ring: 'outer', x: 246, y: 246, open: false },
+  { num: 7, ring: 'outer', x: 74, y: 246, open: false },
+  { num: 8, ring: 'outer', x: 74, y: 74, open: false },
 ];
 
 function personIconSvg(x, y, fill) {
@@ -152,18 +153,19 @@ function createTwoRingCircle() {
       ? `${t('circleSeatOpenLabel')} ${s.num}`
       : `${t('circleSeatTakenLabel')} ${s.num} (${t('commonExample')})`;
     const circleMarkup = s.open
-      ? `<circle cx="${s.x}" cy="${s.y}" r="19" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="4 3"/>${plusIconSvg(s.x, s.y, 'var(--primary)')}`
-      : `<circle cx="${s.x}" cy="${s.y}" r="19" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>${personIconSvg(s.x, s.y, 'var(--primary)')}`;
+      ? `<circle cx="${s.x}" cy="${s.y}" r="18" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="4 3"/>${plusIconSvg(s.x, s.y, 'var(--primary)')}`
+      : `<circle cx="${s.x}" cy="${s.y}" r="18" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>${personIconSvg(s.x, s.y, 'var(--primary)')}`;
     return `<g class="bp-seat-btn" data-seat-num="${s.num}" role="button" tabindex="0" aria-label="${label}">${circleMarkup}</g>`;
   }).join('');
 
   const svgWrap = document.createElement('div');
   svgWrap.style.width = '100%';
-  svgWrap.style.maxWidth = '19.5rem';
+  svgWrap.style.maxWidth = '20rem';
   svgWrap.innerHTML = `
     <svg viewBox="0 0 320 320" width="320" height="320" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="${t('thalCircleAria')}">
-      <circle cx="160" cy="160" r="116" fill="none" stroke="rgba(195, 1, 33, 0.3)" stroke-width="2" stroke-dasharray="4 4"/>
-      <circle cx="160" cy="160" r="64" fill="var(--primary-container)" opacity="0.45"/>
+      <circle cx="160" cy="160" r="122" fill="none" stroke="rgba(195, 1, 33, 0.34)" stroke-width="2" stroke-dasharray="5 5"/>
+      <circle cx="160" cy="160" r="70" fill="none" stroke="rgba(195, 1, 33, 0.55)" stroke-width="2"/>
+      <circle cx="160" cy="160" r="44" fill="var(--primary-container)" opacity="0.55"/>
       <path d="M160 128 L136 138 V156 C136 172 146 186 160 190 C174 186 184 172 184 156 V138 Z" fill="var(--primary)"/>
       <circle cx="160" cy="154" r="6" fill="var(--on-primary)"/>
       <path d="M148 172 C148 166 153 162 160 162 C167 162 172 166 172 172" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round"/>

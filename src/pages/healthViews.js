@@ -136,20 +136,20 @@ export function buildCompatibilityBlock() {
   return wrap;
 }
 
-export function evaluateReadiness(ageRaw, daysRaw) {
+export function evaluateReadiness(ageRaw, daysRaw, neverDonated = false) {
   const aStr = String(ageRaw ?? '').trim();
   const dStr = String(daysRaw ?? '').trim();
 
-  if (aStr === '' || dStr === '') {
+  if (aStr === '' || (!neverDonated && dStr === '')) {
     return {
       state: 'empty',
       title: t('readyEmptyTitle'),
-      text: t('readyEmptyText'),
+      text: t('readyEmptyTextNew'),
       variant: 'info',
     };
   }
 
-  if (!/^-?\d+(\.\d+)?$/.test(aStr) || !/^-?\d+(\.\d+)?$/.test(dStr)) {
+  if (!/^-?\d+(\.\d+)?$/.test(aStr) || (!neverDonated && !/^-?\d+(\.\d+)?$/.test(dStr))) {
     return {
       state: 'invalid',
       title: t('readyInvalidNumTitle'),
@@ -159,7 +159,7 @@ export function evaluateReadiness(ageRaw, daysRaw) {
   }
 
   const age = Number(aStr);
-  const days = Number(dStr);
+  const days = neverDonated ? 999 : Number(dStr);
 
   if (!Number.isInteger(age) || age < 1 || age > 120) {
     return {
@@ -170,11 +170,11 @@ export function evaluateReadiness(ageRaw, daysRaw) {
     };
   }
 
-  if (!Number.isInteger(days) || days < 0) {
+  if (!neverDonated && (!Number.isInteger(days) || days < 0)) {
     return {
       state: 'invalid',
       title: t('readyInvalidDaysTitle'),
-      text: t('readyInvalidDaysText'),
+      text: t('readyInvalidDaysTextNew'),
       variant: 'warn',
     };
   }
@@ -188,7 +188,7 @@ export function evaluateReadiness(ageRaw, daysRaw) {
     };
   }
 
-  if (days < 90) {
+  if (!neverDonated && days < 90) {
     const remaining = 90 - days;
     const unit = remaining === 1 ? t('readyWaitDay') : t('readyWaitDays');
     return {
@@ -235,26 +235,38 @@ export function buildReadinessBlock() {
     id: 'bp-ready-days',
     label: t('readyDaysLabel'),
     type: 'text',
-    placeholder: t('readyDaysPh'),
+    placeholder: t('readyDaysPhNew'),
   });
   daysField.input.setAttribute('inputmode', 'numeric');
   formGrid.append(ageField.el, daysField.el);
+
+  const neverWrap = document.createElement('label');
+  neverWrap.className = 'bp-check-inline';
+  neverWrap.htmlFor = 'bp-ready-never';
+  const neverInput = document.createElement('input');
+  neverInput.type = 'checkbox';
+  neverInput.id = 'bp-ready-never';
+  const neverText = document.createElement('span');
+  neverText.textContent = t('readyNeverLabel');
+  neverWrap.append(neverInput, neverText);
 
   const out = document.createElement('div');
   out.style.marginTop = '1rem';
   out.setAttribute('aria-live', 'polite');
 
   function update() {
-    const res = evaluateReadiness(ageField.input.value, daysField.input.value);
+    daysField.input.disabled = neverInput.checked;
+    const res = evaluateReadiness(ageField.input.value, daysField.input.value, neverInput.checked);
     out.innerHTML = '';
     out.appendChild(createCallout({ title: res.title, text: res.text, variant: res.variant }));
   }
 
   ageField.input.addEventListener('input', update);
   daysField.input.addEventListener('input', update);
+  neverInput.addEventListener('change', update);
   update();
 
-  card.append(title, sub, formGrid, out);
+  card.append(title, sub, formGrid, neverWrap, out);
   return card;
 }
 
@@ -494,11 +506,40 @@ export function renderHealthSubView(container, viewId, navigateTo) {
   if (viewId === 'resources') {
     const topGrid = document.createElement('div');
     topGrid.className = 'bp-grid-2';
+
+    // Emergency card with tap-to-call 999 and 16263
+    const emergCard = document.createElement('article');
+    emergCard.className = 'bp-card bp-card--stack';
+    const eTitle = document.createElement('h2');
+    eTitle.className = 'bp-card__title';
+    eTitle.style.margin = '0';
+    eTitle.textContent = t('resEmergTitle');
+    const eRow = document.createElement('div');
+    eRow.className = 'bp-emerg-grid';
+
+    [
+      { num: '999', label: t('resEmerg999Label'), cta: t('resEmerg999Call') },
+      { num: '16263', label: t('resEmerg16263Label'), cta: t('resEmerg16263Call') },
+    ].forEach((item) => {
+      const a = document.createElement('a');
+      a.className = 'bp-emerg-tile';
+      a.href = `tel:${item.num}`;
+      const numEl = document.createElement('strong');
+      numEl.className = 'bp-emerg-tile__num';
+      numEl.textContent = item.num;
+      const lblEl = document.createElement('span');
+      lblEl.className = 'bp-emerg-tile__label';
+      lblEl.textContent = item.label;
+      const ctaEl = document.createElement('span');
+      ctaEl.className = 'bp-emerg-tile__cta';
+      ctaEl.textContent = `${item.cta} →`;
+      a.append(numEl, lblEl, ctaEl);
+      eRow.appendChild(a);
+    });
+    emergCard.append(eTitle, eRow);
+
     topGrid.append(
-      createEmptyState({
-        title: t('resEmergEmptyTitle'),
-        body: t('resEmergEmptyBody'),
-      }),
+      emergCard,
       createRichCard({
         title: t('resGuideTitle'),
         body: t('resGuideBody'),
@@ -506,36 +547,25 @@ export function renderHealthSubView(container, viewId, navigateTo) {
       })
     );
 
-    const searchEmpty = document.createElement('div');
-    searchEmpty.style.marginTop = '1.5rem';
-    searchEmpty.appendChild(
-      createCallout({
-        title: t('resSearchEmptyTitle'),
-        text: t('resSearchEmptyBody'),
-        variant: 'info',
-      })
-    );
+    // Single merged "being added" card listing all categories
+    const mergedCard = createCheckListCard({
+      badge: t('commonSoon'),
+      title: t('resMergedTitle'),
+      items: [
+        t('resCatNearby'),
+        t('resCatTests'),
+        t('resCatAph'),
+        t('resCatSearch'),
+      ],
+    });
+    mergedCard.style.marginTop = '1.5rem';
+    const mergedNote = document.createElement('p');
+    mergedNote.className = 'bp-card__body';
+    mergedNote.style.margin = '0';
+    mergedNote.textContent = t('resMergedBody');
+    mergedCard.insertBefore(mergedNote, mergedCard.querySelector('.bp-check-list'));
 
-    const dirGrid = document.createElement('div');
-    dirGrid.className = 'bp-grid-3';
-    dirGrid.style.marginTop = '1.5rem';
-    dirGrid.append(
-      createEmptyState({
-        title: t('resNearbyEmptyTitle'),
-        body: t('resNearbyEmptyBody'),
-        action: { label: t('resMapBtn'), variant: 'secondary', href: './district-map.html' },
-      }),
-      createEmptyState({
-        title: t('resTestEmptyTitle'),
-        body: t('resTestEmptyBody'),
-      }),
-      createEmptyState({
-        title: t('resAphEmptyTitle'),
-        body: t('resAphEmptyBody'),
-        action: { label: t('commonOpenWebApp'), variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true },
-      })
-    );
-
+    // One district map link and one hospital link only
     const linksGrid = document.createElement('div');
     linksGrid.className = 'bp-grid-2';
     linksGrid.style.marginTop = '1.5rem';
@@ -551,7 +581,8 @@ export function renderHealthSubView(container, viewId, navigateTo) {
         actions: [{ label: t('resHospBtn'), variant: 'secondary', href: './hospital.html' }],
       })
     );
-    container.append(topGrid, searchEmpty, dirGrid, linksGrid);
+
+    container.append(topGrid, mergedCard, linksGrid);
     return;
   }
 

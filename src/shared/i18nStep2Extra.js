@@ -173,6 +173,36 @@ export const STEP2_EXTRA_STRINGS = {
     // Reinforced active-donor & dengue wording
     dengueActiveBannerTitle: 'Only active donors can opt in',
     dengueActiveBannerBody: 'Dengue platelet support requires an active donor profile (age 18–65), about 3 past donations, and a recent blood report with platelet count.',
+
+    // Health hub save note
+    healthSaveNote: 'Save results in the web app',
+
+    // Readiness "Never donated" checkbox & calculator tabs
+    readyDaysPhNew: 'e.g. 90',
+    readyNeverLabel: 'Never donated whole blood before',
+    readyEmptyTextNew: 'Enter your age (18–65) and days since your last whole blood donation, or tick "Never donated".',
+    readyInvalidDaysTextNew: 'Enter 0 or more whole days since your last whole blood donation, or tick "Never donated".',
+    calcTabReady: 'Am I ready?',
+    calcTabBmi: 'BMI',
+    calcTabHyd: 'Hydration',
+    calcTabNext: 'Next date',
+    calcTabCheck: '3-sec check',
+    calcTabPre: 'Pre-screen',
+    calcTabWell: 'Wellness',
+    calcTabsAria: 'Health calculators',
+
+    // Resources (tap-to-call emergency + single merged "being added" card)
+    resEmerg999Label: 'National Emergency Service',
+    resEmerg999Call: 'Call 999',
+    resEmerg16263Label: 'Health Advice Helpline (Shastho Batayon)',
+    resEmerg16263Call: 'Call 16263',
+    resMergedTitle: 'Directory categories being added',
+    resMergedBody: 'Listings are not published yet. Search and filters will appear automatically once real data is added.',
+    resCatNearby: 'Nearby facilities (hospitals & blood banks)',
+    resCatTests: 'Blood test costs & diagnostic places',
+    resCatAph: 'Apheresis centers (platelet & plasma)',
+    resCatSearch: 'District search & filters',
+    resLinksHead: 'Available links',
   },
   bn: {
     // Calculators
@@ -339,5 +369,35 @@ export const STEP2_EXTRA_STRINGS = {
     // Reinforced active-donor & dengue wording
     dengueActiveBannerTitle: 'শুধু সক্রিয় রক্তদাতারা যুক্ত হতে পারেন',
     dengueActiveBannerBody: 'ডেঙ্গু প্লাটিলেট সহায়তার জন্য সক্রিয় রক্তদাতা প্রোফাইল (বয়স ১৮–৬৫), প্রায় ৩ বার আগের রক্তদান এবং প্লাটিলেট কাউন্টসহ সাম্প্রতিক রক্তের রিপোর্ট প্রয়োজন।',
+
+    // Health hub save note
+    healthSaveNote: 'ওয়েব অ্যাপে ফলাফল সংরক্ষণ করুন',
+
+    // Readiness "Never donated" checkbox & calculator tabs
+    readyDaysPhNew: 'যেমন: 90',
+    readyNeverLabel: 'আগে কখনো পূর্ণ রক্ত দিইনি',
+    readyEmptyTextNew: 'আপনার বয়স (১৮–৬৫) এবং শেষ পূর্ণ রক্তদানের পর কত দিন হয়েছে লিখুন, অথবা "আগে কখনো পূর্ণ রক্ত দিইনি" টিক দিন।',
+    readyInvalidDaysTextNew: 'শেষ পূর্ণ রক্তদানের পর ০ বা তার বেশি পূর্ণ দিন লিখুন, অথবা "আগে কখনো পূর্ণ রক্ত দিইনি" টিক দিন।',
+    calcTabReady: 'আজ প্রস্তুত?',
+    calcTabBmi: 'BMI',
+    calcTabHyd: 'পানি',
+    calcTabNext: 'পরবর্তী তারিখ',
+    calcTabCheck: '৩-সেকেন্ড চেক',
+    calcTabPre: 'প্রি-স্ক্রিনিং',
+    calcTabWell: 'ওয়েলনেস',
+    calcTabsAria: 'স্বাস্থ্য ক্যালকুলেটর',
+
+    // Resources (tap-to-call emergency + single merged "being added" card)
+    resEmerg999Label: 'জাতীয় জরুরি সেবা',
+    resEmerg999Call: '999-এ কল করুন',
+    resEmerg16263Label: 'স্বাস্থ্য পরামর্শ হেল্পলাইন (স্বাস্থ্য বাতায়ন)',
+    resEmerg16263Call: '16263-এ কল করুন',
+    resMergedTitle: 'তালিকার যে বিভাগগুলো যুক্ত করা হচ্ছে',
+    resMergedBody: 'তথ্য এখনো প্রকাশ হয়নি। আসল তথ্য যুক্ত হলে অনুসন্ধান ও ফিল্টার নিজে থেকেই চালু হবে।',
+    resCatNearby: 'কাছাকাছি কেন্দ্র (হাসপাতাল ও ব্লাড ব্যাংক)',
+    resCatTests: 'রক্ত পরীক্ষার খরচ ও ডায়াগনস্টিক কেন্দ্র',
+    resCatAph: 'অ্যাফেরেসিস কেন্দ্র (প্লাটিলেট ও প্লাজমা)',
+    resCatSearch: 'জেলা অনুসন্ধান ও ফিল্টার',
+    resLinksHead: 'চালু থাকা লিংক',
   },
 };

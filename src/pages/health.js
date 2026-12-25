@@ -1,12 +1,12 @@
 import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
+import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
 import { t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
-  createRichCard,
   createCallout,
 } from '../shared/ui.js';
 import { renderHealthSubView } from './healthViews.js';
@@ -20,6 +20,16 @@ const HEALTH_TILES = [
   { id: 'donation-guide', titleKey: 'htGuideTitle', descKey: 'htGuideDesc', ctaKey: 'htGuideCta', icon: ICONS.stories },
   { id: 'resources', titleKey: 'htResTitle', descKey: 'htResDesc', ctaKey: 'htResCta', icon: ICONS.hospitalPlus },
   { id: 'recovery-aftercare', titleKey: 'htRecTitle', descKey: 'htRecDesc', ctaKey: 'htRecCta', icon: ICONS.heart },
+];
+
+const HUB_GRID_IDS = [
+  'calculators',
+  'accessories',
+  'blood-science',
+  'compatibility',
+  'donation-guide',
+  'resources',
+  'recovery-aftercare',
 ];
 
 const TILE_BY_ID = new Map(HEALTH_TILES.map((item) => [item.id, item]));
@@ -101,70 +111,106 @@ function renderHealth(main) {
     );
     main.appendChild(heroBand);
 
-    // Top summary banner (no "Sign in required")
-    const summaryGrid = document.createElement('div');
-    summaryGrid.className = 'bp-grid-2';
-    summaryGrid.append(
-      createRichCard({
-        title: t('healthHubTitle'),
-        body: t('healthHubBody'),
-        badges: [{ text: t('healthToolsCount'), variant: 'primary' }],
-      }),
-      createRichCard({
-        title: t('healthSaveTitle'),
-        body: t('healthSaveBody'),
-        actions: [
-          {
-            label: t('commonOpenWebApp'),
-            variant: 'secondary',
-            href: EXTERNAL_LINKS.webApp,
-            external: true,
-          },
-        ],
+    // Featured AI Analysis card on top (matching r12 mobile hub; no upload on web)
+    const aiCard = document.createElement('section');
+    aiCard.className = 'bp-ai-featured';
+    aiCard.setAttribute('aria-labelledby', 'bp-ai-feat-title');
+
+    const aiTop = document.createElement('div');
+    aiTop.className = 'bp-ai-featured__head';
+
+    const aiIcon = document.createElement('span');
+    aiIcon.className = 'bp-ai-featured__icon';
+    aiIcon.innerHTML = ICONS.health;
+
+    const aiCopy = document.createElement('div');
+    aiCopy.className = 'bp-ai-featured__copy';
+    const aiTitle = document.createElement('h2');
+    aiTitle.id = 'bp-ai-feat-title';
+    aiTitle.className = 'bp-ai-featured__title';
+    aiTitle.textContent = t('htAiTitle');
+    const aiDesc = document.createElement('p');
+    aiDesc.className = 'bp-ai-featured__desc';
+    aiDesc.textContent = t('htAiDesc');
+    aiCopy.append(aiTitle, aiDesc);
+    aiTop.append(aiIcon, aiCopy);
+
+    const aiActions = document.createElement('div');
+    aiActions.className = 'bp-ai-featured__actions';
+    aiActions.appendChild(
+      createButton({
+        label: t('htAiCta'),
+        variant: 'primary',
+        href: EXTERNAL_LINKS.webApp,
+        external: true,
       })
     );
-    main.appendChild(summaryGrid);
+    const aiMore = document.createElement('a');
+    aiMore.className = 'bp-ai-featured__more';
+    aiMore.href = './health.html?view=ai-analysis';
+    aiMore.textContent = `${t('htAiLearnMore')} →`;
+    aiMore.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      navigateTo('ai-analysis');
+    });
+    aiActions.appendChild(aiMore);
 
-    // Exactly 8 tiles (matching r12_health_hub_mobile)
+    aiCard.append(aiTop, aiActions);
+    main.appendChild(aiCard);
+
+    // Compact 2-column grid for the 6 tiles + Recovery & Aftercare full width
     const toolsSec = createSection(t('healthSectionTitle'));
+    toolsSec.style.marginTop = '1.5rem';
     const grid = document.createElement('div');
-    grid.className = 'bp-health-grid';
+    grid.className = 'bp-hub-grid';
 
-    HEALTH_TILES.forEach((tile) => {
+    HUB_GRID_IDS.forEach((id) => {
+      const tile = TILE_BY_ID.get(id);
       const a = document.createElement('a');
-      a.className = 'bp-health-tile';
+      a.className = `bp-hub-tile${id === 'recovery-aftercare' ? ' bp-hub-tile--wide' : ''}`;
       a.href = `./health.html?view=${encodeURIComponent(tile.id)}`;
       a.addEventListener('click', (ev) => {
         ev.preventDefault();
         navigateTo(tile.id);
       });
 
-      const top = document.createElement('div');
-      top.className = 'bp-health-tile__top';
       const iconBox = document.createElement('span');
-      iconBox.className = 'bp-health-tile__icon';
+      iconBox.className = 'bp-hub-tile__icon';
       iconBox.innerHTML = tile.icon;
-      top.appendChild(iconBox);
 
-      const h = document.createElement('h3');
-      h.className = 'bp-health-tile__title';
+      const textWrap = document.createElement('span');
+      textWrap.className = 'bp-hub-tile__text';
+
+      const h = document.createElement('span');
+      h.className = 'bp-hub-tile__title';
       h.textContent = t(tile.titleKey);
 
-      const p = document.createElement('p');
-      p.className = 'bp-health-tile__desc';
-      p.textContent = t(tile.descKey);
-
       const cta = document.createElement('span');
-      cta.className = 'bp-health-tile__cta';
+      cta.className = 'bp-hub-tile__cta';
       cta.textContent = `${t(tile.ctaKey)} →`;
 
-      a.append(top, h, p, cta);
+      textWrap.append(h, cta);
+      a.append(iconBox, textWrap);
       grid.appendChild(a);
     });
     toolsSec.appendChild(grid);
     main.appendChild(toolsSec);
 
+    // Small quiet "Save results in the web app" note below the grid
+    const saveNote = document.createElement('p');
+    saveNote.className = 'bp-hub-save-note';
+    const saveSpan = document.createElement('span');
+    saveSpan.textContent = `${t('healthSaveNote')} — `;
+    const saveLink = document.createElement('a');
+    saveLink.href = EXTERNAL_LINKS.webApp;
+    saveLink.target = '_blank';
+    saveLink.rel = 'noopener noreferrer';
+    saveLink.textContent = t('commonOpenWebApp');
+    saveNote.append(saveSpan, saveLink);
+    main.appendChild(saveNote);
+
     const noteSec = createSection('');
+    noteSec.style.marginTop = '1rem';
     noteSec.appendChild(
       createCallout({
         title: t('commonCrossMatchTitle'),
