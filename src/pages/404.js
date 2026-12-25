@@ -6,15 +6,19 @@ import { createBreadcrumb, createSection, createBadge } from '../shared/ui.js';
 function render404(main) {
   main.appendChild(createBreadcrumb('404'));
 
-  const hero = createPageHero({
-    title: 'Page not found',
-    lead: 'We could not find that page. Return home, or play a quick blood-drop catcher game while you are here.',
-    actions: [
-      createButton({ label: 'Back to home', variant: 'primary', href: './index.html' }),
-      createButton({ label: 'Find donors near you', variant: 'secondary', href: './near-you.html' }),
-    ],
-  });
-  main.appendChild(hero.el);
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(
+    createPageHero({
+      title: 'Page not found',
+      lead: 'We could not find that page. Return home, or play a quick blood-drop catcher game while you are here.',
+      actions: [
+        createButton({ label: 'Back to home', variant: 'primary', href: './index.html' }),
+        createButton({ label: 'Find donors near you', variant: 'secondary', href: './near-you.html' }),
+      ],
+    }).el
+  );
+  main.appendChild(heroBand);
 
   const gameSec = createSection('Blood Drop Catcher', 'Move the shield left or right using arrow keys or the buttons below.');
   const card = document.createElement('div');
