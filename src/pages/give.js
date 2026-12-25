@@ -2,81 +2,79 @@ import { EXTERNAL_LINKS } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
+import { ICONS } from '../shared/icons.js';
 import {
   createBreadcrumb,
   createSection,
   createRichCard,
   createCallout,
   createSegmentedTabs,
+  createChoiceRow,
 } from '../shared/ui.js';
 
 function renderGive(main) {
   main.appendChild(createBreadcrumb('Become a donor'));
 
-  const hero = createPageHero({
-    title: 'Become a donor',
-    lead: 'Choose how you want to help. All donations on BloodPulse are strictly voluntary and free.',
-    actions: [
-      createButton({
-        label: 'Open web app',
-        variant: 'primary',
-        href: EXTERNAL_LINKS.webApp,
-        external: true,
-      }),
-      createButton({
-        label: 'Get the app',
-        variant: 'secondary',
-        href: EXTERNAL_LINKS.playStore,
-        external: true,
-      }),
-    ],
-  });
-  main.appendChild(hero.el);
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(
+    createPageHero({
+      title: 'Become a donor',
+      lead: 'Choose how you want to help. All donations on BloodPulse are strictly voluntary and free.',
+      actions: [
+        createButton({ label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+        createButton({ label: 'Get the app', variant: 'secondary', href: EXTERNAL_LINKS.playStore, external: true }),
+      ],
+    }).el
+  );
+  main.appendChild(heroBand);
 
-  // 3 Donor Pathways (from r02 choice page)
+  // 3 compact choice rows (matching r02_home_i_want_to_give_choice_page_mobile)
   const pathways = createSection('Choose how you want to help');
-  const grid = document.createElement('div');
-  grid.className = 'bp-grid-3';
+  const stack = document.createElement('div');
+  stack.style.display = 'grid';
+  stack.style.gap = '0.75rem';
 
-  grid.append(
-    createRichCard({
+  stack.append(
+    createChoiceRow({
+      icon: ICONS.heart,
       title: 'Normal donor',
-      body: 'Donate whole blood once every 90 days when a hospital near you needs help.',
-      badges: [{ text: 'Age 18–65', variant: 'primary' }, { text: '90-day interval' }],
-      actions: [
-        {
-          label: 'Register in web app',
-          variant: 'primary',
-          href: EXTERNAL_LINKS.webApp,
-          external: true,
-        },
-      ],
+      desc: 'Donate whole blood once every 90 days when a hospital near you needs help.',
+      href: EXTERNAL_LINKS.webApp,
     }),
-    createRichCard({
+    createChoiceRow({
+      icon: ICONS.nearYou,
       title: 'Thalassemia donor',
-      body: 'Join a circle of 6–8 donors taking turns for one patient who needs regular transfusions.',
-      badges: [{ text: 'Donor circle', variant: 'info' }],
-      actions: [
-        { label: 'Explore Thalassemia', variant: 'secondary', href: './thalassemia.html' },
-      ],
+      desc: 'Join a circle of 6–8 donors taking turns for one patient who needs regular transfusions.',
+      href: './thalassemia.html',
     }),
-    createRichCard({
+    createChoiceRow({
+      icon: ICONS.blood,
       title: 'Dengue donor',
-      body: 'Donate platelets through apheresis to help dengue patients recover safely.',
-      badges: [{ text: 'Platelets only', variant: 'primary' }],
-      actions: [
-        { label: 'Explore Dengue', variant: 'secondary', href: './dengue.html' },
-      ],
+      badge: 'Platelets only',
+      desc: 'Donate platelets through apheresis to help dengue patients recover safely.',
+      href: './dengue.html',
     })
   );
-  pathways.appendChild(grid);
+  pathways.appendChild(stack);
   main.appendChild(pathways);
 
-  // Normal Donor Registration Steps (from r02_normal_donor_form_desktop)
-  const stepsSection = createSection(
-    'Normal donor registration steps',
-    'Complete these 4 steps inside the BloodPulse Web App or Android App. Your phone number is never public.'
-  );
+  // Registration steps collapsed below
+  const stepsSec = createSection('Normal donor registration steps');
+  const details = document.createElement('details');
+  details.className = 'bp-card';
+
+  const summary = document.createElement('summary');
+  summary.style.fontWeight = '700';
+  summary.style.fontSize = '1.0625rem';
+  summary.style.color = 'var(--heading)';
+  summary.style.cursor = 'pointer';
+  summary.textContent = 'View the 4 registration steps (completed in the BloodPulse app)';
+
+  const inner = document.createElement('div');
+  inner.style.display = 'grid';
+  inner.style.gap = '1rem';
+  inner.style.marginTop = '1rem';
 
   let locationMode = 'student';
   const modeBody = document.createElement('div');
@@ -131,19 +129,21 @@ function renderGive(main) {
     modeBody,
     createRichCard({
       title: '4. Donation history & intent',
-      body: 'Last donation date (or never donated), intent (Donate & Request or Only Request), and opt-in search consent (unchecked by default).',
+      body: 'Last donation date (or never donated), intent (Donate & Request or Only Request), and opt-in search consent.',
       badges: [{ text: 'Step 4' }],
     })
   );
 
-  stepsSection.append(tabs, stepsGrid);
-  main.appendChild(stepsSection);
+  inner.append(tabs, stepsGrid);
+  details.append(summary, inner);
+  stepsSec.appendChild(details);
+  main.appendChild(stepsSec);
 
   const noteSection = createSection('');
   noteSection.appendChild(
     createCallout({
-      title: 'Release 1 notice',
-      text: 'Account creation and blood requests happen in the BloodPulse Web App or Mobile App. No advance money. Ever.',
+      title: 'Voluntary and free',
+      text: 'All donations on BloodPulse are strictly voluntary and free. No advance money. Ever.',
       variant: 'info',
     })
   );
