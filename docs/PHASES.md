@@ -54,7 +54,7 @@ Backend work lives in the app repo: docs/BACKEND_TASKS.md. B1 (urgent security) 
 ## Phase 6: Play, 404 game, Stories, Safety, Privacy, Terms  [~]
 - [~] Play (`play.html`)
 - [~] 404 game (`404.html`)
-- [ ] Stories (`stories.html`)
+- [~] Stories (`stories.html`)
 - [ ] Safety (`safety.html`)
 - [ ] Privacy (`privacy.html`)
 - [ ] Terms (`terms.html`)

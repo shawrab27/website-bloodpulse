@@ -12,7 +12,7 @@ export const ROUTES = {
   blood: './give.html',
   nearYou: './near-you.html',
   health: './health.html',
-  stories: '#stories',
+  stories: './stories.html',
   playAndLearn: './play.html',
   beADonor: './give.html',
   registerClub: null,
