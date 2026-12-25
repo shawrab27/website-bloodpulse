@@ -9,12 +9,12 @@ export const EXTERNAL_LINKS = {
 
 export const ROUTES = {
   home: './layout-preview.html',
-  blood: '#blood',
+  blood: './give.html',
   nearYou: '#near-you',
   health: '#health',
   stories: '#stories',
   playAndLearn: null,
-  beADonor: null,
+  beADonor: './give.html',
   registerClub: null,
   volunteer: null,
   becomePartner: null,

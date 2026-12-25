@@ -1,0 +1,272 @@
+import { createButton } from './Button.js';
+import { ICONS } from './icons.js';
+
+export function createBreadcrumb(currentLabel, parent = { label: 'Home', href: './index.html' }) {
+  const nav = document.createElement('nav');
+  nav.className = 'bp-breadcrumb';
+  nav.setAttribute('aria-label', 'Breadcrumb');
+
+  const back = document.createElement('a');
+  back.className = 'bp-breadcrumb__back';
+  back.href = parent.href;
+  back.textContent = `← ${parent.label}`;
+
+  const sep = document.createElement('span');
+  sep.className = 'bp-breadcrumb__sep';
+  sep.setAttribute('aria-hidden', 'true');
+  sep.textContent = '/';
+
+  const curr = document.createElement('span');
+  curr.textContent = currentLabel;
+  curr.setAttribute('aria-current', 'page');
+
+  nav.append(back, sep, curr);
+  return nav;
+}
+
+export function createSection(title, subtitle = '') {
+  const section = document.createElement('section');
+  section.className = 'bp-section';
+
+  if (title) {
+    const head = document.createElement('div');
+    head.className = 'bp-section__head';
+    const wrap = document.createElement('div');
+    const h2 = document.createElement('h2');
+    h2.className = 'bp-section__title';
+    h2.textContent = title;
+    wrap.appendChild(h2);
+    if (subtitle) {
+      const p = document.createElement('p');
+      p.className = 'bp-section__sub';
+      p.textContent = subtitle;
+      wrap.appendChild(p);
+    }
+    head.appendChild(wrap);
+    section.appendChild(head);
+  }
+
+  return section;
+}
+
+export function createBadge(text, variant = 'default') {
+  const span = document.createElement('span');
+  span.className = `bp-badge${variant !== 'default' ? ` bp-badge--${variant}` : ''}`;
+  span.textContent = text;
+  return span;
+}
+
+export function createCallout({ title, text, variant = 'info' } = {}) {
+  const box = document.createElement('div');
+  box.className = `bp-callout${variant === 'warn' ? ' bp-callout--warn' : ''}`;
+  box.setAttribute('role', 'note');
+
+  const icon = document.createElement('span');
+  icon.className = 'bp-callout__icon';
+  icon.innerHTML = ICONS.info;
+
+  const body = document.createElement('div');
+  body.className = 'bp-callout__body';
+  if (title) {
+    const tEl = document.createElement('p');
+    tEl.className = 'bp-callout__title';
+    tEl.textContent = title;
+    body.appendChild(tEl);
+  }
+  if (text) {
+    const p = document.createElement('p');
+    p.className = 'bp-callout__text';
+    p.textContent = text;
+    body.appendChild(p);
+  }
+
+  box.append(icon, body);
+  return box;
+}
+
+export function createEmptyState({ title, body, action = null } = {}) {
+  const box = document.createElement('div');
+  box.className = 'bp-empty';
+
+  const h = document.createElement('h3');
+  h.className = 'bp-empty__title';
+  h.textContent = title || 'No data available yet';
+
+  const p = document.createElement('p');
+  p.className = 'bp-empty__body';
+  p.textContent = body || '';
+
+  box.append(h, p);
+  if (action) {
+    box.appendChild(createButton(action));
+  }
+  return box;
+}
+
+export function createSegmentedTabs({ tabs, activeId, onChange } = {}) {
+  const nav = document.createElement('div');
+  nav.className = 'bp-seg-tabs';
+  nav.setAttribute('role', 'tablist');
+
+  const buttons = tabs.map((tab) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.role = 'tab';
+    btn.className = `bp-seg-tab${tab.id === activeId ? ' is-active' : ''}`;
+    btn.setAttribute('aria-selected', tab.id === activeId ? 'true' : 'false');
+    btn.textContent = tab.label;
+    btn.addEventListener('click', () => {
+      buttons.forEach((b) => {
+        b.classList.remove('is-active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('is-active');
+      btn.setAttribute('aria-selected', 'true');
+      if (onChange) onChange(tab.id);
+    });
+    nav.appendChild(btn);
+    return btn;
+  });
+
+  return nav;
+}
+
+export function createField({ id, label, type = 'text', placeholder = '', options = null, hint = '', value = '' } = {}) {
+  const wrap = document.createElement('div');
+  wrap.className = 'bp-field';
+
+  const lbl = document.createElement('label');
+  lbl.className = 'bp-field__label';
+  lbl.htmlFor = id;
+  lbl.textContent = label;
+
+  let input;
+  if (type === 'select') {
+    input = document.createElement('select');
+    input.className = 'bp-select';
+    (options || []).forEach((opt) => {
+      const o = document.createElement('option');
+      o.value = typeof opt === 'string' ? opt : opt.value;
+      o.textContent = typeof opt === 'string' ? opt : opt.label;
+      input.appendChild(o);
+    });
+  } else if (type === 'textarea') {
+    input = document.createElement('textarea');
+    input.className = 'bp-textarea';
+    input.placeholder = placeholder;
+  } else {
+    input = document.createElement('input');
+    input.className = 'bp-input';
+    input.type = type;
+    input.placeholder = placeholder;
+  }
+  input.id = id;
+  if (value) input.value = value;
+
+  wrap.append(lbl, input);
+  if (hint) {
+    const h = document.createElement('p');
+    h.className = 'bp-field__hint';
+    h.textContent = hint;
+    wrap.appendChild(h);
+  }
+
+  return { el: wrap, input };
+}
+
+export function createModal({ title, content, actions = [] } = {}) {
+  const backdrop = document.createElement('div');
+  backdrop.className = 'bp-modal-backdrop';
+  backdrop.hidden = true;
+
+  const dialog = document.createElement('div');
+  dialog.className = 'bp-modal';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+
+  const head = document.createElement('div');
+  head.className = 'bp-modal__head';
+
+  const h = document.createElement('h2');
+  h.className = 'bp-modal__title';
+  h.textContent = title || '';
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'bp-modal__close';
+  closeBtn.setAttribute('aria-label', 'Close dialog');
+  closeBtn.textContent = '×';
+
+  head.append(h, closeBtn);
+  dialog.appendChild(head);
+
+  if (typeof content === 'string') {
+    const p = document.createElement('p');
+    p.textContent = content;
+    dialog.appendChild(p);
+  } else if (content) {
+    dialog.appendChild(content);
+  }
+
+  if (actions.length > 0) {
+    const row = document.createElement('div');
+    row.className = 'bp-hero__actions';
+    actions.forEach((a) => row.appendChild(createButton(a)));
+    dialog.appendChild(row);
+  }
+
+  backdrop.appendChild(dialog);
+  document.body.appendChild(backdrop);
+
+  function close() {
+    backdrop.hidden = true;
+  }
+
+  function open() {
+    backdrop.hidden = false;
+    closeBtn.focus();
+  }
+
+  closeBtn.addEventListener('click', close);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !backdrop.hidden) close();
+  });
+
+  return { open, close, el: backdrop };
+}
+
+export function createRichCard({ title, body, badges = [], actions = [] } = {}) {
+  const card = document.createElement('article');
+  card.className = 'bp-card bp-card--stack';
+
+  if (badges.length > 0) {
+    const meta = document.createElement('div');
+    meta.className = 'bp-card__meta';
+    badges.forEach((b) => meta.appendChild(createBadge(b.text, b.variant)));
+    card.appendChild(meta);
+  }
+
+  const h = document.createElement('h3');
+  h.className = 'bp-card__title';
+  h.textContent = title || '';
+  card.appendChild(h);
+
+  if (body) {
+    const p = document.createElement('p');
+    p.className = 'bp-card__body';
+    p.textContent = body;
+    card.appendChild(p);
+  }
+
+  if (actions.length > 0) {
+    const row = document.createElement('div');
+    row.className = 'bp-card__actions';
+    actions.forEach((a) => row.appendChild(createButton(a)));
+    card.appendChild(row);
+  }
+
+  return card;
+}
