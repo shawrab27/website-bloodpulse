@@ -24,7 +24,7 @@ export const ROUTES = {
   checkDonorCard: null,
   faq: null,
   contact: null,
-  privacy: null,
+  privacy: './privacy.html',
   terms: null,
   deleteMyData: null,
   medicalDisclaimer: null,

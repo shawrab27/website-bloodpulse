@@ -56,7 +56,7 @@ Backend work lives in the app repo: docs/BACKEND_TASKS.md. B1 (urgent security) 
 - [~] 404 game (`404.html`)
 - [~] Stories (`stories.html`)
 - [~] Safety (`safety.html`)
-- [ ] Privacy (`privacy.html`)
+- [~] Privacy (`privacy.html`)
 - [ ] Terms (`terms.html`)
 For phases 3-6, per page: match design frame -> build with shared components -> all states (loading, empty, error, offline) -> gate.
 
