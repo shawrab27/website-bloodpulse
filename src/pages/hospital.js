@@ -23,7 +23,7 @@ function renderHospital(main) {
     createBreadcrumb('Hospital & ambulance', { label: 'Near You', href: './near-you.html' }),
     createPageHero({
       title: 'Hospital & ambulance',
-      lead: 'Find verified hospitals, blood banks, and emergency ambulances.',
+      lead: 'Hospitals, blood banks, and emergency ambulances — this directory is being added.',
     }).el
   );
   main.appendChild(heroBand);
@@ -61,36 +61,28 @@ function renderHospital(main) {
     subWrap.innerHTML = '';
     resultsWrap.innerHTML = '';
 
-    const subOptions =
-      mode === 'hospitals'
-        ? ['All', 'Verified', 'Referral center']
-        : ['All', 'ICU', 'AC', 'Non-AC', 'Freezer', '24/7'];
-
-    if (!subOptions.includes(subFilter)) subFilter = 'All';
-
-    subWrap.appendChild(
-      createSegmentedTabs({
-        tabs: subOptions.map((s) => ({ id: s, label: s })),
-        activeId: subFilter,
-        onChange: (s) => {
-          subFilter = s;
-          renderResults();
-        },
-      })
-    );
-
     if (mode === 'ambulance') {
+      subWrap.appendChild(
+        createSegmentedTabs({
+          tabs: ['All', 'ICU', 'AC', 'Non-AC', 'Freezer', '24/7'].map((s) => ({ id: s, label: s })),
+          activeId: subFilter,
+          onChange: (s) => {
+            subFilter = s;
+            renderResults();
+          },
+        })
+      );
       resultsWrap.appendChild(
         createEmptyState({
-          title: 'No ambulance listings yet',
-          body: 'Verified ambulance listings will appear here soon. Availability is always confirmed by phone.',
+          title: 'Ambulance directory is being added',
+          body: 'Emergency ambulance listings are being added. Always confirm availability by phone.',
           action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
         })
       );
       return;
     }
 
-    resultsWrap.appendChild(createLoadingState('Loading verified hospitals… This may take a moment if the service is waking up.'));
+    resultsWrap.appendChild(createLoadingState('Loading hospitals & blood banks… This may take a moment if the service is waking up.'));
 
     const res = await getHospitals({
       q: queryField.input.value,
@@ -109,6 +101,35 @@ function renderHospital(main) {
       return;
     }
 
+    if (res.data.length === 0) {
+      resultsWrap.appendChild(
+        createEmptyState({
+          title: 'Hospital directory is being added',
+          body: 'No hospital or blood bank listings are available yet. The directory is being added — you can also check nearby resources in the BloodPulse Web App.',
+          action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
+        })
+      );
+      return;
+    }
+
+    const availableSubs = ['All'];
+    if (res.data.some((h) => h.isVerified)) availableSubs.push('Verified');
+    if (res.data.some((h) => h.isReferralCenter)) availableSubs.push('Referral center');
+    if (!availableSubs.includes(subFilter)) subFilter = 'All';
+
+    if (availableSubs.length > 1) {
+      subWrap.appendChild(
+        createSegmentedTabs({
+          tabs: availableSubs.map((s) => ({ id: s, label: s })),
+          activeId: subFilter,
+          onChange: (s) => {
+            subFilter = s;
+            renderResults();
+          },
+        })
+      );
+    }
+
     const filtered = res.data.filter((h) => {
       if (subFilter === 'Verified') return h.isVerified;
       if (subFilter === 'Referral center') return h.isReferralCenter;
@@ -118,8 +139,8 @@ function renderHospital(main) {
     if (filtered.length === 0) {
       resultsWrap.appendChild(
         createEmptyState({
-          title: 'No hospitals found',
-          body: 'No verified hospitals or blood banks match your current search yet. Open the BloodPulse Web App to check nearby resources.',
+          title: 'No matching hospitals found',
+          body: 'Try another filter or search term, or open the BloodPulse Web App to check nearby resources.',
           action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
         })
       );
@@ -165,8 +186,8 @@ function renderHospital(main) {
   const noteSec = createSection('');
   noteSec.appendChild(
     createCallout({
-      title: 'Verified listings only',
-      text: 'Listings are checked by BloodPulse. No advance money. Ever.',
+      title: 'Directory is being added',
+      text: 'Hospital, blood bank, and ambulance listings are being added to BloodPulse. Always confirm availability by phone, and never send advance money.',
     })
   );
   main.appendChild(noteSec);

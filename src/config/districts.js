@@ -1,663 +1,859 @@
 /**
  * Bangladesh 64 Districts Configuration.
+ * Source: HDX COD-AB Bangladesh (Bangladesh Bureau of Statistics / OCHA)
+ * License: CC BY 3.0 IGO (https://data.humdata.org/dataset/cod-ab-bgd)
+ * Updated: 2026-12-18
  * Coordinates (x, y) normalized [0..1] inside the 1000 x 1200 SVG viewBox.
  * Latitude and Longitude (lat, lon) in decimal degrees (WGS84).
- * Source: geoBoundaries ADM2 (CC BY 3.0 IGO BBS / OCHA ROAP).
  */
+
+export const MAP_ATTRIBUTION = {
+  source: 'HDX COD-AB Bangladesh (Bangladesh Bureau of Statistics / OCHA)',
+  license: 'CC BY 3.0 IGO',
+  url: 'https://data.humdata.org/dataset/cod-ab-bgd',
+  licenseUrl: 'https://creativecommons.org/licenses/by/3.0/igo/',
+  updated: '2026-12-18',
+};
 
 export const DHAKA_ID = 'dhaka';
 
 export const DISTRICTS = [
   {
     "id": "bagerhat",
+    "pcode": "BGD.004.001",
     "nameEn": "Bagerhat",
     "nameBn": "বাগেরহাট",
     "division": "Khulna",
-    "x": 0.3993,
-    "y": 0.6695,
-    "lat": 22.522,
-    "lon": 89.7599
+    "upazilaCount": 9,
+    "areaSqkm": 3552.7,
+    "x": 0.4017,
+    "y": 0.6606,
+    "lat": 22.5687,
+    "lon": 89.7653
   },
   {
     "id": "bandarban",
+    "pcode": "BGD.002.001",
     "nameEn": "Bandarban",
     "nameBn": "বান্দরবান",
     "division": "Chattogram",
-    "x": 0.8394,
-    "y": 0.7797,
-    "lat": 21.8071,
-    "lon": 92.3638
+    "upazilaCount": 7,
+    "areaSqkm": 4616.3,
+    "x": 0.8428,
+    "y": 0.7789,
+    "lat": 21.8024,
+    "lon": 92.3654
   },
   {
     "id": "barguna",
+    "pcode": "BGD.001.001",
     "nameEn": "Barguna",
     "nameBn": "বরগুনা",
     "division": "Barishal",
-    "x": 0.4603,
-    "y": 0.7282,
-    "lat": 22.1412,
-    "lon": 90.1207
+    "upazilaCount": 6,
+    "areaSqkm": 1424.2,
+    "x": 0.4618,
+    "y": 0.7265,
+    "lat": 22.1415,
+    "lon": 90.1195
   },
   {
     "id": "barishal",
+    "pcode": "BGD.001.002",
     "nameEn": "Barishal",
     "nameBn": "বরিশাল",
     "division": "Barishal",
-    "x": 0.4918,
-    "y": 0.6264,
-    "lat": 22.8017,
-    "lon": 90.3074
+    "upazilaCount": 11,
+    "areaSqkm": 2553.4,
+    "x": 0.5041,
+    "y": 0.6219,
+    "lat": 22.8194,
+    "lon": 90.3688
   },
   {
     "id": "bhola",
+    "pcode": "BGD.001.003",
     "nameEn": "Bhola",
     "nameBn": "ভোলা",
     "division": "Barishal",
-    "x": 0.5597,
-    "y": 0.6925,
-    "lat": 22.3727,
-    "lon": 90.709
+    "upazilaCount": 7,
+    "areaSqkm": 2189.2,
+    "x": 0.5635,
+    "y": 0.6788,
+    "lat": 22.4513,
+    "lon": 90.7192
   },
   {
     "id": "bogura",
+    "pcode": "BGD.006.001",
     "nameEn": "Bogura",
     "nameBn": "বগুড়া",
     "division": "Rajshahi",
-    "x": 0.3349,
-    "y": 0.3145,
-    "lat": 24.8245,
-    "lon": 89.3788
+    "upazilaCount": 12,
+    "areaSqkm": 2930.1,
+    "x": 0.3364,
+    "y": 0.3126,
+    "lat": 24.8243,
+    "lon": 89.3804
   },
   {
     "id": "brahmanbaria",
+    "pcode": "BGD.002.002",
     "nameEn": "Brahmanbaria",
     "nameBn": "ব্রাহ্মণবাড়িয়া",
     "division": "Chattogram",
-    "x": 0.623,
-    "y": 0.4489,
-    "lat": 23.953,
-    "lon": 91.0835
+    "upazilaCount": 9,
+    "areaSqkm": 1923.2,
+    "x": 0.6252,
+    "y": 0.4469,
+    "lat": 23.954,
+    "lon": 91.0827
   },
   {
     "id": "chandpur",
+    "pcode": "BGD.002.003",
     "nameEn": "Chandpur",
     "nameBn": "চাঁদপুর",
     "division": "Chattogram",
-    "x": 0.5713,
-    "y": 0.5527,
-    "lat": 23.2797,
-    "lon": 90.7779
+    "upazilaCount": 8,
+    "areaSqkm": 1719.8,
+    "x": 0.5686,
+    "y": 0.5538,
+    "lat": 23.2611,
+    "lon": 90.7489
   },
   {
     "id": "chapainawabganj",
+    "pcode": "BGD.006.005",
     "nameEn": "Chapainawabganj",
     "nameBn": "চাঁপাইনবাবগঞ্জ",
     "division": "Rajshahi",
-    "x": 0.1465,
-    "y": 0.3313,
+    "upazilaCount": 5,
+    "areaSqkm": 1690.6,
+    "x": 0.147,
+    "y": 0.3294,
     "lat": 24.7156,
-    "lon": 88.2641
+    "lon": 88.264
   },
   {
     "id": "chattogram",
+    "pcode": "BGD.002.004",
     "nameEn": "Chattogram",
     "nameBn": "চট্টগ্রাম",
     "division": "Chattogram",
-    "x": 0.7551,
-    "y": 0.6826,
-    "lat": 22.4367,
-    "lon": 91.8653
+    "upazilaCount": 16,
+    "areaSqkm": 4392.2,
+    "x": 0.759,
+    "y": 0.6815,
+    "lat": 22.4331,
+    "lon": 91.871
   },
   {
     "id": "chuadanga",
+    "pcode": "BGD.004.002",
     "nameEn": "Chuadanga",
     "nameBn": "চুয়াডাঙ্গা",
     "division": "Khulna",
-    "x": 0.2451,
-    "y": 0.502,
-    "lat": 23.6083,
-    "lon": 88.848
+    "upazilaCount": 4,
+    "areaSqkm": 1165.5,
+    "x": 0.2462,
+    "y": 0.5001,
+    "lat": 23.6091,
+    "lon": 88.8487
   },
   {
     "id": "coxs-bazar",
+    "pcode": "BGD.002.006",
     "nameEn": "Cox's Bazar",
     "nameBn": "কক্সবাজার",
     "division": "Chattogram",
-    "x": 0.7899,
-    "y": 0.8313,
-    "lat": 21.4726,
-    "lon": 92.071
+    "upazilaCount": 9,
+    "areaSqkm": 2025.2,
+    "x": 0.7969,
+    "y": 0.832,
+    "lat": 21.4582,
+    "lon": 92.0946
   },
   {
     "id": "cumilla",
+    "pcode": "BGD.002.005",
     "nameEn": "Cumilla",
     "nameBn": "কুমিল্লা",
     "division": "Chattogram",
-    "x": 0.6146,
-    "y": 0.5284,
-    "lat": 23.4369,
-    "lon": 91.034
+    "upazilaCount": 18,
+    "areaSqkm": 3088.1,
+    "x": 0.6166,
+    "y": 0.5264,
+    "lat": 23.4385,
+    "lon": 91.0318
   },
   {
     "id": "dhaka",
+    "pcode": "BGD.003.001",
     "nameEn": "Dhaka",
     "nameBn": "ঢাকা",
     "division": "Dhaka",
-    "x": 0.4822,
-    "y": 0.4745,
-    "lat": 23.7869,
-    "lon": 90.2508
+    "upazilaCount": 7,
+    "areaSqkm": 1469.8,
+    "x": 0.484,
+    "y": 0.4724,
+    "lat": 23.7885,
+    "lon": 90.2506
   },
   {
     "id": "dinajpur",
+    "pcode": "BGD.007.001",
     "nameEn": "Dinajpur",
     "nameBn": "দিনাজপুর",
     "division": "Rangpur",
-    "x": 0.2348,
-    "y": 0.1903,
-    "lat": 25.6299,
-    "lon": 88.7869
+    "upazilaCount": 13,
+    "areaSqkm": 3458.5,
+    "x": 0.2356,
+    "y": 0.1882,
+    "lat": 25.6305,
+    "lon": 88.7864
   },
   {
     "id": "faridpur",
+    "pcode": "BGD.003.002",
     "nameEn": "Faridpur",
     "nameBn": "ফরিদপুর",
     "division": "Dhaka",
-    "x": 0.4126,
-    "y": 0.5219,
-    "lat": 23.4789,
-    "lon": 89.8388
+    "upazilaCount": 9,
+    "areaSqkm": 2037.6,
+    "x": 0.4137,
+    "y": 0.5204,
+    "lat": 23.4776,
+    "lon": 89.8359
   },
   {
     "id": "feni",
+    "pcode": "BGD.002.007",
     "nameEn": "Feni",
     "nameBn": "ফেনী",
     "division": "Chattogram",
-    "x": 0.6786,
-    "y": 0.5953,
-    "lat": 23.0032,
-    "lon": 91.4127
+    "upazilaCount": 6,
+    "areaSqkm": 899.8,
+    "x": 0.6809,
+    "y": 0.5935,
+    "lat": 23.004,
+    "lon": 91.4108
   },
   {
     "id": "gaibandha",
+    "pcode": "BGD.007.002",
     "nameEn": "Gaibandha",
     "nameBn": "গাইবান্ধা",
     "division": "Rangpur",
-    "x": 0.3563,
-    "y": 0.2414,
-    "lat": 25.2987,
-    "lon": 89.5059
+    "upazilaCount": 7,
+    "areaSqkm": 2150.5,
+    "x": 0.3576,
+    "y": 0.2395,
+    "lat": 25.2983,
+    "lon": 89.5054
   },
   {
     "id": "gazipur",
+    "pcode": "BGD.003.003",
     "nameEn": "Gazipur",
     "nameBn": "গাজীপুর",
     "division": "Dhaka",
-    "x": 0.5151,
-    "y": 0.4264,
-    "lat": 24.0984,
-    "lon": 90.4449
+    "upazilaCount": 6,
+    "areaSqkm": 1814.8,
+    "x": 0.5172,
+    "y": 0.4246,
+    "lat": 24.0987,
+    "lon": 90.4462
   },
   {
     "id": "gopalganj",
+    "pcode": "BGD.003.004",
     "nameEn": "Gopalganj",
     "nameBn": "গোপালগঞ্জ",
     "division": "Dhaka",
-    "x": 0.4229,
-    "y": 0.5795,
-    "lat": 23.1055,
-    "lon": 89.8995
+    "upazilaCount": 5,
+    "areaSqkm": 1485.9,
+    "x": 0.4244,
+    "y": 0.5779,
+    "lat": 23.1048,
+    "lon": 89.8992
   },
   {
     "id": "habiganj",
+    "pcode": "BGD.008.001",
     "nameEn": "Habiganj",
     "nameBn": "হবিগঞ্জ",
     "division": "Sylhet",
-    "x": 0.6816,
-    "y": 0.3849,
-    "lat": 24.3681,
-    "lon": 91.4303
+    "upazilaCount": 9,
+    "areaSqkm": 2604.8,
+    "x": 0.6844,
+    "y": 0.3827,
+    "lat": 24.3701,
+    "lon": 91.4315
   },
   {
     "id": "jamalpur",
+    "pcode": "BGD.005.001",
     "nameEn": "Jamalpur",
     "nameBn": "জামালপুর",
     "division": "Mymensingh",
-    "x": 0.4139,
-    "y": 0.2916,
-    "lat": 24.9732,
-    "lon": 89.8463
+    "upazilaCount": 7,
+    "areaSqkm": 2052.1,
+    "x": 0.4156,
+    "y": 0.289,
+    "lat": 24.9773,
+    "lon": 89.8472
   },
   {
     "id": "jashore",
+    "pcode": "BGD.004.003",
     "nameEn": "Jashore",
     "nameBn": "যশোর",
     "division": "Khulna",
-    "x": 0.3004,
-    "y": 0.5819,
-    "lat": 23.0898,
-    "lon": 89.1747
+    "upazilaCount": 8,
+    "areaSqkm": 2576.3,
+    "x": 0.3015,
+    "y": 0.5803,
+    "lat": 23.0895,
+    "lon": 89.1748
   },
   {
     "id": "jhalokati",
+    "pcode": "BGD.001.004",
     "nameEn": "Jhalokati",
     "nameBn": "ঝালকাঠি",
     "division": "Barishal",
-    "x": 0.4709,
-    "y": 0.6616,
-    "lat": 22.5728,
-    "lon": 90.1839
+    "upazilaCount": 4,
+    "areaSqkm": 735.7,
+    "x": 0.4724,
+    "y": 0.6601,
+    "lat": 22.5723,
+    "lon": 90.1819
   },
   {
     "id": "jhenaidah",
+    "pcode": "BGD.004.004",
     "nameEn": "Jhenaidah",
     "nameBn": "ঝিনাইদহ",
     "division": "Khulna",
-    "x": 0.2856,
-    "y": 0.5204,
-    "lat": 23.4891,
-    "lon": 89.0874
+    "upazilaCount": 6,
+    "areaSqkm": 1964.9,
+    "x": 0.2867,
+    "y": 0.5187,
+    "lat": 23.4885,
+    "lon": 89.0871
   },
   {
     "id": "joypurhat",
+    "pcode": "BGD.006.002",
     "nameEn": "Joypurhat",
     "nameBn": "জয়পুরহাট",
     "division": "Rajshahi",
-    "x": 0.2849,
-    "y": 0.2731,
-    "lat": 25.0927,
-    "lon": 89.0829
+    "upazilaCount": 5,
+    "areaSqkm": 966.4,
+    "x": 0.2861,
+    "y": 0.2711,
+    "lat": 25.0931,
+    "lon": 89.0838
   },
   {
     "id": "khagrachhari",
+    "pcode": "BGD.002.008",
     "nameEn": "Khagrachhari",
     "nameBn": "খাগড়াছড়ি",
     "division": "Chattogram",
-    "x": 0.7698,
-    "y": 0.5705,
-    "lat": 23.1642,
-    "lon": 91.9521
+    "upazilaCount": 9,
+    "areaSqkm": 2963,
+    "x": 0.7736,
+    "y": 0.5678,
+    "lat": 23.1704,
+    "lon": 91.9574
   },
   {
     "id": "khulna",
+    "pcode": "BGD.004.005",
     "nameEn": "Khulna",
     "nameBn": "খুলনা",
     "division": "Khulna",
-    "x": 0.3481,
-    "y": 0.6597,
-    "lat": 22.5856,
-    "lon": 89.4571
+    "upazilaCount": 10,
+    "areaSqkm": 3633.6,
+    "x": 0.3484,
+    "y": 0.6413,
+    "lat": 22.694,
+    "lon": 89.4513
   },
   {
     "id": "kishoreganj",
+    "pcode": "BGD.003.005",
     "nameEn": "Kishoreganj",
     "nameBn": "কিশোরগঞ্জ",
     "division": "Dhaka",
-    "x": 0.5991,
-    "y": 0.3836,
-    "lat": 24.3762,
-    "lon": 90.9423
+    "upazilaCount": 13,
+    "areaSqkm": 2563.1,
+    "x": 0.6016,
+    "y": 0.3815,
+    "lat": 24.378,
+    "lon": 90.9433
   },
   {
     "id": "kurigram",
+    "pcode": "BGD.007.003",
     "nameEn": "Kurigram",
     "nameBn": "কুড়িগ্রাম",
     "division": "Rangpur",
-    "x": 0.3884,
-    "y": 0.1655,
-    "lat": 25.7907,
-    "lon": 89.6953
+    "upazilaCount": 9,
+    "areaSqkm": 2267.3,
+    "x": 0.3898,
+    "y": 0.1635,
+    "lat": 25.7905,
+    "lon": 89.6949
   },
   {
     "id": "kushtia",
+    "pcode": "BGD.004.006",
     "nameEn": "Kushtia",
     "nameBn": "কুষ্টিয়া",
     "division": "Khulna",
-    "x": 0.2746,
-    "y": 0.4535,
-    "lat": 23.9229,
-    "lon": 89.022
+    "upazilaCount": 6,
+    "areaSqkm": 1637.9,
+    "x": 0.275,
+    "y": 0.4512,
+    "lat": 23.9261,
+    "lon": 89.0187
   },
   {
     "id": "lakshmipur",
+    "pcode": "BGD.002.009",
     "nameEn": "Lakshmipur",
     "nameBn": "লক্ষ্মীপুর",
     "division": "Chattogram",
-    "x": 0.5845,
-    "y": 0.6111,
-    "lat": 22.9005,
-    "lon": 90.8557
+    "upazilaCount": 5,
+    "areaSqkm": 1503.1,
+    "x": 0.5864,
+    "y": 0.6171,
+    "lat": 22.8509,
+    "lon": 90.8537
   },
   {
     "id": "lalmonirhat",
+    "pcode": "BGD.007.004",
     "nameEn": "Lalmonirhat",
     "nameBn": "লালমনিরহাট",
     "division": "Rangpur",
-    "x": 0.3116,
-    "y": 0.1244,
-    "lat": 26.0574,
+    "upazilaCount": 5,
+    "areaSqkm": 1236.8,
+    "x": 0.3127,
+    "y": 0.122,
+    "lat": 26.0595,
     "lon": 89.2409
   },
   {
     "id": "madaripur",
+    "pcode": "BGD.003.006",
     "nameEn": "Madaripur",
     "nameBn": "মাদারীপুর",
     "division": "Dhaka",
-    "x": 0.4678,
-    "y": 0.5621,
-    "lat": 23.2182,
-    "lon": 90.1651
+    "upazilaCount": 5,
+    "areaSqkm": 1153.9,
+    "x": 0.4697,
+    "y": 0.5598,
+    "lat": 23.2221,
+    "lon": 90.1662
   },
   {
     "id": "magura",
+    "pcode": "BGD.004.007",
     "nameEn": "Magura",
     "nameBn": "মাগুরা",
     "division": "Khulna",
-    "x": 0.3441,
-    "y": 0.5275,
-    "lat": 23.4432,
-    "lon": 89.4337
+    "upazilaCount": 4,
+    "areaSqkm": 1042.3,
+    "x": 0.3453,
+    "y": 0.5256,
+    "lat": 23.4437,
+    "lon": 89.4328
   },
   {
     "id": "manikganj",
+    "pcode": "BGD.003.007",
     "nameEn": "Manikganj",
     "nameBn": "মানিকগঞ্জ",
     "division": "Dhaka",
-    "x": 0.4313,
-    "y": 0.4657,
-    "lat": 23.844,
-    "lon": 89.9496
+    "upazilaCount": 7,
+    "areaSqkm": 1393.5,
+    "x": 0.4333,
+    "y": 0.4643,
+    "lat": 23.8408,
+    "lon": 89.9512
   },
   {
     "id": "meherpur",
+    "pcode": "BGD.004.008",
     "nameEn": "Meherpur",
     "nameBn": "মেহেরপুর",
     "division": "Khulna",
-    "x": 0.2213,
-    "y": 0.4734,
-    "lat": 23.794,
-    "lon": 88.7071
+    "upazilaCount": 3,
+    "areaSqkm": 719.7,
+    "x": 0.2221,
+    "y": 0.4716,
+    "lat": 23.7936,
+    "lon": 88.7066
   },
   {
     "id": "moulvibazar",
+    "pcode": "BGD.008.002",
     "nameEn": "Moulvibazar",
     "nameBn": "মৌলভীবাজার",
     "division": "Sylhet",
-    "x": 0.7636,
-    "y": 0.3675,
-    "lat": 24.4804,
-    "lon": 91.9154
+    "upazilaCount": 7,
+    "areaSqkm": 2679.5,
+    "x": 0.7666,
+    "y": 0.3657,
+    "lat": 24.4803,
+    "lon": 91.9162
   },
   {
     "id": "munshiganj",
+    "pcode": "BGD.003.008",
     "nameEn": "Munshiganj",
     "nameBn": "মুন্সীগঞ্জ",
     "division": "Dhaka",
-    "x": 0.5104,
-    "y": 0.5147,
+    "upazilaCount": 6,
+    "areaSqkm": 933.6,
+    "x": 0.5121,
+    "y": 0.5129,
     "lat": 23.5258,
-    "lon": 90.4173
+    "lon": 90.4161
   },
   {
     "id": "mymensingh",
+    "pcode": "BGD.005.002",
     "nameEn": "Mymensingh",
     "nameBn": "ময়মনসিংহ",
     "division": "Mymensingh",
-    "x": 0.5123,
-    "y": 0.3338,
-    "lat": 24.6991,
-    "lon": 90.4286
+    "upazilaCount": 14,
+    "areaSqkm": 4333.9,
+    "x": 0.5144,
+    "y": 0.3319,
+    "lat": 24.6994,
+    "lon": 90.4296
   },
   {
     "id": "naogaon",
+    "pcode": "BGD.006.003",
     "nameEn": "Naogaon",
     "nameBn": "নওগাঁ",
     "division": "Rajshahi",
-    "x": 0.2289,
-    "y": 0.3029,
-    "lat": 24.8996,
-    "lon": 88.7516
+    "upazilaCount": 11,
+    "areaSqkm": 3436.9,
+    "x": 0.2297,
+    "y": 0.3009,
+    "lat": 24.9001,
+    "lon": 88.7517
   },
   {
     "id": "narail",
+    "pcode": "BGD.004.009",
     "nameEn": "Narail",
     "nameBn": "নড়াইল",
     "division": "Khulna",
-    "x": 0.3689,
-    "y": 0.5757,
-    "lat": 23.1301,
-    "lon": 89.5801
+    "upazilaCount": 3,
+    "areaSqkm": 983.9,
+    "x": 0.37,
+    "y": 0.5738,
+    "lat": 23.1312,
+    "lon": 89.5782
   },
   {
     "id": "narayanganj",
+    "pcode": "BGD.003.009",
     "nameEn": "Narayanganj",
     "nameBn": "নারায়ণগঞ্জ",
     "division": "Dhaka",
-    "x": 0.5376,
-    "y": 0.4843,
-    "lat": 23.7232,
+    "upazilaCount": 6,
+    "areaSqkm": 706.4,
+    "x": 0.5396,
+    "y": 0.4824,
+    "lat": 23.7238,
     "lon": 90.5781
   },
   {
     "id": "narsingdi",
+    "pcode": "BGD.003.010",
     "nameEn": "Narsingdi",
     "nameBn": "নরসিংদী",
     "division": "Dhaka",
-    "x": 0.5706,
-    "y": 0.4412,
-    "lat": 24.0024,
-    "lon": 90.7732
+    "upazilaCount": 6,
+    "areaSqkm": 1163.3,
+    "x": 0.5729,
+    "y": 0.4393,
+    "lat": 24.0032,
+    "lon": 90.7741
   },
   {
     "id": "natore",
+    "pcode": "BGD.006.004",
     "nameEn": "Natore",
     "nameBn": "নাটোর",
     "division": "Rajshahi",
-    "x": 0.2855,
-    "y": 0.383,
-    "lat": 24.3803,
-    "lon": 89.0868
+    "upazilaCount": 7,
+    "areaSqkm": 1905,
+    "x": 0.2867,
+    "y": 0.3811,
+    "lat": 24.3806,
+    "lon": 89.0874
   },
   {
     "id": "netrokona",
+    "pcode": "BGD.005.003",
     "nameEn": "Netrokona",
     "nameBn": "নেত্রকোণা",
     "division": "Mymensingh",
-    "x": 0.5826,
-    "y": 0.3073,
-    "lat": 24.8708,
-    "lon": 90.8446
+    "upazilaCount": 10,
+    "areaSqkm": 2799.4,
+    "x": 0.5849,
+    "y": 0.3054,
+    "lat": 24.8707,
+    "lon": 90.8452
   },
   {
     "id": "nilphamari",
+    "pcode": "BGD.007.005",
     "nameEn": "Nilphamari",
     "nameBn": "নীলফামারী",
     "division": "Rangpur",
-    "x": 0.2589,
-    "y": 0.1294,
-    "lat": 26.0247,
-    "lon": 88.9295
+    "upazilaCount": 6,
+    "areaSqkm": 1596.3,
+    "x": 0.26,
+    "y": 0.1273,
+    "lat": 26.0256,
+    "lon": 88.9301
   },
   {
     "id": "noakhali",
+    "pcode": "BGD.002.010",
     "nameEn": "Noakhali",
     "nameBn": "নোয়াখালী",
     "division": "Chattogram",
-    "x": 0.6298,
-    "y": 0.6249,
-    "lat": 22.811,
-    "lon": 91.1241
+    "upazilaCount": 9,
+    "areaSqkm": 2438.4,
+    "x": 0.6313,
+    "y": 0.6215,
+    "lat": 22.8223,
+    "lon": 91.1185
   },
   {
     "id": "pabna",
+    "pcode": "BGD.006.006",
     "nameEn": "Pabna",
     "nameBn": "পাবনা",
     "division": "Rajshahi",
-    "x": 0.336,
-    "y": 0.4334,
-    "lat": 24.0532,
-    "lon": 89.3853
+    "upazilaCount": 9,
+    "areaSqkm": 2391.8,
+    "x": 0.3374,
+    "y": 0.4316,
+    "lat": 24.053,
+    "lon": 89.3862
   },
   {
     "id": "panchagarh",
+    "pcode": "BGD.007.006",
     "nameEn": "Panchagarh",
     "nameBn": "পঞ্চগড়",
     "division": "Rangpur",
-    "x": 0.1991,
-    "y": 0.0893,
-    "lat": 26.2851,
-    "lon": 88.5755
+    "upazilaCount": 5,
+    "areaSqkm": 1365,
+    "x": 0.1998,
+    "y": 0.0873,
+    "lat": 26.2846,
+    "lon": 88.5754
   },
   {
     "id": "patuakhali",
+    "pcode": "BGD.001.005",
     "nameEn": "Patuakhali",
     "nameBn": "পটুয়াখালী",
     "division": "Barishal",
-    "x": 0.5089,
-    "y": 0.7016,
-    "lat": 22.3139,
-    "lon": 90.4084
+    "upazilaCount": 8,
+    "areaSqkm": 2503.2,
+    "x": 0.5068,
+    "y": 0.7088,
+    "lat": 22.2562,
+    "lon": 90.385
   },
   {
     "id": "pirojpur",
+    "pcode": "BGD.001.006",
     "nameEn": "Pirojpur",
     "nameBn": "পিরোজপুর",
     "division": "Barishal",
-    "x": 0.4387,
-    "y": 0.6677,
-    "lat": 22.5338,
-    "lon": 89.9932
+    "upazilaCount": 7,
+    "areaSqkm": 1263.6,
+    "x": 0.4403,
+    "y": 0.6659,
+    "lat": 22.5345,
+    "lon": 89.9929
   },
   {
     "id": "rajbari",
+    "pcode": "BGD.003.011",
     "nameEn": "Rajbari",
     "nameBn": "রাজবাড়ী",
     "division": "Dhaka",
-    "x": 0.3657,
-    "y": 0.4836,
-    "lat": 23.7276,
-    "lon": 89.5615
+    "upazilaCount": 5,
+    "areaSqkm": 1129.7,
+    "x": 0.367,
+    "y": 0.4817,
+    "lat": 23.7285,
+    "lon": 89.5605
   },
   {
     "id": "rajshahi",
+    "pcode": "BGD.006.007",
     "nameEn": "Rajshahi",
     "nameBn": "রাজশাহী",
     "division": "Rajshahi",
-    "x": 0.2119,
-    "y": 0.3698,
-    "lat": 24.4658,
-    "lon": 88.6514
+    "upazilaCount": 10,
+    "areaSqkm": 2422.2,
+    "x": 0.2126,
+    "y": 0.3675,
+    "lat": 24.4684,
+    "lon": 88.6506
   },
   {
     "id": "rangamati",
+    "pcode": "BGD.002.011",
     "nameEn": "Rangamati",
     "nameBn": "রাঙ্গামাটি",
     "division": "Chattogram",
-    "x": 0.8251,
-    "y": 0.622,
-    "lat": 22.83,
-    "lon": 92.2795
+    "upazilaCount": 10,
+    "areaSqkm": 5566.2,
+    "x": 0.8281,
+    "y": 0.6213,
+    "lat": 22.8238,
+    "lon": 92.2788
   },
   {
     "id": "rangpur",
+    "pcode": "BGD.007.007",
     "nameEn": "Rangpur",
     "nameBn": "রংপুর",
     "division": "Rangpur",
-    "x": 0.3109,
-    "y": 0.1872,
-    "lat": 25.6497,
+    "upazilaCount": 9,
+    "areaSqkm": 2363.1,
+    "x": 0.3121,
+    "y": 0.185,
+    "lat": 25.6513,
     "lon": 89.2368
   },
   {
     "id": "satkhira",
+    "pcode": "BGD.004.010",
     "nameEn": "Satkhira",
     "nameBn": "সাতক্ষীরা",
     "division": "Khulna",
-    "x": 0.2911,
-    "y": 0.6709,
-    "lat": 22.5129,
-    "lon": 89.1198
+    "upazilaCount": 7,
+    "areaSqkm": 3330,
+    "x": 0.29,
+    "y": 0.6582,
+    "lat": 22.5841,
+    "lon": 89.1067
   },
   {
     "id": "shariatpur",
+    "pcode": "BGD.003.012",
     "nameEn": "Shariatpur",
     "nameBn": "শরীয়তপুর",
     "division": "Dhaka",
-    "x": 0.5087,
-    "y": 0.5576,
-    "lat": 23.2477,
-    "lon": 90.4074
+    "upazilaCount": 6,
+    "areaSqkm": 1202.5,
+    "x": 0.5119,
+    "y": 0.5563,
+    "lat": 23.2446,
+    "lon": 90.4146
   },
   {
     "id": "sherpur",
+    "pcode": "BGD.005.004",
     "nameEn": "Sherpur",
     "nameBn": "শেরপুর",
     "division": "Mymensingh",
-    "x": 0.4524,
-    "y": 0.2747,
-    "lat": 25.0823,
-    "lon": 90.0745
+    "upazilaCount": 5,
+    "areaSqkm": 1326.1,
+    "x": 0.4543,
+    "y": 0.2727,
+    "lat": 25.0827,
+    "lon": 90.0754
   },
   {
     "id": "sirajganj",
+    "pcode": "BGD.006.008",
     "nameEn": "Sirajganj",
     "nameBn": "সিরাজগঞ্জ",
     "division": "Rajshahi",
-    "x": 0.3722,
-    "y": 0.3812,
-    "lat": 24.3916,
-    "lon": 89.5996
+    "upazilaCount": 9,
+    "areaSqkm": 2511.9,
+    "x": 0.3739,
+    "y": 0.3794,
+    "lat": 24.3915,
+    "lon": 89.6015
   },
   {
     "id": "sunamganj",
+    "pcode": "BGD.008.003",
     "nameEn": "Sunamganj",
     "nameBn": "সুনামগঞ্জ",
     "division": "Sylhet",
-    "x": 0.6674,
-    "y": 0.2969,
-    "lat": 24.9386,
-    "lon": 91.346
+    "upazilaCount": 12,
+    "areaSqkm": 3667.9,
+    "x": 0.6698,
+    "y": 0.2948,
+    "lat": 24.9399,
+    "lon": 91.3456
   },
   {
     "id": "sylhet",
+    "pcode": "BGD.008.004",
     "nameEn": "Sylhet",
     "nameBn": "সিলেট",
     "division": "Sylhet",
-    "x": 0.7758,
-    "y": 0.2999,
-    "lat": 24.9192,
-    "lon": 91.9873
+    "upazilaCount": 14,
+    "areaSqkm": 3423.4,
+    "x": 0.7788,
+    "y": 0.2979,
+    "lat": 24.9197,
+    "lon": 91.988
   },
   {
     "id": "tangail",
+    "pcode": "BGD.003.013",
     "nameEn": "Tangail",
     "nameBn": "টাঙ্গাইল",
     "division": "Dhaka",
-    "x": 0.4396,
-    "y": 0.3867,
-    "lat": 24.3563,
-    "lon": 89.9986
+    "upazilaCount": 12,
+    "areaSqkm": 3372.7,
+    "x": 0.4416,
+    "y": 0.3845,
+    "lat": 24.3584,
+    "lon": 90.0004
   },
   {
     "id": "thakurgaon",
+    "pcode": "BGD.007.008",
     "nameEn": "Thakurgaon",
     "nameBn": "ঠাকুরগাঁও",
     "division": "Rangpur",
-    "x": 0.1602,
-    "y": 0.1347,
-    "lat": 25.9906,
-    "lon": 88.3456
+    "upazilaCount": 5,
+    "areaSqkm": 1805.1,
+    "x": 0.1607,
+    "y": 0.1327,
+    "lat": 25.9901,
+    "lon": 88.3445
   }
 ];
 
-const DISTRICT_MAP = new Map(DISTRICTS.map(d => [d.id, d]));
+const DISTRICT_MAP = new Map(DISTRICTS.map((d) => [d.id, d]));
 
-/**
- * Calculates the great-circle Haversine distance in kilometers between two district centroids.
- * @param {string} idA - District ID of first district.
- * @param {string} idB - District ID of second district.
- * @returns {number} Distance in kilometers rounded to 1 decimal place.
- */
 export function distanceKm(idA, idB) {
   const dA = DISTRICT_MAP.get(idA);
   const dB = DISTRICT_MAP.get(idB);
@@ -665,8 +861,8 @@ export function distanceKm(idA, idB) {
     throw new Error(`Invalid district id: ${!dA ? idA : idB}`);
   }
   if (idA === idB) return 0.0;
-  const R = 6371; // Earth's mean radius in km
-  const toRad = deg => (deg * Math.PI) / 180;
+  const R = 6371;
+  const toRad = (deg) => (deg * Math.PI) / 180;
   const dLat = toRad(dB.lat - dA.lat);
   const dLon = toRad(dB.lon - dA.lon);
   const lat1 = toRad(dA.lat);

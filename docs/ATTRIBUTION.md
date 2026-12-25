@@ -1,28 +1,35 @@
 # Geographic Dataset Attribution & Licensing
 
-This project utilizes open boundary datasets for the visual representation of Bangladesh and its 64 administrative districts in Scene 7 (Nationwide Blood Network).
+This project uses open official administrative boundary datasets for Bangladesh (country outline, 64 districts, and 507 upazilas / city corporations).
 
 ---
 
-## 1. National Outline Boundary (ADM0)
+## Primary Dataset: HDX COD-AB Bangladesh (BBS)
 
-- **Dataset**: geoBoundaries ADM0 — Bangladesh Country Boundary (`BGD-ADM0-71232402`)
-- **Data Source**: geoBoundaries (William & Mary geoLab) & Wikimedia Commons
-- **Source Link**: [geoBoundaries gbOpen BGD ADM0](https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM0/)
-- **Release Data**: `https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/BGD/ADM0/geoBoundaries-BGD-ADM0.geojson`
-- **License**: **CC0 1.0 Universal (CC0 1.0) Public Domain Dedication**
-- **License Notice**: To the extent possible under law, the persons who associated CC0 with geoBoundaries ADM0 have dedicated all copyright and related and neighboring rights to the public domain worldwide. This work is distributed without any warranty.
-- **Modifications**: Projected to SVG 1000 × 1200 coordinate space using an Equirectangular projection with standard parallel at 24.0° N. Simplified using the Douglas-Peucker algorithm ($\epsilon = 0.8\text{px}$) to optimize file size to $\le 15\text{ KB}$ while retaining all major coastal islands and accurate territorial geometry.
-
----
-
-## 2. District Boundaries & Coordinates (ADM2)
-
-- **Dataset**: geoBoundaries ADM2 — Bangladesh District Boundaries (`BGD-ADM2-16705992`, 64 Administrative Units)
-- **Data Source**: Bangladesh Bureau of Statistics (BBS) & United Nations Office for the Coordination of Humanitarian Affairs Regional Office for Asia and the Pacific (OCHA ROAP) via geoBoundaries
-- **Source Link**: [geoBoundaries gbOpen BGD ADM2](https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM2/)
-- **Humanitarian Data Exchange (HDX)**: [HDX Administrative Boundaries of Bangladesh](https://data.humdata.org/dataset/administrative-boundaries-of-bangladesh-as-of-2015)
-- **Release Data**: `https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/BGD/ADM2/geoBoundaries-BGD-ADM2_simplified.geojson`
+- **Dataset**: Bangladesh — Subnational Administrative Boundaries (`cod-ab-bgd`)
+- **Administrative Levels Used**:
+  - **ADM0**: Country outline (Bangladesh) -> `src/assets/geo/bangladesh.svg`
+  - **ADM2**: 64 Districts (Zilas) -> `src/assets/geo/districts.svg` and `src/config/districts.js`
+  - **ADM3**: 507 Upazilas / City Corporations -> lazy-loaded per district from `public/geo/districts/<district-id>.json`
+- **Data Source**: Bangladesh Bureau of Statistics (BBS), published via UN OCHA / Humanitarian Data Exchange (HDX)
+- **Source Link**: [HDX COD-AB Bangladesh](https://data.humdata.org/dataset/cod-ab-bgd)
+- **Dataset Updated**: `2026-12-18`
 - **License**: **Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)**
 - **License Details**: [https://creativecommons.org/licenses/by/3.0/igo/](https://creativecommons.org/licenses/by/3.0/igo/)
-- **Modifications**: Planar polygon centroids calculated from district outer boundaries and projected to normalized $[0..1]$ coordinate space relative to the $1000 \times 1200$ national map viewBox. District boundary polygons projected to identical $1000 \times 1200$ coordinate space and simplified via the Douglas-Peucker algorithm ($\epsilon = 1.6\text{px}$) into 64 distinct `<path>` elements (`src/assets/geo/districts.svg`, $\le 90\text{ KB}$ raw) for programmatic highlighting and styling from outside. District names harmonized with modern official BBS transliterations (e.g., Chattogram, Bogura, Jashore, Cumilla) and matched with verified Bengali script names (`nameBn`).
+- **Modifications**:
+  - Projected to aspect-preserving Equirectangular SVG viewBoxes (`1000 × 1200` national, per-district padded local viewBoxes up to `720px`).
+  - Simplified with **topology-preserving shared-arc Douglas-Peucker simplification** (`tools/build-bd-map.mjs`): every shared border arc between neighboring districts or upazilas is simplified exactly once and reused by both sides, preventing gaps, cracks, or overlaps.
+  - Interior label points (`labelX`, `labelY`) computed inside each upazila polygon and verified by `tools/verify-bd-map.mjs`.
+  - Official current English spellings preserved (`Chattogram`, `Barishal`, `Cumilla`, `Jashore`, `Bogura`).
+  - Raw downloaded GeoJSON archives live locally under `tools/data/hdx/` (gitignored).
+
+---
+
+## Verification
+
+Run `node tools/verify-bd-map.mjs` to confirm:
+- 64 / 64 districts present in `districts.svg`, `districts.js`, and `public/geo/districts/*.json`
+- Shared-border edge integrity preserved after simplification
+- 507 / 507 ADM3 upazilas assigned to the exact matching district with 0 duplicates and 0 unassigned units
+- Every upazila label point lies inside its own polygon
+- Current BBS spellings present and legacy spellings absent

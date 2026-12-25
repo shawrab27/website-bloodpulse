@@ -23,7 +23,7 @@ function renderNearYou(main) {
     createBreadcrumb('Near You'),
     createPageHero({
       title: 'Near You',
-      lead: 'Verified donors, communities, campaigns, and hospitals near you.',
+      lead: 'Find donors, communities, campaigns, and hospitals near you.',
       actions: [
         createButton({ label: 'Request in web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
         createButton({ label: 'Be a donor', variant: 'secondary', href: './give.html' }),
@@ -55,7 +55,7 @@ function renderNearYou(main) {
   // Find donors (strict privacy: blood group + district ONLY)
   const donorsSec = createSection(
     'Find donors',
-    'Filter searchable donors by blood group and district. Phone numbers and exact locations are never public.'
+    'Filter public donor listings by blood group and district. Phone numbers and exact locations are never public.'
   );
   donorsSec.id = 'donors';
 
@@ -166,14 +166,14 @@ function renderNearYou(main) {
       commResults.appendChild(
         createEmptyState({
           title: 'No campus chapters listed yet',
-          body: 'Campus blood groups will appear here as they are verified.',
+          body: 'Campus blood groups will appear here as they are added.',
           action: { label: 'Open web app', variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true },
         })
       );
       return;
     }
 
-    commResults.appendChild(createLoadingState('Loading verified communities…'));
+    commResults.appendChild(createLoadingState('Loading communities…'));
     const res = commTab === 'national' ? await getNationalCommunities() : await getLocalClubs();
     commResults.innerHTML = '';
 
@@ -192,7 +192,7 @@ function renderNearYou(main) {
       commResults.appendChild(
         createEmptyState({
           title: commTab === 'national' ? 'No national networks listed yet' : 'No local clubs listed yet',
-          body: 'Verified communities will appear here soon. You can also check inside the BloodPulse Web App.',
+          body: 'Communities will appear here as they are added. You can also check inside the BloodPulse Web App.',
           action: { label: 'Open web app', variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true },
         })
       );
@@ -203,12 +203,11 @@ function renderNearYou(main) {
     grid.className = 'bp-grid-2';
     res.data.forEach((c) => {
       const badges = [];
-      if (c.isVerified) badges.push({ text: 'Verified', variant: 'info' });
       if (c.acronym) badges.push({ text: c.acronym });
       if (c.district) badges.push({ text: c.district });
       const desc =
         c.description ||
-        (c.establishedYear ? `Established ${c.establishedYear}` : 'Verified voluntary blood community');
+        (c.establishedYear ? `Established ${c.establishedYear}` : 'Voluntary blood community');
       grid.appendChild(createRichCard({ title: c.name, body: desc, badges }));
     });
     commResults.appendChild(grid);
@@ -236,14 +235,14 @@ function renderNearYou(main) {
   exploreGrid.append(
     createRichCard({
       title: 'Donors across Bangladesh',
-      body: 'Select any of the 64 districts to inspect active donor totals.',
-      badges: [{ text: '64 districts', variant: 'info' }],
+      body: 'Select any of the 64 districts to inspect upazila boundaries and public donor data.',
+      badges: [{ text: '64 districts', variant: 'default' }],
       actions: [{ label: 'Open full map', variant: 'primary', href: './district-map.html' }],
     }),
     createRichCard({
       title: 'Hospitals & ambulance',
-      body: 'Verified blood banks and emergency transport directory.',
-      badges: [{ text: 'Emergency directory', variant: 'primary' }],
+      body: 'Hospitals, blood banks, and emergency transport directory (being added).',
+      badges: [{ text: 'Directory in progress', variant: 'default' }],
       actions: [{ label: 'View hospitals', variant: 'secondary', href: './hospital.html' }],
     })
   );
