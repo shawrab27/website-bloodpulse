@@ -54,7 +54,7 @@ function renderPoster(main) {
 
   const posterBox = document.createElement('div');
   posterBox.style.width = '100%';
-  posterBox.style.maxWidth = '24rem';
+  posterBox.style.maxWidth = '28rem';
   posterBox.style.borderRadius = 'var(--radius-lg)';
   posterBox.style.overflow = 'hidden';
   posterBox.style.border = '1px solid var(--outline-variant)';
@@ -190,7 +190,7 @@ function renderPoster(main) {
     },
   });
 
-  previewCol.append(posterBox, ratioTabs);
+  previewCol.append(posterBox);
 
   // Right: Controls
   const ctrlCol = document.createElement('div');
@@ -272,13 +272,26 @@ function renderPoster(main) {
     },
   });
 
+  const ratioLabel = document.createElement('div');
+  ratioLabel.className = 'bp-field__label';
+  ratioLabel.textContent = 'Canvas ratio';
+
   const actionRow = document.createElement('div');
   actionRow.className = 'bp-hero__actions';
-  actionRow.appendChild(createButton({ label: 'Download PNG', variant: 'primary', onClick: downloadPng }));
+  const copyBtn = createButton({
+    label: 'Copy text',
+    variant: 'secondary',
+    onClick: () => {
+      const msg = `${state.bloodGroup} Blood Needed (${state.bags}) — ${state.hospital}, ${state.time}. Contact: ${state.phone}. ${state.note}`;
+      navigator.clipboard?.writeText(msg).catch(() => {});
+      copyBtn.textContent = 'Copied';
+    },
+  });
+  actionRow.append(createButton({ label: 'Download PNG', variant: 'primary', onClick: downloadPng }), copyBtn);
 
   drawPreview();
   renderPanel();
-  ctrlCol.append(ctrlTabs, panelBody, actionRow);
+  ctrlCol.append(ctrlTabs, panelBody, ratioLabel, ratioTabs, actionRow);
 
   layout.append(previewCol, ctrlCol);
   main.appendChild(layout);
