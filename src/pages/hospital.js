@@ -14,11 +14,15 @@ import {
 function renderHospital(main) {
   main.appendChild(createBreadcrumb('Hospital & ambulance', { label: 'Near You', href: './near-you.html' }));
 
-  const hero = createPageHero({
-    title: 'Hospital & ambulance',
-    lead: 'Find verified hospitals, blood banks, and emergency ambulances.',
-  });
-  main.appendChild(hero.el);
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(
+    createPageHero({
+      title: 'Hospital & ambulance',
+      lead: 'Find verified hospitals, blood banks, and emergency ambulances.',
+    }).el
+  );
+  main.appendChild(heroBand);
 
   let mode = 'hospitals';
   let subFilter = 'All';
@@ -66,11 +70,11 @@ function renderHospital(main) {
 
     resultsWrap.appendChild(
       createEmptyState({
-        title: mode === 'hospitals' ? 'No hospitals or blood banks loaded' : 'No ambulance listings loaded',
+        title: mode === 'hospitals' ? 'No hospitals or blood banks listed yet' : 'No ambulance listings yet',
         body:
           mode === 'hospitals'
-            ? 'Verified hospital and blood bank listings are served from the public BloodPulse API once connected. Open the Web App to check nearby resources.'
-            : 'Verified ambulance listings are served from the public BloodPulse API once connected. Availability is always confirmed by phone.',
+            ? 'Verified hospital and blood bank listings will appear here soon. Open the BloodPulse Web App to check nearby resources.'
+            : 'Verified ambulance listings will appear here soon. Availability is always confirmed by phone.',
         action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
       })
     );
