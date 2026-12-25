@@ -63,6 +63,22 @@ function renderPlay(main) {
           body: 'Recognize fake calls and advance money demands at a glance.',
           badges: [{ text: 'For learning only', variant: 'primary' }],
           actions: [{ label: 'Safety rules', variant: 'secondary', href: './safety.html' }],
+        }),
+        createRichCard({
+          title: 'Can I Donate?',
+          body: 'Check common facts about blood donation eligibility.',
+          badges: [{ text: 'For learning only', variant: 'info' }],
+          actions: [{ label: 'Readiness check', variant: 'secondary', href: './health.html' }],
+        }),
+        createRichCard({
+          title: 'Weekly Quiz',
+          body: 'Test your knowledge with fresh donor safety cards.',
+          badges: [{ text: 'For learning only', variant: 'info' }],
+        }),
+        createRichCard({
+          title: 'True or False',
+          body: 'Quick myth-busting statements below.',
+          badges: [{ text: 'For learning only', variant: 'info' }],
         })
       );
 
