@@ -196,3 +196,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Added Light/Dark theme tokens, self-hosted `Anek Latin` & `Anek Bangla` woff2 fonts, and `90–130%` text size scaling in `src/styles/tokens.css` and `src/shared/`.
 - Built `TopBar`, `Footer`, `PageShell`, `PageHero`, `Button`, `Card`, `i18n.js`, `theme.js`, `src/config/links.js`, and `layout-preview.html`.
 - Fixed `KNOWN_ISSUES` #1 (`#webapp` -> `https://bloodpulse-283dc.web.app/`), #2 (dev-only QA harness & debug HUD), #6 (`Anek Latin` / `Anek Bangla`), and #7 (approved dark palette).
+
+## [data-r1] - Accurate HDX COD-AB Map, Wording Fixes, Safety Rules & QA
+- Added Safety rules and Tool rules sections to `AGENTS.md`.
+- Replaced `src/assets/geo/bangladesh.svg`, `src/assets/geo/districts.svg`, and `src/config/districts.js` using official **HDX COD-AB Bangladesh (BBS / OCHA, updated 2026-12-18, CC BY 3.0 IGO)** via topology-preserving shared-arc simplification (`tools/build-bd-map.mjs`).
+- Generated 64 lazy-loaded per-district upazila JSON files under `public/geo/districts/` (507 upazilas / city corporations, avg 19.3 KB, max 34.0 KB) and updated `tools/verify-bd-map.mjs` and `docs/ATTRIBUTION.md`.
+- Updated `src/pages/district-map.js` with grey `"No public data"` styling, upazila drilldown (click, search, or `?district=`), theme-colored division chip, HDX COD-AB CC BY 3.0 IGO attribution, and `"Registered donors"` wording matching `registered_donors`.
+- Fixed CSS `[hidden]` override on `.bp-map-status` / `.bp-map-back` and mobile drilldown toolbar spacing in `src/shared/pages.css`.
+- Removed unproven `"Verified"` wording from `src/pages/near-you.js` and updated `src/pages/hospital.js` to state the directory is being added while empty.
+- Verified read-only live API responses and captured 20 full-page QA screenshots under `docs/qa/data-r1/`.

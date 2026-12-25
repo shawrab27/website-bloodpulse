@@ -27,6 +27,11 @@
   --bp-soft-blue-bg: #E3EEF9;
   --bp-soft-blue-ink: #2F5D8C;
   --bp-red-dash: #C30121;
+  --map-no-data: #D9D4D2;
+  --map-no-data-hover: #C8C1BE;
+  --map-border: #8E7D7F;
+  --map-upazila-fill: #EFEAE8;
+  --map-upazila-hover: #FFEDEB;
 
   /* Typography */
   --font-heading: 'Anek Latin', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -94,4 +99,9 @@
   --bp-soft-blue: #6FA8FF;
   --bp-soft-blue-bg: #13263B;
   --bp-soft-blue-ink: #A6CCFF;
+  --map-no-data: #3A3234;
+  --map-no-data-hover: #4C4043;
+  --map-border: #6E5B5E;
+  --map-upazila-fill: #2A2123;
+  --map-upazila-hover: #4A0B15;
 }

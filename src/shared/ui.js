@@ -110,6 +110,48 @@ export function createEmptyState({ title, body, action = null } = {}) {
   return box;
 }
 
+export function createLoadingState(message = 'Loading… This may take a moment while the service wakes up.') {
+  const box = document.createElement('div');
+  box.className = 'bp-empty';
+  box.setAttribute('role', 'status');
+  box.setAttribute('aria-live', 'polite');
+
+  const h = document.createElement('h3');
+  h.className = 'bp-empty__title';
+  h.textContent = 'Loading';
+
+  const p = document.createElement('p');
+  p.className = 'bp-empty__body';
+  p.textContent = message;
+
+  box.append(h, p);
+  return box;
+}
+
+export function createErrorState({
+  title = 'Could not load information',
+  body = 'Please check your connection and try again.',
+  onRetry = null,
+} = {}) {
+  const box = document.createElement('div');
+  box.className = 'bp-empty';
+  box.setAttribute('role', 'alert');
+
+  const h = document.createElement('h3');
+  h.className = 'bp-empty__title';
+  h.textContent = title;
+
+  const p = document.createElement('p');
+  p.className = 'bp-empty__body';
+  p.textContent = body;
+
+  box.append(h, p);
+  if (typeof onRetry === 'function') {
+    box.appendChild(createButton({ label: 'Try again', variant: 'primary', onClick: onRetry }));
+  }
+  return box;
+}
+
 export function createSegmentedTabs({ tabs, activeId, onChange } = {}) {
   const nav = document.createElement('div');
   nav.className = 'bp-seg-tabs';

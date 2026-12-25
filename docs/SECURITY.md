@@ -36,14 +36,16 @@ add_header X-XSS-Protection "1; mode=block" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 add_header Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()" always;
 
-# Strict Content Security Policy (Zero inline scripts, self-hosted assets only; add public Django API origin to connect-src when wired)
-add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" always;
+# Strict Content Security Policy (Zero inline scripts, self-hosted assets only, read-only public Django API in connect-src)
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://bloodpulse-backend.onrender.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" always;
 
 # Strict Transport Security (HSTS)
 add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
 ```
 
-### 3.3 External Outbound Links
+### 3.3 External Outbound Links & CORS Origin
+When deploying the website to production, add the website's exact HTTPS origin (e.g. `https://<production-domain>`) to the backend's `CORS_ALLOWED_ORIGINS` environment variable (currently `CORS_ALLOWED_ORIGINS` only includes `https://bloodpulse-283dc.web.app` and `https://bloodpulse-283dc.firebaseapp.com`).
+
 All outbound links to Google Play, Apple App Store, and the BloodPulse Web App must include:
 ```html
 <a href="https://play.google.com/store/apps/details?id=..." target="_blank" rel="noopener noreferrer">
