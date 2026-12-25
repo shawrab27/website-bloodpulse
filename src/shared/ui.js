@@ -319,10 +319,14 @@ export function createStepStrip(steps, activeIndex = 0) {
   return wrap;
 }
 
-export function createChoiceRow({ icon, title, desc, badge = '', href = '#' } = {}) {
+export function createChoiceRow({ icon, title, desc, badge = '', href = '#', external = false } = {}) {
   const a = document.createElement('a');
   a.className = 'bp-choice-row';
   a.href = href;
+  if (external) {
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  }
 
   const iconBox = document.createElement('span');
   iconBox.className = 'bp-choice-row__icon';

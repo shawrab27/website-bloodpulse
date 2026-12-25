@@ -1,4 +1,4 @@
-import { EXTERNAL_LINKS } from '../config/links.js';
+import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -16,10 +16,10 @@ function renderGive(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
   heroBand.append(
-    createBreadcrumb('Become a donor'),
+    createBreadcrumb('Become a donor', { label: 'Home', href: ROUTES.home }),
     createPageHero({
       title: 'Become a donor',
-      lead: 'Choose how you want to help. All donations on BloodPulse are strictly voluntary and free.',
+      lead: 'Choose how you want to help. Healthy donors aged 18–65 can give voluntarily and free.',
       actions: [
         createButton({ label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
         createButton({ label: 'Get the app', variant: 'secondary', href: EXTERNAL_LINKS.playStore, external: true }),
@@ -38,8 +38,9 @@ function renderGive(main) {
     createChoiceRow({
       icon: ICONS.heart,
       title: 'Normal donor',
-      desc: 'Donate whole blood once every 90 days when a hospital near you needs help.',
+      desc: 'Aged 18–65. Donate whole blood once every 90 days when a hospital near you needs help.',
       href: EXTERNAL_LINKS.webApp,
+      external: true,
     }),
     createChoiceRow({
       icon: ICONS.nearYou,

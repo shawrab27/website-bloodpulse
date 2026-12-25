@@ -12,22 +12,17 @@ import {
   createStepStrip,
 } from '../shared/ui.js';
 
-const INNER_SEATS = [
-  [160, 80],
-  [240, 160],
-  [160, 240],
-  [80, 160],
+// 7 regular seats + 1 "Your seat" = 8 seats total (matching "6 to 8 donors")
+const CIRCLE_SEATS = [
+  [160, 44],   // 0° top
+  [276, 160],  // 90° right
+  [242, 242],  // 135° bottom-right
+  [160, 276],  // 180° bottom
+  [78, 242],   // 225° bottom-left
+  [44, 160],   // 270° left
+  [78, 78],    // 315° top-left
 ];
-
-const OUTER_SEATS = [
-  [160, 28],
-  [292, 160],
-  [252, 252],
-  [160, 292],
-  [68, 252],
-  [28, 160],
-  [68, 68],
-];
+const YOUR_SEAT = [242, 78]; // 45° top-right
 
 function personIconSvg(x, y, fill) {
   return `
@@ -43,10 +38,10 @@ function createTwoRingCircle() {
   wrap.style.alignItems = 'center';
   wrap.style.gap = '0.75rem';
 
-  const seatNodes = [...INNER_SEATS, ...OUTER_SEATS]
+  const seatNodes = CIRCLE_SEATS
     .map(
       ([x, y]) =>
-        `<circle cx="${x}" cy="${y}" r="18" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>${personIconSvg(x, y, 'var(--primary)')}`
+        `<circle cx="${x}" cy="${y}" r="19" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>${personIconSvg(x, y, 'var(--primary)')}`
     )
     .join('');
 
@@ -54,17 +49,17 @@ function createTwoRingCircle() {
   svgWrap.style.width = '100%';
   svgWrap.style.maxWidth = '19.5rem';
   svgWrap.innerHTML = `
-    <svg viewBox="0 0 320 320" width="320" height="320" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="Two-ring Donor Circle diagram with 1 patient shield in the center and 12 donor seats with person icons">
-      <circle cx="160" cy="160" r="132" fill="none" stroke="rgba(195, 1, 33, 0.25)" stroke-width="2"/>
-      <circle cx="160" cy="160" r="80" fill="none" stroke="rgba(195, 1, 33, 0.45)" stroke-width="2"/>
+    <svg viewBox="0 0 320 320" width="320" height="320" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="Donor Circle diagram with 1 patient shield in the center and 8 donor seats">
+      <circle cx="160" cy="160" r="116" fill="none" stroke="rgba(195, 1, 33, 0.3)" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="160" cy="160" r="64" fill="var(--primary-container)" opacity="0.45"/>
       <path d="M160 128 L136 138 V156 C136 172 146 186 160 190 C174 186 184 172 184 156 V138 Z" fill="var(--primary)"/>
       <circle cx="160" cy="154" r="6" fill="var(--on-primary)"/>
       <path d="M148 172 C148 166 153 162 160 162 C167 162 172 166 172 172" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round"/>
       ${seatNodes}
-      <circle cx="252" cy="68" r="22" fill="var(--primary)" stroke="var(--surface-container)" stroke-width="2.5"/>
-      ${personIconSvg(252, 68, 'var(--on-primary)')}
-      <rect x="242" y="28" width="70" height="22" rx="11" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
-      <text x="277" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">Your seat</text>
+      <circle cx="${YOUR_SEAT[0]}" cy="${YOUR_SEAT[1]}" r="22" fill="var(--primary)" stroke="var(--surface-container)" stroke-width="2.5"/>
+      ${personIconSvg(YOUR_SEAT[0], YOUR_SEAT[1], 'var(--on-primary)')}
+      <rect x="218" y="34" width="76" height="22" rx="11" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
+      <text x="256" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">Your seat</text>
     </svg>
   `;
 
