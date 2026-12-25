@@ -10,7 +10,7 @@ export const EXTERNAL_LINKS = {
 export const ROUTES = {
   home: './layout-preview.html',
   blood: './give.html',
-  nearYou: '#near-you',
+  nearYou: './near-you.html',
   health: './health.html',
   stories: '#stories',
   playAndLearn: null,
