@@ -9,7 +9,13 @@ export function createBreadcrumb(currentLabel, parent = { label: 'Home', href: '
   const back = document.createElement('a');
   back.className = 'bp-breadcrumb__back';
   back.href = parent.href;
-  back.textContent = `← ${parent.label}`;
+  back.setAttribute('aria-label', `Back to ${parent.label}`);
+  back.innerHTML = ICONS.arrowLeft;
+
+  const parentLink = document.createElement('a');
+  parentLink.className = 'bp-breadcrumb__link';
+  parentLink.href = parent.href;
+  parentLink.textContent = parent.label;
 
   const sep = document.createElement('span');
   sep.className = 'bp-breadcrumb__sep';
@@ -17,10 +23,11 @@ export function createBreadcrumb(currentLabel, parent = { label: 'Home', href: '
   sep.textContent = '/';
 
   const curr = document.createElement('span');
+  curr.className = 'bp-breadcrumb__curr';
   curr.textContent = currentLabel;
   curr.setAttribute('aria-current', 'page');
 
-  nav.append(back, sep, curr);
+  nav.append(back, parentLink, sep, curr);
   return nav;
 }
 
@@ -241,18 +248,77 @@ export function createModal({ title, content, actions = [] } = {}) {
 export function createStepStrip(steps, activeIndex = 0) {
   const wrap = document.createElement('div');
   wrap.className = 'bp-step-strip';
-  steps.forEach((label, idx) => {
+  steps.forEach((step, idx) => {
+    const label = typeof step === 'string' ? step : step.label;
+    const locked = typeof step === 'object' && Boolean(step.locked);
     const item = document.createElement('div');
     item.className = `bp-step-pill${idx === activeIndex ? ' is-active' : ''}`;
+    if (locked) {
+      item.style.opacity = '0.65';
+      item.setAttribute('aria-disabled', 'true');
+    }
     const num = document.createElement('span');
     num.className = 'bp-step-pill__num';
     num.textContent = String(idx + 1);
     const text = document.createElement('span');
+    text.style.flex = '1 1 auto';
     text.textContent = label;
     item.append(num, text);
+    if (locked) {
+      const lockEl = document.createElement('span');
+      lockEl.style.width = '1rem';
+      lockEl.style.height = '1rem';
+      lockEl.style.flexShrink = '0';
+      lockEl.innerHTML = ICONS.lock;
+      item.appendChild(lockEl);
+    }
     wrap.appendChild(item);
   });
   return wrap;
+}
+
+export function createChoiceRow({ icon, title, desc, badge = '', href = '#' } = {}) {
+  const a = document.createElement('a');
+  a.className = 'bp-choice-row';
+  a.href = href;
+
+  const iconBox = document.createElement('span');
+  iconBox.className = 'bp-choice-row__icon';
+  iconBox.innerHTML = icon || ICONS.blood;
+
+  const body = document.createElement('div');
+  body.className = 'bp-choice-row__body';
+
+  const head = document.createElement('div');
+  head.className = 'bp-choice-row__head';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.style.display = 'flex';
+  titleWrap.style.alignItems = 'center';
+  titleWrap.style.gap = '0.5rem';
+  titleWrap.style.flexWrap = 'wrap';
+
+  const h = document.createElement('h2');
+  h.className = 'bp-choice-row__title';
+  h.textContent = title;
+  titleWrap.appendChild(h);
+  if (badge) titleWrap.appendChild(createBadge(badge, 'primary'));
+
+  const chev = document.createElement('span');
+  chev.style.width = '1.25rem';
+  chev.style.height = '1.25rem';
+  chev.style.color = 'var(--neutral-text)';
+  chev.innerHTML = ICONS.chevronRight;
+
+  head.append(titleWrap, chev);
+
+  const p = document.createElement('p');
+  p.className = 'bp-choice-row__desc';
+  p.textContent = desc;
+
+  body.append(head, p);
+  a.append(iconBox, body);
+  return a;
 }
 
 export function createRichCard({ title, body, badges = [], actions = [] } = {}) {

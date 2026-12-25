@@ -4,7 +4,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   margin-bottom: var(--space-md);
   font-size: 0.9375rem;
   color: var(--neutral-text);
@@ -13,15 +13,22 @@
 .bp-breadcrumb__back {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2xs);
-  min-height: 2.75rem;
-  padding: 0 var(--space-sm);
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--outline-variant);
   background: var(--surface-container);
   color: var(--heading);
   text-decoration: none;
-  font-weight: 600;
+  flex-shrink: 0;
+  transition: border-color 120ms ease-out, color 120ms ease-out, background-color 120ms ease-out;
+}
+
+.bp-breadcrumb__back svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  display: block;
 }
 
 .bp-breadcrumb__back:hover {
@@ -32,6 +39,131 @@
 
 .bp-breadcrumb__sep {
   color: var(--outline);
+}
+
+.bp-breadcrumb__link {
+  color: var(--neutral-text);
+  text-decoration: none;
+}
+
+.bp-breadcrumb__link:hover {
+  color: var(--primary-text);
+  text-decoration: underline;
+}
+
+.bp-breadcrumb__curr {
+  font-weight: 600;
+  color: var(--heading);
+}
+
+/* Warm blush-to-rose hero band matching design-ref */
+.bp-hero-band {
+  padding: var(--space-lg) var(--space-xl);
+  margin-bottom: var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 85% 25%, var(--primary-container) 0%, var(--bg) 68%);
+  border: 1px solid var(--outline-variant);
+}
+
+.bp-hero-band .bp-hero {
+  margin-bottom: 0;
+}
+
+.bp-hero__actions {
+  margin-bottom: var(--space-md);
+}
+
+.bp-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+}
+
+.bp-choice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 120ms ease-out, background-color 120ms ease-out;
+}
+
+.bp-choice-row:hover {
+  border-color: var(--primary);
+}
+
+.bp-choice-row__icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-pill);
+  background: var(--primary-container);
+  color: var(--primary-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bp-choice-row__icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.bp-choice-row__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.bp-choice-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.bp-choice-row__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.bp-choice-row__desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--neutral-text);
+}
+
+.bp-option-card {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--heading);
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  gap: var(--space-xs);
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+}
+
+.bp-option-card.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.bp-option-card.is-selected .bp-card__title,
+.bp-option-card.is-selected .bp-card__body {
+  color: var(--on-primary);
 }
 
 .bp-section {

@@ -633,6 +633,10 @@ html[lang='bn'] .bp-hero__title {
   .bp-footer {
     padding-bottom: calc(var(--space-xl) + 5rem);
   }
+
+  .bp-main {
+    padding-bottom: calc(var(--space-2xl) + 5rem);
+  }
 }
 
 @media (max-width: 25rem) {
