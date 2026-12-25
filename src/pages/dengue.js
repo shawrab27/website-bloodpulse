@@ -42,6 +42,8 @@ function createListCard(title, items, badge) {
 function renderDengue(main) {
   main.appendChild(createBreadcrumb('Dengue donor', { label: 'Become a donor', href: './give.html' }));
 
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
   const heroSplit = document.createElement('div');
   heroSplit.className = 'bp-hero-split';
 
@@ -50,13 +52,13 @@ function renderDengue(main) {
     title: 'Dengue donor',
     lead: 'Voluntary platelet support during dengue. Needed when a doctor says so. Red blood cells return to you.',
     actions: [
-      createButton({ label: 'Start in web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+      createButton({ label: 'Start now', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
       createButton({ label: 'How it works', variant: 'secondary', href: '#steps' }),
     ],
   });
 
   const facts = document.createElement('div');
-  facts.className = 'bp-card__meta';
+  facts.className = 'bp-pill-row';
   facts.append(createBadge('Platelets only', 'primary'));
   heroLeft.append(hero.el, facts);
 
@@ -67,18 +69,19 @@ function renderDengue(main) {
   );
 
   heroSplit.append(heroLeft, heroRight);
-  main.appendChild(heroSplit);
+  heroBand.appendChild(heroSplit);
+  main.appendChild(heroBand);
 
   // Steps & choice
   const stepsSec = createSection('Your steps', '5 steps completed in the BloodPulse Web App or Mobile App.');
   stepsSec.id = 'steps';
 
   const stepStrip = createStepStrip([
-    'Verify account',
-    'Upload platelet report',
-    'Check details',
-    'Last donation date',
-    'Give consent',
+    { label: 'Verify your email', locked: false },
+    { label: 'Upload blood report with platelet count', locked: true },
+    { label: 'Check details', locked: true },
+    { label: 'Last donation date', locked: true },
+    { label: 'Give consent', locked: true },
   ]);
 
   let choice = 'platelet';
