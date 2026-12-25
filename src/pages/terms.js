@@ -28,11 +28,15 @@ const TERMS_SECTIONS = [
 function renderTerms(main) {
   main.appendChild(createBreadcrumb('Terms of Use'));
 
-  const hero = createPageHero({
-    title: 'Terms of Use',
-    lead: 'Rules and responsibilities for using BloodPulse safely.',
-  });
-  main.appendChild(hero.el);
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(
+    createPageHero({
+      title: 'Terms of Use',
+      lead: 'Rules and responsibilities for using BloodPulse safely.',
+    }).el
+  );
+  main.appendChild(heroBand);
 
   const sec = createSection('Terms summary');
   const stack = document.createElement('div');
