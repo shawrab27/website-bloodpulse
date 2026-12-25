@@ -14,11 +14,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - Footer: 2px maroon top border, locked slogan, both trust badges, no social icons, footer language button, `Get the app` then `Open web app`.
 
 ### Planned
-- **Phase 4**: Implementation of Scene 06 through Scene 09 (national map, matching, standby fail-safe).
-- **Phase 5**: Implementation of Scene 10 (revival) and Scene 11 (19 Flutter app screens & 6 features).
-- **Phase 6**: Implementation of Scene 12 (swarm convergence, logo lockup, footer CTAs).
-- **Phase 7**: Responsive tablet and mobile layouts, strict node capping, reduced-motion audit.
-- **Phase 8**: Production performance audit, cross-browser verification, and Nginx deployment pipeline.
+- **Phase 2**: Home + butterfly (shared TopBar/Footer on `index.html`, `src/features/story`, clickable story features, phone layout, scenes 10–12).
+- **Phase 3**: Give, Thalassemia, Dengue, Health.
+- **Phase 4**: Near You, District map, Hospital.
+- **Phase 5**: Poster, Family shield, PulseAI.
+- **Phase 6**: Play, 404 game, Stories, Safety, Privacy, Terms.
+- **Animation & Release Check**: Per-page animation (`docs/ANIMATIONS.md`) and `docs/rules/QUALITY_GATE.md` + `npm run check:release`.
 
 ---
 

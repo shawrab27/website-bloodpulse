@@ -17,9 +17,9 @@ The color scheme reflects blood, warmth, medical precision, and human care.
 
 | Style Role | Font Family | Weight | Scale / Size | Line Height | Usage |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Hero Heading** | `Georgia, serif` | 700 (Bold) | 48px – 64px | 1.15 | Brand titles, opening monogram |
-| **Section Title** | `Georgia, serif` | 400 (Regular) | 32px – 40px | 1.25 | Scene transitions, modal headers |
-| **Body / Labels** | `Inter, sans-serif` | 500 (Medium) | 16px – 18px | 1.50 | CTAs, UI segment text, button labels |
+| **Hero Heading** | `Anek Latin` (EN) / `Anek Bangla` (BN, `letter-spacing: 0`) | 700–800 | 40px – 64px | 1.1 EN / 1.3 BN | Brand titles, opening monogram |
+| **Section Title** | `Anek Latin` / `Anek Bangla` | 600–700 | 24px – 36px | 1.25 | Scene transitions, modal headers |
+| **Body / Labels** | `Anek Latin` / `Inter` / `Anek Bangla` | 400–600 | 16px – 18px | 1.50 | CTAs, UI segment text, button labels |
 | **Telemetry HUD** | `ui-monospace, Consolas` | 600 (SemiBold)| 12px – 13px | 1.60 | Debug stats, coordinate markers |
 
 ### 1.3 Spacing & Layer Scale

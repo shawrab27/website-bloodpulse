@@ -1,8 +1,9 @@
 # Security Architecture & Operations — BloodPulse Website
 
 ## 1. Threat Model for Release 1 Website
-The BloodPulse Release 1 website is primarily client-side (HTML, CSS, JS, SVG, WebP) with a **small server-side component for PulseAI** (so the site is not fully static). Release 1 handles **no user sign-in, no blood request submissions, and no financial transactions**.
+The BloodPulse Release 1 website is a Vite/Vanilla JS frontend that talks **only to public read-only Django API endpoints** (sharing the app's Django backend and Neon database, never connecting directly to the database) plus a **small server-side component for PulseAI**. Release 1 handles **no user sign-in, no blood request submissions, and no financial transactions** (`Be a donor` / `Request` open the web app or app install).
 - **PulseAI Server-Side Boundary**: PulseAI requires a server-side API key and rate limit; **never** embed any API key in client-side website code.
+- **Donor Privacy Boundary**: Public donor search returns only opted-in (`is_searchable`) donors with public fields (`name`, `photo`, `blood group`, `district`, `tier`, `active`/`passive`) — never phone, email, or exact location. Counts (district map, clubs) come from real records or `0`.
 
 ### Assets to Protect
 1. **Domain & Brand Integrity**: Preventing DNS hijacking, defacement, or unauthorized modifications that erode public trust in Bangladesh's emergency blood network.
@@ -35,7 +36,7 @@ add_header X-XSS-Protection "1; mode=block" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 add_header Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()" always;
 
-# Strict Content Security Policy (Zero inline scripts, self-hosted assets only)
+# Strict Content Security Policy (Zero inline scripts, self-hosted assets only; add public Django API origin to connect-src when wired)
 add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" always;
 
 # Strict Transport Security (HSTS)
