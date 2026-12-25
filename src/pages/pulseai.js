@@ -115,7 +115,7 @@ function renderPulseAI(main) {
     createRichCard({
       title: 'Match blood groups safely',
       body: 'Quick red blood cell compatibility guidance.',
-      actions: [{ label: 'Open calculator', variant: 'secondary', href: './health.html#compatibility' }],
+      actions: [{ label: 'Open calculator', variant: 'secondary', href: './health.html?view=compatibility' }],
     }),
     createRichCard({
       title: '90-day rest windows & recovery',

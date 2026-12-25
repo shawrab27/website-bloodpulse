@@ -226,6 +226,171 @@
   margin-bottom: var(--space-lg);
 }
 
+/* Health Hub 8-tile grid & Blood Science circulation diagram */
+.bp-health-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.bp-health-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+  transition: border-color 120ms ease-out, background-color 120ms ease-out;
+}
+
+.bp-health-tile:hover {
+  border-color: var(--primary);
+  background: var(--surface-container-low);
+}
+
+.bp-health-tile__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.bp-health-tile__icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--primary-container);
+  color: var(--primary-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bp-health-tile__icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.bp-health-tile__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.bp-health-tile__desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--neutral-text);
+}
+
+.bp-health-tile__cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.bp-check-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.bp-check-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  color: var(--body);
+}
+
+.bp-check-list__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  color: var(--primary-text);
+}
+
+.bp-soft-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline-variant);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.bp-soft-banner .bp-card__title,
+.bp-soft-banner .bp-card__body {
+  color: var(--on-primary-container);
+}
+
+.bp-circ-diagram {
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+  display: block;
+}
+
+.bp-dengue-facts {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.bp-fact-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.bp-fact-pill__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  color: var(--primary-text);
+}
+
+@media (max-width: 64rem) {
+  .bp-health-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .bp-step-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 26rem) {
+  .bp-health-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .bp-step-pill {
   display: flex;
   align-items: center;
