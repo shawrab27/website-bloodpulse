@@ -50,16 +50,19 @@ function render404(main) {
 
   function draw() {
     if (!ctx) return;
+    const styles = getComputedStyle(document.documentElement);
+    const primary = styles.getPropertyValue('--primary').trim();
+    const maroon = styles.getPropertyValue('--maroon').trim();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // Drop
-    ctx.fillStyle = '#C30121';
+    ctx.fillStyle = primary;
     ctx.beginPath();
     ctx.arc(dropX, dropY, 12, 0, Math.PI * 2);
     ctx.fill();
 
     // Paddle
-    ctx.fillStyle = '#4A1A22';
+    ctx.fillStyle = maroon;
     ctx.fillRect(paddleX, 208, 80, 14);
   }
 
