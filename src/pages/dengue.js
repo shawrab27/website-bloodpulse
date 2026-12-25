@@ -9,6 +9,7 @@ import {
   createRichCard,
   createCallout,
   createSegmentedTabs,
+  createStepStrip,
 } from '../shared/ui.js';
 
 function createListCard(title, items, badge) {
@@ -41,6 +42,10 @@ function createListCard(title, items, badge) {
 function renderDengue(main) {
   main.appendChild(createBreadcrumb('Dengue donor', { label: 'Become a donor', href: './give.html' }));
 
+  const heroSplit = document.createElement('div');
+  heroSplit.className = 'bp-hero-split';
+
+  const heroLeft = document.createElement('div');
   const hero = createPageHero({
     title: 'Dengue donor',
     lead: 'Voluntary platelet support during dengue. Needed when a doctor says so. Red blood cells return to you.',
@@ -49,21 +54,32 @@ function renderDengue(main) {
       createButton({ label: 'How it works', variant: 'secondary', href: '#steps' }),
     ],
   });
-  main.appendChild(hero.el);
 
   const facts = document.createElement('div');
   facts.className = 'bp-card__meta';
-  facts.append(
-    createBadge('Platelets only', 'primary'),
-    createBadge('60–90 min apheresis', 'info'),
-    createBadge('48 hours recovery'),
-    createBadge('14 days wait')
+  facts.append(createBadge('Platelets only', 'primary'));
+  heroLeft.append(hero.el, facts);
+
+  const heroRight = createListCard(
+    'Single-donor apheresis',
+    ['60–90 min apheresis', '48 hours recovery', '14 days wait between platelet donations', 'Red blood cells return to you'],
+    { text: 'Platelet facts', variant: 'info' }
   );
-  main.appendChild(facts);
+
+  heroSplit.append(heroLeft, heroRight);
+  main.appendChild(heroSplit);
 
   // Steps & choice
   const stepsSec = createSection('Your steps', '5 steps completed in the BloodPulse Web App or Mobile App.');
   stepsSec.id = 'steps';
+
+  const stepStrip = createStepStrip([
+    'Verify account',
+    'Upload platelet report',
+    'Check details',
+    'Last donation date',
+    'Give consent',
+  ]);
 
   let choice = 'platelet';
   const choiceBox = document.createElement('div');
@@ -104,7 +120,7 @@ function renderDengue(main) {
   });
   stepSteps.style.marginTop = '1rem';
 
-  stepsSec.append(tabs, choiceBox, stepSteps);
+  stepsSec.append(stepStrip, tabs, choiceBox, stepSteps);
   main.appendChild(stepsSec);
 
   // Who can give platelets
