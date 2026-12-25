@@ -12,7 +12,18 @@ const htmlInputs = Object.fromEntries(
     .map((file) => [path.basename(file, '.html'), path.resolve(__dirname, file)])
 );
 
+const proxyTarget = process.env.VITE_API_PROXY_TARGET || 'https://bloodpulse-backend.onrender.com';
+
 export default defineConfig({
+  server: {
+    proxy: {
+      '/api': {
+        target: proxyTarget,
+        changeOrigin: true,
+        secure: true,
+      },
+    },
+  },
   build: {
     rollupOptions: {
       input: htmlInputs,

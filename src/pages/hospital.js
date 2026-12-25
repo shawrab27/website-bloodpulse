@@ -1,14 +1,19 @@
 import { EXTERNAL_LINKS } from '../config/links.js';
 import { DISTRICTS } from '../config/districts.js';
+import { getHospitals } from '../shared/api.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
+import { createButton } from '../shared/Button.js';
 import {
   createBreadcrumb,
   createSection,
+  createRichCard,
   createEmptyState,
   createCallout,
   createSegmentedTabs,
   createField,
+  createLoadingState,
+  createErrorState,
 } from '../shared/ui.js';
 
 function renderHospital(main) {
@@ -39,19 +44,26 @@ function renderHospital(main) {
     options: ['All districts', ...DISTRICTS.map((d) => d.nameEn)],
   });
   searchGrid.append(queryField.el, distField.el);
-  filterCard.appendChild(searchGrid);
+
+  const searchActions = document.createElement('div');
+  searchActions.className = 'bp-hero__actions';
+  searchActions.style.marginTop = '1rem';
+  searchActions.style.marginBottom = '0';
+  searchActions.appendChild(createButton({ label: 'Search directory', variant: 'primary', onClick: renderResults }));
+
+  filterCard.append(searchGrid, searchActions);
   main.appendChild(filterCard);
 
   const subWrap = document.createElement('div');
   const resultsWrap = document.createElement('div');
 
-  function renderResults() {
+  async function renderResults() {
     subWrap.innerHTML = '';
     resultsWrap.innerHTML = '';
 
     const subOptions =
       mode === 'hospitals'
-        ? ['All', 'Government', 'Private', 'Blood Bank']
+        ? ['All', 'Verified', 'Referral center']
         : ['All', 'ICU', 'AC', 'Non-AC', 'Freezer', '24/7'];
 
     if (!subOptions.includes(subFilter)) subFilter = 'All';
@@ -67,17 +79,72 @@ function renderHospital(main) {
       })
     );
 
-    resultsWrap.appendChild(
-      createEmptyState({
-        title: mode === 'hospitals' ? 'No hospitals or blood banks listed yet' : 'No ambulance listings yet',
-        body:
-          mode === 'hospitals'
-            ? 'Verified hospital and blood bank listings will appear here soon. Open the BloodPulse Web App to check nearby resources.'
-            : 'Verified ambulance listings will appear here soon. Availability is always confirmed by phone.',
-        action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
-      })
-    );
+    if (mode === 'ambulance') {
+      resultsWrap.appendChild(
+        createEmptyState({
+          title: 'No ambulance listings yet',
+          body: 'Verified ambulance listings will appear here soon. Availability is always confirmed by phone.',
+          action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
+        })
+      );
+      return;
+    }
+
+    resultsWrap.appendChild(createLoadingState('Loading verified hospitals… This may take a moment if the service is waking up.'));
+
+    const res = await getHospitals({
+      q: queryField.input.value,
+      district: distField.input.value,
+    });
+
+    resultsWrap.innerHTML = '';
+    if (!res.ok) {
+      resultsWrap.appendChild(
+        createErrorState({
+          title: 'Could not load hospitals',
+          body: 'Please check your connection and try again.',
+          onRetry: renderResults,
+        })
+      );
+      return;
+    }
+
+    const filtered = res.data.filter((h) => {
+      if (subFilter === 'Verified') return h.isVerified;
+      if (subFilter === 'Referral center') return h.isReferralCenter;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      resultsWrap.appendChild(
+        createEmptyState({
+          title: 'No hospitals found',
+          body: 'No verified hospitals or blood banks match your current search yet. Open the BloodPulse Web App to check nearby resources.',
+          action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
+        })
+      );
+      return;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'bp-grid-2';
+    filtered.forEach((h) => {
+      const badges = [];
+      if (h.isVerified) badges.push({ text: 'Verified', variant: 'info' });
+      if (h.isReferralCenter) badges.push({ text: 'Referral center', variant: 'primary' });
+      const locParts = [h.address, h.upazila, h.district].filter(Boolean);
+      grid.appendChild(
+        createRichCard({
+          title: h.name,
+          body: locParts.join(' · ') || 'Location details pending',
+          badges,
+        })
+      );
+    });
+    resultsWrap.appendChild(grid);
   }
+
+  distField.input.addEventListener('change', renderResults);
 
   const modeSec = createSection('Directory');
   const modeTabs = createSegmentedTabs({
@@ -92,7 +159,6 @@ function renderHospital(main) {
       renderResults();
     },
   });
-  renderResults();
   modeSec.append(modeTabs, subWrap, resultsWrap);
   main.appendChild(modeSec);
 
@@ -104,6 +170,8 @@ function renderHospital(main) {
     })
   );
   main.appendChild(noteSec);
+
+  renderResults();
 }
 
 bootPage({ activeTab: 'nearYou', render: renderHospital });

@@ -1,6 +1,7 @@
 import { EXTERNAL_LINKS } from '../config/links.js';
 import { DISTRICTS } from '../config/districts.js';
 import districtsSvgRaw from '../assets/geo/districts.svg?raw';
+import { getPublicStats, getGuestDonorMap } from '../shared/api.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -11,37 +12,70 @@ import {
   createCallout,
   createSegmentedTabs,
   createField,
+  createLoadingState,
+  createErrorState,
 } from '../shared/ui.js';
 
 const DIVISIONS = ['All', 'Dhaka', 'Chattogram', 'Rajshahi', 'Khulna', 'Barishal', 'Sylhet', 'Rangpur', 'Mymensingh'];
 
 const DENSITY_SWATCHES = [
-  { label: '1–19', color: 'var(--primary-container)' },
-  { label: '20–34', color: '#F59CA5' },
-  { label: '35–59', color: '#E35B6E' },
-  { label: '60–119', color: '#C30121' },
-  { label: '120+', color: '#68000C' },
+  { label: '1–19', min: 1, color: 'var(--primary-container)' },
+  { label: '20–34', min: 20, color: '#F59CA5' },
+  { label: '35–59', min: 35, color: '#E35B6E' },
+  { label: '60–119', min: 60, color: '#C30121' },
+  { label: '120+', min: 120, color: '#68000C' },
 ];
+
+function densityColorFor(count) {
+  if (count >= 120) return '#68000C';
+  if (count >= 60) return '#C30121';
+  if (count >= 35) return '#E35B6E';
+  if (count >= 20) return '#F59CA5';
+  if (count >= 1) return 'var(--primary-container)';
+  return '';
+}
+
+function nearestDistrictId(lat, lon) {
+  let bestId = '';
+  let bestDist = Infinity;
+  for (const d of DISTRICTS) {
+    if (!Number.isFinite(d.lat) || !Number.isFinite(d.lon)) continue;
+    const dLat = d.lat - lat;
+    const dLon = d.lon - lon;
+    const dist = dLat * dLat + dLon * dLon;
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestId = d.id;
+    }
+  }
+  return bestId;
+}
 
 function renderDistrictMap(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.append(
-    createBreadcrumb('Donor map', { label: 'Near You', href: './near-you.html' }),
-    createPageHero({
-      title: 'Donor map',
-      lead: 'Explore all 64 districts of Bangladesh.',
-      actions: [
-        createButton({ label: 'Search in web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
-      ],
-    }).el
-  );
+  const hero = createPageHero({
+    title: 'Donor map',
+    lead: 'Explore all 64 districts of Bangladesh.',
+    actions: [
+      createButton({ label: 'Search in web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+    ],
+  });
+  heroBand.append(createBreadcrumb('Donor map', { label: 'Near You', href: './near-you.html' }), hero.el);
   main.appendChild(heroBand);
+
+  const heroLead = hero.el.querySelector('.bp-hero__lead');
 
   let activeDivision = 'All';
   let searchQuery = '';
   let selectedId = 'dhaka';
   let zoom = 1;
+  let statsData = null;
+  let hasMapCounts = false;
+  const districtCounts = new Map();
+
+  const statusSlot = document.createElement('div');
+  statusSlot.style.marginBottom = '1rem';
 
   const listWrap = document.createElement('div');
   listWrap.style.display = 'grid';
@@ -52,12 +86,52 @@ function renderDistrictMap(main) {
   const selectedBox = document.createElement('div');
   selectedBox.className = 'bp-card';
 
+  const kpiRow = document.createElement('div');
+  kpiRow.className = 'bp-grid-2';
+
+  function makeKpiCard(valueText, labelText) {
+    const c = document.createElement('div');
+    c.className = 'bp-card';
+    const h = document.createElement('h2');
+    h.className = 'bp-card__title';
+    h.textContent = valueText;
+    const p = document.createElement('p');
+    p.className = 'bp-card__body';
+    p.textContent = labelText;
+    c.append(h, p);
+    return c;
+  }
+
+  function renderKpis() {
+    kpiRow.innerHTML = '';
+    if (statsData) {
+      kpiRow.append(
+        makeKpiCard(String(statsData.registeredDonors), 'Active donors'),
+        makeKpiCard(`${statsData.districtsCovered} / 64`, 'Districts covered')
+      );
+      if (heroLead) {
+        const donorWord = statsData.registeredDonors === 1 ? 'donor' : 'donors';
+        const distWord = statsData.districtsCovered === 1 ? 'district' : 'districts';
+        heroLead.textContent = `${statsData.registeredDonors} searchable ${donorWord} across ${statsData.districtsCovered} ${distWord}.`;
+      }
+    } else {
+      kpiRow.style.gridTemplateColumns = 'minmax(0, 1fr)';
+      kpiRow.append(makeKpiCard('64', 'Districts covered'));
+      return;
+    }
+    kpiRow.style.gridTemplateColumns = '';
+  }
+
   function renderSelected() {
     const d = DISTRICTS.find((item) => item.id === selectedId) || DISTRICTS[0];
     selectedBox.innerHTML = '';
     const meta = document.createElement('div');
     meta.className = 'bp-card__meta';
     meta.append(createBadge(`${d.division} Division`, 'info'));
+    if (hasMapCounts) {
+      const cnt = districtCounts.get(d.id) || 0;
+      meta.append(createBadge(`${cnt} in area`, cnt > 0 ? 'primary' : 'default'));
+    }
 
     const h = document.createElement('h3');
     h.className = 'bp-card__title';
@@ -66,7 +140,7 @@ function renderDistrictMap(main) {
 
     const p = document.createElement('p');
     p.className = 'bp-card__body';
-    p.textContent = 'Open the BloodPulse Web App to view active donors in this district.';
+    p.textContent = 'Open the BloodPulse Web App to search active donors in this district.';
 
     const actions = document.createElement('div');
     actions.className = 'bp-card__actions';
@@ -103,10 +177,14 @@ function renderDistrictMap(main) {
 
       const name = document.createElement('span');
       name.textContent = d.nameEn;
-      const div = document.createElement('small');
-      div.textContent = d.division;
+      const right = document.createElement('small');
+      if (hasMapCounts && districtCounts.has(d.id)) {
+        right.textContent = String(districtCounts.get(d.id));
+      } else {
+        right.textContent = d.division;
+      }
 
-      btn.append(name, div);
+      btn.append(name, right);
       btn.addEventListener('click', () => {
         selectedId = d.id;
         syncMapHighlight();
@@ -193,7 +271,15 @@ function renderDistrictMap(main) {
 
   function syncMapHighlight() {
     mapBox.querySelectorAll('path[id]').forEach((el) => {
-      el.classList.toggle('is-selected', el.id === selectedId);
+      const cnt = districtCounts.get(el.id) || 0;
+      const fill = hasMapCounts ? densityColorFor(cnt) : '';
+      if (el.id === selectedId) {
+        el.classList.add('is-selected');
+        el.style.fill = '';
+      } else {
+        el.classList.remove('is-selected');
+        el.style.fill = fill;
+      }
     });
   }
 
@@ -207,7 +293,7 @@ function renderDistrictMap(main) {
     });
   });
 
-  // Right: Search + Stats (64 Districts covered) + Density Legend + Selected + Districts list
+  // Right: Search + Stats + Density Legend + Selected + Districts list
   const rightCol = document.createElement('div');
   rightCol.style.display = 'grid';
   rightCol.style.gap = '1rem';
@@ -219,10 +305,6 @@ function renderDistrictMap(main) {
     renderList();
   });
 
-  const kpiCard = document.createElement('div');
-  kpiCard.className = 'bp-card';
-  kpiCard.innerHTML = '<h2 class="bp-card__title">64</h2><p class="bp-card__body">Districts covered</p>';
-
   const legendCard = document.createElement('div');
   legendCard.className = 'bp-card';
   const legendHead = document.createElement('div');
@@ -230,7 +312,11 @@ function renderDistrictMap(main) {
   legendHead.style.justifyContent = 'space-between';
   legendHead.style.alignItems = 'center';
   legendHead.style.marginBottom = '0.5rem';
-  legendHead.innerHTML = '<strong>Donor density</strong><small>By district</small>';
+  const lTitle = document.createElement('strong');
+  lTitle.textContent = 'Donor density';
+  const lSub = document.createElement('small');
+  lSub.textContent = 'By area';
+  legendHead.append(lTitle, lSub);
 
   const barRow = document.createElement('div');
   barRow.style.display = 'grid';
@@ -255,26 +341,72 @@ function renderDistrictMap(main) {
   legendFoot.style.display = 'flex';
   legendFoot.style.justifyContent = 'space-between';
   legendFoot.style.marginTop = '0.375rem';
-  legendFoot.innerHTML = '<small>Fewer donors</small><small>More donors</small>';
+  const fLeft = document.createElement('small');
+  fLeft.textContent = 'Fewer donors';
+  const fRight = document.createElement('small');
+  fRight.textContent = 'More donors';
+  legendFoot.append(fLeft, fRight);
   legendCard.append(legendHead, barRow, legendFoot);
 
+  renderKpis();
   syncMapHighlight();
   renderSelected();
   renderList();
 
-  rightCol.append(searchField.el, kpiCard, legendCard, selectedBox, listWrap);
+  rightCol.append(searchField.el, kpiRow, legendCard, selectedBox, listWrap);
   layout.append(leftCol, rightCol);
   panel.appendChild(layout);
-  main.appendChild(panel);
+  main.append(statusSlot, panel);
 
   const noteSec = createSection('');
   noteSec.appendChild(
     createCallout({
-      title: 'District donor counts',
-      text: 'Donor counts appear once verified donor totals are available for each district.',
+      title: 'Privacy-first map',
+      text: 'Areas appear shaded only when at least 3 searchable donors are active in the same region, protecting every donor’s exact location.',
     })
   );
   main.appendChild(noteSec);
+
+  async function loadMapData() {
+    statusSlot.innerHTML = '';
+    statusSlot.appendChild(createLoadingState('Loading donor map counts… This may take a moment if the service is waking up.'));
+
+    const [statsRes, mapRes] = await Promise.all([getPublicStats(), getGuestDonorMap()]);
+    statusSlot.innerHTML = '';
+
+    if (!statsRes.ok && !mapRes.ok) {
+      statusSlot.appendChild(
+        createErrorState({
+          title: 'Could not load donor totals',
+          body: 'The service may be waking up or unreachable. Please try again in a moment.',
+          onRetry: loadMapData,
+        })
+      );
+      return;
+    }
+
+    if (statsRes.ok) {
+      statsData = statsRes.data;
+    }
+
+    districtCounts.clear();
+    if (mapRes.ok && mapRes.data.cells.length > 0) {
+      hasMapCounts = true;
+      for (const cell of mapRes.data.cells) {
+        const id = nearestDistrictId(cell.latitude, cell.longitude);
+        if (id) districtCounts.set(id, (districtCounts.get(id) || 0) + cell.count);
+      }
+    } else {
+      hasMapCounts = false;
+    }
+
+    renderKpis();
+    syncMapHighlight();
+    renderSelected();
+    renderList();
+  }
+
+  loadMapData();
 }
 
 bootPage({ activeTab: 'nearYou', render: renderDistrictMap });
