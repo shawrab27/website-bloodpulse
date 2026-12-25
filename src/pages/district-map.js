@@ -15,26 +15,39 @@ import {
 
 const DIVISIONS = ['All', 'Dhaka', 'Chattogram', 'Rajshahi', 'Khulna', 'Barishal', 'Sylhet', 'Rangpur', 'Mymensingh'];
 
+const DENSITY_SWATCHES = [
+  { label: '1–19', color: 'var(--primary-container)' },
+  { label: '20–34', color: '#F59CA5' },
+  { label: '35–59', color: '#E35B6E' },
+  { label: '60–119', color: '#C30121' },
+  { label: '120+', color: '#68000C' },
+];
+
 function renderDistrictMap(main) {
   main.appendChild(createBreadcrumb('Donor map', { label: 'Near You', href: './near-you.html' }));
 
-  const hero = createPageHero({
-    title: 'Donor map',
-    lead: '0 active donors across 64 districts. Live counts update from real records when the public API is connected.',
-    actions: [
-      createButton({ label: 'Search in web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
-    ],
-  });
-  main.appendChild(hero.el);
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
+  heroBand.appendChild(
+    createPageHero({
+      title: 'Donor map',
+      lead: '0 active donors across 64 districts.',
+      actions: [
+        createButton({ label: 'Search in web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+      ],
+    }).el
+  );
+  main.appendChild(heroBand);
 
   let activeDivision = 'All';
   let searchQuery = '';
   let selectedId = 'dhaka';
+  let zoom = 1;
 
   const listWrap = document.createElement('div');
   listWrap.style.display = 'grid';
   listWrap.style.gap = '0.5rem';
-  listWrap.style.maxHeight = '22rem';
+  listWrap.style.maxHeight = '18rem';
   listWrap.style.overflowY = 'auto';
 
   const selectedBox = document.createElement('div');
@@ -54,7 +67,7 @@ function renderDistrictMap(main) {
 
     const p = document.createElement('p');
     p.className = 'bp-card__body';
-    p.textContent = 'No public donors loaded yet for this district. Open the BloodPulse Web App to search opted-in donors.';
+    p.textContent = 'No public donors listed for this district yet. Open the BloodPulse Web App to search.';
 
     const actions = document.createElement('div');
     actions.className = 'bp-card__actions';
@@ -118,35 +131,71 @@ function renderDistrictMap(main) {
   const layout = document.createElement('div');
   layout.className = 'bp-grid-2';
 
-  // Left: Map card (inlined SVG with interactive district selection)
+  // Left (and first on phone): Interactive 64-district SVG map + zoom controls
   const mapCard = document.createElement('div');
   mapCard.className = 'bp-card bp-map-svg';
-  mapCard.innerHTML = districtsSvgRaw;
-  const svgEl = mapCard.querySelector('svg');
+
+  const viewport = document.createElement('div');
+  viewport.className = 'bp-map-svg__viewport';
+  viewport.innerHTML = districtsSvgRaw;
+  const svgEl = viewport.querySelector('svg');
   if (svgEl) {
     svgEl.setAttribute('role', 'img');
     svgEl.setAttribute('aria-label', 'Interactive map of 64 districts of Bangladesh');
   }
 
+  function applyZoom() {
+    viewport.style.transform = `scale(${zoom.toFixed(2)})`;
+  }
+
+  const zoomCtrl = document.createElement('div');
+  zoomCtrl.className = 'bp-map-zoom';
+  const zoomIn = document.createElement('button');
+  zoomIn.type = 'button';
+  zoomIn.setAttribute('aria-label', 'Zoom in');
+  zoomIn.textContent = '+';
+  zoomIn.addEventListener('click', () => {
+    zoom = Math.min(2.2, zoom + 0.25);
+    applyZoom();
+  });
+
+  const zoomOut = document.createElement('button');
+  zoomOut.type = 'button';
+  zoomOut.setAttribute('aria-label', 'Zoom out');
+  zoomOut.textContent = '−';
+  zoomOut.addEventListener('click', () => {
+    zoom = Math.max(1, zoom - 0.25);
+    applyZoom();
+  });
+
+  const zoomReset = document.createElement('button');
+  zoomReset.type = 'button';
+  zoomReset.textContent = 'Reset';
+  zoomReset.addEventListener('click', () => {
+    zoom = 1;
+    applyZoom();
+  });
+  zoomCtrl.append(zoomIn, zoomOut, zoomReset);
+
+  mapCard.append(viewport, zoomCtrl);
+
   function syncMapHighlight() {
     mapCard.querySelectorAll('path[id]').forEach((el) => {
-      const id = el.id;
-      el.classList.toggle('is-selected', id === selectedId);
+      el.classList.toggle('is-selected', el.id === selectedId);
     });
   }
 
   mapCard.querySelectorAll('path[id]').forEach((el) => {
-    const id = el.id;
-    if (!id) return;
+    if (!el.id) return;
     el.addEventListener('click', () => {
-      selectedId = id;
+      selectedId = el.id;
       syncMapHighlight();
       renderSelected();
       renderList();
     });
   });
 
-  // Right: Search + KPIs + District list
+  // Right: Search + KPIs + Density Legend + Districts
   const sideCol = document.createElement('div');
   sideCol.style.display = 'grid';
   sideCol.style.gap = '1rem';
@@ -168,19 +217,55 @@ function renderDistrictMap(main) {
   kpi2.innerHTML = '<h2 class="bp-card__title">64</h2><p class="bp-card__body">Districts covered</p>';
   kpiRow.append(kpi1, kpi2);
 
+  // Donor density legend
+  const legendCard = document.createElement('div');
+  legendCard.className = 'bp-card';
+  const legendHead = document.createElement('div');
+  legendHead.style.display = 'flex';
+  legendHead.style.justifyContent = 'space-between';
+  legendHead.style.alignItems = 'center';
+  legendHead.style.marginBottom = '0.5rem';
+  legendHead.innerHTML = '<strong>Donor density</strong><small>By district</small>';
+
+  const barRow = document.createElement('div');
+  barRow.style.display = 'grid';
+  barRow.style.gridTemplateColumns = 'repeat(5, 1fr)';
+  barRow.style.gap = '0.25rem';
+  DENSITY_SWATCHES.forEach((sw) => {
+    const cell = document.createElement('div');
+    cell.style.display = 'grid';
+    cell.style.gap = '0.25rem';
+    const bar = document.createElement('span');
+    bar.style.height = '0.5rem';
+    bar.style.borderRadius = '9999px';
+    bar.style.background = sw.color;
+    bar.style.border = '1px solid var(--outline-variant)';
+    const lbl = document.createElement('small');
+    lbl.textContent = sw.label;
+    cell.append(bar, lbl);
+    barRow.appendChild(cell);
+  });
+
+  const legendFoot = document.createElement('div');
+  legendFoot.style.display = 'flex';
+  legendFoot.style.justifyContent = 'space-between';
+  legendFoot.style.marginTop = '0.375rem';
+  legendFoot.innerHTML = '<small>Fewer donors</small><small>More donors</small>';
+  legendCard.append(legendHead, barRow, legendFoot);
+
   syncMapHighlight();
   renderSelected();
   renderList();
 
-  sideCol.append(searchField.el, kpiRow, selectedBox, listWrap);
+  sideCol.append(searchField.el, kpiRow, legendCard, selectedBox, listWrap);
   layout.append(mapCard, sideCol);
   main.appendChild(layout);
 
   const noteSec = createSection('');
   noteSec.appendChild(
     createCallout({
-      title: 'Real records only',
-      text: 'District donor counts are computed from real opted-in donor records (0 until connected to the public Django API).',
+      title: 'Real donor counts only',
+      text: 'District counts update from verified donor records. Neutral fill means no live records loaded yet.',
     })
   );
   main.appendChild(noteSec);

@@ -243,6 +243,16 @@
   color: var(--on-maroon);
 }
 
+.bp-map-svg {
+  position: relative;
+  overflow: hidden;
+}
+
+.bp-map-svg__viewport {
+  transform-origin: center center;
+  transition: transform 150ms ease-out;
+}
+
 .bp-map-svg svg {
   width: 100%;
   height: auto;
@@ -252,18 +262,39 @@
 
 .bp-map-svg path[id] {
   fill: var(--primary-container);
-  stroke: var(--surface-container);
-  stroke-width: 1.5;
+  stroke: var(--outline);
+  stroke-width: 1.2;
   cursor: pointer;
   transition: fill 120ms ease-out;
 }
 
 .bp-map-svg path[id]:hover {
-  fill: var(--outline);
+  fill: var(--outline-variant);
 }
 
 .bp-map-svg path[id].is-selected {
   fill: var(--primary);
+  stroke: var(--heading);
+}
+
+.bp-map-zoom {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  gap: 0.375rem;
+}
+
+.bp-map-zoom button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--heading);
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .bp-section__head {
