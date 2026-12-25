@@ -39,14 +39,11 @@ function renderPrivacy(main) {
   main.appendChild(hero.el);
 
   const banner = document.createElement('div');
-  banner.className = 'bp-card';
-  banner.style.background = 'var(--maroon)';
-  banner.style.color = 'var(--on-maroon)';
-  banner.style.borderColor = 'var(--maroon)';
+  banner.className = 'bp-card bp-maroon-banner';
   banner.innerHTML = `
-    <h2 class="bp-card__title" style="color:var(--on-maroon)">Your Data Protects Lives</h2>
-    <p class="bp-card__body" style="color:var(--on-maroon)">We safeguard every donor record with strict privacy controls and never sell or share your personal details for advertising.</p>
-    <p class="bp-card__body" style="color:var(--on-maroon);margin-top:0.5rem;opacity:0.9"><small>Last update · December 2026</small></p>
+    <h2 class="bp-card__title">Your Data Protects Lives</h2>
+    <p class="bp-card__body">We safeguard every donor record with strict privacy controls and never sell or share your personal details for advertising.</p>
+    <p class="bp-card__body" style="margin-top:0.5rem;opacity:0.9"><small>Last update · December 2026</small></p>
   `;
   main.appendChild(banner);
 
