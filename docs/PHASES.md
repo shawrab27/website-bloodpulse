@@ -46,7 +46,7 @@ Backend work lives in the app repo: docs/BACKEND_TASKS.md. B1 (urgent security) 
 ## Phase 4: Near You, District map, Hospital  [~]
 - [~] Near You (`near-you.html`)
 - [~] District map (`district-map.html`)
-- [ ] Hospital (`hospital.html`)
+- [~] Hospital (`hospital.html`)
 ## Phase 5: Poster, Family shield, PulseAI  [ ]
 ## Phase 6: Play, 404 game, Stories, Safety, Privacy, Terms  [ ]
 For phases 3-6, per page: match design frame -> build with shared components -> all states (loading, empty, error, offline) -> gate.
