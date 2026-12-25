@@ -3,6 +3,7 @@ import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
+import { t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
@@ -22,7 +23,7 @@ function createPlateletArt() {
   svgBox.style.width = '100%';
   svgBox.style.maxWidth = '15.5rem';
   svgBox.innerHTML = `
-    <svg viewBox="0 0 240 240" width="240" height="240" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="Golden platelet droplet illustration showing apheresis orbit">
+    <svg viewBox="0 0 240 240" width="240" height="240" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="">
       <defs>
         <linearGradient id="bp-platelet-grad" x1="0" y1="0" x2="0.8" y2="1">
           <stop offset="0%" stop-color="#F7C948"/>
@@ -46,12 +47,15 @@ function createPlateletArt() {
       </g>
     </svg>
   `;
+  const svg = svgBox.querySelector('svg');
+  if (svg) svg.setAttribute('aria-label', t('dengueArtAria'));
 
   const cap = document.createElement('span');
   cap.style.fontSize = '0.9375rem';
   cap.style.fontWeight = '600';
   cap.style.color = 'var(--heading)';
-  cap.textContent = 'Red blood cells return to you';
+  cap.style.textAlign = 'center';
+  cap.textContent = t('dengueReturnCap');
 
   wrap.append(svgBox, cap);
   return wrap;
@@ -147,7 +151,7 @@ function createCheckCard({ title, badge, items, isReject = false }) {
 function renderDengue(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(createBreadcrumb('Dengue donor', { label: 'Become a donor', href: './give.html' }));
+  heroBand.appendChild(createBreadcrumb(t('dengueTitle'), { label: t('giveTitle'), href: './give.html' }));
 
   const heroGrid = document.createElement('div');
   heroGrid.className = 'bp-grid-3';
@@ -155,27 +159,27 @@ function renderDengue(main) {
 
   const heroLeft = document.createElement('div');
   const hero = createPageHero({
-    title: 'Dengue donor',
-    lead: 'Voluntary platelet support during dengue. Needed when a doctor says so.',
+    title: t('dengueTitle'),
+    lead: t('dengueLead'),
     actions: [
-      createButton({ label: 'Start now', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
-      createButton({ label: 'How it works', variant: 'secondary', href: '#steps' }),
+      createButton({ label: t('commonStartNow'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+      createButton({ label: t('commonHowItWorks'), variant: 'secondary', href: '#steps' }),
     ],
   });
   const tagRow = document.createElement('div');
   tagRow.className = 'bp-pill-row';
   tagRow.append(
-    createBadge('Platelets only', 'primary'),
-    createBadge('Age 18–65', 'default')
+    createBadge(t('commonPlateletsOnly'), 'primary'),
+    createBadge(t('commonAge1865'), 'default')
   );
   heroLeft.append(hero.el, tagRow);
 
   const factsCol = document.createElement('div');
   factsCol.className = 'bp-dengue-facts';
   [
-    { icon: ICONS.clock, text: '60–90 min apheresis' },
-    { icon: ICONS.heart, text: '48 hours recovery' },
-    { icon: ICONS.blood, text: '14 days wait between platelet donations' },
+    { icon: ICONS.clock, text: t('dengueFact1') },
+    { icon: ICONS.heart, text: t('dengueFact2') },
+    { icon: ICONS.blood, text: t('dengueFact3') },
   ].forEach((f) => {
     const pill = document.createElement('div');
     pill.className = 'bp-fact-pill';
@@ -202,19 +206,19 @@ function renderDengue(main) {
 
   const stepsTitle = document.createElement('h2');
   stepsTitle.className = 'bp-section__title';
-  stepsTitle.textContent = 'Your steps';
+  stepsTitle.textContent = t('dengueYourSteps');
 
   const stepStrip = createStepStrip([
-    { label: 'Verify email', locked: false },
-    { label: 'Upload blood report with platelet count', locked: true },
-    { label: 'Check details', locked: true },
-    { label: 'Last donation date', locked: true },
-    { label: 'Give consent', locked: true },
+    { label: t('dengueS1'), locked: false },
+    { label: t('dengueS2'), locked: true },
+    { label: t('dengueS3'), locked: true },
+    { label: t('dengueS4'), locked: true },
+    { label: t('dengueS5'), locked: true },
   ]);
 
   const subH = document.createElement('h3');
   subH.className = 'bp-card__title';
-  subH.textContent = 'Choose how you help';
+  subH.textContent = t('dengueChooseHead');
 
   let selectedMode = 'platelet';
   const optGrid = document.createElement('div');
@@ -222,16 +226,16 @@ function renderDengue(main) {
 
   const optA = createOptionCard({
     icon: ICONS.blood,
-    title: 'Dengue platelet donor',
-    desc: 'Only platelets are collected via apheresis. Red blood cells return to you.',
-    sub: 'Needed when a doctor says so. Platelets recover in 48 hours.',
+    title: t('dengueOptATitle'),
+    desc: t('dengueOptADesc'),
+    sub: t('dengueOptASub'),
     selected: true,
   });
   const optB = createOptionCard({
     icon: ICONS.heart,
-    title: 'Become an active donor',
-    desc: 'Only active donors aged 18–65 can join. Complete your donor profile first.',
-    sub: 'Final decision is made by hospital screening.',
+    title: t('dengueOptBTitle'),
+    desc: t('dengueOptBDesc'),
+    sub: t('dengueOptBSub'),
     selected: false,
   });
 
@@ -269,10 +273,17 @@ function renderDengue(main) {
   footNote.style.gap = '0.5rem';
   footNote.style.color = 'var(--neutral-text)';
   footNote.style.fontSize = '0.9375rem';
-  footNote.innerHTML = `<span style="width:1rem;height:1rem;flex-shrink:0">${ICONS.info}</span><span>About 3 past donations are needed. Wait 14 days between platelet donations (90 days applies to whole blood).</span>`;
+  const footIc = document.createElement('span');
+  footIc.style.width = '1rem';
+  footIc.style.height = '1rem';
+  footIc.style.flexShrink = '0';
+  footIc.innerHTML = ICONS.info;
+  const footTx = document.createElement('span');
+  footTx.textContent = t('dengueFootNote');
+  footNote.append(footIc, footTx);
 
   const contBtn = createButton({
-    label: 'Continue →',
+    label: t('commonContinue'),
     variant: 'primary',
     href: EXTERNAL_LINKS.webApp,
     external: true,
@@ -284,47 +295,37 @@ function renderDengue(main) {
   main.appendChild(stepsSec);
 
   // Who can give platelets
-  const whoSec = createSection('Who can give platelets');
+  const whoSec = createSection(t('dengueWhoHead'));
   const whoGrid = document.createElement('div');
   whoGrid.className = 'bp-grid-2';
   whoGrid.append(
     createCheckCard({
-      title: 'Who can give',
-      badge: { text: 'Eligible', variant: 'info' },
-      items: [
-        'Aged 18–65 with about 3 past donations',
-        'Blood report with platelet count',
-        'At least 14 days since your last platelet donation',
-        'Cleared by hospital screening before collection',
-      ],
+      title: t('dengueCanGiveTitle'),
+      badge: { text: t('commonEligible'), variant: 'info' },
+      items: [t('dengueCan1'), t('dengueCan2'), t('dengueCan3'), t('dengueCan4')],
     }),
     createCheckCard({
-      title: 'Who cannot give yet',
-      badge: { text: 'Wait / Not eligible', variant: 'primary' },
+      title: t('dengueCannotTitle'),
+      badge: { text: t('commonNotEligible'), variant: 'primary' },
       isReject: true,
-      items: [
-        'Outside age 18–65 or not yet an active donor',
-        'Donated platelets within the last 14 days',
-        'Missing or unreadable platelet count report',
-        'Not cleared by hospital screening',
-      ],
+      items: [t('dengueCannot1'), t('dengueCannot2'), t('dengueCannot3'), t('dengueCannot4')],
     })
   );
   whoSec.appendChild(whoGrid);
   main.appendChild(whoSec);
 
   // When patients need platelets (4-step horizontal timeline)
-  const processSec = createSection('When patients need platelets', 'How single-donor apheresis works.');
+  const processSec = createSection(t('dengueProcHead'), t('dengueProcSub'));
   const processCard = document.createElement('div');
   processCard.className = 'bp-card';
 
   const row = document.createElement('div');
   row.className = 'bp-grid-auto';
   [
-    ['1', 'Check report', 'Check platelet count in your latest blood report.', true],
-    ['2', 'Visit center', 'Visit an apheresis center near you.', false],
-    ['3', '60–90 minutes', 'Complete single-donor apheresis donation.', false],
-    ['4', '48 hours', 'Rest, drink fluids, and recover within 48 hours.', false],
+    ['1', t('dengueP1Title'), t('dengueP1Desc'), true],
+    ['2', t('dengueP2Title'), t('dengueP2Desc'), false],
+    ['3', t('dengueP3Title'), t('dengueP3Desc'), false],
+    ['4', t('dengueP4Title'), t('dengueP4Desc'), false],
   ].forEach(([num, heading, desc, active]) => {
     const item = document.createElement('div');
     item.style.display = 'grid';
@@ -361,8 +362,8 @@ function renderDengue(main) {
   const noteSec = createSection('');
   noteSec.appendChild(
     createCallout({
-      title: 'Medical guidance',
-      text: 'The 90-day rest rule applies to whole blood donations. Health info is guidance only — final decision is made by hospital screening.',
+      title: t('dengueCalloutTitle'),
+      text: t('dengueCalloutText'),
     })
   );
   main.appendChild(noteSec);

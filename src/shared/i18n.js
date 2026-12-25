@@ -1,7 +1,10 @@
+import { STEP2_STRINGS } from './i18nStep2.js';
+
 const LANG_KEY = 'bp_lang';
 
 const STRINGS = {
   en: {
+    ...STEP2_STRINGS.en,
     brandName: 'BloodPulse',
     navBlood: 'Blood',
     navNearYou: 'Near You',
@@ -52,6 +55,7 @@ const STRINGS = {
     previewCard2Body: 'Switch language or adjust text size from 90% to 130% in the person menu.',
   },
   bn: {
+    ...STEP2_STRINGS.bn,
     brandName: 'BloodPulse',
     navBlood: 'রক্ত',
     navNearYou: 'কাছাকাছি',

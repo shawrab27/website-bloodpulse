@@ -3,6 +3,7 @@ import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
+import { t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
@@ -14,15 +15,15 @@ import {
 
 // 7 regular seats + 1 "Your seat" = 8 seats total (matching "6 to 8 donors")
 const CIRCLE_SEATS = [
-  [160, 44],   // 0° top
-  [276, 160],  // 90° right
-  [242, 242],  // 135° bottom-right
-  [160, 276],  // 180° bottom
-  [78, 242],   // 225° bottom-left
-  [44, 160],   // 270° left
-  [78, 78],    // 315° top-left
+  [160, 44],
+  [276, 160],
+  [242, 242],
+  [160, 276],
+  [78, 242],
+  [44, 160],
+  [78, 78],
 ];
-const YOUR_SEAT = [242, 78]; // 45° top-right
+const YOUR_SEAT = [242, 78];
 
 function personIconSvg(x, y, fill) {
   return `
@@ -49,7 +50,7 @@ function createTwoRingCircle() {
   svgWrap.style.width = '100%';
   svgWrap.style.maxWidth = '19.5rem';
   svgWrap.innerHTML = `
-    <svg viewBox="0 0 320 320" width="320" height="320" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="Donor Circle diagram with 1 patient shield in the center and 8 donor seats">
+    <svg viewBox="0 0 320 320" width="320" height="320" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="${t('thalCircleAria')}">
       <circle cx="160" cy="160" r="116" fill="none" stroke="rgba(195, 1, 33, 0.3)" stroke-width="2" stroke-dasharray="4 4"/>
       <circle cx="160" cy="160" r="64" fill="var(--primary-container)" opacity="0.45"/>
       <path d="M160 128 L136 138 V156 C136 172 146 186 160 190 C174 186 184 172 184 156 V138 Z" fill="var(--primary)"/>
@@ -58,15 +59,15 @@ function createTwoRingCircle() {
       ${seatNodes}
       <circle cx="${YOUR_SEAT[0]}" cy="${YOUR_SEAT[1]}" r="22" fill="var(--primary)" stroke="var(--surface-container)" stroke-width="2.5"/>
       ${personIconSvg(YOUR_SEAT[0], YOUR_SEAT[1], 'var(--on-primary)')}
-      <rect x="218" y="34" width="76" height="22" rx="11" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
-      <text x="256" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">Your seat</text>
+      <rect x="208" y="32" width="96" height="24" rx="12" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
+      <text x="256" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">${t('thalYourSeat')}</text>
     </svg>
   `;
 
   const lbl = document.createElement('span');
   lbl.style.fontWeight = '700';
   lbl.style.color = 'var(--heading)';
-  lbl.textContent = 'Donor Circle';
+  lbl.textContent = t('thalCircleLabel');
 
   wrap.append(svgWrap, lbl);
   return wrap;
@@ -120,34 +121,33 @@ function createOptionCard({ icon, title, desc, selected }) {
 function renderThalassemia(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
-  heroBand.appendChild(createBreadcrumb('Thalassemia donor', { label: 'Become a donor', href: './give.html' }));
+  heroBand.appendChild(createBreadcrumb(t('thalTitle'), { label: t('giveTitle'), href: './give.html' }));
 
   const heroSplit = document.createElement('div');
   heroSplit.className = 'bp-hero-split';
 
   const heroLeft = document.createElement('div');
   const hero = createPageHero({
-    title: 'Thalassemia donor',
-    lead: 'People with severe thalassemia need safe blood every 2 to 5 weeks, for life.',
+    title: t('thalTitle'),
+    lead: t('thalLead'),
     actions: [
-      createButton({ label: 'Start now', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
-      createButton({ label: 'How it works', variant: 'secondary', href: '#timeline' }),
+      createButton({ label: t('commonStartNow'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+      createButton({ label: t('commonHowItWorks'), variant: 'secondary', href: '#timeline' }),
     ],
   });
 
   const pills = document.createElement('div');
   pills.className = 'bp-pill-row';
   pills.append(
-    createBadge('Every 2 to 5 weeks'),
-    createBadge('6 to 8 donors per patient'),
-    createBadge('Leave anytime')
+    createBadge(t('thalPill1')),
+    createBadge(t('thalPill2')),
+    createBadge(t('thalPill3'))
   );
   heroLeft.append(hero.el, pills);
   heroSplit.append(heroLeft, createTwoRingCircle());
   heroBand.appendChild(heroSplit);
   main.appendChild(heroBand);
 
-  // "Your steps" heading INSIDE the card
   const stepsSec = createSection('');
   stepsSec.id = 'steps';
   const stepsCard = document.createElement('div');
@@ -157,22 +157,22 @@ function renderThalassemia(main) {
 
   const stepsTitle = document.createElement('h2');
   stepsTitle.className = 'bp-section__title';
-  stepsTitle.textContent = 'Your steps';
+  stepsTitle.textContent = t('thalYourSteps');
 
   const stepStrip = createStepStrip(
     [
-      { label: 'Verify your email', locked: false },
-      { label: 'Upload your latest blood report', locked: true },
-      { label: 'Confirm your donor details', locked: true },
-      { label: 'Add your last donation date', locked: true },
-      { label: 'Give voluntary donor consent', locked: true },
+      { label: t('thalS1'), locked: false },
+      { label: t('thalS2'), locked: true },
+      { label: t('thalS3'), locked: true },
+      { label: t('thalS4'), locked: true },
+      { label: t('thalS5'), locked: true },
     ],
     0
   );
 
   const subH = document.createElement('h3');
   subH.className = 'bp-card__title';
-  subH.textContent = 'Choose how you help';
+  subH.textContent = t('thalChooseHead');
 
   let selectedMode = 'single';
   const optGrid = document.createElement('div');
@@ -180,14 +180,14 @@ function renderThalassemia(main) {
 
   const optA = createOptionCard({
     icon: ICONS.heart,
-    title: 'Thalassemia donor',
-    desc: 'Help when you are available for single transfusion requests. Respond only when your schedule and 90-day rest window allow.',
+    title: t('thalOptATitle'),
+    desc: t('thalOptADesc'),
     selected: true,
   });
   const optB = createOptionCard({
     icon: ICONS.nearYou,
-    title: 'Join a Donor Circle',
-    desc: '6 to 8 donors take turns for one patient. Leave anytime. Take turns safely while others rest.',
+    title: t('thalOptBTitle'),
+    desc: t('thalOptBDesc'),
     selected: false,
   });
 
@@ -225,10 +225,17 @@ function renderThalassemia(main) {
   footNote.style.gap = '0.5rem';
   footNote.style.color = 'var(--neutral-text)';
   footNote.style.fontSize = '0.9375rem';
-  footNote.innerHTML = `<span style="width:1rem;height:1rem;flex-shrink:0">${ICONS.info}</span><span>Only active donors can offer help. If you are not an active donor, Offer to help stays off.</span>`;
+  const noteIc = document.createElement('span');
+  noteIc.style.width = '1rem';
+  noteIc.style.height = '1rem';
+  noteIc.style.flexShrink = '0';
+  noteIc.innerHTML = ICONS.info;
+  const noteTx = document.createElement('span');
+  noteTx.textContent = t('thalFootNote');
+  footNote.append(noteIc, noteTx);
 
   const contBtn = createButton({
-    label: 'Continue →',
+    label: t('commonContinue'),
     variant: 'primary',
     href: EXTERNAL_LINKS.webApp,
     external: true,
@@ -239,11 +246,10 @@ function renderThalassemia(main) {
   stepsSec.appendChild(stepsCard);
   main.appendChild(stepsSec);
 
-  // "When a patient needs blood" timeline in ONE ROW with connector line
-  const timeSec = createSection('When a patient needs blood', 'Donor Circle shares these dates');
+  const timeSec = createSection(t('thalTimeHead'), t('thalTimeSub'));
   timeSec.id = 'timeline';
   const headBadge = timeSec.querySelector('.bp-section__head');
-  if (headBadge) headBadge.appendChild(createBadge('Example'));
+  if (headBadge) headBadge.appendChild(createBadge(t('commonExample')));
 
   const timeCard = document.createElement('div');
   timeCard.className = 'bp-card';
@@ -265,10 +271,10 @@ function renderThalassemia(main) {
   timeRow.appendChild(connector);
 
   [
-    ['1', 'Dec 18', 'Donor 1', true],
-    ['2', 'Jan 12', 'Donor 2', false],
-    ['3', 'Feb 06', 'Donor 3', false],
-    ['4', 'Mar 03', 'Donor 4', false],
+    ['1', t('thalT1Date'), t('thalT1Donor'), true],
+    ['2', t('thalT2Date'), t('thalT2Donor'), false],
+    ['3', t('thalT3Date'), t('thalT3Donor'), false],
+    ['4', t('thalT4Date'), t('thalT4Donor'), false],
   ].forEach(([num, date, donor, active]) => {
     const item = document.createElement('div');
     item.style.position = 'relative';
@@ -300,13 +306,12 @@ function renderThalassemia(main) {
   timeSec.appendChild(timeCard);
   main.appendChild(timeSec);
 
-  // Open patient list (empty, no sample names)
-  const listSec = createSection('Open patient list', 'Thalassemia patient circles needing donors.');
+  const listSec = createSection(t('thalListHead'), t('thalListSub'));
   listSec.appendChild(
     createEmptyState({
-      title: 'No open patient circles right now',
-      body: 'Open the BloodPulse Web App to view and join active thalassemia support circles when available.',
-      action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
+      title: t('thalEmptyTitle'),
+      body: t('thalEmptyBody'),
+      action: { label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
     })
   );
   main.appendChild(listSec);
@@ -314,8 +319,8 @@ function renderThalassemia(main) {
   const noteSec = createSection('');
   noteSec.appendChild(
     createCallout({
-      title: 'Eligibility & privacy',
-      text: 'Only active donors aged 18–65 with a 90-day rest window can offer help. Your phone number is never public.',
+      title: t('thalCalloutTitle'),
+      text: t('thalCalloutText'),
     })
   );
   main.appendChild(noteSec);

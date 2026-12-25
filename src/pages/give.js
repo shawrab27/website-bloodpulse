@@ -3,6 +3,7 @@ import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
+import { t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
@@ -16,20 +17,19 @@ function renderGive(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
   heroBand.append(
-    createBreadcrumb('Become a donor', { label: 'Home', href: ROUTES.home }),
+    createBreadcrumb(t('giveTitle'), { label: t('commonHome'), href: ROUTES.home }),
     createPageHero({
-      title: 'Become a donor',
-      lead: 'Choose how you want to help. Healthy donors aged 18–65 can give voluntarily and free.',
+      title: t('giveTitle'),
+      lead: t('giveLead'),
       actions: [
-        createButton({ label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
-        createButton({ label: 'Get the app', variant: 'secondary', href: EXTERNAL_LINKS.playStore, external: true }),
+        createButton({ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+        createButton({ label: t('commonGetApp'), variant: 'secondary', href: EXTERNAL_LINKS.playStore, external: true }),
       ],
     }).el
   );
   main.appendChild(heroBand);
 
-  // 3 compact choice rows (matching r02_home_i_want_to_give_choice_page_mobile)
-  const pathways = createSection('Choose how you want to help');
+  const pathways = createSection(t('giveChooseHead'));
   const stack = document.createElement('div');
   stack.style.display = 'grid';
   stack.style.gap = '0.75rem';
@@ -37,30 +37,29 @@ function renderGive(main) {
   stack.append(
     createChoiceRow({
       icon: ICONS.heart,
-      title: 'Normal donor',
-      desc: 'Aged 18–65. Donate whole blood once every 90 days when a hospital near you needs help.',
+      title: t('giveNormalTitle'),
+      desc: t('giveNormalDesc'),
       href: EXTERNAL_LINKS.webApp,
       external: true,
     }),
     createChoiceRow({
       icon: ICONS.nearYou,
-      title: 'Thalassemia donor',
-      desc: 'Join a circle of 6–8 donors taking turns for one patient who needs regular transfusions.',
+      title: t('giveThalTitle'),
+      desc: t('giveThalDesc'),
       href: './thalassemia.html',
     }),
     createChoiceRow({
       icon: ICONS.blood,
-      title: 'Dengue donor',
-      badge: 'Platelets only',
-      desc: 'Donate platelets through apheresis to help dengue patients recover safely.',
+      title: t('giveDengueTitle'),
+      badge: t('commonPlateletsOnly'),
+      desc: t('giveDengueDesc'),
       href: './dengue.html',
     })
   );
   pathways.appendChild(stack);
   main.appendChild(pathways);
 
-  // Registration steps collapsed below
-  const stepsSec = createSection('Normal donor registration steps');
+  const stepsSec = createSection(t('giveStepsHead'));
   const details = document.createElement('details');
   details.className = 'bp-card';
 
@@ -69,7 +68,7 @@ function renderGive(main) {
   summary.style.fontSize = '1.0625rem';
   summary.style.color = 'var(--heading)';
   summary.style.cursor = 'pointer';
-  summary.textContent = 'View the 4 registration steps (completed in the BloodPulse app)';
+  summary.textContent = t('giveStepsSummary');
 
   const inner = document.createElement('div');
   inner.style.display = 'grid';
@@ -84,14 +83,14 @@ function renderGive(main) {
     modeBody.innerHTML = '';
     const title = document.createElement('h3');
     title.className = 'bp-card__title';
-    title.textContent = locationMode === 'student' ? '3. Where you are — Student' : '3. Where you are — Civilian';
+    title.textContent = locationMode === 'student' ? t('giveStep3StudentTitle') : t('giveStep3CivilianTitle');
 
     const list = document.createElement('ul');
     list.className = 'bp-list';
     const items =
       locationMode === 'student'
-        ? ['Institute name', 'Department', 'Batch', 'Class / Year']
-        : ['District', 'Upazila / Area', 'Optional campus or workplace club'];
+        ? [t('giveStep3Student1'), t('giveStep3Student2'), t('giveStep3Student3'), t('giveStep3Student4')]
+        : [t('giveStep3Civilian1'), t('giveStep3Civilian2'), t('giveStep3Civilian3')];
     items.forEach((text) => {
       const li = document.createElement('li');
       li.textContent = text;
@@ -102,8 +101,8 @@ function renderGive(main) {
 
   const tabs = createSegmentedTabs({
     tabs: [
-      { id: 'student', label: 'Student' },
-      { id: 'civilian', label: 'Civilian' },
+      { id: 'student', label: t('giveTabStudent') },
+      { id: 'civilian', label: t('giveTabCivilian') },
     ],
     activeId: locationMode,
     onChange: (id) => {
@@ -117,20 +116,20 @@ function renderGive(main) {
   stepsGrid.className = 'bp-grid-2';
   stepsGrid.append(
     createRichCard({
-      title: '1. Account',
-      body: 'Full name, email, primary phone (private), optional secondary phone, and optional profile photo.',
-      badges: [{ text: 'Step 1' }],
+      title: t('giveStep1Title'),
+      body: t('giveStep1Body'),
+      badges: [{ text: t('giveStep1Badge') }],
     }),
     createRichCard({
-      title: '2. Personal and blood',
-      body: 'Age 18–65, gender, and confirmed blood group (locked after saving; only an admin can change it).',
-      badges: [{ text: 'Step 2' }],
+      title: t('giveStep2Title'),
+      body: t('giveStep2Body'),
+      badges: [{ text: t('giveStep2Badge') }],
     }),
     modeBody,
     createRichCard({
-      title: '4. Donation history & intent',
-      body: 'Last donation date (or never donated), intent (Donate & Request or Only Request), and opt-in search consent.',
-      badges: [{ text: 'Step 4' }],
+      title: t('giveStep4Title'),
+      body: t('giveStep4Body'),
+      badges: [{ text: t('giveStep4Badge') }],
     })
   );
 
@@ -142,8 +141,8 @@ function renderGive(main) {
   const noteSection = createSection('');
   noteSection.appendChild(
     createCallout({
-      title: 'Voluntary and free',
-      text: 'All donations on BloodPulse are strictly voluntary and free. No advance money. Ever.',
+      title: t('giveCalloutTitle'),
+      text: t('commonNoAdvanceMoney'),
       variant: 'info',
     })
   );

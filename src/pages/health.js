@@ -2,6 +2,7 @@ import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { ICONS } from '../shared/icons.js';
+import { t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
@@ -11,62 +12,14 @@ import {
 import { renderHealthSubView } from './healthViews.js';
 
 const HEALTH_TILES = [
-  {
-    id: 'ai-analysis',
-    title: 'AI Analysis',
-    desc: 'Read blood test values in simple terms inside the web app.',
-    cta: 'Open view',
-    icon: ICONS.health,
-  },
-  {
-    id: 'calculators',
-    title: 'Calculators',
-    desc: 'Check readiness (age 18–65, 90 days) and blood group match.',
-    cta: 'Open tool',
-    icon: ICONS.check,
-  },
-  {
-    id: 'accessories',
-    title: 'Accessories',
-    desc: 'Donor kit & gear for regular donors and blood clubs.',
-    cta: 'View kits',
-    icon: ICONS.photo,
-  },
-  {
-    id: 'blood-science',
-    title: 'Blood Science',
-    desc: 'What is in your blood and how it circulates.',
-    cta: 'Explore',
-    icon: ICONS.blood,
-  },
-  {
-    id: 'compatibility',
-    title: 'Compatibility',
-    desc: 'Who you can give to and receive from across all 8 groups.',
-    cta: 'Check match',
-    icon: ICONS.nearYou,
-  },
-  {
-    id: 'donation-guide',
-    title: 'Donation Guide',
-    desc: 'Before, during, and after donating blood.',
-    cta: 'Read guide',
-    icon: ICONS.stories,
-  },
-  {
-    id: 'resources',
-    title: 'Resources',
-    desc: 'Blood banks, labs, and district map links.',
-    cta: 'View resources',
-    icon: ICONS.hospitalPlus,
-  },
-  {
-    id: 'recovery-aftercare',
-    title: 'Recovery & Aftercare',
-    desc: 'What your body rebuilds and the 90-day rest window.',
-    cta: 'View timeline',
-    icon: ICONS.heart,
-  },
+  { id: 'ai-analysis', titleKey: 'htAiTitle', descKey: 'htAiDesc', ctaKey: 'htAiCta', icon: ICONS.health },
+  { id: 'calculators', titleKey: 'htCalcTitle', descKey: 'htCalcDesc', ctaKey: 'htCalcCta', icon: ICONS.check },
+  { id: 'accessories', titleKey: 'htAccTitle', descKey: 'htAccDesc', ctaKey: 'htAccCta', icon: ICONS.photo },
+  { id: 'blood-science', titleKey: 'htSciTitle', descKey: 'htSciDesc', ctaKey: 'htSciCta', icon: ICONS.blood },
+  { id: 'compatibility', titleKey: 'htCompTitle', descKey: 'htCompDesc', ctaKey: 'htCompCta', icon: ICONS.nearYou },
+  { id: 'donation-guide', titleKey: 'htGuideTitle', descKey: 'htGuideDesc', ctaKey: 'htGuideCta', icon: ICONS.stories },
+  { id: 'resources', titleKey: 'htResTitle', descKey: 'htResDesc', ctaKey: 'htResCta', icon: ICONS.hospitalPlus },
+  { id: 'recovery-aftercare', titleKey: 'htRecTitle', descKey: 'htRecDesc', ctaKey: 'htRecCta', icon: ICONS.heart },
 ];
 
 const TILE_BY_ID = new Map(HEALTH_TILES.map((item) => [item.id, item]));
@@ -101,9 +54,11 @@ function renderHealth(main) {
 
     if (activeView) {
       const tile = TILE_BY_ID.get(activeView);
+      const tileTitle = t(tile.titleKey);
+      const tileDesc = t(tile.descKey);
       const heroBand = document.createElement('div');
       heroBand.className = 'bp-hero-band';
-      const bc = createBreadcrumb(tile.title, { label: 'Health', href: './health.html' });
+      const bc = createBreadcrumb(tileTitle, { label: t('healthTitle'), href: './health.html' });
       bc.querySelectorAll('a').forEach((a) => {
         a.addEventListener('click', (ev) => {
           ev.preventDefault();
@@ -113,8 +68,8 @@ function renderHealth(main) {
       heroBand.append(
         bc,
         createPageHero({
-          title: tile.title,
-          lead: tile.desc,
+          title: tileTitle,
+          lead: tileDesc,
         }).el
       );
       main.appendChild(heroBand);
@@ -127,8 +82,8 @@ function renderHealth(main) {
       const backSec = createSection('');
       backSec.appendChild(
         createCallout({
-          title: 'Health info is guidance only',
-          text: 'Final donation eligibility is always confirmed by hospital screening.',
+          title: t('healthSubCalloutTitle'),
+          text: t('healthSubCalloutText'),
         })
       );
       main.appendChild(backSec);
@@ -138,10 +93,10 @@ function renderHealth(main) {
     const heroBand = document.createElement('div');
     heroBand.className = 'bp-hero-band';
     heroBand.append(
-      createBreadcrumb('Health', { label: 'Home', href: ROUTES.home }),
+      createBreadcrumb(t('healthTitle'), { label: t('commonHome'), href: ROUTES.home }),
       createPageHero({
-        title: 'Health',
-        lead: 'Tools and guides for safe blood donation.',
+        title: t('healthTitle'),
+        lead: t('healthLead'),
       }).el
     );
     main.appendChild(heroBand);
@@ -151,16 +106,16 @@ function renderHealth(main) {
     summaryGrid.className = 'bp-grid-2';
     summaryGrid.append(
       createRichCard({
-        title: 'Health Hub',
-        body: 'Explore calculators, compatibility, guides, and recovery timelines.',
-        badges: [{ text: `${HEALTH_TILES.length} tools`, variant: 'primary' }],
+        title: t('healthHubTitle'),
+        body: t('healthHubBody'),
+        badges: [{ text: t('healthToolsCount'), variant: 'primary' }],
       }),
       createRichCard({
-        title: 'Save results in the web app',
-        body: 'Use these guides and calculators anytime. Open the BloodPulse Web App to save results and run AI report analysis.',
+        title: t('healthSaveTitle'),
+        body: t('healthSaveBody'),
         actions: [
           {
-            label: 'Open web app',
+            label: t('commonOpenWebApp'),
             variant: 'secondary',
             href: EXTERNAL_LINKS.webApp,
             external: true,
@@ -171,7 +126,7 @@ function renderHealth(main) {
     main.appendChild(summaryGrid);
 
     // Exactly 8 tiles (matching r12_health_hub_mobile)
-    const toolsSec = createSection('Health tools & guides');
+    const toolsSec = createSection(t('healthSectionTitle'));
     const grid = document.createElement('div');
     grid.className = 'bp-health-grid';
 
@@ -193,15 +148,15 @@ function renderHealth(main) {
 
       const h = document.createElement('h3');
       h.className = 'bp-health-tile__title';
-      h.textContent = tile.title;
+      h.textContent = t(tile.titleKey);
 
       const p = document.createElement('p');
       p.className = 'bp-health-tile__desc';
-      p.textContent = tile.desc;
+      p.textContent = t(tile.descKey);
 
       const cta = document.createElement('span');
       cta.className = 'bp-health-tile__cta';
-      cta.textContent = `${tile.cta} →`;
+      cta.textContent = `${t(tile.ctaKey)} →`;
 
       a.append(top, h, p, cta);
       grid.appendChild(a);
@@ -212,8 +167,8 @@ function renderHealth(main) {
     const noteSec = createSection('');
     noteSec.appendChild(
       createCallout({
-        title: 'Hospitals always run a direct cross-match test before every transfusion.',
-        text: 'Health info is guidance only.',
+        title: t('commonCrossMatchTitle'),
+        text: t('commonGuidanceOnly'),
       })
     );
     main.appendChild(noteSec);

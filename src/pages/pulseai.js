@@ -2,6 +2,7 @@ import { EXTERNAL_LINKS } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
+import { t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
@@ -10,20 +11,20 @@ import {
   createCallout,
 } from '../shared/ui.js';
 
-const GUIDANCE_ANSWERS = {
-  ready: 'To donate whole blood, you must be 18–65 years old, wait at least 90 days since your last whole blood donation, and pass hospital screening on the day.',
-  match: 'Use our Blood Compatibility calculator on the Health page to check red blood cell compatibility. Hospitals always run a direct cross-match test before every transfusion.',
-  report: 'Lab report reading requires a signed-in BloodPulse account. Open the BloodPulse Web App to analyze your report.',
-};
-
 function renderPulseAI(main) {
+  const answers = {
+    ready: t('paiA1'),
+    match: t('paiA2'),
+    report: t('paiA3'),
+  };
+
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
   heroBand.append(
-    createBreadcrumb('PulseAI', { label: 'Health', href: './health.html' }),
+    createBreadcrumb('PulseAI', { label: t('healthTitle'), href: './health.html' }),
     createPageHero({
       title: 'PulseAI',
-      lead: 'Clear answers on eligibility, 90-day rest windows, and blood reports.',
+      lead: t('paiLead'),
     }).el
   );
   main.appendChild(heroBand);
@@ -49,25 +50,26 @@ function renderPulseAI(main) {
   title.className = 'bp-card__title';
   title.style.margin = '0';
   title.textContent = 'PulseAI';
-  head.append(title, createBadge('Guidance preview', 'primary'));
+  head.append(title, createBadge(t('paiBadge'), 'primary'));
 
   const sub = document.createElement('p');
   sub.className = 'bp-card__body';
-  sub.textContent = 'Sign in inside the app to chat and save your history.';
+  sub.textContent = t('paiSub');
 
   const replyBox = document.createElement('div');
   replyBox.className = 'bp-card';
   replyBox.style.background = 'var(--surface-container-low)';
-  replyBox.textContent = 'Tap a question below to preview standard BloodPulse guidance:';
+  replyBox.setAttribute('aria-live', 'polite');
+  replyBox.textContent = t('paiPromptHint');
 
   const promptRow = document.createElement('div');
   promptRow.style.display = 'grid';
   promptRow.style.gap = '0.5rem';
 
   [
-    { id: 'ready', label: 'Can I donate today?' },
-    { id: 'match', label: 'Which blood groups match mine?' },
-    { id: 'report', label: 'Explain my blood report' },
+    { id: 'ready', label: t('paiQ1') },
+    { id: 'match', label: t('paiQ2') },
+    { id: 'report', label: t('paiQ3') },
   ].forEach((p) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -76,7 +78,7 @@ function renderPulseAI(main) {
     btn.style.borderRadius = 'var(--radius-md)';
     btn.textContent = p.label;
     btn.addEventListener('click', () => {
-      replyBox.textContent = GUIDANCE_ANSWERS[p.id];
+      replyBox.textContent = answers[p.id];
     });
     promptRow.appendChild(btn);
   });
@@ -89,10 +91,15 @@ function renderPulseAI(main) {
   signInBar.style.alignItems = 'center';
   signInBar.style.gap = '0.75rem';
   const signInText = document.createElement('div');
-  signInText.innerHTML = '<strong>Sign in to chat</strong><br><small>Daily usage limits apply inside the app.</small>';
+  const siStrong = document.createElement('strong');
+  siStrong.textContent = t('paiSignInTitle');
+  const siSmall = document.createElement('small');
+  siSmall.style.display = 'block';
+  siSmall.textContent = t('paiSignInSub');
+  signInText.append(siStrong, siSmall);
   signInBar.append(
     signInText,
-    createButton({ label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true })
+    createButton({ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true })
   );
 
   chatBox.append(head, sub, promptRow, replyBox, signInBar);
@@ -105,21 +112,21 @@ function renderPulseAI(main) {
 
   sideCol.append(
     createRichCard({
-      title: 'Check if you are ready to donate today',
-      body: 'Reviews age (18–65) and the 90-day whole blood interval.',
+      title: t('paiC1Title'),
+      body: t('paiC1Body'),
     }),
     createRichCard({
-      title: 'Explain your CBC blood report',
-      body: 'Available in the signed-in BloodPulse Web App and Mobile App.',
+      title: t('paiC2Title'),
+      body: t('paiC2Body'),
     }),
     createRichCard({
-      title: 'Match blood groups safely',
-      body: 'Quick red blood cell compatibility guidance.',
-      actions: [{ label: 'Open calculator', variant: 'secondary', href: './health.html?view=compatibility' }],
+      title: t('paiC3Title'),
+      body: t('paiC3Body'),
+      actions: [{ label: t('paiC3Btn'), variant: 'secondary', href: './health.html?view=compatibility' }],
     }),
     createRichCard({
-      title: '90-day rest windows & recovery',
-      body: 'Clear guidance on whole blood (90 days) and platelet apheresis (14 days) rest periods.',
+      title: t('paiC4Title'),
+      body: t('paiC4Body'),
     })
   );
 
@@ -129,8 +136,8 @@ function renderPulseAI(main) {
   const noteSec = createSection('');
   noteSec.appendChild(
     createCallout({
-      title: 'AI-assisted guidance — not a medical diagnosis',
-      text: 'Always consult a qualified doctor.',
+      title: t('paiDiscTitle'),
+      text: t('paiDiscText'),
     })
   );
   main.appendChild(noteSec);

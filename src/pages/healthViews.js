@@ -1,6 +1,7 @@
 import { EXTERNAL_LINKS } from '../config/links.js';
 import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
+import { t } from '../shared/i18n.js';
 import {
   createSection,
   createBadge,
@@ -71,11 +72,11 @@ export function buildCompatibilityBlock() {
     const gTitle = document.createElement('h3');
     gTitle.className = 'bp-card__title';
     gTitle.style.margin = '0';
-    gTitle.textContent = 'Can give blood to';
-    gHead.append(gTitle, createBadge(`${selectedGroup} donor`, 'primary'));
+    gTitle.textContent = t('compatGiveTitle');
+    gHead.append(gTitle, createBadge(`${selectedGroup} ${t('compatGiveBadge')}`, 'primary'));
     const gSub = document.createElement('p');
     gSub.className = 'bp-card__body';
-    gSub.textContent = 'Recipients who can safely receive your red blood cells:';
+    gSub.textContent = t('compatGiveSub');
     const gPills = document.createElement('div');
     gPills.className = 'bp-card__meta';
     info.give.forEach((g) => gPills.appendChild(createBadge(g, 'primary')));
@@ -89,11 +90,11 @@ export function buildCompatibilityBlock() {
     const rTitle = document.createElement('h3');
     rTitle.className = 'bp-card__title';
     rTitle.style.margin = '0';
-    rTitle.textContent = 'Can receive blood from';
-    rHead.append(rTitle, createBadge(`${selectedGroup} recipient`, 'info'));
+    rTitle.textContent = t('compatRecTitle');
+    rHead.append(rTitle, createBadge(`${selectedGroup} ${t('compatRecBadge')}`, 'info'));
     const rSub = document.createElement('p');
     rSub.className = 'bp-card__body';
-    rSub.textContent = 'Donors whose red blood cells match your group:';
+    rSub.textContent = t('compatRecSub');
     const rPills = document.createElement('div');
     rPills.className = 'bp-card__meta';
     info.receive.forEach((g) => rPills.appendChild(createBadge(g, 'info')));
@@ -106,11 +107,11 @@ export function buildCompatibilityBlock() {
   tabsCard.className = 'bp-card';
   const tabsTitle = document.createElement('h2');
   tabsTitle.className = 'bp-card__title';
-  tabsTitle.textContent = 'Your blood group';
+  tabsTitle.textContent = t('compatHead');
   const tabsSub = document.createElement('p');
   tabsSub.className = 'bp-card__body';
   tabsSub.style.marginBottom = '0.75rem';
-  tabsSub.textContent = 'Tap a group to check red blood cell compatibility.';
+  tabsSub.textContent = t('compatSub');
   const groupTabs = createSegmentedTabs({
     tabs: Object.keys(COMPATIBILITY).map((g) => ({ id: g, label: g })),
     activeId: selectedGroup,
@@ -127,8 +128,8 @@ export function buildCompatibilityBlock() {
     tabsCard,
     resultGrid,
     createCallout({
-      title: 'Hospitals always run a direct cross-match test before every transfusion.',
-      text: 'Red blood cell compatibility shown here is guidance only.',
+      title: t('commonCrossMatchTitle'),
+      text: t('healthCompatNote'),
     })
   );
   return wrap;
@@ -141,8 +142,8 @@ export function evaluateReadiness(ageRaw, daysRaw) {
   if (aStr === '' || dStr === '') {
     return {
       state: 'empty',
-      title: 'Enter your details to check readiness',
-      text: 'Enter your age (18–65) and days since your last whole blood donation (or 999 if you have never donated).',
+      title: t('readyEmptyTitle'),
+      text: t('readyEmptyText'),
       variant: 'info',
     };
   }
@@ -150,8 +151,8 @@ export function evaluateReadiness(ageRaw, daysRaw) {
   if (!/^-?\d+(\.\d+)?$/.test(aStr) || !/^-?\d+(\.\d+)?$/.test(dStr)) {
     return {
       state: 'invalid',
-      title: 'Please enter valid numbers',
-      text: 'Use whole numbers for both your age and days since your last whole blood donation.',
+      title: t('readyInvalidNumTitle'),
+      text: t('readyInvalidNumText'),
       variant: 'warn',
     };
   }
@@ -162,8 +163,8 @@ export function evaluateReadiness(ageRaw, daysRaw) {
   if (!Number.isInteger(age) || age < 1 || age > 120) {
     return {
       state: 'invalid',
-      title: 'Please enter a valid whole-number age',
-      text: 'Enter your age as a whole number between 1 and 120 (decimals are not accepted).',
+      title: t('readyInvalidAgeTitle'),
+      text: t('readyInvalidAgeText'),
       variant: 'warn',
     };
   }
@@ -171,8 +172,8 @@ export function evaluateReadiness(ageRaw, daysRaw) {
   if (!Number.isInteger(days) || days < 0) {
     return {
       state: 'invalid',
-      title: 'Please enter valid whole days',
-      text: 'Enter 0 or more whole days since your last whole blood donation (or 999 if never).',
+      title: t('readyInvalidDaysTitle'),
+      text: t('readyInvalidDaysText'),
       variant: 'warn',
     };
   }
@@ -180,26 +181,27 @@ export function evaluateReadiness(ageRaw, daysRaw) {
   if (age < 18 || age > 65) {
     return {
       state: 'not_eligible',
-      title: 'Not eligible yet based on age',
-      text: 'Whole blood donors on BloodPulse must be 18–65 years old. Final eligibility is confirmed by hospital screening.',
+      title: t('readyAgeOutTitle'),
+      text: t('readyAgeOutText'),
       variant: 'warn',
     };
   }
 
   if (days < 90) {
     const remaining = 90 - days;
+    const unit = remaining === 1 ? t('readyWaitDay') : t('readyWaitDays');
     return {
       state: 'not_eligible',
-      title: `Wait ${remaining} more ${remaining === 1 ? 'day' : 'days'} before donating`,
-      text: 'Keep at least 90 days between whole blood donations. Final eligibility is confirmed by hospital screening.',
+      title: `${t('readyWaitPrefix')} ${remaining} ${unit}`,
+      text: t('readyWaitText'),
       variant: 'warn',
     };
   }
 
   return {
     state: 'eligible',
-    title: 'You meet the age & 90-day interval check',
-    text: 'Final eligibility is always confirmed by hospital screening on the day of donation.',
+    title: t('readyOkTitle'),
+    text: t('readyOkText'),
     variant: 'info',
   };
 }
@@ -210,11 +212,11 @@ export function buildReadinessBlock() {
 
   const title = document.createElement('h2');
   title.className = 'bp-card__title';
-  title.textContent = 'Am I ready today?';
+  title.textContent = t('readyTitle');
   const sub = document.createElement('p');
   sub.className = 'bp-card__body';
   sub.style.marginBottom = '1rem';
-  sub.textContent = 'Quick self-check based on donor age (18–65) and the 90-day whole blood interval.';
+  sub.textContent = t('readySub');
 
   const formGrid = document.createElement('div');
   formGrid.className = 'bp-grid-2';
@@ -222,17 +224,17 @@ export function buildReadinessBlock() {
   // Empty initial values with text/numeric input so invalid/decimal values can be validated cleanly
   const ageField = createField({
     id: 'bp-ready-age',
-    label: 'Your age (years)',
+    label: t('readyAgeLabel'),
     type: 'text',
-    placeholder: 'e.g. 24',
+    placeholder: t('readyAgePh'),
   });
   ageField.input.setAttribute('inputmode', 'numeric');
 
   const daysField = createField({
     id: 'bp-ready-days',
-    label: 'Days since last whole blood donation',
+    label: t('readyDaysLabel'),
     type: 'text',
-    placeholder: 'e.g. 90 (or 999 if never)',
+    placeholder: t('readyDaysPh'),
   });
   daysField.input.setAttribute('inputmode', 'numeric');
   formGrid.append(ageField.el, daysField.el);
@@ -262,14 +264,14 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     const bText = document.createElement('div');
     const bH = document.createElement('h2');
     bH.className = 'bp-card__title';
-    bH.textContent = 'AI Blood Report Reader';
+    bH.textContent = t('aiBannerTitle');
     const bP = document.createElement('p');
     bP.className = 'bp-card__body';
-    bP.textContent = 'Available in the BloodPulse Web App. No files are uploaded on this website.';
+    bP.textContent = t('aiBannerBody');
     bText.append(bH, bP);
     banner.append(
       bText,
-      createButton({ label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true })
+      createButton({ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true })
     );
 
     const grid = document.createElement('div');
@@ -277,14 +279,14 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     grid.style.marginTop = '1.5rem';
     grid.append(
       createRichCard({
-        title: 'How PulseAI works',
-        body: 'Inside the BloodPulse Web App, you can share a CBC report (Hemoglobin, WBC, Platelets) to get plain-language explanations and save your history privately.',
-        actions: [{ label: 'Preview guidance', variant: 'secondary', href: './pulseai.html' }],
+        title: t('aiHowTitle'),
+        body: t('aiHowBody'),
+        actions: [{ label: t('aiPreviewBtn'), variant: 'secondary', href: './pulseai.html' }],
       }),
       createRichCard({
-        title: 'Private & guidance only',
-        body: 'Reports are processed only inside your BloodPulse account, never on this marketing website. PulseAI does not provide a medical diagnosis.',
-        actions: [{ label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }],
+        title: t('aiPrivTitle'),
+        body: t('aiPrivBody'),
+        actions: [{ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }],
       })
     );
 
@@ -294,19 +296,19 @@ export function renderHealthSubView(container, viewId, navigateTo) {
 
   if (viewId === 'calculators') {
     const readyBlock = buildReadinessBlock();
-    const linksSec = createSection('More health tools');
+    const linksSec = createSection(t('calcMoreHead'));
     const grid = document.createElement('div');
     grid.className = 'bp-grid-2';
     grid.append(
       createRichCard({
-        title: 'Compatibility',
-        body: 'See who you can give red blood cells to and receive from across all 8 ABO/Rh blood groups.',
-        actions: [{ label: 'Check match', variant: 'primary', onClick: () => navigateTo('compatibility') }],
+        title: t('htCompTitle'),
+        body: t('calcCompDesc'),
+        actions: [{ label: t('htCompCta'), variant: 'primary', onClick: () => navigateTo('compatibility') }],
       }),
       createRichCard({
-        title: 'Recovery & Aftercare',
-        body: 'What your body rebuilds after donating, plus the 90-day whole blood rest window.',
-        actions: [{ label: 'View timeline', variant: 'secondary', onClick: () => navigateTo('recovery-aftercare') }],
+        title: t('htRecTitle'),
+        body: t('calcRecDesc'),
+        actions: [{ label: t('htRecCta'), variant: 'secondary', onClick: () => navigateTo('recovery-aftercare') }],
       })
     );
     linksSec.appendChild(grid);
@@ -325,31 +327,31 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     const bText = document.createElement('div');
     const bH = document.createElement('h2');
     bH.className = 'bp-card__title';
-    bH.textContent = 'BloodPulse Donor Kit';
+    bH.textContent = t('accBannerTitle');
     const bP = document.createElement('p');
     bP.className = 'bp-card__body';
-    bP.textContent = 'Gear & kits for regular donors and blood clubs.';
+    bP.textContent = t('accBannerBody');
     bText.append(bH, bP);
-    banner.append(bText, createBadge('Coming soon', 'primary'));
+    banner.append(bText, createBadge(t('commonSoon'), 'primary'));
 
     const grid = document.createElement('div');
     grid.className = 'bp-grid-3';
     grid.style.marginTop = '1.5rem';
     grid.append(
       createRichCard({
-        title: 'Donor ID Card & Lanyard',
-        body: 'BloodPulse donor ID card concept for regular voluntary donors.',
-        badges: [{ text: 'Coming soon' }],
+        title: t('acc1Title'),
+        body: t('acc1Body'),
+        badges: [{ text: t('commonSoon') }],
       }),
       createRichCard({
-        title: 'Hydration & Recovery Pack',
-        body: 'Water bottle, oral rehydration pack, and iron-rich snack guide.',
-        badges: [{ text: 'Coming soon' }],
+        title: t('acc2Title'),
+        body: t('acc2Body'),
+        badges: [{ text: t('commonSoon') }],
       }),
       createRichCard({
-        title: 'Campus Club Drive Kit',
-        body: 'Banners, donor badges, and screening checklists for student clubs.',
-        badges: [{ text: 'Coming soon' }],
+        title: t('acc3Title'),
+        body: t('acc3Body'),
+        badges: [{ text: t('commonSoon') }],
       })
     );
     container.append(banner, grid);
@@ -361,18 +363,18 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     grid.className = 'bp-grid-3';
     grid.append(
       createRichCard({
-        title: 'Plasma',
-        body: 'Straw-colored liquid that carries water, nutrients, hormones, and clotting proteins across the body.',
+        title: t('sciPlasmaTitle'),
+        body: t('sciPlasmaBody'),
         badges: [{ text: '~55%', variant: 'primary' }],
       }),
       createRichCard({
-        title: 'Red Blood Cells',
-        body: 'Carry oxygen from your lungs to every organ using hemoglobin. Essential for thalassemia care.',
+        title: t('sciRbcTitle'),
+        body: t('sciRbcBody'),
         badges: [{ text: '~44%', variant: 'primary' }],
       }),
       createRichCard({
-        title: 'White Cells & Platelets',
-        body: 'Fight infection and seal bleeding. Platelets help support recovery during dengue.',
+        title: t('sciPltTitle'),
+        body: t('sciPltBody'),
         badges: [{ text: '~1%', variant: 'primary' }],
       })
     );
@@ -385,19 +387,19 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     split.style.alignItems = 'center';
 
     const left = document.createElement('div');
-    left.append(createBadge('Circulation loop', 'primary'));
+    left.append(createBadge(t('sciLoopBadge'), 'primary'));
     const lh = document.createElement('h2');
     lh.className = 'bp-section__title';
     lh.style.marginTop = '0.75rem';
-    lh.textContent = 'How your blood travels';
+    lh.textContent = t('sciLoopTitle');
     const lp = document.createElement('p');
     lp.className = 'bp-section__sub';
-    lp.textContent = 'Your heart pumps oxygen-rich blood through arteries to your organs, then veins return low-oxygen blood back to the heart and lungs in a continuous loop.';
+    lp.textContent = t('sciLoopBody');
     left.append(lh, lp);
 
     const right = document.createElement('div');
     right.innerHTML = `
-      <svg class="bp-circ-diagram" viewBox="0 0 420 260" role="img" aria-label="Blood circulation loop from Heart to Lungs to Arteries to Organs to Veins and back to Heart">
+      <svg class="bp-circ-diagram" viewBox="0 0 420 260" role="img" aria-label="">
         <defs>
           <marker id="bp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
@@ -409,21 +411,36 @@ export function renderHealthSubView(container, viewId, navigateTo) {
         <path d="M168 202 H138" fill="none" stroke="var(--primary)" stroke-width="2.5" marker-end="url(#bp-arrow)"/>
         <path d="M84 176 V54 Q84 38 100 38 H162" fill="none" stroke="var(--maroon)" stroke-width="2.5" marker-end="url(#bp-arrow)"/>
         <rect x="166" y="16" width="84" height="44" rx="12" fill="var(--primary)"/>
-        <text x="208" y="43" text-anchor="middle" fill="var(--on-primary)" font-size="14" font-weight="700">Heart</text>
+        <text data-circ="heart" x="208" y="43" text-anchor="middle" fill="var(--on-primary)" font-size="14" font-weight="700"></text>
         <rect x="296" y="80" width="104" height="42" rx="12" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
-        <text x="348" y="106" text-anchor="middle" fill="var(--heading)" font-size="14" font-weight="700">Lungs</text>
+        <text data-circ="lungs" x="348" y="106" text-anchor="middle" fill="var(--heading)" font-size="14" font-weight="700"></text>
         <rect x="296" y="180" width="104" height="44" rx="12" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
-        <text x="348" y="207" text-anchor="middle" fill="var(--heading)" font-size="14" font-weight="700">Arteries</text>
+        <text data-circ="arteries" x="348" y="207" text-anchor="middle" fill="var(--heading)" font-size="14" font-weight="700"></text>
         <rect x="170" y="180" width="90" height="44" rx="12" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
-        <text x="215" y="207" text-anchor="middle" fill="var(--heading)" font-size="14" font-weight="700">Organs</text>
+        <text data-circ="organs" x="215" y="207" text-anchor="middle" fill="var(--heading)" font-size="14" font-weight="700"></text>
         <rect x="34" y="180" width="100" height="44" rx="12" fill="var(--maroon)"/>
-        <text x="84" y="207" text-anchor="middle" fill="var(--on-maroon)" font-size="14" font-weight="700">Veins</text>
-        <rect x="44" y="102" width="76" height="24" rx="12" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>
-        <text x="82" y="118" text-anchor="middle" fill="var(--heading)" font-size="11" font-weight="700">Low O₂</text>
-        <rect x="308" y="138" width="80" height="24" rx="12" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.2"/>
-        <text x="348" y="154" text-anchor="middle" fill="var(--on-primary-container)" font-size="11" font-weight="700">O₂ rich</text>
+        <text data-circ="veins" x="84" y="207" text-anchor="middle" fill="var(--on-maroon)" font-size="14" font-weight="700"></text>
+        <rect x="40" y="102" width="86" height="24" rx="12" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+        <text data-circ="low" x="83" y="118" text-anchor="middle" fill="var(--heading)" font-size="11" font-weight="700"></text>
+        <rect x="304" y="138" width="88" height="24" rx="12" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.2"/>
+        <text data-circ="rich" x="348" y="154" text-anchor="middle" fill="var(--on-primary-container)" font-size="11" font-weight="700"></text>
       </svg>
     `;
+    const svg = right.querySelector('svg');
+    if (svg) svg.setAttribute('aria-label', t('sciDiagramAria'));
+    const labelMap = {
+      heart: t('sciHeart'),
+      lungs: t('sciLungs'),
+      arteries: t('sciArteries'),
+      organs: t('sciOrgans'),
+      veins: t('sciVeins'),
+      low: t('sciLowO2'),
+      rich: t('sciO2Rich'),
+    };
+    Object.entries(labelMap).forEach(([k, v]) => {
+      const node = right.querySelector(`[data-circ="${k}"]`);
+      if (node) node.textContent = v;
+    });
     split.append(left, right);
     loopCard.appendChild(split);
     container.append(grid, loopCard);
@@ -435,31 +452,19 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     grid.className = 'bp-grid-3';
     grid.append(
       createCheckListCard({
-        badge: 'Stage 1',
-        title: 'Before you go',
-        items: [
-          'Eat a full meal 2–3 hours before',
-          'Drink 500 ml of water',
-          'Bring a photo ID (NID or student ID)',
-        ],
+        badge: t('guideS1Badge'),
+        title: t('guideS1Title'),
+        items: [t('guideS1I1'), t('guideS1I2'), t('guideS1I3')],
       }),
       createCheckListCard({
-        badge: 'Stage 2',
-        title: 'During donation',
-        items: [
-          'Quick hemoglobin & blood pressure check',
-          'Collection takes 8–10 minutes (450 ml)',
-          'New sterile, single-use needle every time',
-        ],
+        badge: t('guideS2Badge'),
+        title: t('guideS2Title'),
+        items: [t('guideS2I1'), t('guideS2I2'), t('guideS2I3')],
       }),
       createCheckListCard({
-        badge: 'Stage 3',
-        title: 'Right after',
-        items: [
-          'Rest for 10–15 minutes with juice or snacks',
-          'Keep bandage on for at least 4 hours',
-          'Skip heavy exercise for 24 hours',
-        ],
+        badge: t('guideS3Badge'),
+        title: t('guideS3Title'),
+        items: [t('guideS3I1'), t('guideS3I2'), t('guideS3I3')],
       })
     );
 
@@ -469,14 +474,14 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     const bText = document.createElement('div');
     const bH = document.createElement('h2');
     bH.className = 'bp-card__title';
-    bH.textContent = 'Basic donor eligibility in Bangladesh';
+    bH.textContent = t('guideEligTitle');
     const bP = document.createElement('p');
     bP.className = 'bp-card__body';
-    bP.textContent = 'Age 18–65 years · 90 days between whole blood donations · Weight 45+ kg · Hemoglobin 12.5+ g/dL · Feeling healthy today.';
+    bP.textContent = t('guideEligBody');
     bText.append(bH, bP);
     banner.append(
       bText,
-      createButton({ label: "Check if I'm ready", variant: 'primary', onClick: () => navigateTo('calculators') })
+      createButton({ label: t('guideCheckBtn'), variant: 'primary', onClick: () => navigateTo('calculators') })
     );
 
     container.append(grid, banner);
@@ -485,9 +490,9 @@ export function renderHealthSubView(container, viewId, navigateTo) {
 
   if (viewId === 'resources') {
     const empty = createEmptyState({
-      title: 'Resource directory is being added',
-      body: 'Labs, blood banks, and apheresis center listings are not yet available. You can browse all 64 districts on the map or check the hospital page.',
-      action: { label: 'Open district map', variant: 'primary', href: './district-map.html' },
+      title: t('resEmptyTitle'),
+      body: t('resEmptyBody'),
+      action: { label: t('resMapBtn'), variant: 'primary', href: './district-map.html' },
     });
 
     const linksGrid = document.createElement('div');
@@ -495,14 +500,14 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     linksGrid.style.marginTop = '1.5rem';
     linksGrid.append(
       createRichCard({
-        title: 'District map',
-        body: 'Explore all 64 districts and 507 local areas of Bangladesh.',
-        actions: [{ label: 'Open district map', variant: 'secondary', href: './district-map.html' }],
+        title: t('resMapCardTitle'),
+        body: t('resMapCardBody'),
+        actions: [{ label: t('resMapBtn'), variant: 'secondary', href: './district-map.html' }],
       }),
       createRichCard({
-        title: 'Hospital & ambulance',
-        body: 'Check the directory page for hospital, blood bank, and ambulance updates.',
-        actions: [{ label: 'Open directory', variant: 'secondary', href: './hospital.html' }],
+        title: t('resHospCardTitle'),
+        body: t('resHospCardBody'),
+        actions: [{ label: t('resHospBtn'), variant: 'secondary', href: './hospital.html' }],
       })
     );
     container.append(empty, linksGrid);
@@ -514,19 +519,19 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     grid.className = 'bp-grid-3';
     grid.append(
       createRichCard({
-        title: 'Plasma volume returns',
-        body: 'Your body replaces the liquid part of your blood quickly when you drink extra water and eat salty snacks.',
-        badges: [{ text: '24–48 hours', variant: 'primary' }],
+        title: t('rec1Title'),
+        body: t('rec1Body'),
+        badges: [{ text: t('rec1Badge'), variant: 'primary' }],
       }),
       createRichCard({
-        title: 'Red cells rebuild',
-        body: 'Your bone marrow produces fresh red blood cells. Iron-rich foods help restore hemoglobin stores.',
-        badges: [{ text: '4–8 weeks', variant: 'primary' }],
+        title: t('rec2Title'),
+        body: t('rec2Body'),
+        badges: [{ text: t('rec2Badge'), variant: 'primary' }],
       }),
       createRichCard({
-        title: 'Next whole blood donation',
-        body: 'Wait 90 days between whole blood donations.',
-        badges: [{ text: '90 days', variant: 'primary' }],
+        title: t('rec3Title'),
+        body: t('rec3Body'),
+        badges: [{ text: t('rec3Badge'), variant: 'primary' }],
       })
     );
 
@@ -535,20 +540,15 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     row.style.marginTop = '1.5rem';
     row.append(
       createCheckListCard({
-        title: 'Aftercare checklist',
-        items: [
-          'Drink 500 ml of water right after donating',
-          'Keep the bandage on for at least 4 hours',
-          'Avoid heavy lifting for the rest of the day',
-          'Eat iron-rich meals (spinach, lentils, eggs)',
-        ],
+        title: t('recListTitle'),
+        items: [t('recList1'), t('recList2'), t('recList3'), t('recList4')],
       }),
       createRichCard({
-        title: 'Track your next eligible date',
-        body: 'Check the 90-day whole blood interval here or save your donation history inside the BloodPulse Web App.',
+        title: t('recTrackTitle'),
+        body: t('recTrackBody'),
         actions: [
-          { label: 'Back to Calculators', variant: 'primary', onClick: () => navigateTo('calculators') },
-          { label: 'Open web app', variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true },
+          { label: t('recBackBtn'), variant: 'primary', onClick: () => navigateTo('calculators') },
+          { label: t('commonOpenWebApp'), variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true },
         ],
       })
     );
