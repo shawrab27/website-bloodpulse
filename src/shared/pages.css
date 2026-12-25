@@ -39,6 +39,101 @@
   min-width: 0;
 }
 
+.bp-hero {
+  margin-bottom: var(--space-lg);
+}
+
+.bp-hero-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: center;
+  margin-bottom: var(--space-lg);
+}
+
+.bp-hero-split .bp-hero {
+  margin-bottom: 0;
+}
+
+.bp-step-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--space-xs);
+  margin-bottom: var(--space-lg);
+}
+
+.bp-step-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
+  color: var(--neutral-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bp-step-pill.is-active {
+  border-color: var(--primary);
+  background: var(--surface-container);
+  color: var(--heading);
+}
+
+.bp-step-pill__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--outline-variant);
+  color: var(--heading);
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.bp-step-pill.is-active .bp-step-pill__num {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.bp-maroon-banner {
+  background: var(--maroon);
+  color: var(--on-maroon);
+  border-color: var(--maroon);
+}
+
+.bp-maroon-banner .bp-card__title,
+.bp-maroon-banner .bp-card__body {
+  color: var(--on-maroon);
+}
+
+.bp-map-svg svg {
+  width: 100%;
+  height: auto;
+  max-height: 32rem;
+  display: block;
+}
+
+.bp-map-svg path[id] {
+  fill: var(--primary-container);
+  stroke: var(--surface-container);
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: fill 120ms ease-out;
+}
+
+.bp-map-svg path[id]:hover {
+  fill: var(--outline);
+}
+
+.bp-map-svg path[id].is-selected {
+  fill: var(--primary);
+}
+
 .bp-section__head {
   display: flex;
   flex-wrap: wrap;
@@ -367,6 +462,7 @@
     margin-top: var(--space-xl);
   }
 
+  .bp-hero-split,
   .bp-grid-2,
   .bp-grid-3 {
     grid-template-columns: minmax(0, 1fr);

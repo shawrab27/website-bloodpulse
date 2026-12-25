@@ -238,6 +238,23 @@ export function createModal({ title, content, actions = [] } = {}) {
   return { open, close, el: backdrop };
 }
 
+export function createStepStrip(steps, activeIndex = 0) {
+  const wrap = document.createElement('div');
+  wrap.className = 'bp-step-strip';
+  steps.forEach((label, idx) => {
+    const item = document.createElement('div');
+    item.className = `bp-step-pill${idx === activeIndex ? ' is-active' : ''}`;
+    const num = document.createElement('span');
+    num.className = 'bp-step-pill__num';
+    num.textContent = String(idx + 1);
+    const text = document.createElement('span');
+    text.textContent = label;
+    item.append(num, text);
+    wrap.appendChild(item);
+  });
+  return wrap;
+}
+
 export function createRichCard({ title, body, badges = [], actions = [] } = {}) {
   const card = document.createElement('article');
   card.className = 'bp-card bp-card--stack';
