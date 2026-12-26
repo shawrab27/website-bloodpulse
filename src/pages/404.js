@@ -1,3 +1,4 @@
+import { ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -20,12 +21,12 @@ function render404(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
   heroBand.append(
-    createBreadcrumb(t('g404Crumb'), { label: t('p6Home'), href: './index.html' }),
+    createBreadcrumb(t('g404Crumb'), { label: t('commonHome'), href: ROUTES.home }),
     createPageHero({
       title: t('g404Title'),
       lead: t('g404Lead'),
       actions: [
-        createButton({ label: t('g404BackHome'), variant: 'primary', href: './index.html' }),
+        createButton({ label: t('g404BackHome'), variant: 'primary', href: ROUTES.home }),
         createButton({ label: t('g404FindNear'), variant: 'secondary', href: './near-you.html' }),
       ],
     }).el

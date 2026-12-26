@@ -1,4 +1,4 @@
-import { EXTERNAL_LINKS } from '../config/links.js';
+import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -14,7 +14,7 @@ function renderStories(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
   heroBand.append(
-    createBreadcrumb(t('stTitle'), { label: t('p6Home'), href: './index.html' }),
+    createBreadcrumb(t('stTitle'), { label: t('commonHome'), href: ROUTES.home }),
     createPageHero({
       title: t('stTitle'),
       lead: t('stLead'),

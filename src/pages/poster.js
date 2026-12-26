@@ -487,14 +487,17 @@ function renderPoster(main) {
   ctrlCol.style.flexDirection = 'column';
   ctrlCol.style.justifyContent = 'space-between';
   ctrlCol.style.gap = '1rem';
+  ctrlCol.style.minWidth = '0';
 
   const ctrlTop = document.createElement('div');
   ctrlTop.style.display = 'grid';
   ctrlTop.style.gap = '1rem';
+  ctrlTop.style.minWidth = '0';
 
   const panelBody = document.createElement('div');
   panelBody.style.display = 'grid';
   panelBody.style.gap = '0.875rem';
+  panelBody.style.minWidth = '0';
 
   function createMiniThumb(key, tpl) {
     const btn = document.createElement('button');
@@ -506,6 +509,8 @@ function renderPoster(main) {
     btn.style.textAlign = 'left';
     btn.style.display = 'grid';
     btn.style.gap = '0.375rem';
+    btn.style.minWidth = '0';
+    btn.style.width = '100%';
 
     const mini = document.createElement('div');
     mini.style.borderRadius = 'var(--radius-md)';
@@ -515,10 +520,14 @@ function renderPoster(main) {
     mini.style.color = tpl.fg;
     mini.style.display = 'grid';
     mini.style.gap = '0.25rem';
+    mini.style.minWidth = '0';
+    mini.style.width = '100%';
 
     const mTop = document.createElement('div');
     mTop.style.padding = '0.375rem 0.5rem 0';
     mTop.style.display = 'flex';
+    mTop.style.flexWrap = 'wrap';
+    mTop.style.gap = '0.25rem';
     mTop.style.justifyContent = 'space-between';
     mTop.style.fontSize = '0.625rem';
     mTop.style.fontWeight = '700';
@@ -725,9 +734,7 @@ function renderPoster(main) {
   ctrlBottom.style.borderTop = '1px solid var(--outline-variant)';
 
   const btnPair = document.createElement('div');
-  btnPair.style.display = 'grid';
-  btnPair.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
-  btnPair.style.gap = '0.75rem';
+  btnPair.className = 'bp-poster-btn-pair';
 
   const dlBtn = createButton({ variant: 'primary', onClick: downloadPng });
   dlBtn.appendChild(makeBtnContent(ICONS.download, t('postDownload')).frag);

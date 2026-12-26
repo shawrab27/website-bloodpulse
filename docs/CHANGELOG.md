@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 ### Added / Changed
+- **Release fix (`release-fix`, merged after `step4-fix` and `phase6-fix`)**:
+  - Merged `step4-fix` (`51cd5ba`): fixed DOM XSS on `poster.js` and `family-shield.js`, added canvas PNG poster export, PNG Web Share fallback, `1080×1920` lock-screen wallpaper + wallet card PNG downloads, and EN/BN translations (`i18nStep4.js`).
+  - Merged `phase6-fix` (`50ee45e`): added EN/BN (`i18nPhase6.js`), fixed `play.html` links/quiz + `.bp-btn[hidden]`, fixed `404.html` listener cleanup/pause/game-over/drag/360px controls, removed dead `stories.html` filters/fake KPIs, fixed `safety.html` Rule 2 + `999`/`16263`, removed `(is_searchable)` leak on `privacy.html`, linked Privacy/Safety on `terms.html`.
+  - Extracted shared `createNumberedAccordion` into `src/shared/ui.js` (used by `privacy.js` & `terms.js`).
+  - Switched Phase 6 breadcrumbs and `404.html` home button to `ROUTES.home` and `commonHome` (removed duplicate `p6Home`).
+  - Removed `"pending legal/doctor review"` / `"draft"` internal wording from user-facing Privacy & Terms copy (EN+BN) and removed unverified `14-day` interval text from Terms.
+- **Open items (docs only — not shown in UI)**:
+  - Official DPO/privacy email and standalone web deletion request form (`privacy.html`).
+  - Final legal effective dates for `privacy.html` and `terms.html`.
+  - Doctor review of donation eligibility values (`18–65`, `90 days`) and Dengue/apheresis text.
+  - Real app screenshots replacing 8 placeholder entries in `src/config/screens.js` (story).
+  - Play Store listing (`playStoreLive: false` in `src/config/links.js`).
 - **Phase 1: Common layout (`phase-1-layout-polish`)**:
   - Updated `docs/rules/DESIGN_SYSTEM.md` (Desktop H1 64px, Phone H1 40px two lines at 360/390, Phone TopBar 56px/16px radius, 44x44 tap targets).
   - Home H1: solid line 1 (`#4A1A22` light / `#F5EEEE` dark) and gradient line 2 (`#7A0C20`->`#C4001D` light / `#FFFFFF`->`#FFB3BD` dark) in EN and BN.

@@ -1,7 +1,8 @@
+import { ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { t } from '../shared/i18n.js';
-import { createBreadcrumb, createSection, createCallout } from '../shared/ui.js';
+import { createBreadcrumb, createSection, createCallout, createNumberedAccordion } from '../shared/ui.js';
 
 const PRIVACY_ITEMS = [
   { titleKey: 'prS1Title', bodyKey: 'prS1Body' },
@@ -12,50 +13,11 @@ const PRIVACY_ITEMS = [
   { titleKey: 'prS6Title', bodyKey: 'prS6Body' },
 ];
 
-function createNumberedAccordion(items) {
-  const stack = document.createElement('div');
-  stack.className = 'bp-accordion-list';
-
-  items.forEach((sec, idx) => {
-    const details = document.createElement('details');
-    details.className = 'bp-card bp-accordion';
-    if (idx === 0) details.open = true;
-
-    const summary = document.createElement('summary');
-    summary.className = 'bp-accordion__summary';
-
-    const num = document.createElement('span');
-    num.className = 'bp-accordion__num';
-    num.setAttribute('aria-hidden', 'true');
-    num.textContent = String(idx + 1);
-
-    const title = document.createElement('span');
-    title.className = 'bp-accordion__title';
-    title.textContent = t(sec.titleKey);
-
-    const chev = document.createElement('span');
-    chev.className = 'bp-accordion__chev';
-    chev.setAttribute('aria-hidden', 'true');
-    chev.textContent = '▾';
-
-    summary.append(num, title, chev);
-
-    const p = document.createElement('p');
-    p.className = 'bp-card__body bp-accordion__body';
-    p.textContent = t(sec.bodyKey);
-
-    details.append(summary, p);
-    stack.appendChild(details);
-  });
-
-  return stack;
-}
-
 function renderPrivacy(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
   heroBand.append(
-    createBreadcrumb(t('prTitle'), { label: t('p6Home'), href: './index.html' }),
+    createBreadcrumb(t('prTitle'), { label: t('commonHome'), href: ROUTES.home }),
     createPageHero({
       title: t('prTitle'),
       lead: t('prLead'),
@@ -90,7 +52,9 @@ function renderPrivacy(main) {
   main.appendChild(banner);
 
   const listSec = createSection(t('prCommitTitle'));
-  listSec.appendChild(createNumberedAccordion(PRIVACY_ITEMS));
+  listSec.appendChild(
+    createNumberedAccordion(PRIVACY_ITEMS.map((item) => ({ title: t(item.titleKey), body: t(item.bodyKey) })))
+  );
   main.appendChild(listSec);
 
   const contactSec = createSection('');

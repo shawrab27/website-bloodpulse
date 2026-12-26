@@ -99,6 +99,7 @@ function renderFamilyShield(main) {
 
   const famHead = document.createElement('div');
   famHead.style.display = 'flex';
+  famHead.style.flexWrap = 'wrap';
   famHead.style.justifyContent = 'space-between';
   famHead.style.alignItems = 'center';
   famHead.style.gap = '0.5rem';
@@ -111,6 +112,7 @@ function renderFamilyShield(main) {
   addFamBtn.style.minHeight = '2.25rem';
   addFamBtn.style.padding = '0 0.75rem';
   addFamBtn.style.fontSize = '0.8125rem';
+  addFamBtn.style.whiteSpace = 'nowrap';
   famHead.append(famTitle, addFamBtn);
 
   const famList = document.createElement('div');
