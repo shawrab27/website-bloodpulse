@@ -5,7 +5,6 @@
 export const PHASE6_STRINGS = {
   en: {
     // Shared
-    p6Home: 'Home',
     p6ComingSoon: 'Coming soon',
     p6LearningOnly: 'For learning only',
     p6OpenWebApp: 'Open web app',
@@ -153,7 +152,7 @@ export const PHASE6_STRINGS = {
     prEyebrow: 'DATA PROTECTION',
     prBannerTitle: 'Your Data Protects Lives',
     prBannerBody: 'We safeguard every donor record with strict privacy controls and never sell or share your personal details for advertising.',
-    prBannerDate: 'Draft policy · Last update pending legal review',
+    prBannerDate: 'Policy summary',
     prCommitTitle: 'Privacy commitments',
     prS1Title: 'Clinical parameters & donation records',
     prS1Body: 'Your blood group, readiness checks, and donation dates are stored solely to confirm safe 90-day donation intervals and match compatible urgent requests.',
@@ -168,7 +167,7 @@ export const PHASE6_STRINGS = {
     prS6Title: 'Transfusion safety rules',
     prS6Body: 'All donations on BloodPulse are strictly voluntary and free. Hospitals always run a direct cross-match test before every transfusion.',
     prContactTitle: 'Privacy contact',
-    prContactBody: 'Official privacy contact email and standalone web deletion request form will be published here after legal confirmation.',
+    prContactBody: 'Official privacy contact email and standalone web deletion request form will be added here once published. Until then, manage your account settings inside the BloodPulse Web App.',
 
     // Terms
     tmTitle: 'Terms of Use',
@@ -177,7 +176,7 @@ export const PHASE6_STRINGS = {
     tmS1Title: 'Voluntary and free donations',
     tmS1Body: 'BloodPulse is strictly a voluntary blood donor coordination platform. Commercial blood sales and advance money requests are prohibited. No advance money. Ever.',
     tmS2Title: 'Donor eligibility & screening',
-    tmS2Body: 'Whole blood donors must be aged 18–65 and wait at least 90 days between whole blood donations. Other donation types follow hospital guidance (doctor review pending for apheresis intervals). Final eligibility is always determined by hospital medical screening.',
+    tmS2Body: 'Whole blood donors must be aged 18–65 and wait at least 90 days between donations. For any other donation type, your blood bank or doctor decides. Final eligibility is always determined by hospital medical screening.',
     tmS3Title: 'Health information is guidance only',
     tmS3Body: 'Compatibility charts, calculators, and health guides are for general information only and do not replace medical advice or direct hospital cross-match testing.',
     tmS4Title: 'Acceptable use & safety',
@@ -190,11 +189,10 @@ export const PHASE6_STRINGS = {
     tmNoteMid: ' or ',
     tmNoteSafety: 'Safety Rules',
     tmNoteAfter: '.',
-    tmDraftDate: 'Draft summary · Effective date pending legal review',
+    tmDraftDate: 'Terms summary',
   },
   bn: {
     // Shared
-    p6Home: 'হোম',
     p6ComingSoon: 'শীঘ্রই আসছে',
     p6LearningOnly: 'শুধু শেখার জন্য',
     p6OpenWebApp: 'ওয়েব অ্যাপ খুলুন',
@@ -342,7 +340,7 @@ export const PHASE6_STRINGS = {
     prEyebrow: 'তথ্য সুরক্ষা',
     prBannerTitle: 'আপনার তথ্য প্রাণ বাঁচায়',
     prBannerBody: 'আমরা প্রতিটি রক্তদাতার তথ্য কঠোর গোপনীয়তা নিয়ন্ত্রণে রাখি এবং বিজ্ঞাপনের জন্য কখনোই ব্যক্তিগত তথ্য বিক্রি বা শেয়ার করি না।',
-    prBannerDate: 'খসড়া নীতি · চূড়ান্ত তারিখ আইনি পর্যালোচনার অপেক্ষায়',
+    prBannerDate: 'নীতির সারসংক্ষেপ',
     prCommitTitle: 'গোপনীয়তার অঙ্গীকার',
     prS1Title: 'স্বাস্থ্য তথ্য ও রক্তদানের রেকর্ড',
     prS1Body: 'রক্তের গ্রুপ, প্রস্তুতি যাচাই ও রক্তদানের তারিখ শুধু নিরাপদ ৯০ দিনের বিরতি নিশ্চিত করতে ও জরুরি অনুরোধ মেলাতে সংরক্ষিত থাকে।',
@@ -357,7 +355,7 @@ export const PHASE6_STRINGS = {
     prS6Title: 'রক্ত সঞ্চালনের নিরাপত্তা নিয়ম',
     prS6Body: 'BloodPulse-এ সব রক্তদান সম্পূর্ণ স্বেচ্ছামূলক ও বিনামূল্যে। প্রতিবার রক্ত দেওয়ার আগে হাসপাতাল সরাসরি ক্রস-ম্যাচ পরীক্ষা করে।',
     prContactTitle: 'গোপনীয়তা যোগাযোগ',
-    prContactBody: 'আইনি অনুমোদনের পর আনুষ্ঠানিক যোগাযোগের ইমেইল ও ওয়েবসাইটে তথ্য মুছে ফেলার ফর্ম এখানে যুক্ত করা হবে।',
+    prContactBody: 'আনুষ্ঠানিক যোগাযোগের ইমেইল ও ওয়েব ফর্ম প্রকাশ হলে এখানে যুক্ত করা হবে। তার আগে BloodPulse ওয়েব অ্যাপ থেকে আপনার অ্যাকাউন্ট পরিচালনা করুন।',
 
     // Terms
     tmTitle: 'ব্যবহারের শর্তাবলি',
@@ -366,7 +364,7 @@ export const PHASE6_STRINGS = {
     tmS1Title: 'স্বেচ্ছামূলক ও বিনামূল্যে রক্তদান',
     tmS1Body: 'BloodPulse একটি সম্পূর্ণ স্বেচ্ছামূলক রক্তদাতা সমন্বয় প্ল্যাটফর্ম। রক্ত বিক্রি ও অগ্রিম টাকা চাওয়া নিষিদ্ধ। কোনো অগ্রিম টাকা নয়। কখনোই না।',
     tmS2Title: 'রক্তদানের যোগ্যতা ও স্ক্রিনিং',
-    tmS2Body: 'পূর্ণ রক্তদাতার বয়স ১৮–৬৫ বছর হতে হবে এবং দুইবার পূর্ণ রক্তদানের মাঝে কমপক্ষে ৯০ দিন অপেক্ষা করতে হবে। অন্যান্য দান পদ্ধতিতে হাসপাতালের নির্দেশনা প্রযোজ্য (অ্যাফেরেসিস বিরতির জন্য চিকিৎসকের পর্যালোচনা বাকি)। চূড়ান্ত যোগ্যতা হাসপাতাল নির্ধারণ করে।',
+    tmS2Body: 'পূর্ণ রক্তদাতার বয়স ১৮–৬৫ বছর হতে হবে এবং দুইবার রক্তদানের মাঝে কমপক্ষে ৯০ দিন অপেক্ষা করতে হবে। অন্য যেকোনো ধরনের রক্তদানের ক্ষেত্রে ব্লাড ব্যাংক বা চিকিৎসক সিদ্ধান্ত নেবেন। চূড়ান্ত যোগ্যতা হাসপাতাল নির্ধারণ করে।',
     tmS3Title: 'স্বাস্থ্যতথ্য শুধু দিকনির্দেশনার জন্য',
     tmS3Body: 'সামঞ্জস্য চার্ট, ক্যালকুলেটর ও স্বাস্থ্য গাইড শুধু সাধারণ তথ্যের জন্য। এটি চিকিৎসকের পরামর্শ বা হাসপাতালের ক্রস-ম্যাচ পরীক্ষার বিকল্প নয়।',
     tmS4Title: 'গ্রহণযোগ্য ব্যবহার ও নিরাপত্তা',
@@ -379,6 +377,6 @@ export const PHASE6_STRINGS = {
     tmNoteMid: ' বা ',
     tmNoteSafety: 'নিরাপত্তা নিয়মাবলি',
     tmNoteAfter: ' পড়ুন।',
-    tmDraftDate: 'খসড়া সারসংক্ষেপ · কার্যকর তারিখ আইনি পর্যালোচনার অপেক্ষায়',
+    tmDraftDate: 'শর্তাবলির সারসংক্ষেপ',
   },
 };
