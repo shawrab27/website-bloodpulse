@@ -331,7 +331,10 @@ function renderNearYou(main) {
     listHost.appendChild(grid);
   }
 
+  let commReqId = 0;
+
   async function loadCommunities() {
+    const reqId = ++commReqId;
     commResults.innerHTML = '';
     if (commTab === 'campus') {
       commResults.appendChild(
@@ -346,6 +349,7 @@ function renderNearYou(main) {
 
     commResults.appendChild(createLoadingState(t('nyLoadingComm')));
     const res = commTab === 'national' ? await getNationalCommunities() : await getLocalClubs();
+    if (reqId !== commReqId) return;
     commResults.innerHTML = '';
 
     if (!res.ok) {

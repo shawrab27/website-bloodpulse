@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - Switched Phase 6 breadcrumbs and `404.html` home button to `ROUTES.home` and `commonHome` (removed duplicate `p6Home`).
   - Removed `"pending legal/doctor review"` / `"draft"` internal wording from user-facing Privacy & Terms copy (EN+BN) and removed unverified `14-day` interval text from Terms.
 - **Open items (docs only — not shown in UI)**:
+  - Missing backend endpoint: `GET /api/campus-communities/` returns `404` (`204ms`, live check on `https://bloodpulse-backend.onrender.com`); Near You Campus tab shows a `"Coming soon"` state until the endpoint exists.
   - Official DPO/privacy email and standalone web deletion request form (`privacy.html`).
   - Final legal effective dates for `privacy.html` and `terms.html`.
   - Doctor review of donation eligibility values (`18–65`, `90 days`) and Dengue/apheresis text.
