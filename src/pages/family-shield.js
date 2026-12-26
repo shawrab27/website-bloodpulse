@@ -6,6 +6,7 @@ import { getLang, t } from '../shared/i18n.js';
 import {
   triggerCanvasDownload,
   fitCanvasText,
+  wrapCanvasText,
   drawRoundedRect,
 } from '../shared/downloadCanvas.js';
 import {
@@ -281,8 +282,16 @@ function renderFamilyShield(main) {
     ctx.fillText(fitCanvasText(ctx, `${t('fsCardBrand')} (${t('fsCardBadge')})`, 900), 56, 96);
 
     ctx.fillStyle = '#1F1A1A';
-    ctx.font = `800 52px ${fontFamily}`;
-    ctx.fillText(fitCanvasText(ctx, state.name || t('fsDefaultName'), 720), 56, 210);
+    const cNameText = state.name || t('fsDefaultName');
+    ctx.font = `800 48px ${fontFamily}`;
+    let cNameLines = wrapCanvasText(ctx, cNameText, 720, 2);
+    if (cNameLines.length > 1) {
+      ctx.font = `800 40px ${fontFamily}`;
+      cNameLines = wrapCanvasText(ctx, cNameText, 720, 2);
+    }
+    cNameLines.forEach((ln, idx) => {
+      ctx.fillText(ln, 56, (cNameLines.length > 1 ? 182 : 210) + idx * 48);
+    });
 
     drawRoundedRect(ctx, 816, 152, 148, 86, 43);
     ctx.fillStyle = '#C30121';
@@ -352,8 +361,16 @@ function renderFamilyShield(main) {
     ctx.fillText(fitCanvasText(ctx, `${t('fsCardBrand')} · ${t('fsCardBadge')}`, cw - 96), cx + 48, cy + 84);
 
     ctx.fillStyle = '#1F1A1A';
-    ctx.font = `800 58px ${fontFamily}`;
-    ctx.fillText(fitCanvasText(ctx, state.name || t('fsDefaultName'), cw - 280), cx + 48, cy + 178);
+    const wNameText = state.name || t('fsDefaultName');
+    ctx.font = `800 54px ${fontFamily}`;
+    let wNameLines = wrapCanvasText(ctx, wNameText, cw - 280, 2);
+    if (wNameLines.length > 1) {
+      ctx.font = `800 44px ${fontFamily}`;
+      wNameLines = wrapCanvasText(ctx, wNameText, cw - 280, 2);
+    }
+    wNameLines.forEach((ln, idx) => {
+      ctx.fillText(ln, cx + 48, cy + (wNameLines.length > 1 ? 156 : 178) + idx * 52);
+    });
 
     drawRoundedRect(ctx, cx + cw - 208, cy + 118, 160, 88, 44);
     ctx.fillStyle = '#C30121';
@@ -382,9 +399,10 @@ function renderFamilyShield(main) {
 
     if (activeMembers.length > 0) {
       ctx.fillStyle = '#514345';
-      ctx.font = `600 28px ${fontFamily}`;
+      ctx.font = `600 26px ${fontFamily}`;
       const list = activeMembers.map((m) => `${m.name.trim()} (${m.group})`).join(' · ');
-      ctx.fillText(fitCanvasText(ctx, list, cw - 96), cx + 48, cy + 610);
+      const mLines = wrapCanvasText(ctx, list, cw - 96, 2);
+      mLines.forEach((ln, idx) => ctx.fillText(ln, cx + 48, cy + 600 + idx * 38));
     }
 
     ctx.fillStyle = '#514345';

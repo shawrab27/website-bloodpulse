@@ -8,6 +8,9 @@ import {
   createSection,
   createRichCard,
   createEmptyState,
+  createField,
+  createBadge,
+  createSegmentedTabs,
 } from '../shared/ui.js';
 
 function renderStories(main) {
@@ -25,7 +28,7 @@ function renderStories(main) {
   );
   main.appendChild(heroBand);
 
-  // Calm single empty state while stories API is not connected (no fake 0 KPIs or dead filters)
+  // Calm single empty state while stories API is not connected
   const latestSec = createSection(t('stWallTitle'));
   latestSec.appendChild(
     createEmptyState({
@@ -36,7 +39,39 @@ function renderStories(main) {
   );
   main.appendChild(latestSec);
 
-  // Upcoming collection topics (honest descriptions, no repeated "0 stories loaded")
+  // Disabled search/filter controls clearly marked "Coming soon"
+  const filterSec = createSection(t('stSearchTitle'), t('p6ComingSoon'));
+  const filterCard = document.createElement('div');
+  filterCard.className = 'bp-card';
+  filterCard.style.display = 'grid';
+  filterCard.style.gap = '0.75rem';
+  const badgeRow = document.createElement('div');
+  badgeRow.appendChild(createBadge(t('p6ComingSoon'), 'default'));
+  const searchField = createField({
+    id: 'bp-stories-search',
+    label: t('stSearchLabel'),
+    placeholder: t('stSearchPh'),
+  });
+  searchField.input.disabled = true;
+  const tabs = createSegmentedTabs({
+    tabs: [
+      { id: 'all', label: t('stFilterAll') },
+      { id: 'donor', label: t('stFilterDonor') },
+      { id: 'thanks', label: t('stFilterThanks') },
+      { id: 'articles', label: t('stFilterArticles') },
+    ],
+    activeId: 'all',
+  });
+  tabs.style.marginBottom = '0';
+  tabs.querySelectorAll('button').forEach((b) => {
+    b.disabled = true;
+    b.setAttribute('aria-disabled', 'true');
+  });
+  filterCard.append(badgeRow, searchField.el, tabs);
+  filterSec.appendChild(filterCard);
+  main.appendChild(filterSec);
+
+  // Upcoming collection topics
   const colSec = createSection(t('stColTitle'), t('stColSub'));
   const colGrid = document.createElement('div');
   colGrid.className = 'bp-grid-auto';
@@ -49,7 +84,7 @@ function renderStories(main) {
   colSec.appendChild(colGrid);
   main.appendChild(colSec);
 
-  // How stories are reviewed (neutral wording without unproven "Verified tick" claim)
+  // How stories are reviewed
   const verSec = createSection(t('stHowTitle'));
   const verGrid = document.createElement('div');
   verGrid.className = 'bp-grid-3';
