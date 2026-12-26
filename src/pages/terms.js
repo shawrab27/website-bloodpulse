@@ -1,78 +1,98 @@
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
-import { createBreadcrumb, createSection, createCallout } from '../shared/ui.js';
+import { t } from '../shared/i18n.js';
+import { createBreadcrumb, createSection } from '../shared/ui.js';
 
-const TERMS_SECTIONS = [
-  {
-    title: '1. Voluntary and free donations',
-    body: 'BloodPulse is strictly a voluntary blood donor coordination platform. Commercial blood sales and advance money requests are prohibited. No advance money. Ever.',
-  },
-  {
-    title: '2. Donor eligibility & screening',
-    body: 'Registered donors must be aged 18–65 and respect the 90-day interval between whole blood donations (14 days for platelet apheresis). Final eligibility is always determined by hospital medical screening.',
-  },
-  {
-    title: '3. Health information is guidance only',
-    body: 'Compatibility charts, readiness checks, and PulseAI previews are for general guidance only and do not replace medical advice or direct hospital cross-match testing.',
-  },
-  {
-    title: '4. Acceptable use & safety',
-    body: 'Do not submit false requests, harass donors, or request money. Accounts violating safety rules may be suspended.',
-  },
-  {
-    title: '5. Privacy & data',
-    body: 'Donor contact details are never public on the website. See our Privacy Policy for details on how records are protected and deleted.',
-  },
+const TERMS_ITEMS = [
+  { titleKey: 'tmS1Title', bodyKey: 'tmS1Body' },
+  { titleKey: 'tmS2Title', bodyKey: 'tmS2Body' },
+  { titleKey: 'tmS3Title', bodyKey: 'tmS3Body' },
+  { titleKey: 'tmS4Title', bodyKey: 'tmS4Body' },
+  { titleKey: 'tmS5Title', bodyKey: 'tmS5Body' },
 ];
 
-function renderTerms(main) {
-  const heroBand = document.createElement('div');
-  heroBand.className = 'bp-hero-band';
-  heroBand.append(
-    createBreadcrumb('Terms of Use'),
-    createPageHero({
-      title: 'Terms of Use',
-      lead: 'Rules and responsibilities for using BloodPulse safely.',
-    }).el
-  );
-  main.appendChild(heroBand);
-
-  const sec = createSection('Terms summary');
+function createNumberedAccordion(items) {
   const stack = document.createElement('div');
-  stack.style.display = 'grid';
-  stack.style.gap = '0.75rem';
+  stack.className = 'bp-accordion-list';
 
-  TERMS_SECTIONS.forEach((item, idx) => {
+  items.forEach((sec, idx) => {
     const details = document.createElement('details');
-    details.className = 'bp-card';
+    details.className = 'bp-card bp-accordion';
     if (idx === 0) details.open = true;
 
     const summary = document.createElement('summary');
-    summary.style.fontWeight = '700';
-    summary.style.fontSize = '1.125rem';
-    summary.style.color = 'var(--heading)';
-    summary.style.cursor = 'pointer';
-    summary.textContent = item.title;
+    summary.className = 'bp-accordion__summary';
+
+    const num = document.createElement('span');
+    num.className = 'bp-accordion__num';
+    num.setAttribute('aria-hidden', 'true');
+    num.textContent = String(idx + 1);
+
+    const title = document.createElement('span');
+    title.className = 'bp-accordion__title';
+    title.textContent = t(sec.titleKey);
+
+    const chev = document.createElement('span');
+    chev.className = 'bp-accordion__chev';
+    chev.setAttribute('aria-hidden', 'true');
+    chev.textContent = '▾';
+
+    summary.append(num, title, chev);
 
     const p = document.createElement('p');
-    p.className = 'bp-card__body';
-    p.style.marginTop = '0.75rem';
-    p.textContent = item.body;
+    p.className = 'bp-card__body bp-accordion__body';
+    p.textContent = t(sec.bodyKey);
 
     details.append(summary, p);
     stack.appendChild(details);
   });
 
-  sec.appendChild(stack);
+  return stack;
+}
+
+function renderTerms(main) {
+  const heroBand = document.createElement('div');
+  heroBand.className = 'bp-hero-band';
+  heroBand.append(
+    createBreadcrumb(t('tmTitle'), { label: t('p6Home'), href: './index.html' }),
+    createPageHero({
+      title: t('tmTitle'),
+      lead: t('tmLead'),
+    }).el
+  );
+  main.appendChild(heroBand);
+
+  const sec = createSection(t('tmSecTitle'), t('tmDraftDate'));
+  sec.appendChild(createNumberedAccordion(TERMS_ITEMS));
   main.appendChild(sec);
 
   const noteSec = createSection('');
-  noteSec.appendChild(
-    createCallout({
-      title: 'Need privacy details?',
-      text: 'Read our Privacy Policy or Safety Rules from the footer links below.',
-    })
-  );
+  const note = document.createElement('div');
+  note.className = 'bp-callout';
+  note.setAttribute('role', 'note');
+
+  const body = document.createElement('div');
+  body.className = 'bp-callout__body';
+
+  const title = document.createElement('p');
+  title.className = 'bp-callout__title';
+  title.textContent = t('tmNoteTitle');
+
+  const text = document.createElement('p');
+  text.className = 'bp-callout__text';
+  const privacyLink = document.createElement('a');
+  privacyLink.className = 'bp-inline-link';
+  privacyLink.href = './privacy.html';
+  privacyLink.textContent = t('tmNotePrivacy');
+  const safetyLink = document.createElement('a');
+  safetyLink.className = 'bp-inline-link';
+  safetyLink.href = './safety.html';
+  safetyLink.textContent = t('tmNoteSafety');
+  text.append(t('tmNoteBefore'), privacyLink, t('tmNoteMid'), safetyLink, t('tmNoteAfter'));
+
+  body.append(title, text);
+  note.appendChild(body);
+  noteSec.appendChild(note);
   main.appendChild(noteSec);
 }
 

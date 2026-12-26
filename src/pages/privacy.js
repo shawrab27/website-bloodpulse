@@ -1,83 +1,106 @@
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
-import { createBreadcrumb, createSection } from '../shared/ui.js';
+import { t } from '../shared/i18n.js';
+import { createBreadcrumb, createSection, createCallout } from '../shared/ui.js';
 
-const PRIVACY_SECTIONS = [
-  {
-    title: '1. Clinical parameters & donation records',
-    body: 'Your blood group, readiness checks, and donation dates are stored solely to confirm safe 90-day donation intervals and match compatible urgent requests.',
-  },
-  {
-    title: '2. Contact details & masking',
-    body: 'Your phone number, email, and exact location are never public. Public donor search shows only opted-in (is_searchable) donors with name, photo, blood group, district, tier, and active/passive status.',
-  },
-  {
-    title: '3. Hospital partners (no advertising use)',
-    body: 'BloodPulse never sells or shares personal donor details for advertising or commercial purposes.',
-  },
-  {
-    title: '4. Geofenced radius privacy',
-    body: 'District and nearby matching uses district/area level matching so exact home addresses are never exposed.',
-  },
-  {
-    title: '5. Right to portability & erasure',
-    body: 'You can update your search opt-in consent or request account and data deletion inside the BloodPulse Web App or Mobile App.',
-  },
-  {
-    title: '6. Transfusion safety rules',
-    body: 'All donations on BloodPulse are strictly voluntary and free. Hospitals always run a direct cross-match test before every transfusion.',
-  },
+const PRIVACY_ITEMS = [
+  { titleKey: 'prS1Title', bodyKey: 'prS1Body' },
+  { titleKey: 'prS2Title', bodyKey: 'prS2Body' },
+  { titleKey: 'prS3Title', bodyKey: 'prS3Body' },
+  { titleKey: 'prS4Title', bodyKey: 'prS4Body' },
+  { titleKey: 'prS5Title', bodyKey: 'prS5Body' },
+  { titleKey: 'prS6Title', bodyKey: 'prS6Body' },
 ];
+
+function createNumberedAccordion(items) {
+  const stack = document.createElement('div');
+  stack.className = 'bp-accordion-list';
+
+  items.forEach((sec, idx) => {
+    const details = document.createElement('details');
+    details.className = 'bp-card bp-accordion';
+    if (idx === 0) details.open = true;
+
+    const summary = document.createElement('summary');
+    summary.className = 'bp-accordion__summary';
+
+    const num = document.createElement('span');
+    num.className = 'bp-accordion__num';
+    num.setAttribute('aria-hidden', 'true');
+    num.textContent = String(idx + 1);
+
+    const title = document.createElement('span');
+    title.className = 'bp-accordion__title';
+    title.textContent = t(sec.titleKey);
+
+    const chev = document.createElement('span');
+    chev.className = 'bp-accordion__chev';
+    chev.setAttribute('aria-hidden', 'true');
+    chev.textContent = '▾';
+
+    summary.append(num, title, chev);
+
+    const p = document.createElement('p');
+    p.className = 'bp-card__body bp-accordion__body';
+    p.textContent = t(sec.bodyKey);
+
+    details.append(summary, p);
+    stack.appendChild(details);
+  });
+
+  return stack;
+}
 
 function renderPrivacy(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
   heroBand.append(
-    createBreadcrumb('Privacy Policy'),
+    createBreadcrumb(t('prTitle'), { label: t('p6Home'), href: './index.html' }),
     createPageHero({
-      title: 'Privacy Policy',
-      lead: 'How we protect donor records, contact masking, and transfusion safety across BloodPulse.',
+      title: t('prTitle'),
+      lead: t('prLead'),
     }).el
   );
   main.appendChild(heroBand);
 
   const banner = document.createElement('div');
   banner.className = 'bp-card bp-maroon-banner';
-  banner.innerHTML = `
-    <h2 class="bp-card__title">Your Data Protects Lives</h2>
-    <p class="bp-card__body">We safeguard every donor record with strict privacy controls and never sell or share your personal details for advertising.</p>
-    <p class="bp-card__body" style="margin-top:0.5rem;opacity:0.9"><small>Last update · December 2026</small></p>
-  `;
+
+  const eyebrow = document.createElement('p');
+  eyebrow.className = 'bp-banner-eyebrow';
+  eyebrow.textContent = t('prEyebrow');
+
+  const h2 = document.createElement('h2');
+  h2.className = 'bp-card__title';
+  h2.textContent = t('prBannerTitle');
+
+  const body = document.createElement('p');
+  body.className = 'bp-card__body';
+  body.textContent = t('prBannerBody');
+
+  const dateP = document.createElement('p');
+  dateP.className = 'bp-card__body';
+  dateP.style.marginTop = '0.5rem';
+  dateP.style.opacity = '0.9';
+  const small = document.createElement('small');
+  small.textContent = t('prBannerDate');
+  dateP.appendChild(small);
+
+  banner.append(eyebrow, h2, body, dateP);
   main.appendChild(banner);
 
-  const listSec = createSection('Privacy commitments');
-  const stack = document.createElement('div');
-  stack.style.display = 'grid';
-  stack.style.gap = '0.75rem';
-
-  PRIVACY_SECTIONS.forEach((sec, idx) => {
-    const details = document.createElement('details');
-    details.className = 'bp-card';
-    if (idx === 0) details.open = true;
-
-    const summary = document.createElement('summary');
-    summary.style.fontWeight = '700';
-    summary.style.fontSize = '1.125rem';
-    summary.style.color = 'var(--heading)';
-    summary.style.cursor = 'pointer';
-    summary.textContent = sec.title;
-
-    const p = document.createElement('p');
-    p.className = 'bp-card__body';
-    p.style.marginTop = '0.75rem';
-    p.textContent = sec.body;
-
-    details.append(summary, p);
-    stack.appendChild(details);
-  });
-
-  listSec.appendChild(stack);
+  const listSec = createSection(t('prCommitTitle'));
+  listSec.appendChild(createNumberedAccordion(PRIVACY_ITEMS));
   main.appendChild(listSec);
+
+  const contactSec = createSection('');
+  contactSec.appendChild(
+    createCallout({
+      title: t('prContactTitle'),
+      text: t('prContactBody'),
+    })
+  );
+  main.appendChild(contactSec);
 }
 
 bootPage({ activeTab: 'blood', render: renderPrivacy });

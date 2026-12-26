@@ -2,46 +2,152 @@ import { EXTERNAL_LINKS } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
+import { t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
   createRichCard,
   createCallout,
+  createBadge,
   createSegmentedTabs,
 } from '../shared/ui.js';
 
-const QUIZ_QUESTIONS = [
-  {
-    q: 'A healthy donor must wait 90 days between whole blood donations.',
-    answer: true,
-    explain: 'True. BloodPulse enforces a 90-day rest interval for whole blood donations.',
-  },
-  {
-    q: 'BloodPulse donors are allowed to ask for advance money before arriving.',
-    answer: false,
-    explain: 'False. All donations on BloodPulse are strictly voluntary and free. No advance money. Ever.',
-  },
-  {
-    q: 'Donors aged 18–65 can register on BloodPulse.',
-    answer: true,
-    explain: 'True. Donor eligibility age on BloodPulse is 18–65 years.',
-  },
-];
+function getQuizQuestions() {
+  return [
+    { q: t('plQ1'), answer: true, explain: t('plQ1Ex') },
+    { q: t('plQ2'), answer: false, explain: t('plQ2Ex') },
+    { q: t('plQ3'), answer: true, explain: t('plQ3Ex') },
+  ];
+}
+
+function buildMiniQuiz() {
+  const questions = getQuizQuestions();
+  const miniSec = createSection(t('plMiniTitle'), t('plMiniSub'));
+  const miniCard = document.createElement('div');
+  miniCard.className = 'bp-card';
+  miniCard.style.display = 'grid';
+  miniCard.style.gap = '1rem';
+
+  let idx = 0;
+  let score = 0;
+  let answered = false;
+  let done = false;
+
+  const meta = document.createElement('div');
+  meta.className = 'bp-card__meta';
+  const progressBadge = createBadge('', 'default');
+  const scoreBadge = createBadge('', 'info');
+  meta.append(progressBadge, scoreBadge);
+
+  const qText = document.createElement('h3');
+  qText.className = 'bp-card__title';
+  const feedback = document.createElement('p');
+  feedback.className = 'bp-card__body';
+  feedback.setAttribute('role', 'status');
+  feedback.setAttribute('aria-live', 'polite');
+
+  const btnRow = document.createElement('div');
+  btnRow.className = 'bp-hero__actions';
+  btnRow.style.marginBottom = '0';
+
+  const trueBtn = createButton({
+    label: t('plTrue'),
+    variant: 'primary',
+    onClick: () => submitAnswer(true),
+  });
+  const falseBtn = createButton({
+    label: t('plFalse'),
+    variant: 'secondary',
+    onClick: () => submitAnswer(false),
+  });
+  const nextBtn = createButton({
+    label: t('plNextQ'),
+    variant: 'secondary',
+    onClick: () => {
+      if (idx + 1 < questions.length) {
+        idx += 1;
+        answered = false;
+        paint();
+      } else {
+        done = true;
+        paint();
+      }
+    },
+  });
+  const restartBtn = createButton({
+    label: t('plRestart'),
+    variant: 'primary',
+    onClick: () => {
+      idx = 0;
+      score = 0;
+      answered = false;
+      done = false;
+      feedback.textContent = '';
+      paint();
+    },
+  });
+
+  function submitAnswer(choice) {
+    if (answered || done) return;
+    answered = true;
+    const item = questions[idx];
+    const ok = item.answer === choice;
+    if (ok) score += 1;
+    feedback.textContent = `${ok ? t('plCorrect') : t('plNotQuite')} ${item.explain}`;
+    paint();
+  }
+
+  function paint() {
+    scoreBadge.textContent = `${t('plScoreBadge')} ${score}/${questions.length}`;
+    if (done) {
+      progressBadge.textContent = t('plDoneTitle');
+      qText.textContent = t('plDoneTitle');
+      feedback.textContent = t('plDoneBody')
+        .replace('{score}', String(score))
+        .replace('{total}', String(questions.length));
+      trueBtn.hidden = true;
+      falseBtn.hidden = true;
+      nextBtn.hidden = true;
+      restartBtn.hidden = false;
+      return;
+    }
+
+    const item = questions[idx];
+    progressBadge.textContent = `${idx + 1}/${questions.length}`;
+    qText.textContent = item.q;
+    if (!answered) feedback.textContent = '';
+
+    trueBtn.hidden = false;
+    falseBtn.hidden = false;
+    trueBtn.disabled = answered;
+    falseBtn.disabled = answered;
+    nextBtn.hidden = !answered;
+    nextBtn.textContent = idx + 1 < questions.length ? t('plNextQ') : t('plSeeResult');
+    restartBtn.hidden = true;
+  }
+
+  btnRow.append(trueBtn, falseBtn, nextBtn, restartBtn);
+  miniCard.append(meta, qText, btnRow, feedback);
+  miniSec.appendChild(miniCard);
+  paint();
+  return miniSec;
+}
 
 function renderPlay(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
   heroBand.append(
-    createBreadcrumb('Play and learn'),
+    createBreadcrumb(t('plTitle'), { label: t('p6Home'), href: './index.html' }),
     createPageHero({
-      title: 'Play and learn',
-      lead: 'Quizzes, games, and step-by-step guides on blood donation and donor safety.',
+      title: t('plTitle'),
+      lead: t('plLead'),
     }).el
   );
   main.appendChild(heroBand);
 
   let activeTab = 'quizzes';
   const contentWrap = document.createElement('div');
+  contentWrap.style.marginTop = 'var(--space-md)';
 
   function renderTab() {
     contentWrap.innerHTML = '';
@@ -51,110 +157,74 @@ function renderPlay(main) {
       quizGrid.className = 'bp-grid-3';
       quizGrid.append(
         createRichCard({
-          title: '5 Fears',
-          body: 'Test common myths about donating blood.',
-          badges: [{ text: 'For learning only', variant: 'info' }],
+          title: t('plDeck5FearsTitle'),
+          body: t('plDeck5FearsBody'),
+          badges: [{ text: t('p6ComingSoon'), variant: 'default' }],
         }),
         createRichCard({
-          title: 'Blood Groups',
-          body: 'Check which blood group can donate to whom.',
-          badges: [{ text: 'For learning only', variant: 'info' }],
-          actions: [{ label: 'Open calculator', variant: 'secondary', href: './health.html#compatibility' }],
+          title: t('plDeckGroupsTitle'),
+          body: t('plDeckGroupsBody'),
+          badges: [{ text: t('p6LearningOnly'), variant: 'info' }],
+          actions: [{ label: t('plDeckGroupsCta'), variant: 'secondary', href: './health.html?view=compatibility' }],
         }),
         createRichCard({
-          title: 'Spot Scams',
-          body: 'Recognize fake calls and advance money demands at a glance.',
-          badges: [{ text: 'For learning only', variant: 'primary' }],
-          actions: [{ label: 'Safety rules', variant: 'secondary', href: './safety.html' }],
+          title: t('plDeckScamsTitle'),
+          body: t('plDeckScamsBody'),
+          badges: [{ text: t('p6LearningOnly'), variant: 'primary' }],
+          actions: [{ label: t('plDeckScamsCta'), variant: 'secondary', href: './safety.html' }],
         }),
         createRichCard({
-          title: 'Can I Donate?',
-          body: 'Check common facts about blood donation eligibility.',
-          badges: [{ text: 'For learning only', variant: 'info' }],
-          actions: [{ label: 'Readiness check', variant: 'secondary', href: './health.html' }],
+          title: t('plDeckCanDonateTitle'),
+          body: t('plDeckCanDonateBody'),
+          badges: [{ text: t('p6LearningOnly'), variant: 'info' }],
+          actions: [{ label: t('plDeckCanDonateCta'), variant: 'secondary', href: './health.html?view=calculators' }],
         }),
         createRichCard({
-          title: 'Weekly Quiz',
-          body: 'Test your knowledge with fresh donor safety cards.',
-          badges: [{ text: 'For learning only', variant: 'info' }],
+          title: t('plDeckWeeklyTitle'),
+          body: t('plDeckWeeklyBody'),
+          badges: [{ text: t('p6ComingSoon'), variant: 'default' }],
         }),
         createRichCard({
-          title: 'True or False',
-          body: 'Quick myth-busting statements below.',
-          badges: [{ text: 'For learning only', variant: 'info' }],
+          title: t('plDeckTfTitle'),
+          body: t('plDeckTfBody'),
+          badges: [{ text: t('p6LearningOnly'), variant: 'info' }],
         })
       );
 
-      // Interactive True / False mini-quiz
-      const miniSec = createSection('Quick True or False', 'Test your knowledge right here.');
-      const miniCard = document.createElement('div');
-      miniCard.className = 'bp-card';
-      miniCard.style.display = 'grid';
-      miniCard.style.gap = '1rem';
-
-      let idx = 0;
-      const qText = document.createElement('h3');
-      qText.className = 'bp-card__title';
-      const feedback = document.createElement('p');
-      feedback.className = 'bp-card__body';
-
-      const btnRow = document.createElement('div');
-      btnRow.className = 'bp-hero__actions';
-
-      function showQ() {
-        const item = QUIZ_QUESTIONS[idx];
-        qText.textContent = `Q${idx + 1}/${QUIZ_QUESTIONS.length}: ${item.q}`;
-        feedback.textContent = '';
-      }
-
-      const trueBtn = createButton({
-        label: 'True',
-        variant: 'primary',
-        onClick: () => {
-          const item = QUIZ_QUESTIONS[idx];
-          feedback.textContent = (item.answer === true ? 'Correct! ' : 'Not quite. ') + item.explain;
-        },
-      });
-      const falseBtn = createButton({
-        label: 'False',
-        variant: 'secondary',
-        onClick: () => {
-          const item = QUIZ_QUESTIONS[idx];
-          feedback.textContent = (item.answer === false ? 'Correct! ' : 'Not quite. ') + item.explain;
-        },
-      });
-      const nextBtn = createButton({
-        label: 'Next question',
-        variant: 'secondary',
-        onClick: () => {
-          idx = (idx + 1) % QUIZ_QUESTIONS.length;
-          showQ();
-        },
-      });
-
-      btnRow.append(trueBtn, falseBtn, nextBtn);
-      showQ();
-      miniCard.append(qText, btnRow, feedback);
-      miniSec.appendChild(miniCard);
-
-      contentWrap.append(quizGrid, miniSec);
+      contentWrap.append(quizGrid, buildMiniQuiz());
     } else if (activeTab === 'learn') {
       const learnGrid = document.createElement('div');
       learnGrid.className = 'bp-grid-3';
       learnGrid.append(
-        createRichCard({ title: 'What happens when you donate', body: 'Step-by-step overview from registration to rest.' }),
-        createRichCard({ title: 'Before donating', body: 'Hydration, light meal & rest before your visit.' }),
-        createRichCard({ title: 'After donating', body: 'Recovery tips for the next 24 hours and 90-day rest.' }),
-        createRichCard({ title: 'Where your blood goes', body: 'Testing, separation & patient care.' }),
         createRichCard({
-          title: 'Who can give to whom',
-          body: 'ABO & Rh red blood cell compatibility.',
-          actions: [{ label: 'Open chart', variant: 'secondary', href: './health.html#compatibility' }],
+          title: t('plLearnWhatTitle'),
+          body: t('plLearnWhatBody'),
+          actions: [{ label: t('plGuideCta'), variant: 'secondary', href: './health.html?view=donation-guide' }],
         }),
         createRichCard({
-          title: 'Spot brokers in 3 rules',
-          body: 'Voluntary donation & direct verification.',
-          actions: [{ label: 'Safety rules', variant: 'secondary', href: './safety.html' }],
+          title: t('plLearnBeforeTitle'),
+          body: t('plLearnBeforeBody'),
+          actions: [{ label: t('plGuideCta'), variant: 'secondary', href: './health.html?view=donation-guide' }],
+        }),
+        createRichCard({
+          title: t('plLearnAfterTitle'),
+          body: t('plLearnAfterBody'),
+          actions: [{ label: t('plRecoveryCta'), variant: 'secondary', href: './health.html?view=recovery-aftercare' }],
+        }),
+        createRichCard({
+          title: t('plLearnWhereTitle'),
+          body: t('plLearnWhereBody'),
+          actions: [{ label: t('plGuideCta'), variant: 'secondary', href: './health.html?view=blood-science' }],
+        }),
+        createRichCard({
+          title: t('plLearnCompatTitle'),
+          body: t('plLearnCompatBody'),
+          actions: [{ label: t('plDeckGroupsCta'), variant: 'secondary', href: './health.html?view=compatibility' }],
+        }),
+        createRichCard({
+          title: t('plLearnScamsTitle'),
+          body: t('plLearnScamsBody'),
+          actions: [{ label: t('plDeckScamsCta'), variant: 'secondary', href: './safety.html' }],
         })
       );
       contentWrap.appendChild(learnGrid);
@@ -163,16 +233,16 @@ function renderPlay(main) {
       gamesGrid.className = 'bp-grid-2';
       gamesGrid.append(
         createRichCard({
-          title: '404 Blood Drop Catcher',
-          body: 'Play our offline-ready mini-game while exploring BloodPulse.',
-          badges: [{ text: 'Playable now', variant: 'primary' }],
-          actions: [{ label: 'Play mini-game', variant: 'primary', href: './404.html' }],
+          title: t('plGameCatcherTitle'),
+          body: t('plGameCatcherBody'),
+          badges: [{ text: t('plGameCatcherBadge'), variant: 'primary' }],
+          actions: [{ label: t('plGameCatcherCta'), variant: 'primary', href: './404.html' }],
         }),
         createRichCard({
-          title: 'Save XP in the Web App',
-          body: 'XP tracking and leaderboards require signing in inside the BloodPulse Web App.',
-          badges: [{ text: 'Account required', variant: 'info' }],
-          actions: [{ label: 'Open web app', variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true }],
+          title: t('plGameXpTitle'),
+          body: t('plGameXpBody'),
+          badges: [{ text: t('plGameXpBadge'), variant: 'info' }],
+          actions: [{ label: t('p6OpenWebApp'), variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true }],
         })
       );
       contentWrap.appendChild(gamesGrid);
@@ -181,9 +251,9 @@ function renderPlay(main) {
 
   const tabs = createSegmentedTabs({
     tabs: [
-      { id: 'games', label: 'Games' },
-      { id: 'quizzes', label: 'Quizzes' },
-      { id: 'learn', label: 'Learn' },
+      { id: 'games', label: t('plTabGames') },
+      { id: 'quizzes', label: t('plTabQuizzes') },
+      { id: 'learn', label: t('plTabLearn') },
     ],
     activeId: activeTab,
     onChange: (id) => {
@@ -198,8 +268,8 @@ function renderPlay(main) {
   const noteSec = createSection('');
   noteSec.appendChild(
     createCallout({
-      title: 'For learning only',
-      text: 'XP saving is part of your BloodPulse Web App / Mobile App account.',
+      title: t('plNoteTitle'),
+      text: t('plNoteText'),
     })
   );
   main.appendChild(noteSec);

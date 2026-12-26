@@ -2,96 +2,61 @@ import { EXTERNAL_LINKS } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
+import { t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
   createRichCard,
   createEmptyState,
-  createSegmentedTabs,
-  createField,
 } from '../shared/ui.js';
 
 function renderStories(main) {
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
   heroBand.append(
-    createBreadcrumb('Stories'),
+    createBreadcrumb(t('stTitle'), { label: t('p6Home'), href: './index.html' }),
     createPageHero({
-      title: 'Stories',
-      lead: 'Real donors share what giving blood felt like, and families say thank you.',
+      title: t('stTitle'),
+      lead: t('stLead'),
       actions: [
-        createButton({ label: 'Share your story in app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+        createButton({ label: t('stShareCta'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
       ],
     }).el
   );
   main.appendChild(heroBand);
 
-  // Real counts (0 until API connected)
-  const kpiGrid = document.createElement('div');
-  kpiGrid.className = 'bp-grid-3';
-  [
-    ['0', 'Stories shared'],
-    ['0', 'Thank-you notes'],
-    ['0', 'Districts'],
-  ].forEach(([val, lbl]) => {
-    const c = document.createElement('div');
-    c.className = 'bp-card';
-    c.innerHTML = `<h2 class="bp-card__title">${val}</h2><p class="bp-card__body">${lbl}</p>`;
-    kpiGrid.appendChild(c);
-  });
-  main.appendChild(kpiGrid);
-
-  // Search & Filter
-  const filterSec = createSection('Browse stories');
-  const searchField = createField({ id: 'bp-stories-search', label: 'Search stories or districts', placeholder: 'e.g. Dhaka, Thalassemia' });
-  let activeFilter = 'all';
-  const tabs = createSegmentedTabs({
-    tabs: [
-      { id: 'all', label: 'All' },
-      { id: 'donor', label: 'Donor stories' },
-      { id: 'thanks', label: 'Thank-yous' },
-      { id: 'articles', label: 'Articles' },
-    ],
-    activeId: activeFilter,
-    onChange: (id) => {
-      activeFilter = id;
-    },
-  });
-  filterSec.append(searchField.el, tabs);
-  main.appendChild(filterSec);
-
-  // Collections
-  const colSec = createSection('Collections', '4 folders');
-  const colGrid = document.createElement('div');
-  colGrid.className = 'bp-grid-auto';
-  colGrid.append(
-    createRichCard({ title: 'First-time donors', body: '0 stories loaded', badges: [{ text: 'Starter', variant: 'info' }] }),
-    createRichCard({ title: 'Thalassemia families', body: '0 stories loaded', badges: [{ text: 'Care', variant: 'primary' }] }),
-    createRichCard({ title: 'Dengue recoveries', body: '0 stories loaded', badges: [{ text: 'Platelets', variant: 'primary' }] }),
-    createRichCard({ title: 'Campus drives', body: '0 stories loaded', badges: [{ text: 'Youth' }] })
-  );
-  colSec.appendChild(colGrid);
-  main.appendChild(colSec);
-
-  // Latest stories & Thank-you wall (API missing -> clean empty state)
-  const latestSec = createSection('Latest stories & thank-you wall');
+  // Calm single empty state while stories API is not connected (no fake 0 KPIs or dead filters)
+  const latestSec = createSection(t('stWallTitle'));
   latestSec.appendChild(
     createEmptyState({
-      title: 'No verified stories yet',
-      body: 'Published donor stories and family thank-you notes will appear here soon. You can write a story inside the BloodPulse Web App.',
-      action: { label: 'Open web app', variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
+      title: t('stEmptyTitle'),
+      body: t('stEmptyBody'),
+      action: { label: t('p6OpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
     })
   );
   main.appendChild(latestSec);
 
-  // How stories are verified
-  const verSec = createSection('How stories are verified');
+  // Upcoming collection topics (honest descriptions, no repeated "0 stories loaded")
+  const colSec = createSection(t('stColTitle'), t('stColSub'));
+  const colGrid = document.createElement('div');
+  colGrid.className = 'bp-grid-auto';
+  colGrid.append(
+    createRichCard({ title: t('stCol1Title'), body: t('stCol1Body'), badges: [{ text: t('stCol1Badge'), variant: 'info' }] }),
+    createRichCard({ title: t('stCol2Title'), body: t('stCol2Body'), badges: [{ text: t('stCol2Badge'), variant: 'primary' }] }),
+    createRichCard({ title: t('stCol3Title'), body: t('stCol3Body'), badges: [{ text: t('stCol3Badge'), variant: 'primary' }] }),
+    createRichCard({ title: t('stCol4Title'), body: t('stCol4Body'), badges: [{ text: t('stCol4Badge') }] })
+  );
+  colSec.appendChild(colGrid);
+  main.appendChild(colSec);
+
+  // How stories are reviewed (neutral wording without unproven "Verified tick" claim)
+  const verSec = createSection(t('stHowTitle'));
   const verGrid = document.createElement('div');
   verGrid.className = 'bp-grid-3';
   verGrid.append(
-    createRichCard({ title: '1. Written in the app', body: 'Donors and families submit stories from their verified account.' }),
-    createRichCard({ title: '2. Reviewed by BloodPulse', body: 'Moderated to protect privacy and remove phone numbers or personal details.' }),
-    createRichCard({ title: '3. Published with a Verified tick', body: 'Only real, reviewed stories appear on the public wall.' })
+    createRichCard({ title: t('stStep1Title'), body: t('stStep1Body') }),
+    createRichCard({ title: t('stStep2Title'), body: t('stStep2Body') }),
+    createRichCard({ title: t('stStep3Title'), body: t('stStep3Body') })
   );
   verSec.appendChild(verGrid);
   main.appendChild(verSec);
