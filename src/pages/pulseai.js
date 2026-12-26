@@ -50,7 +50,7 @@ function renderPulseAI(main) {
   title.className = 'bp-card__title';
   title.style.margin = '0';
   title.textContent = 'PulseAI';
-  head.append(title, createBadge(t('paiBadge'), 'primary'));
+  head.append(title, createBadge(t('paiBadge'), 'default'));
 
   const sub = document.createElement('p');
   sub.className = 'bp-card__body';

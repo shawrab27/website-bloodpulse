@@ -10,6 +10,7 @@ import {
   triggerCanvasDownload,
   loadImage,
   fitCanvasText,
+  wrapCanvasText,
   drawDropPath,
   drawRoundedRect,
 } from '../shared/downloadCanvas.js';
@@ -421,21 +422,24 @@ function renderPoster(main) {
     }
     if (line) ctx.fillText(line, textX, headY);
 
-    // Detail lines
-    let detY = Math.max(headY + 120, centerY + 110);
+    // Detail lines (wrap up to 2 lines so long hospital names & notes are readable)
+    let detY = Math.max(headY + 108, centerY + 104);
     ctx.fillStyle = th.fg;
-    ctx.font = `600 40px ${fontFamily}`;
+    ctx.font = `600 36px ${fontFamily}`;
     const maxLineW = r.w - pad * 2;
-    const detLines = [
-      `✚  ${state.hospital}`,
-      `◷  ${state.time}`,
-      ...(state.showNote && state.note.trim() ? [`ℹ  ${state.note}`] : []),
+    const detItems = [
+      { text: `✚  ${state.hospital}`, maxLines: 2 },
+      { text: `◷  ${state.time}`, maxLines: 1 },
+      ...(state.showNote && state.note.trim() ? [{ text: `ℹ  ${state.note}`, maxLines: 2 }] : []),
     ];
-    detLines.forEach((ln) => {
-      if (detY < r.h - barH - 60) {
-        ctx.fillText(fitCanvasText(ctx, ln, maxLineW), pad, detY);
-        detY += 68;
-      }
+    detItems.forEach((item) => {
+      const wrapped = wrapCanvasText(ctx, item.text, maxLineW, item.maxLines);
+      wrapped.forEach((lineTxt, li) => {
+        if (detY < r.h - barH - 42) {
+          ctx.fillText(lineTxt, pad, detY);
+          detY += li < wrapped.length - 1 ? 46 : 62;
+        }
+      });
     });
 
     // Bottom contact bar

@@ -57,6 +57,34 @@ export function fitCanvasText(ctx, text, maxWidth) {
   return `${s}…`;
 }
 
+export function wrapCanvasText(ctx, text, maxWidth, maxLines = 2) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const lines = [];
+  let current = '';
+  for (let i = 0; i < words.length; i += 1) {
+    const w = words[i];
+    const test = current ? `${current} ${w}` : w;
+    if (ctx.measureText(test).width <= maxWidth) {
+      current = test;
+    } else if (!current) {
+      if (lines.length === maxLines - 1) {
+        lines.push(fitCanvasText(ctx, words.slice(i).join(' '), maxWidth));
+        return lines;
+      }
+      lines.push(fitCanvasText(ctx, w, maxWidth));
+    } else if (lines.length === maxLines - 1) {
+      lines.push(fitCanvasText(ctx, `${current} ${words.slice(i).join(' ')}`, maxWidth));
+      return lines;
+    } else {
+      lines.push(current);
+      current = w;
+    }
+  }
+  if (current) lines.push(fitCanvasText(ctx, current, maxWidth));
+  return lines;
+}
+
 export function drawDropPath(ctx, cx, cy, scale) {
   ctx.beginPath();
   ctx.moveTo(cx, cy - 38 * scale);
