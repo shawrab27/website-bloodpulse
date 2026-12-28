@@ -1,4 +1,4 @@
-import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
+import { ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -242,7 +242,6 @@ function renderPlay(main) {
           title: t('plGameXpTitle'),
           body: t('plGameXpBody'),
           badges: [{ text: t('plGameXpBadge'), variant: 'info' }],
-          actions: [{ label: t('p6OpenWebApp'), variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true }],
         })
       );
       contentWrap.appendChild(gamesGrid);

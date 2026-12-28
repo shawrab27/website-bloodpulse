@@ -1,4 +1,3 @@
-import { EXTERNAL_LINKS } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -97,10 +96,7 @@ function renderPulseAI(main) {
   siSmall.style.display = 'block';
   siSmall.textContent = t('paiSignInSub');
   signInText.append(siStrong, siSmall);
-  signInBar.append(
-    signInText,
-    createButton({ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true })
-  );
+  signInBar.append(signInText);
 
   chatBox.append(head, sub, promptRow, replyBox, signInBar);
 

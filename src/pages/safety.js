@@ -1,4 +1,4 @@
-import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
+import { ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -70,7 +70,6 @@ function renderSafety(main) {
     createRichCard({
       title: t('sfReportTitle'),
       body: t('sfReportBody'),
-      actions: [{ label: t('p6OpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }],
     }),
     createRichCard({
       title: t('sfEligTitle'),

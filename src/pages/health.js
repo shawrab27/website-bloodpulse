@@ -1,4 +1,4 @@
-import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
+import { ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -139,10 +139,9 @@ function renderHealth(main) {
     aiActions.className = 'bp-ai-featured__actions';
     aiActions.appendChild(
       createButton({
-        label: t('htAiCta'),
+        label: t('commonSoon'),
         variant: 'primary',
-        href: EXTERNAL_LINKS.webApp,
-        external: true,
+        disabled: true,
       })
     );
     const aiMore = document.createElement('a');
@@ -196,17 +195,10 @@ function renderHealth(main) {
     toolsSec.appendChild(grid);
     main.appendChild(toolsSec);
 
-    // Small quiet "Save results in the web app" note below the grid
+    // Quiet note without external web app button
     const saveNote = document.createElement('p');
     saveNote.className = 'bp-hub-save-note';
-    const saveSpan = document.createElement('span');
-    saveSpan.textContent = `${t('healthSaveNote')} — `;
-    const saveLink = document.createElement('a');
-    saveLink.href = EXTERNAL_LINKS.webApp;
-    saveLink.target = '_blank';
-    saveLink.rel = 'noopener noreferrer';
-    saveLink.textContent = t('commonOpenWebApp');
-    saveNote.append(saveSpan, saveLink);
+    saveNote.textContent = t('healthSaveNote');
     main.appendChild(saveNote);
 
     const noteSec = createSection('');
