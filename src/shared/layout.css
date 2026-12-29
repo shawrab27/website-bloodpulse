@@ -1563,6 +1563,50 @@ html.is-theme-switching *::after {
   transition: none !important;
 }
 
+.bp-blood-wave {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2147483647;
+  transform: translate(-50%, -50%);
+  view-transition-name: bp-blood-wave;
+  background: radial-gradient(
+    circle,
+    transparent 86%,
+    rgba(195, 1, 33, 0.24) 94%,
+    rgba(142, 0, 22, 0.42) 98%,
+    transparent 100%
+  );
+}
+
+::view-transition-group(bp-blood-wave) {
+  z-index: 10000;
+  animation: none;
+  pointer-events: none;
+}
+
+::view-transition-old(bp-blood-wave) {
+  display: none;
+}
+
+::view-transition-old(bp-blood-wave),
+::view-transition-new(bp-blood-wave) {
+  animation: none;
+  mix-blend-mode: normal;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+[data-theme='dark'] .bp-blood-wave {
+  background: radial-gradient(
+    circle,
+    transparent 86%,
+    rgba(245, 156, 165, 0.22) 94%,
+    rgba(195, 1, 33, 0.36) 98%,
+    transparent 100%
+  );
+}
+
 .bp-theme-switch__knob svg {
   width: 0.9375rem;
   height: 0.9375rem;

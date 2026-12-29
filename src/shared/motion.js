@@ -27,10 +27,24 @@ export function spreadThemeTransition(triggerEl, applyFn) {
   const xPct = ((x / vw) * 100).toFixed(3);
   const yPct = ((y / vh) * 100).toFixed(3);
   const startR = Math.round((rect.width / 2) * (window.devicePixelRatio || 1));
-  const maxR = Math.ceil(Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) * (window.devicePixelRatio || 1));
+  const cssMaxR = Math.ceil(Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)));
+  const maxR = Math.ceil(cssMaxR * (window.devicePixelRatio || 1));
+  const duration = 900;
+  const easing = 'cubic-bezier(0.37, 0, 0.22, 1)';
 
   const root = document.documentElement;
   root.classList.add('is-theme-switching');
+
+  // Subtle crimson blood-wave crest riding the leading edge of the reveal
+  const wave = document.createElement('div');
+  wave.className = 'bp-blood-wave';
+  wave.setAttribute('aria-hidden', 'true');
+  wave.style.left = `${x}px`;
+  wave.style.top = `${y}px`;
+  wave.style.width = `${cssMaxR * 2}px`;
+  wave.style.height = `${cssMaxR * 2}px`;
+  document.body.appendChild(wave);
+
   const transition = document.startViewTransition(() => {
     applyFn();
   });
@@ -38,13 +52,23 @@ export function spreadThemeTransition(triggerEl, applyFn) {
     .then(() => {
       root.animate(
         { clipPath: [`circle(${startR}px at ${xPct}% ${yPct}%)`, `circle(${maxR}px at ${xPct}% ${yPct}%)`] },
-        { duration: 580, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
+        { duration, easing, pseudoElement: '::view-transition-new(root)' }
+      );
+      const startScale = Math.max(0.01, (rect.width / 2) / cssMaxR);
+      root.animate(
+        [
+          { transform: `scale(${startScale})`, opacity: 0.95 },
+          { transform: 'scale(0.55)', opacity: 0.78, offset: 0.52 },
+          { transform: 'scale(1.04)', opacity: 0 },
+        ],
+        { duration, easing, fill: 'forwards', pseudoElement: '::view-transition-new(bp-blood-wave)' }
       );
     })
     .catch(() => {});
   transition.finished
     .finally(() => {
       root.classList.remove('is-theme-switching');
+      wave.remove();
     });
 }
 
