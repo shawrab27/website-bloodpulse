@@ -184,6 +184,7 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   function setMenuOpen(open) {
     personBtn.setAttribute('aria-expanded', String(open));
     if (open) {
+      header.classList.add('is-menu-open');
       menu.hidden = false;
       pageBlur.hidden = false;
       requestAnimationFrame(() => {
@@ -198,6 +199,7 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
         if (!menu.classList.contains('is-open')) {
           menu.hidden = true;
           pageBlur.hidden = true;
+          header.classList.remove('is-menu-open');
         }
       }, 200);
     }

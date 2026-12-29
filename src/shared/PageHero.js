@@ -23,11 +23,14 @@ export function createPageHero({ title, lines = null, isHome = false, lead = '',
 
   const h1 = document.createElement('h1');
   h1.className = `bp-hero__title${isHome ? ' bp-hero__title--home' : ''}`;
+  const fullTitle = Array.isArray(lines) && lines.length > 0 ? lines.join(' ') : (title || '');
+  if (fullTitle) h1.setAttribute('aria-label', fullTitle);
   if (Array.isArray(lines) && lines.length > 0) {
     let dropped = false;
     lines.forEach((lineText) => {
       const span = document.createElement('span');
       span.className = 'bp-hero__line';
+      span.setAttribute('aria-hidden', 'true');
       if (!dropped && /[i]/.test(lineText) && !/[\u0980-\u09FF]/.test(lineText)) {
         appendTextWithDropOnFirstI(span, lineText);
         dropped = true;
@@ -37,7 +40,10 @@ export function createPageHero({ title, lines = null, isHome = false, lead = '',
       h1.appendChild(span);
     });
   } else {
-    appendTextWithDropOnFirstI(h1, title || '');
+    const visual = document.createElement('span');
+    visual.setAttribute('aria-hidden', 'true');
+    appendTextWithDropOnFirstI(visual, title || '');
+    h1.appendChild(visual);
   }
   section.appendChild(h1);
 

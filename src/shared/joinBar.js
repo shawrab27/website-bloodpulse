@@ -68,11 +68,37 @@ export function mountJoinBar({ skip = false } = {}) {
   bar.append(text, actions);
   document.body.appendChild(bar);
 
-  function show() {
-    if (!bar.hidden || isDismissed()) return;
-    bar.hidden = false;
-    requestAnimationFrame(() => bar.classList.add('is-visible'));
+  let eligible = false;
+
+  function isFooterInView() {
+    const footerEl = document.querySelector('footer');
+    if (!footerEl) return false;
+    const rect = footerEl.getBoundingClientRect();
+    return rect.top < window.innerHeight && rect.bottom > 0;
   }
+
+  function syncBarVisibility() {
+    if (isDismissed()) return;
+    const shouldShow = eligible && !isFooterInView();
+    if (shouldShow) {
+      bar.hidden = false;
+      requestAnimationFrame(() => bar.classList.add('is-visible'));
+    } else if (!bar.hidden) {
+      bar.classList.remove('is-visible');
+      setTimeout(() => {
+        if (!bar.classList.contains('is-visible')) bar.hidden = true;
+      }, 220);
+    }
+  }
+
+  function show() {
+    if (isDismissed()) return;
+    eligible = true;
+    syncBarVisibility();
+  }
+
+  window.addEventListener('scroll', syncBarVisibility, { passive: true });
+  window.addEventListener('resize', syncBarVisibility, { passive: true });
 
   closeBtn.addEventListener('click', () => {
     try {

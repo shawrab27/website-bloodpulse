@@ -709,10 +709,20 @@ html[lang='bn'] .bp-hero__title {
   .bp-tabs.has-liquid-pill .bp-tab {
     position: relative;
     z-index: 1;
+    transition: color 140ms ease-out;
+  }
+
+  .bp-tabs.has-liquid-pill .bp-tab:hover,
+  .bp-tabs.has-liquid-pill .bp-tab:focus-visible {
+    background: transparent;
   }
 
   .bp-tabs.has-liquid-pill .bp-tab.is-active {
     background: transparent;
+  }
+
+  .bp-tabs.has-liquid-pill .bp-tab.is-pill-target {
+    color: var(--on-primary);
   }
 }
 
@@ -1272,7 +1282,7 @@ html[lang='bn'] .bp-hero__title {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   gap: var(--space-lg);
-  align-items: stretch;
+  align-items: start;
 }
 
 .bp-features-list {
@@ -1281,9 +1291,11 @@ html[lang='bn'] .bp-hero__title {
 }
 
 .bp-features-showcase {
+  position: sticky;
+  top: 6.25rem;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--space-md);
   padding: var(--space-xl);
   border-radius: var(--radius-lg);
@@ -1343,6 +1355,9 @@ html[lang='bn'] .bp-hero__title {
   .bp-features-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .bp-features-showcase {
+    position: static;
+  }
 }
 
 @media (max-width: 36rem) {
@@ -1399,8 +1414,7 @@ html[lang='bn'] .bp-hero__title {
 
 /* A3: Top bar liquid pill stretch while flowing */
 .bp-nav-liquid-pill.is-flowing {
-  border-radius: 9999px / 70%;
-  filter: blur(0.4px);
+  border-radius: var(--radius-pill);
 }
 
 /* A4: Nav icon micro-motion on hover */
@@ -1444,6 +1458,10 @@ html[lang='bn'] .bp-hero__title {
 }
 
 /* A5: Profile panel grows from trigger + whole-page blur overlay */
+.bp-topbar.is-menu-open {
+  z-index: calc(var(--z-modal) + 1);
+}
+
 .bp-page-blur-overlay {
   position: fixed;
   inset: 0;

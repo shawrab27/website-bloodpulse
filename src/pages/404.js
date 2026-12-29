@@ -193,6 +193,8 @@ function render404(main) {
   canvas.style.borderRadius = 'var(--radius-md)';
   canvas.style.touchAction = 'manipulation';
   canvas.style.cursor = 'pointer';
+  canvas.tabIndex = 0;
+  canvas.style.outline = 'none';
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', bn ? 'ট্যাপ বা Space চাপুন লাফাতে' : 'Tap, click, Space, or Arrow Up to jump');
 
@@ -471,10 +473,24 @@ function render404(main) {
     rafId = requestAnimationFrame(tick);
   }
 
+  function isGameKey(ev) {
+    return ev.code === 'Space' || ev.key === ' ' || ev.key === 'Spacebar' || ev.keyCode === 32 || ev.code === 'ArrowUp' || ev.key === 'ArrowUp';
+  }
   function onKey(ev) {
-    if (ev.code === 'Space' || ev.code === 'ArrowUp') {
+    const tag = ev.target && ev.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (isGameKey(ev)) {
       ev.preventDefault();
+      ev.stopPropagation();
       jump();
+    }
+  }
+  function onKeyPrevent(ev) {
+    const tag = ev.target && ev.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (isGameKey(ev)) {
+      ev.preventDefault();
+      ev.stopPropagation();
     }
   }
   function onVis() {
@@ -484,9 +500,12 @@ function render404(main) {
 
   canvas.addEventListener('pointerdown', (ev) => {
     ev.preventDefault();
+    canvas.focus({ preventScroll: true });
     jump();
   });
-  document.addEventListener('keydown', onKey);
+  window.addEventListener('keydown', onKey, { capture: true });
+  window.addEventListener('keypress', onKeyPrevent, { capture: true });
+  window.addEventListener('keyup', onKeyPrevent, { capture: true });
   document.addEventListener('visibilitychange', onVis);
 
   // Expose tiny QA hook on window for automated verification (read-only/trigger only)
@@ -501,7 +520,9 @@ function render404(main) {
 
   cleanupGame = () => {
     if (rafId) cancelAnimationFrame(rafId);
-    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('keydown', onKey, { capture: true });
+    window.removeEventListener('keypress', onKeyPrevent, { capture: true });
+    window.removeEventListener('keyup', onKeyPrevent, { capture: true });
     document.removeEventListener('visibilitychange', onVis);
     delete window.__bp404Runner;
   };

@@ -53,6 +53,7 @@ export function setupLiquidNavPill(navEl) {
     const navRect = navEl.getBoundingClientRect();
     const tRect = target.getBoundingClientRect();
     if (tRect.width === 0) return;
+    navEl.querySelectorAll('.bp-tab').forEach((t) => t.classList.toggle('is-pill-target', t === target));
     if (instant) {
       pill.style.transition = 'none';
       pill.classList.remove('is-flowing');
