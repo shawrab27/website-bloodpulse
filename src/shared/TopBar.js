@@ -159,7 +159,7 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
     const isDark = getTheme() === 'dark';
     themeBtn.classList.toggle('is-dark', isDark);
     themeBtn.setAttribute('aria-checked', String(isDark));
-    knob.innerHTML = isDark ? ICONS.sun : ICONS.moon;
+    knob.innerHTML = isDark ? ICONS.moon : ICONS.sun;
   }
 
   function syncLabels() {
