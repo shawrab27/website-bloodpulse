@@ -9,7 +9,6 @@ import { divisionLabel, donorBadgeLabel } from '../shared/i18nStep3.js';
 import { openRequestPopup } from '../shared/requestPopup.js';
 import { createOfflineNotice } from '../shared/offlineNotice.js';
 import { fuzzyMatchDistricts } from '../shared/fuzzyMatch.js';
-import { loadDistrictAreas } from '../shared/geoAreas.js';
 import {
   createBreadcrumb,
   createSection,
@@ -24,6 +23,7 @@ import {
 
 const DIVISIONS = ['All', 'Dhaka', 'Chattogram', 'Rajshahi', 'Khulna', 'Barishal', 'Sylhet', 'Rangpur', 'Mymensingh'];
 const DISTRICT_BY_EN = new Map(DISTRICTS.map((d) => [d.nameEn, d]));
+const DISTRICT_BY_EN_LOWER = new Map(DISTRICTS.map((d) => [d.nameEn.toLowerCase(), d]));
 const DISTRICT_BY_ID = new Map(DISTRICTS.map((d) => [d.id, d]));
 
 function initialDistrictFromUrl() {
@@ -85,7 +85,7 @@ function renderNearYou(main) {
   [
     { label: t('nyJumpDonors'), href: '#donors' },
     { label: t('nyJumpComm'), href: '#communities' },
-    { label: t('nyJumpMap'), href: './district-map.html' },
+    { label: t('nyJumpMap'), href: '#district-map' },
     { label: t('nyJumpCamp'), href: '#campaigns' },
     { label: t('nyJumpHosp'), href: './hospital.html' },
     { label: t('nyJumpHow'), href: '#how-it-works' },
@@ -171,7 +171,10 @@ function renderNearYou(main) {
   const donorResults = document.createElement('div');
   donorResults.style.marginTop = '1rem';
 
+  let donorReqId = 0;
+
   async function loadDonors() {
+    const reqId = ++donorReqId;
     donorResults.innerHTML = '';
     donorResults.appendChild(createLoadingState(t('nySearching')));
 
@@ -180,6 +183,7 @@ function renderNearYou(main) {
       district: distField.input.value,
       limit: 20,
     });
+    if (reqId !== donorReqId) return;
 
     donorResults.innerHTML = '';
     if (!res.ok) {
@@ -243,10 +247,9 @@ function renderNearYou(main) {
   let commTab = 'national';
   let localDiv = 'All';
   let localDist = 'All districts';
-  let localUpz = 'All areas';
   let cachedLocalClubs = [];
 
-  async function renderLocalTab(pickerHost, listHost) {
+  function renderLocalTab(pickerHost, listHost) {
     pickerHost.innerHTML = '';
     const card = document.createElement('div');
     card.className = 'bp-card';
@@ -267,36 +270,17 @@ function renderNearYou(main) {
     ], localDist);
 
     const upzF = createField({ id: 'bp-local-upz', label: t('nyUpzLabel'), type: 'select' });
-    fillSelect(upzF.input, [{ value: 'All areas', label: t('nyAllUpz') }], 'All areas');
-    upzF.input.disabled = localDist === 'All districts';
-
-    if (localDist !== 'All districts') {
-      const dObj = DISTRICT_BY_EN.get(localDist);
-      if (dObj) {
-        loadDistrictAreas(dObj.id).then((areas) => {
-          fillSelect(upzF.input, [
-            { value: 'All areas', label: t('nyAllUpz') },
-            ...areas.map((u) => ({ value: u.nameEn, label: lang === 'bn' && u.nameBn ? u.nameBn : u.nameEn })),
-          ], localUpz);
-          upzF.input.disabled = areas.length === 0;
-        });
-      }
-    }
+    fillSelect(upzF.input, [{ value: '', label: t('commonSoon') }], '');
+    upzF.input.disabled = true;
 
     divF.input.addEventListener('change', () => {
       localDiv = divF.input.value;
       localDist = 'All districts';
-      localUpz = 'All areas';
       renderLocalTab(pickerHost, listHost);
     });
     distF.input.addEventListener('change', () => {
       localDist = distF.input.value;
-      localUpz = 'All areas';
       renderLocalTab(pickerHost, listHost);
-    });
-    upzF.input.addEventListener('change', () => {
-      localUpz = upzF.input.value;
-      renderLocalClubList(listHost);
     });
 
     grid.append(divF.el, distF.el, upzF.el);
@@ -325,7 +309,14 @@ function renderNearYou(main) {
   function renderLocalClubList(listHost) {
     listHost.innerHTML = '';
     const filtered = cachedLocalClubs.filter((c) => {
-      if (localDist !== 'All districts' && c.district && c.district.toLowerCase() !== localDist.toLowerCase()) return false;
+      const distKey = String(c.district || '').trim().toLowerCase();
+      if (localDiv !== 'All') {
+        const dInfo = DISTRICT_BY_EN_LOWER.get(distKey);
+        if (!dInfo || dInfo.division !== localDiv) return false;
+      }
+      if (localDist !== 'All districts') {
+        if (!distKey || distKey !== localDist.toLowerCase()) return false;
+      }
       return true;
     });
 
@@ -343,7 +334,10 @@ function renderNearYou(main) {
     grid.className = 'bp-grid-2';
     filtered.forEach((c) => {
       const badges = [];
-      if (c.district) badges.push({ text: c.district });
+      if (c.district) {
+        const dInfo = DISTRICT_BY_EN_LOWER.get(String(c.district).trim().toLowerCase());
+        badges.push({ text: dInfo ? distLabel(dInfo, lang) : c.district });
+      }
       const desc = c.description || (c.establishedYear ? `${t('nyEstLabel')} ${c.establishedYear}` : t('nyVolComm'));
       grid.appendChild(createRichCard({ title: c.name, body: desc, badges }));
     });
