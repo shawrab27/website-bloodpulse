@@ -26,6 +26,7 @@ export function spreadThemeTransition(triggerEl, applyFn) {
   const vh = Math.max(1, window.innerHeight);
   const xPct = ((x / vw) * 100).toFixed(3);
   const yPct = ((y / vh) * 100).toFixed(3);
+  const startR = Math.round((rect.width / 2) * (window.devicePixelRatio || 1));
   const maxR = Math.ceil(Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) * (window.devicePixelRatio || 1));
 
   const root = document.documentElement;
@@ -36,8 +37,8 @@ export function spreadThemeTransition(triggerEl, applyFn) {
   transition.ready
     .then(() => {
       root.animate(
-        { clipPath: [`circle(0px at ${xPct}% ${yPct}%)`, `circle(${maxR}px at ${xPct}% ${yPct}%)`] },
-        { duration: 500, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', pseudoElement: '::view-transition-new(root)' }
+        { clipPath: [`circle(${startR}px at ${xPct}% ${yPct}%)`, `circle(${maxR}px at ${xPct}% ${yPct}%)`] },
+        { duration: 580, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
       );
     })
     .catch(() => {});
