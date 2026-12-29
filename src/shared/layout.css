@@ -1529,6 +1529,27 @@ html[lang='bn'] .bp-hero__title {
   transform: translateX(1.5rem);
 }
 
+/* A6: Razor-sharp circular theme reveal without default cross-fade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.is-theme-switching *,
+html.is-theme-switching *::before,
+html.is-theme-switching *::after {
+  transition: none !important;
+}
+
 .bp-theme-switch__knob svg {
   width: 0.9375rem;
   height: 0.9375rem;

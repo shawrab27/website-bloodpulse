@@ -215,7 +215,7 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   });
 
   themeBtn.addEventListener('click', () => {
-    spreadThemeTransition(themeBtn, () => {
+    spreadThemeTransition(knob, () => {
       toggleTheme();
       syncThemeKnob();
     });

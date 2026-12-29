@@ -20,18 +20,27 @@ export function spreadThemeTransition(triggerEl, applyFn) {
     return;
   }
   const rect = triggerEl ? triggerEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 0, width: 0, height: 0 };
-  const x = rect.left + rect.width / 2;
-  const y = rect.top + rect.height / 2;
-  const maxR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-  const transition = document.startViewTransition(() => applyFn());
+  const x = Math.round(rect.left + rect.width / 2);
+  const y = Math.round(rect.top + rect.height / 2);
+  const maxR = Math.ceil(Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)));
+
+  const root = document.documentElement;
+  root.classList.add('is-theme-switching');
+  const transition = document.startViewTransition(() => {
+    applyFn();
+  });
   transition.ready
     .then(() => {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${Math.ceil(maxR)}px at ${x}px ${y}px)`] },
-        { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`] },
+        { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
       );
     })
     .catch(() => {});
+  transition.finished
+    .finally(() => {
+      root.classList.remove('is-theme-switching');
+    });
 }
 
 /**
