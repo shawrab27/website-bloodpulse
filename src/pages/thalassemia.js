@@ -1,4 +1,3 @@
-import { EXTERNAL_LINKS } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -115,10 +114,9 @@ function openSeatModal(seat) {
   if (seat.open) {
     actions.appendChild(
       createButton({
-        label: t('circlePopupTakeBtn'),
+        label: t('commonSoon'),
         variant: 'primary',
-        href: EXTERNAL_LINKS.webApp,
-        external: true,
+        disabled: true,
       })
     );
   }
@@ -267,7 +265,7 @@ function renderThalassemia(main) {
     title: t('thalTitle'),
     lead: t('thalLead'),
     actions: [
-      createButton({ label: t('commonStartNow'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+      createButton({ label: t('commonSoon'), variant: 'primary', disabled: true }),
       createButton({ label: t('commonHowItWorks'), variant: 'secondary', href: '#timeline' }),
     ],
   });
@@ -371,10 +369,9 @@ function renderThalassemia(main) {
   footNote.append(noteIc, noteTx);
 
   const contBtn = createButton({
-    label: t('commonContinue'),
+    label: t('commonSoon'),
     variant: 'primary',
-    href: EXTERNAL_LINKS.webApp,
-    external: true,
+    disabled: true,
   });
   footRow.append(footNote, contBtn);
 
@@ -447,7 +444,6 @@ function renderThalassemia(main) {
     createEmptyState({
       title: t('thalEmptyTitle'),
       body: t('thalEmptyBody'),
-      action: { label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
     })
   );
   main.appendChild(listSec);

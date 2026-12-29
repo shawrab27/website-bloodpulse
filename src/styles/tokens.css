@@ -32,6 +32,11 @@
   --map-border: #8E7D7F;
   --map-upazila-fill: #EFEAE8;
   --map-upazila-hover: #FFEDEB;
+  --map-density-1: #FBD6DA;
+  --map-density-2: #F29CA6;
+  --map-density-3: #E05268;
+  --map-density-4: #C30121;
+  --map-density-5: #68000C;
 
   /* Typography */
   --font-heading: 'Anek Latin', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -104,4 +109,9 @@
   --map-border: #6E5B5E;
   --map-upazila-fill: #2A2123;
   --map-upazila-hover: #4A0B15;
+  --map-density-1: #6E2430;
+  --map-density-2: #992638;
+  --map-density-3: #C30121;
+  --map-density-4: #EB4B63;
+  --map-density-5: #FF8E9B;
 }

@@ -1,11 +1,20 @@
-import { EXTERNAL_LINKS } from '../config/links.js';
 import { DISTRICTS, MAP_ATTRIBUTION } from '../config/districts.js';
-import districtsSvgRaw from '../assets/geo/districts.svg?raw';
-import { getPublicStats, getGuestDonorMap } from '../shared/api.js';
+import {
+  DISTRICT_BY_ID,
+  distName,
+  districtsCountText,
+  regDonorLabel,
+  createSvgEl,
+  mountNationalMapSvg,
+  applyNationalMapState,
+  renderInlineLegend,
+  loadMapSummaryData,
+} from '../shared/districtMapCore.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
 import { getLang, t } from '../shared/i18n.js';
+import { onThemeChange } from '../shared/theme.js';
 import { divisionLabel } from '../shared/i18nStep3.js';
 import { createOfflineNotice } from '../shared/offlineNotice.js';
 import {
@@ -20,22 +29,7 @@ import {
 } from '../shared/ui.js';
 
 const DIVISIONS = ['All', 'Dhaka', 'Chattogram', 'Rajshahi', 'Khulna', 'Barishal', 'Sylhet', 'Rangpur', 'Mymensingh'];
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const TOTAL_SUB_AREAS = DISTRICTS.reduce((sum, d) => sum + (Number(d.upazilaCount) || 0), 0);
-
-const DENSITY_COLORS = [
-  'var(--primary-container)',
-  '#F59CA5',
-  '#E35B6E',
-  '#C30121',
-  '#68000C',
-];
-
-const DISTRICT_BY_ID = new Map(DISTRICTS.map((d) => [d.id, d]));
-
-function distName(d, lang) {
-  return lang === 'bn' && d.nameBn ? d.nameBn : d.nameEn;
-}
 
 function areaUnitWord(district, count) {
   if (district && district.hasCityCorp) {
@@ -57,61 +51,6 @@ function areaBreakdownText(district, lang) {
   const ccWord = cc === 1 ? t('dmCcSing') : t('dmCcPl');
   const areaWord = total === 1 ? t('dmAreaSing') : t('dmAreaPl');
   return `${total} ${areaWord} — ${name} (${up} ${upWord}, ${cc} ${ccWord}).`;
-}
-
-function computeDensityScale(districtCounts) {
-  const vals = [...districtCounts.values()].filter((v) => v > 0);
-  if (vals.length === 0) return null;
-  const minVal = Math.min(...vals);
-  const maxVal = Math.max(...vals);
-  if (maxVal === minVal) {
-    return { minVal, maxVal, thresholds: [minVal], labels: [`${minVal}`] };
-  }
-  const span = maxVal - minVal;
-  const step = span / 5;
-  const stops = [
-    minVal,
-    Math.ceil(minVal + step),
-    Math.ceil(minVal + step * 2),
-    Math.ceil(minVal + step * 3),
-    Math.ceil(minVal + step * 4),
-  ];
-  const uniqueStops = [];
-  for (const s of stops) {
-    if (uniqueStops.length === 0 || s > uniqueStops[uniqueStops.length - 1]) uniqueStops.push(s);
-  }
-  const labels = uniqueStops.map((start, idx) => {
-    const next = uniqueStops[idx + 1];
-    if (next === undefined) return `${start}+`;
-    const end = next - 1;
-    return start === end ? `${start}` : `${start}–${end}`;
-  });
-  return { minVal, maxVal, thresholds: uniqueStops, labels };
-}
-
-function densityColorFor(count, scale) {
-  if (!scale || count <= 0) return 'var(--map-no-data)';
-  let idx = 0;
-  for (let i = 0; i < scale.thresholds.length; i++) {
-    if (count >= scale.thresholds[i]) idx = i;
-  }
-  return DENSITY_COLORS[Math.min(idx, DENSITY_COLORS.length - 1)];
-}
-
-function nearestDistrictId(lat, lon) {
-  let bestId = '';
-  let bestDist = Infinity;
-  for (const d of DISTRICTS) {
-    if (!Number.isFinite(d.lat) || !Number.isFinite(d.lon)) continue;
-    const dLat = d.lat - lat;
-    const dLon = d.lon - lon;
-    const dist = dLat * dLat + dLon * dLon;
-    if (dist < bestDist) {
-      bestDist = dist;
-      bestId = d.id;
-    }
-  }
-  return bestId;
 }
 
 function safeDistrictIdFromUrl() {
@@ -141,12 +80,6 @@ function appendWrappedSvgLabel(lbl, name, x, y, fontSize) {
   });
 }
 
-function createSvgEl(tag, attrs = {}) {
-  const el = document.createElementNS(SVG_NS, tag);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
-  return el;
-}
-
 function renderDistrictMap(main) {
   const lang = getLang();
 
@@ -155,9 +88,6 @@ function renderDistrictMap(main) {
   const hero = createPageHero({
     title: t('dmTitle'),
     lead: t('dmLeadDefault'),
-    actions: [
-      createButton({ label: t('dmSearchApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
-    ],
   });
   heroBand.append(createBreadcrumb(t('dmTitle'), { label: t('nyTitle'), href: './near-you.html' }), hero.el);
   main.appendChild(heroBand);
@@ -228,7 +158,7 @@ function renderDistrictMap(main) {
     if (statsData) {
       kpiRow.style.gridTemplateColumns = '';
       kpiRow.append(
-        makeKpiCard(String(statsData.registeredDonors), t('dmRegDonors')),
+        makeKpiCard(String(statsData.registeredDonors), regDonorLabel(statsData.registeredDonors)),
         makeKpiCard(`${statsData.districtsCovered} / ${DISTRICTS.length}`, t('dmDistCovered'))
       );
       if (heroLead) {
@@ -247,46 +177,15 @@ function renderDistrictMap(main) {
   }
 
   function renderLegend() {
-    legendBarRow.innerHTML = '';
-    legendFoot.innerHTML = '';
-
-    const swatches = [{ label: t('dmNoData'), color: 'var(--map-no-data)' }];
-    if (hasMapCounts && densityScale) {
-      densityScale.labels.forEach((lbl, idx) => {
-        swatches.push({ label: lbl, color: DENSITY_COLORS[Math.min(idx, DENSITY_COLORS.length - 1)] });
-      });
-    } else {
-      DENSITY_COLORS.forEach((color, idx) => {
-        swatches.push({
-          label: idx === 0 ? t('dmFewer') : idx === DENSITY_COLORS.length - 1 ? t('dmMore') : '',
-          color,
-        });
-      });
-    }
-
-    legendBarRow.style.gridTemplateColumns = `minmax(2.75rem, 1.3fr) repeat(${swatches.length - 1}, minmax(0, 1fr))`;
-
-    swatches.forEach((sw) => {
-      const cell = document.createElement('div');
-      cell.style.display = 'grid';
-      cell.style.gap = '0.25rem';
-      const bar = document.createElement('span');
-      bar.style.height = '0.5rem';
-      bar.style.borderRadius = '9999px';
-      bar.style.background = sw.color;
-      bar.style.border = '1px solid var(--outline-variant)';
-      const lbl = document.createElement('small');
-      lbl.textContent = sw.label;
-      cell.append(bar, lbl);
-      legendBarRow.appendChild(cell);
-    });
-
-    const fLeft = document.createElement('small');
-    fLeft.textContent = t('dmSmallHidden');
-    const fRight = document.createElement('small');
-    fRight.textContent = hasMapCounts ? t('dmHigherShade') : t('dmGreyNote');
-    legendFoot.append(fLeft, fRight);
+    renderInlineLegend(legendBarRow, legendFoot, { hasMapCounts, densityScale });
   }
+  const stopLegendTheme = onThemeChange(() => {
+    if (!legendBarRow.isConnected) {
+      stopLegendTheme();
+      return;
+    }
+    renderLegend();
+  });
 
   function countLabelFor(id) {
     const cnt = districtCounts.get(id) || 0;
@@ -324,12 +223,7 @@ function renderDistrictMap(main) {
       p.className = 'bp-card__body';
       p.textContent = t('dmSelectDistBody');
 
-      const actions = document.createElement('div');
-      actions.className = 'bp-card__actions';
-      actions.appendChild(
-        createButton({ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true })
-      );
-      selectedBox.append(h, p, actions);
+      selectedBox.append(h, p);
       updateReadout();
       return;
     }
@@ -401,13 +295,16 @@ function renderDistrictMap(main) {
         })
       );
     }
-    // Opens the web app directly — no invented query parameter
-    actions.appendChild(
+    actions.append(
       createButton({
         label: `${t('dmBecomeIn')} ${dLabel}`,
         variant: 'primary',
-        href: EXTERNAL_LINKS.webApp,
-        external: true,
+        href: `./give.html?district=${encodeURIComponent(d.id)}`,
+      }),
+      createButton({
+        label: `${t('dmFindDonorsHere')} →`,
+        variant: 'secondary',
+        href: `./near-you.html?district=${encodeURIComponent(d.id)}#donors`,
       })
     );
     selectedBox.appendChild(actions);
@@ -522,7 +419,7 @@ function renderDistrictMap(main) {
   backBtn.textContent = `← ${t('dmAll64')}`;
   backBtn.hidden = true;
   backBtn.addEventListener('click', showNationalMap);
-  const modeBadge = createBadge(`${DISTRICTS.length} ${t('dmDistrictsSuffix')}`, 'default');
+  const modeBadge = createBadge(districtsCountText(DISTRICTS.length, lang), 'default');
   mapHead.append(backBtn, modeBadge);
 
   const mapCanvas = document.createElement('div');
@@ -537,23 +434,10 @@ function renderDistrictMap(main) {
   nationalWrap.style.display = 'flex';
   nationalWrap.style.alignItems = 'center';
   nationalWrap.style.justifyContent = 'center';
-  nationalWrap.innerHTML = districtsSvgRaw;
-  const nationalSvg = nationalWrap.querySelector('svg');
-  if (nationalSvg) {
-    nationalSvg.setAttribute('role', 'img');
-    nationalSvg.setAttribute('aria-label', t('dmSvgAria'));
-    nationalSvg.querySelectorAll('path[id]').forEach((el) => {
-      const info = DISTRICT_BY_ID.get(el.id);
-      if (info) {
-        const titleEl = createSvgEl('title');
-        titleEl.textContent = distName(info, lang);
-        el.appendChild(titleEl);
-      }
-      el.addEventListener('click', () => {
-        if (el.id) openDistrictDrilldown(el.id);
-      });
-    });
-  }
+  const nationalSvg = mountNationalMapSvg(nationalWrap, {
+    lang,
+    onSelect: (id) => openDistrictDrilldown(id),
+  });
 
   const drillWrap = document.createElement('div');
   drillWrap.style.width = '100%';
@@ -635,22 +519,7 @@ function renderDistrictMap(main) {
   }
 
   function syncNationalHighlight() {
-    if (!nationalSvg) return;
-    let selectedEl = null;
-    nationalSvg.querySelectorAll('path[id]').forEach((el) => {
-      const info = DISTRICT_BY_ID.get(el.id);
-      const cnt = districtCounts.get(el.id) || 0;
-      const inDivision = activeDivision === 'All' || (info && info.division === activeDivision);
-      el.classList.toggle('is-dimmed', !inDivision);
-      el.style.fill = hasMapCounts && cnt > 0 ? densityColorFor(cnt, densityScale) : '';
-      if (selectedId && el.id === selectedId) {
-        el.classList.add('is-selected');
-        selectedEl = el;
-      } else {
-        el.classList.remove('is-selected');
-      }
-    });
-    if (selectedEl && selectedEl.parentNode) selectedEl.parentNode.appendChild(selectedEl);
+    applyNationalMapState(nationalSvg, { districtCounts, hasMapCounts, densityScale, activeDivision, selectedId });
   }
 
   function syncAreaHighlight() {
@@ -728,7 +597,7 @@ function renderDistrictMap(main) {
     mapCanvas.scrollTo(0, 0);
     mapOverlay.hidden = true;
     backBtn.hidden = true;
-    modeBadge.textContent = `${DISTRICTS.length} ${t('dmDistrictsSuffix')}`;
+    modeBadge.textContent = districtsCountText(DISTRICTS.length, lang);
     nationalWrap.style.display = 'flex';
     drillWrap.style.display = 'none';
     mobileSelectField.input.value = selectedId || '';
@@ -850,10 +719,10 @@ function renderDistrictMap(main) {
     statusSlot.innerHTML = '';
     statusSlot.appendChild(createLoadingState(t('dmLoadingMap')));
 
-    const [statsRes, mapRes] = await Promise.all([getPublicStats(), getGuestDonorMap()]);
+    const summary = await loadMapSummaryData();
     statusSlot.innerHTML = '';
 
-    if (!statsRes.ok && !mapRes.ok) {
+    if (!summary.ok) {
       statusSlot.appendChild(
         createErrorState({
           title: t('dmErrMapTitle'),
@@ -864,20 +733,11 @@ function renderDistrictMap(main) {
       return;
     }
 
-    if (statsRes.ok) statsData = statsRes.data;
-
+    statsData = summary.statsData;
     districtCounts.clear();
-    if (mapRes.ok && mapRes.data.cells.length > 0) {
-      for (const cell of mapRes.data.cells) {
-        const id = nearestDistrictId(cell.latitude, cell.longitude);
-        if (id) districtCounts.set(id, (districtCounts.get(id) || 0) + cell.count);
-      }
-      densityScale = computeDensityScale(districtCounts);
-      hasMapCounts = Boolean(densityScale);
-    } else {
-      hasMapCounts = false;
-      densityScale = null;
-    }
+    summary.districtCounts.forEach((v, k) => districtCounts.set(k, v));
+    densityScale = summary.densityScale;
+    hasMapCounts = summary.hasMapCounts;
 
     renderKpis();
     renderLegend();

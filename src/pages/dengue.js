@@ -1,4 +1,3 @@
-import { EXTERNAL_LINKS } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -161,7 +160,7 @@ function renderDengue(main) {
     title: t('dengueTitle'),
     lead: t('dengueLead'),
     actions: [
-      createButton({ label: t('commonStartNow'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+      createButton({ label: t('commonSoon'), variant: 'primary', disabled: true }),
       createButton({ label: t('commonHowItWorks'), variant: 'secondary', href: '#steps' }),
     ],
   });
@@ -282,10 +281,9 @@ function renderDengue(main) {
   footNote.append(footIc, footTx);
 
   const contBtn = createButton({
-    label: t('commonContinue'),
+    label: t('commonSoon'),
     variant: 'primary',
-    href: EXTERNAL_LINKS.webApp,
-    external: true,
+    disabled: true,
   });
   footRow.append(footNote, contBtn);
 

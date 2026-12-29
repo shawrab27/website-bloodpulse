@@ -1,4 +1,4 @@
-import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
+import { ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -22,7 +22,7 @@ function renderStories(main) {
       title: t('stTitle'),
       lead: t('stLead'),
       actions: [
-        createButton({ label: t('stShareCta'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+        createButton({ label: `${t('stShareCta')} — ${t('p6ComingSoon')}`, variant: 'primary', disabled: true }),
       ],
     }).el
   );
@@ -34,7 +34,6 @@ function renderStories(main) {
     createEmptyState({
       title: t('stEmptyTitle'),
       body: t('stEmptyBody'),
-      action: { label: t('p6OpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
     })
   );
   main.appendChild(latestSec);

@@ -1,4 +1,3 @@
-import { EXTERNAL_LINKS } from '../config/links.js';
 import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
 import { t } from '../shared/i18n.js';
@@ -282,10 +281,7 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     bP.className = 'bp-card__body';
     bP.textContent = t('aiBannerBody');
     bText.append(bH, bP);
-    banner.append(
-      bText,
-      createButton({ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true })
-    );
+    banner.append(bText);
 
     const grid = document.createElement('div');
     grid.className = 'bp-grid-2';
@@ -299,7 +295,6 @@ export function renderHealthSubView(container, viewId, navigateTo) {
       createRichCard({
         title: t('aiPrivTitle'),
         body: t('aiPrivBody'),
-        actions: [{ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }],
       })
     );
 
@@ -697,7 +692,6 @@ export function renderHealthSubView(container, viewId, navigateTo) {
         body: t('recTrackBody'),
         actions: [
           { label: t('recBackBtn'), variant: 'primary', onClick: () => navigateTo('calculators') },
-          { label: t('commonOpenWebApp'), variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true },
         ],
       })
     );

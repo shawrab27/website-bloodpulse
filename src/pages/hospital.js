@@ -1,4 +1,3 @@
-import { EXTERNAL_LINKS } from '../config/links.js';
 import { DISTRICTS } from '../config/districts.js';
 import { getHospitals } from '../shared/api.js';
 import { bootPage } from '../shared/pageBoot.js';
@@ -275,7 +274,6 @@ function renderHospital(main) {
         createEmptyState({
           title: t('hospNoMatchTitle'),
           body: t('hospNoMatchBody'),
-          action: { label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
         })
       );
       return;
@@ -345,7 +343,6 @@ function renderHospital(main) {
         createEmptyState({
           title: t('hospEmptyDirTitle'),
           body: t('hospEmptyDirBody'),
-          action: { label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true },
         })
       );
       return;
