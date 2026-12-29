@@ -1,22 +1,116 @@
+/**
+ * BloodPulse 404 Page — ONE endless ECG heartbeat runner game.
+ * Blood Drop Catcher removed completely. Web Audio synthesized drop sounds (no audio files),
+ * silent before first input, mute toggle remembered in localStorage.
+ */
 import { ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
-import { t } from '../shared/i18n.js';
-import { createBreadcrumb, createSection, createBadge } from '../shared/ui.js';
+import { getLang, t } from '../shared/i18n.js';
+import { prefersReducedMotion } from '../shared/motion.js';
+import { createBreadcrumb } from '../shared/ui.js';
 
-const MAX_MISSES = 3;
-const CANVAS_W = 480;
-const CANVAS_H = 240;
-const PADDLE_W = 80;
+const MUTE_KEY = 'bp_404_muted';
+const CANVAS_W = 860;
+const CANVAS_H = 260;
+const BASE_Y = 196;
+const RUNNER_X = 152;
+const GRAVITY = 1550;
+const JUMP_VY = -590;
 
 let cleanupGame = null;
+
+function readMuted() {
+  try {
+    return localStorage.getItem(MUTE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function saveMuted(val) {
+  try {
+    localStorage.setItem(MUTE_KEY, val ? '1' : '0');
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function makeDropAudio() {
+  let ctx = null;
+  let muted = readMuted();
+
+  function ensureCtx() {
+    if (muted) return null;
+    try {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    } catch {
+      return null;
+    }
+  }
+
+  function playPlip() {
+    const c = ensureCtx();
+    if (!c) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(380, now);
+    osc.frequency.exponentialRampToValueAtTime(860, now + 0.085);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.18, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  }
+
+  function playCoin() {
+    const c = ensureCtx();
+    if (!c) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(640, now);
+    osc.frequency.exponentialRampToValueAtTime(1180, now + 0.09);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.16, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  }
+
+  return {
+    playPlip,
+    playCoin,
+    isMuted: () => muted,
+    toggleMute: () => {
+      muted = !muted;
+      saveMuted(muted);
+      return muted;
+    },
+  };
+}
 
 function render404(main) {
   if (cleanupGame) {
     cleanupGame();
     cleanupGame = null;
   }
+  const bn = getLang() === 'bn';
+  const audio = makeDropAudio();
+  const reduced = prefersReducedMotion();
 
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
@@ -33,216 +127,384 @@ function render404(main) {
   );
   main.appendChild(heroBand);
 
-  // Endless running round red blood drop character on heartbeat ECG line
-  const runnerStage = document.createElement('div');
-  runnerStage.className = 'bp-404-runner-stage';
-  runnerStage.setAttribute('aria-hidden', 'true');
-  runnerStage.innerHTML = `
-    <svg class="bp-404-ecg-line" viewBox="0 0 1200 60" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="3">
-      <polyline points="0,36 160,36 185,36 205,12 225,52 245,22 265,36 520,36 545,36 565,10 585,52 605,22 625,36 880,36 905,36 925,12 945,52 965,22 985,36 1200,36"/>
-    </svg>
-    <div class="bp-404-drop-runner">
-      <svg class="bp-404-drop-runner__body" viewBox="0 0 64 76" fill="none">
-        <path d="M32 4 C32 4 10 28 10 44 C10 56.5 19.8 66 32 66 C44.2 66 54 56.5 54 44 C54 28 32 4 32 4 Z" fill="#C30121"/>
-        <circle cx="24" cy="42" r="2.8" fill="#FFFFFF"/>
-        <circle cx="40" cy="42" r="2.8" fill="#FFFFFF"/>
-        <path d="M26 50 Q32 55 38 50" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M12 45 L3 38 M52 45 L61 38" stroke="#C30121" stroke-width="4" stroke-linecap="round"/>
-        <path d="M24 64 L18 73 M40 64 L46 73" stroke="#8E0016" stroke-width="4" stroke-linecap="round"/>
-      </svg>
-    </div>
-  `;
-  main.appendChild(runnerStage);
+  // Single endless ECG runner stage
+  const stageCard = document.createElement('section');
+  stageCard.className = 'bp-card';
+  stageCard.setAttribute('aria-label', bn ? 'রক্তফোঁটা রানার গেম' : 'Blood drop runner game');
+  stageCard.style.position = 'relative';
+  stageCard.style.padding = '0.75rem';
+  stageCard.style.overflow = 'hidden';
 
-  const gameSec = createSection(t('g404SecTitle'), t('g404SecSub'));
-  const card = document.createElement('div');
-  card.className = 'bp-card';
-  card.style.display = 'grid';
-  card.style.gap = '1rem';
-  card.style.justifyItems = 'center';
+  // Small corner HUD (score only — nothing saved or spent) + mute toggle
+  const hud = document.createElement('div');
+  hud.style.position = 'absolute';
+  hud.style.top = '1rem';
+  hud.style.right = '1rem';
+  hud.style.display = 'flex';
+  hud.style.alignItems = 'center';
+  hud.style.gap = '0.5rem';
+  hud.style.zIndex = '2';
 
-  const statusRow = document.createElement('div');
-  statusRow.className = 'bp-card__meta';
-  const scoreBadge = createBadge(`${t('g404Score')} 0`, 'primary');
-  const missBadge = createBadge(`${t('g404Misses')} 0/${MAX_MISSES}`, 'default');
-  statusRow.append(scoreBadge, missBadge);
+  const scoreEl = document.createElement('span');
+  scoreEl.style.fontFamily = 'var(--font-heading)';
+  scoreEl.style.fontSize = '0.875rem';
+  scoreEl.style.fontWeight = '700';
+  scoreEl.style.padding = '0.25rem 0.625rem';
+  scoreEl.style.borderRadius = '9999px';
+  scoreEl.style.background = 'var(--glass-bg)';
+  scoreEl.style.border = '1px solid var(--outline-variant)';
+  scoreEl.style.color = 'var(--heading)';
+  scoreEl.textContent = '0';
 
-  const statusText = document.createElement('p');
-  statusText.className = 'bp-card__body';
-  statusText.setAttribute('role', 'status');
-  statusText.setAttribute('aria-live', 'polite');
-  statusText.hidden = true;
+  const muteBtn = document.createElement('button');
+  muteBtn.type = 'button';
+  muteBtn.style.minWidth = '2rem';
+  muteBtn.style.height = '2rem';
+  muteBtn.style.padding = '0 0.5rem';
+  muteBtn.style.borderRadius = '9999px';
+  muteBtn.style.border = '1px solid var(--outline-variant)';
+  muteBtn.style.background = 'var(--glass-bg)';
+  muteBtn.style.color = 'var(--heading)';
+  muteBtn.style.fontSize = '0.75rem';
+  muteBtn.style.fontWeight = '700';
+  muteBtn.style.cursor = 'pointer';
+
+  function syncMute() {
+    const m = audio.isMuted();
+    muteBtn.textContent = m ? (bn ? 'শব্দ বন্ধ' : 'Muted') : (bn ? 'শব্দ চালু' : 'Sound');
+    muteBtn.setAttribute('aria-pressed', String(m));
+    muteBtn.setAttribute('aria-label', m ? 'Unmute game sound' : 'Mute game sound');
+  }
+  syncMute();
+  muteBtn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    audio.toggleMute();
+    syncMute();
+  });
+
+  hud.append(scoreEl, muteBtn);
 
   const canvas = document.createElement('canvas');
   canvas.width = CANVAS_W;
   canvas.height = CANVAS_H;
-  canvas.setAttribute('aria-label', t('g404CanvasLabel'));
   canvas.style.width = '100%';
-  canvas.style.maxWidth = '30rem';
   canvas.style.height = 'auto';
-  canvas.style.touchAction = 'none';
+  canvas.style.display = 'block';
   canvas.style.borderRadius = 'var(--radius-md)';
-  canvas.style.border = '1px solid var(--outline-variant)';
-  canvas.style.background = 'var(--surface-container-low)';
+  canvas.style.touchAction = 'manipulation';
+  canvas.style.cursor = 'pointer';
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', bn ? 'ট্যাপ বা Space চাপুন লাফাতে' : 'Tap, click, Space, or Arrow Up to jump');
 
-  let score = 0;
-  let misses = 0;
-  let paddleX = 200;
-  let dropX = 240;
-  let dropY = 24;
-  let running = false;
-  let gameOver = false;
-  let rafId = 0;
-  let dragging = false;
+  const hint = document.createElement('p');
+  hint.style.margin = '0.5rem 0 0';
+  hint.style.textAlign = 'center';
+  hint.style.fontSize = '0.875rem';
+  hint.style.color = 'var(--neutral-text)';
+  hint.textContent = bn ? 'শুরু ও লাফাতে ট্যাপ করুন, ক্লিক করুন, Space বা ↑ চাপুন।' : 'Tap, click, Space, or ↑ to start and jump.';
+
+  stageCard.append(hud, canvas, hint);
+  main.appendChild(stageCard);
 
   const ctx = canvas.getContext('2d');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function syncBadges() {
-    scoreBadge.textContent = `${t('g404Score')} ${score}`;
-    missBadge.textContent = `${t('g404Misses')} ${misses}/${MAX_MISSES}`;
+  // Game state: idle | running | missed
+  let state = 'idle';
+  let score = 0;
+  let speed = 250;
+  let dropY = BASE_Y;
+  let dropVy = 0;
+  let legPhase = 0;
+  let scrollX = 0;
+  let spikes = [];
+  let coins = [];
+  let nextSpikeIn = 1.6;
+  let nextCoinIn = 1.1;
+  let lastTs = 0;
+  let rafId = 0;
+  let paused = false;
+
+  function themeColors() {
+    const s = getComputedStyle(document.documentElement);
+    return {
+      bg: s.getPropertyValue('--surface-container-low').trim() || '#FFFBFF',
+      line: s.getPropertyValue('--primary').trim() || '#C30121',
+      dark: '#8E0016',
+      ink: s.getPropertyValue('--heading').trim() || '#1F1A1A',
+      muted: s.getPropertyValue('--neutral-text').trim() || '#514345',
+      coin: '#FFB703',
+    };
   }
 
-  function resetDrop() {
-    dropY = 20;
-    dropX = 32 + Math.floor(Math.random() * (CANVAS_W - 64));
+  function resetRun() {
+    state = 'running';
+    score = 0;
+    speed = reduced ? 190 : 255;
+    dropY = BASE_Y;
+    dropVy = 0;
+    spikes = [{ x: CANVAS_W + 60, h: 48, w: 34, hit: false }];
+    coins = [{ x: CANVAS_W + 210, y: BASE_Y - 72, taken: false }];
+    nextSpikeIn = 1.5;
+    nextCoinIn = 1.25;
+    scoreEl.textContent = '0';
   }
 
-  function draw() {
+  function jump() {
+    if (state === 'idle' || state === 'missed') {
+      resetRun();
+      dropVy = JUMP_VY;
+      audio.playPlip();
+      return;
+    }
+    if (state === 'running' && dropY >= BASE_Y - 4) {
+      dropVy = JUMP_VY;
+      audio.playPlip();
+    }
+  }
+
+  function drawDropCharacter(c, x, y, legAngle, isMissed, colors) {
+    c.save();
+    c.translate(x, y);
+    if (isMissed) c.rotate(0.55);
+
+    // Legs (animated while running on the line)
+    const swing = state === 'running' && dropY >= BASE_Y - 2 && !reduced ? Math.sin(legAngle) * 8 : 0;
+    c.strokeStyle = colors.dark;
+    c.lineWidth = 4;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-6, -12);
+    c.lineTo(-9 + swing, 0);
+    c.moveTo(6, -12);
+    c.lineTo(9 - swing, 0);
+    c.stroke();
+
+    // Hands
+    const arm = state === 'running' && !reduced ? Math.sin(legAngle + Math.PI) * 5 : 0;
+    c.strokeStyle = colors.line;
+    c.lineWidth = 3.5;
+    c.beginPath();
+    c.moveTo(-14, -26);
+    c.lineTo(-22, -32 + arm);
+    c.moveTo(14, -26);
+    c.lineTo(22, -32 - arm);
+    c.stroke();
+
+    // Round red blood drop body
+    c.fillStyle = colors.line;
+    c.beginPath();
+    c.moveTo(0, -56);
+    c.bezierCurveTo(0, -56, 18, -36, 18, -24);
+    c.arc(0, -24, 18, 0, Math.PI, false);
+    c.bezierCurveTo(-18, -36, 0, -56, 0, -56);
+    c.closePath();
+    c.fill();
+
+    // Eyes
+    c.fillStyle = '#FFFFFF';
+    c.beginPath();
+    c.arc(-6, -26, 2.8, 0, Math.PI * 2);
+    c.arc(6, -26, 2.8, 0, Math.PI * 2);
+    c.fill();
+
+    // Smile (or surprised O on miss)
+    c.strokeStyle = '#FFFFFF';
+    c.lineWidth = 2;
+    c.beginPath();
+    if (isMissed) {
+      c.arc(0, -17, 3.2, 0, Math.PI * 2);
+    } else {
+      c.arc(0, -21, 5, 0.2, Math.PI - 0.2);
+    }
+    c.stroke();
+
+    c.restore();
+  }
+
+  function drawDropCoin(c, x, y, colors) {
+    c.save();
+    c.translate(x, y);
+    c.fillStyle = colors.coin;
+    c.beginPath();
+    c.moveTo(0, -13);
+    c.bezierCurveTo(0, -13, 10, -2, 10, 5);
+    c.arc(0, 5, 10, 0, Math.PI, false);
+    c.bezierCurveTo(-10, -2, 0, -13, 0, -13);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.65)';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.arc(-3, 2, 3, Math.PI * 0.9, Math.PI * 1.6);
+    c.stroke();
+    c.restore();
+  }
+
+  function renderFrame() {
     if (!ctx) return;
-    const styles = getComputedStyle(document.documentElement);
-    const primary = styles.getPropertyValue('--primary').trim() || '#C30121';
-    const maroon = styles.getPropertyValue('--heading').trim() || '#4A1A22';
-    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+    const colors = themeColors();
+    ctx.fillStyle = colors.bg;
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-    // Drop
-    ctx.fillStyle = primary;
+    // Subtle horizontal guide grid
+    ctx.strokeStyle = 'rgba(142, 125, 127, 0.14)';
+    ctx.lineWidth = 1;
+    for (let gy = 56; gy < CANVAS_H; gy += 48) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(CANVAS_W, gy);
+      ctx.stroke();
+    }
+
+    // Continuous red ECG heartbeat line with raised spikes
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.arc(dropX, dropY, 12, 0, Math.PI * 2);
-    ctx.fill();
+    const sorted = [...spikes].sort((a, b) => a.x - b.x);
+    let cx = 0;
+    ctx.moveTo(0, BASE_Y);
+    for (const sp of sorted) {
+      const left = sp.x - sp.w / 2;
+      const right = sp.x + sp.w / 2;
+      if (right < 0 || left > CANVAS_W) continue;
+      if (left > cx) ctx.lineTo(left, BASE_Y);
+      ctx.lineTo(sp.x - sp.w * 0.18, BASE_Y + 12);
+      ctx.lineTo(sp.x, BASE_Y - sp.h);
+      ctx.lineTo(sp.x + sp.w * 0.22, BASE_Y + 10);
+      ctx.lineTo(right, BASE_Y);
+      cx = right;
+    }
+    ctx.lineTo(CANVAS_W, BASE_Y);
+    ctx.stroke();
 
-    // Paddle
-    ctx.fillStyle = maroon;
-    ctx.fillRect(paddleX, 208, PADDLE_W, 14);
-  }
+    // Drop-shaped coins
+    for (const coin of coins) {
+      if (!coin.taken) drawDropCoin(ctx, coin.x, coin.y, colors);
+    }
 
-  function stopLoop() {
-    running = false;
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
+    // Runner blood drop character
+    drawDropCharacter(ctx, RUNNER_X, dropY, legPhase, state === 'missed', colors);
+
+    // Quiet prompt overlay when idle or missed
+    if (state === 'idle' || state === 'missed') {
+      ctx.fillStyle = colors.muted;
+      ctx.font = '600 15px "Anek Latin", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      const msg =
+        state === 'idle'
+          ? (bn ? 'শুরু করতে ট্যাপ / Space চাপুন' : 'Tap, click, or press Space to run')
+          : (bn ? 'পড়ে গেছে! আবার শুরু করতে ট্যাপ করুন' : 'Missed! Tap or press Space to restart');
+      ctx.fillText(msg, CANVAS_W / 2, 54);
     }
   }
 
-  function step() {
-    if (!running) return;
-    dropY += reducedMotion ? 1.5 : 3;
-    if (dropY >= 200 && dropX >= paddleX - 6 && dropX <= paddleX + PADDLE_W + 6) {
-      score += 1;
-      syncBadges();
-      resetDrop();
-    } else if (dropY > CANVAS_H) {
-      misses += 1;
-      syncBadges();
-      if (misses >= MAX_MISSES) {
-        stopLoop();
-        gameOver = true;
-        statusText.textContent = `${t('g404Over')} ${score}`;
-        statusText.hidden = false;
-        startBtn.textContent = t('g404PlayAgain');
-        draw();
-        return;
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (!paused) {
+      if (state === 'running') {
+        scrollX += speed * dt;
+        legPhase += dt * (speed / 20);
+        if (!reduced) speed = Math.min(540, speed + dt * 9.5);
+
+        // Physics
+        dropVy += GRAVITY * dt;
+        dropY += dropVy * dt;
+        if (dropY > BASE_Y) {
+          dropY = BASE_Y;
+          dropVy = 0;
+        }
+
+        // Spawn spikes
+        nextSpikeIn -= dt;
+        if (nextSpikeIn <= 0) {
+          const h = 40 + Math.floor(Math.random() * 24);
+          spikes.push({ x: CANVAS_W + 40, h, w: 34, hit: false });
+          nextSpikeIn = Math.max(0.82, 1.85 - (speed - 250) / 380) + Math.random() * 0.45;
+        }
+
+        // Spawn drop coins
+        nextCoinIn -= dt;
+        if (nextCoinIn <= 0) {
+          coins.push({ x: CANVAS_W + 80, y: BASE_Y - (Math.random() > 0.45 ? 78 : 42), taken: false });
+          nextCoinIn = 1.15 + Math.random() * 0.9;
+        }
+
+        // Move spikes & check miss
+        for (const sp of spikes) {
+          sp.x -= speed * dt;
+          if (!sp.hit && Math.abs(sp.x - RUNNER_X) < 13 && dropY > BASE_Y - sp.h * 0.62) {
+            sp.hit = true;
+            state = 'missed';
+            dropVy = 120;
+          }
+        }
+        spikes = spikes.filter((s) => s.x > -80);
+
+        // Move coins & collect
+        for (const coin of coins) {
+          coin.x -= speed * dt;
+          if (!coin.taken) {
+            const dx = coin.x - RUNNER_X;
+            const dy = coin.y - (dropY - 26);
+            if (dx * dx + dy * dy < 32 * 32) {
+              coin.taken = true;
+              score += 1;
+              scoreEl.textContent = String(score);
+              audio.playCoin();
+            }
+          }
+        }
+        coins = coins.filter((c) => !c.taken && c.x > -60);
+      } else if (state === 'missed') {
+        if (dropY < CANVAS_H + 64) {
+          dropVy += GRAVITY * 0.9 * dt;
+          dropY += dropVy * dt;
+        }
       }
-      resetDrop();
     }
-    draw();
-    rafId = requestAnimationFrame(step);
+
+    renderFrame();
+    rafId = requestAnimationFrame(tick);
   }
 
-  function move(dx) {
-    paddleX = Math.max(0, Math.min(CANVAS_W - PADDLE_W, paddleX + dx));
-    draw();
+  function onKey(ev) {
+    if (ev.code === 'Space' || ev.code === 'ArrowUp') {
+      ev.preventDefault();
+      jump();
+    }
+  }
+  function onVis() {
+    paused = document.hidden;
+    if (!paused) lastTs = 0;
   }
 
-  function moveToClientX(clientX) {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width) return;
-    const x = ((clientX - rect.left) / rect.width) * CANVAS_W;
-    paddleX = Math.max(0, Math.min(CANVAS_W - PADDLE_W, x - PADDLE_W / 2));
-    draw();
-  }
-
-  const controls = document.createElement('div');
-  controls.className = 'bp-404-controls';
-  const leftBtn = createButton({ label: t('g404Left'), variant: 'secondary', onClick: () => move(-40) });
-  const startBtn = createButton({
-    label: t('g404Start'),
-    variant: 'primary',
-    onClick: () => {
-      if (gameOver) {
-        score = 0;
-        misses = 0;
-        gameOver = false;
-        statusText.hidden = true;
-        resetDrop();
-        syncBadges();
-      }
-      if (running) {
-        stopLoop();
-        startBtn.textContent = t('g404Resume');
-      } else {
-        running = true;
-        startBtn.textContent = t('g404Pause');
-        rafId = requestAnimationFrame(step);
-      }
-    },
+  canvas.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    jump();
   });
-  const rightBtn = createButton({ label: t('g404Right'), variant: 'secondary', onClick: () => move(40) });
-  controls.append(leftBtn, startBtn, rightBtn);
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('visibilitychange', onVis);
 
-  function onKeyDown(e) {
-    if (e.key === 'ArrowLeft') move(-32);
-    else if (e.key === 'ArrowRight') move(32);
-  }
-
-  function onVisChange() {
-    if (document.hidden && running) {
-      stopLoop();
-      startBtn.textContent = t('g404Resume');
-    }
-  }
-
-  function onPointerDown(e) {
-    dragging = true;
-    moveToClientX(e.clientX);
-  }
-  function onPointerMove(e) {
-    if (!dragging) return;
-    moveToClientX(e.clientX);
-  }
-  function onPointerUp() {
-    dragging = false;
-  }
-
-  document.addEventListener('keydown', onKeyDown);
-  document.addEventListener('visibilitychange', onVisChange);
-  canvas.addEventListener('pointerdown', onPointerDown);
-  canvas.addEventListener('pointermove', onPointerMove);
-  window.addEventListener('pointerup', onPointerUp);
-
-  cleanupGame = () => {
-    stopLoop();
-    document.removeEventListener('keydown', onKeyDown);
-    document.removeEventListener('visibilitychange', onVisChange);
-    canvas.removeEventListener('pointerdown', onPointerDown);
-    canvas.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('pointerup', onPointerUp);
+  // Expose tiny QA hook on window for automated verification (read-only/trigger only)
+  window.__bp404Runner = {
+    getState: () => ({ state, score, speed: Math.round(speed), dropY: Math.round(dropY), coins: coins.length, spikes: spikes.length, muted: audio.isMuted() }),
+    jump,
+    forceMiss: () => { state = 'missed'; dropVy = 160; },
   };
 
-  draw();
-  card.append(statusRow, statusText, canvas, controls);
-  gameSec.appendChild(card);
-  main.appendChild(gameSec);
+  renderFrame();
+  rafId = requestAnimationFrame(tick);
+
+  cleanupGame = () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('visibilitychange', onVis);
+    delete window.__bp404Runner;
+  };
 }
 
 bootPage({ activeTab: 'blood', render: render404 });
