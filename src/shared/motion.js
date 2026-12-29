@@ -20,9 +20,13 @@ export function spreadThemeTransition(triggerEl, applyFn) {
     return;
   }
   const rect = triggerEl ? triggerEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: 0, width: 0, height: 0 };
-  const x = Math.round(rect.left + rect.width / 2);
-  const y = Math.round(rect.top + rect.height / 2);
-  const maxR = Math.ceil(Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)));
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const vw = Math.max(1, window.innerWidth);
+  const vh = Math.max(1, window.innerHeight);
+  const xPct = ((x / vw) * 100).toFixed(3);
+  const yPct = ((y / vh) * 100).toFixed(3);
+  const maxR = Math.ceil(Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) * (window.devicePixelRatio || 1));
 
   const root = document.documentElement;
   root.classList.add('is-theme-switching');
@@ -32,7 +36,7 @@ export function spreadThemeTransition(triggerEl, applyFn) {
   transition.ready
     .then(() => {
       root.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`] },
+        { clipPath: [`circle(0px at ${xPct}% ${yPct}%)`, `circle(${maxR}px at ${xPct}% ${yPct}%)`] },
         { duration: 650, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' }
       );
     })
