@@ -10,16 +10,16 @@ Rule: One phase at a time; verify with screenshots before ticking `[x]`. Do not 
 4. Older docs
 
 ## Phases
-- [ ] **P0** — Docs & setup: `docs/QUEUE.md`, `docs/UI-RULES.md`, backup tag, `master-ui` branch
-- [ ] **P1** — Shared layout & system: tokens (`1440` frame / `1200` content, `64px` section gap, `24px` card gap, no text `<16px` desktop, soft blue success), `TopBar` (liquid pill, nav icons, search expand ready), `Footer` (`Open web app` + `Get the app` opens webApp while Play Store unpublished), `PageHero` (H1 gradient + red drop on first `i`), `Button` (press feedback + arrow slide + right-to-left fill on Done/Confirm/Details), `Field`/`Card`/`Tabs`, dismissable join bar (half-page scroll or 2nd visit, hidden 7 days), `FEATURE_FLAGS.donorForm = false`
-- [ ] **P2** — Home (`home.html`, `ROUTES.home = './home.html'`): Hero from `r01_home_main_screen_desktop`, static `"Our features"` section from `r10_home_sections_our_features_desktop` (no butterfly story, no fake screenshots, no Coming soon), donor stats strip (real API or `0`), partner strips (`r10_home_sections_partners_desktop`), join bar + footer (`r10_home_sections_join_bar_and_footer_desktop`), light/dark & EN/BN
-- [ ] **P3** — Donor flow: `give.html` (plus R02 normal donor form UI built behind `FEATURE_FLAGS.donorForm = false`, zero backend submit), `thalassemia.html`, `dengue.html` (exact hero restore: warm peach, amber drop, faint mosquito line art, 3 glass fact cards)
-- [ ] **P4** — Health Hub & sub-pages: `health.html` (calculators, accessories, blood science, compatibility, donation guide, resources, recovery/aftercare, AI analysis card with glowing red gradient border)
-- [ ] **P5** — Near You & maps: `near-you.html` (inline lazy 64-district map, donor search, communities, campaigns, hospitals preview, 4-step How it works), `district-map.html`, `hospital.html`
-- [ ] **P6** — Tools: `poster.html`, `family-shield.html`, `pulseai.html` (red gradient glowing border, floating button never overlaps content)
-- [ ] **P7** — Community & legal: `play.html`, `404.html` (round red blood drop running & jumping on ECG line, endless), `stories.html`, `safety.html`, `privacy.html`, `terms.html`
-- [ ] **P8** — Release 2 UI shells (UI only, actions disabled `"Coming soon"`): `profile.html` (`r14_my_profile_signed_out_desktop`), Sign-in modal UI (`r16_sign_in_sign_in_modal_desktop`), Account menu panel (`r17_account_menu_panel_signed_out_desktop`) linked from TopBar profile button alongside text-size control
-- [ ] **P9** — Animations (`src/shared/motion.js` + motion tokens in `src/styles/tokens.css`, honoring `prefers-reduced-motion`):
+- [x] **P0** — Docs & setup: `docs/QUEUE.md`, `docs/UI-RULES.md`, backup tag, `master-ui` branch
+- [x] **P1** — Shared layout & system: tokens (`1440` frame / `1200` content, `64px` section gap, `24px` card gap, no text `<16px` desktop, soft blue success), `TopBar` (liquid pill, nav icons, search expand ready), `Footer` (`Open web app` + `Get the app` opens webApp while Play Store unpublished), `PageHero` (H1 gradient + red drop on first `i`), `Button` (press feedback + arrow slide + right-to-left fill on Done/Confirm/Details), `Field`/`Card`/`Tabs`, dismissable join bar (half-page scroll or 2nd visit, hidden 7 days), `FEATURE_FLAGS.donorForm = false`
+- [x] **P2** — Home (`home.html`, `ROUTES.home = './home.html'`): Hero from `r01_home_main_screen_desktop`, static `"Our features"` section from `r10_home_sections_our_features_desktop` (no butterfly story, no fake screenshots, no Coming soon), donor stats strip (real API or `0`), partner strips (`r10_home_sections_partners_desktop`), join bar + footer (`r10_home_sections_join_bar_and_footer_desktop`), light/dark & EN/BN
+- [x] **P3** — Donor flow: `give.html` (plus R02 normal donor form UI built behind `FEATURE_FLAGS.donorForm = false`, zero backend submit), `thalassemia.html`, `dengue.html` (exact hero restore: warm peach, amber drop, faint mosquito line art, 3 glass fact cards)
+- [x] **P4** — Health Hub & sub-pages: `health.html` (calculators, accessories, blood science, compatibility, donation guide, resources, recovery/aftercare, AI analysis card with glowing red gradient border)
+- [x] **P5** — Near You & maps: `near-you.html` (inline lazy 64-district map, donor search, communities, campaigns, hospitals preview, 4-step How it works), `district-map.html`, `hospital.html`
+- [x] **P6** — Tools: `poster.html`, `family-shield.html`, `pulseai.html` (red gradient glowing border, floating button never overlaps content)
+- [x] **P7** — Community & legal: `play.html`, `404.html` (round red blood drop running & jumping on ECG line, endless), `stories.html`, `safety.html`, `privacy.html`, `terms.html`
+- [x] **P8** — Release 2 UI shells (UI only, actions disabled `"Coming soon"`): `profile.html` (`r14_my_profile_signed_out_desktop`), Sign-in modal UI (`r16_sign_in_sign_in_modal_desktop`), Account menu panel (`r17_account_menu_panel_signed_out_desktop`) linked from TopBar profile button alongside text-size control
+- [x] **P9** — Animations (`src/shared/motion.js` + motion tokens in `src/styles/tokens.css`, honoring `prefers-reduced-motion`):
   - [ ] G2 Button press down/up (no delay on `"I need blood"`)
   - [ ] G3 Arrow buttons slide in arrow direction
   - [ ] G4 TopBar liquid red pill glides between items

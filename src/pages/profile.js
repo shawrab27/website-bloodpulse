@@ -99,6 +99,7 @@ function renderProfile(main) {
   right.style.alignContent = 'start';
 
   const rBadge = createBadge(bn ? 'শীঘ্রই আসছে (Release 2)' : 'Coming soon (Release 2)', 'muted');
+  rBadge.style.justifySelf = 'start';
   const rh = document.createElement('h2');
   rh.className = 'bp-card__title';
   rh.textContent = bn ? 'কার্ড আনলক করতে সাইন ইন করুন' : 'Sign in to unlock your card';

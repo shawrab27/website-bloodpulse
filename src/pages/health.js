@@ -3,7 +3,7 @@ import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
-import { t } from '../shared/i18n.js';
+import { getLang, t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
@@ -114,6 +114,7 @@ function renderHealth(main) {
     // Featured AI Analysis card on top (matching r12 mobile hub; no upload on web)
     const aiCard = document.createElement('section');
     aiCard.className = 'bp-ai-featured bp-pulseai-glow';
+    aiCard.style.boxShadow = 'var(--pulse-glow)';
     aiCard.setAttribute('aria-labelledby', 'bp-ai-feat-title');
 
     const aiTop = document.createElement('div');
@@ -139,7 +140,7 @@ function renderHealth(main) {
     aiActions.className = 'bp-ai-featured__actions';
     aiActions.appendChild(
       createButton({
-        label: `${t('htAiCta')} →`,
+        label: getLang() === 'bn' ? 'PulseAI-কে জিজ্ঞাসা করুন →' : 'Ask PulseAI →',
         variant: 'primary',
         href: './pulseai.html',
       })

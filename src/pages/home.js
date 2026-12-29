@@ -125,7 +125,6 @@ function renderHome(main) {
   // 3. Quick-tool shortcuts (4 equal-height cards)
   const toolsGrid = document.createElement('div');
   toolsGrid.className = 'bp-grid-4';
-  toolsGrid.dataset.reveal = '';
   const shortcuts = [
     { title: bn ? 'পোস্টার তৈরি করুন' : 'Make a poster', icon: ICONS.stories, href: './poster.html' },
     { title: bn ? 'ফ্যামিলি শিল্ড' : 'Family shield', icon: ICONS.shield || ICONS.health, href: './family-shield.html' },

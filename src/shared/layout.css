@@ -695,18 +695,20 @@ html[lang='bn'] .bp-hero__title {
   background-repeat: no-repeat;
 }
 
-/* G4: Liquid red pill behind desktop TopBar tabs */
-.bp-tabs.has-liquid-pill {
-  position: relative;
-}
+/* G4: Liquid red pill behind desktop TopBar tabs (desktop only — never overrides mobile fixed bottom bar) */
+@media (min-width: 48.0625rem) {
+  .bp-tabs.has-liquid-pill {
+    position: relative;
+  }
 
-.bp-tabs.has-liquid-pill .bp-tab {
-  position: relative;
-  z-index: 1;
-}
+  .bp-tabs.has-liquid-pill .bp-tab {
+    position: relative;
+    z-index: 1;
+  }
 
-.bp-tabs.has-liquid-pill .bp-tab.is-active {
-  background: transparent;
+  .bp-tabs.has-liquid-pill .bp-tab.is-active {
+    background: transparent;
+  }
 }
 
 .bp-nav-liquid-pill {
@@ -863,10 +865,10 @@ html[lang='bn'] .bp-hero__title {
   box-shadow: var(--pulse-glow);
 }
 
-/* Scroll reveal */
+/* Scroll reveal (never leaves below-the-fold sections stuck invisible) */
 [data-reveal] {
-  opacity: 0;
-  transform: translateY(14px);
+  opacity: 1;
+  transform: translateY(0);
   transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
 }
 
