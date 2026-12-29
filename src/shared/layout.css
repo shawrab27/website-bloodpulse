@@ -1542,9 +1542,10 @@ html[lang='bn'] .bp-hero__title {
 
 ::view-transition-new(root) {
   z-index: 9999;
+  will-change: clip-path;
 }
 
-html.is-theme-switching *,
+html.is-theme-switching *:not(.bp-theme-switch__knob),
 html.is-theme-switching *::before,
 html.is-theme-switching *::after {
   transition: none !important;

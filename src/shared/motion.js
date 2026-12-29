@@ -37,7 +37,7 @@ export function spreadThemeTransition(triggerEl, applyFn) {
     .then(() => {
       root.animate(
         { clipPath: [`circle(0px at ${xPct}% ${yPct}%)`, `circle(${maxR}px at ${xPct}% ${yPct}%)`] },
-        { duration: 650, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' }
+        { duration: 500, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', pseudoElement: '::view-transition-new(root)' }
       );
     })
     .catch(() => {});
