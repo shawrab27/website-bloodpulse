@@ -12,7 +12,7 @@ import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
 import { getLang } from '../shared/i18n.js';
 import { openRequestPopup } from '../shared/requestPopup.js';
-import { prefersReducedMotion, setupCountUp } from '../shared/motion.js';
+import { prefersReducedMotion, observeCountUp } from '../shared/motion.js';
 import { createSection, createRichCard, createBadge } from '../shared/ui.js';
 
 const INTRO_SEEN_KEY = 'bp_home_intro_seen';
@@ -117,8 +117,8 @@ function renderHome(main) {
 
   getPublicStats().then((res) => {
     if (!res.ok || !statsBand.isConnected) return;
-    setupCountUp(statNodes.registeredDonors, res.data.registeredDonors);
-    setupCountUp(statNodes.districtsCovered, res.data.districtsCovered);
+    observeCountUp(statNodes.registeredDonors, res.data.registeredDonors);
+    observeCountUp(statNodes.districtsCovered, res.data.districtsCovered);
     // API only exposes registered_donors & districts_covered; leave unexposed metrics at 0.
   });
 

@@ -9,6 +9,7 @@ import { divisionLabel, donorBadgeLabel } from '../shared/i18nStep3.js';
 import { openRequestPopup } from '../shared/requestPopup.js';
 import { createOfflineNotice } from '../shared/offlineNotice.js';
 import { fuzzyMatchDistricts } from '../shared/fuzzyMatch.js';
+import { loadDistrictAreas } from '../shared/geoAreas.js';
 import {
   createBreadcrumb,
   createSection,
@@ -270,8 +271,21 @@ function renderNearYou(main) {
     ], localDist);
 
     const upzF = createField({ id: 'bp-local-upz', label: t('nyUpzLabel'), type: 'select' });
-    fillSelect(upzF.input, [{ value: '', label: t('commonSoon') }], '');
-    upzF.input.disabled = true;
+    fillSelect(upzF.input, [{ value: 'All areas', label: t('nyAllUpz') }], 'All areas');
+    upzF.input.disabled = false;
+
+    if (localDist !== 'All districts') {
+      const dObj = DISTRICT_BY_EN.get(localDist);
+      if (dObj) {
+        loadDistrictAreas(dObj.id).then((areas) => {
+          if (!upzF.input.isConnected) return;
+          fillSelect(upzF.input, [
+            { value: 'All areas', label: t('nyAllUpz') },
+            ...areas.map((u) => ({ value: u.nameEn, label: lang === 'bn' && u.nameBn ? u.nameBn : u.nameEn })),
+          ], 'All areas');
+        });
+      }
+    }
 
     divF.input.addEventListener('change', () => {
       localDiv = divF.input.value;
@@ -512,12 +526,10 @@ function renderNearYou(main) {
     createRichCard({
       title: t('nyHow3Title'),
       body: t('nyHow3Body'),
-      badges: [{ text: t('commonSoon'), variant: 'muted' }],
     }),
     createRichCard({
       title: t('nyHow4Title'),
       body: t('nyHow4Body'),
-      badges: [{ text: t('commonSoon'), variant: 'muted' }],
     })
   );
   howSec.appendChild(howGrid);

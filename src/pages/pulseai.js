@@ -1,3 +1,4 @@
+import { EXTERNAL_LINKS } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
@@ -49,7 +50,7 @@ function renderPulseAI(main) {
   title.className = 'bp-card__title';
   title.style.margin = '0';
   title.textContent = 'PulseAI';
-  head.append(title, createBadge(t('paiBadge'), 'default'));
+  head.append(title, createBadge(t('paiC3Btn') ? 'AI' : 'AI', 'primary'));
 
   const sub = document.createElement('p');
   sub.className = 'bp-card__body';
@@ -96,7 +97,10 @@ function renderPulseAI(main) {
   siSmall.style.display = 'block';
   siSmall.textContent = t('paiSignInSub');
   signInText.append(siStrong, siSmall);
-  signInBar.append(signInText);
+  signInBar.append(
+    signInText,
+    createButton({ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true })
+  );
 
   chatBox.append(head, sub, promptRow, replyBox, signInBar);
 
@@ -114,6 +118,7 @@ function renderPulseAI(main) {
     createRichCard({
       title: t('paiC2Title'),
       body: t('paiC2Body'),
+      actions: [{ label: t('commonOpenWebApp'), variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true }],
     }),
     createRichCard({
       title: t('paiC3Title'),

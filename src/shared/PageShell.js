@@ -3,7 +3,7 @@ import { createFooter } from './Footer.js';
 import { applyTheme, getTheme, applyTextSize, getTextSize } from './theme.js';
 import { applyLang, getLang, onLangChange } from './i18n.js';
 import { mountJoinBar } from './joinBar.js';
-import { setupScrollReveal } from './motion.js';
+import { setupScrollReveal, setupFooterWordSlide } from './motion.js';
 
 const NO_SMOKE_PAGES = /district-map\.html|near-you\.html|give\.html|hospital\.html|profile\.html/i;
 
@@ -22,6 +22,7 @@ export function createPageShell({ activeTab = 'blood', onRender = null, skipJoin
   const footer = createFooter();
 
   shell.append(topBar.el, main, footer.el);
+  setupFooterWordSlide(footer.el);
 
   const joinBar = mountJoinBar({ skip: skipJoinBar });
 

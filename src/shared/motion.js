@@ -1,6 +1,6 @@
 /**
- * Shared BloodPulse motion system (P9).
- * Uses transform/opacity/clip-path only and honors prefers-reduced-motion.
+ * Shared BloodPulse motion system — EXACTLY A1–A16.
+ * Transform/opacity/clip-path first; honors prefers-reduced-motion.
  */
 
 export function prefersReducedMotion() {
@@ -12,8 +12,7 @@ export function prefersReducedMotion() {
 }
 
 /**
- * G8: Venom-like radial spread theme transition from the trigger button.
- * Falls back cleanly to instant swap if View Transitions API is unavailable or reduced motion is on.
+ * A6: Smooth circular radial spread from the theme toggle button, both ways.
  */
 export function spreadThemeTransition(triggerEl, applyFn) {
   if (prefersReducedMotion() || typeof document.startViewTransition !== 'function') {
@@ -29,14 +28,14 @@ export function spreadThemeTransition(triggerEl, applyFn) {
     .then(() => {
       document.documentElement.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${Math.ceil(maxR)}px at ${x}px ${y}px)`] },
-        { duration: 360, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', pseudoElement: '::view-transition-new(root)' }
+        { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
       );
     })
     .catch(() => {});
 }
 
 /**
- * G4: Liquid red pill indicator flowing smoothly between desktop TopBar tabs.
+ * A3: Top bar red pill turns liquid as it flows to the next item, then becomes a pill again.
  */
 export function setupLiquidNavPill(navEl) {
   if (!navEl || prefersReducedMotion()) return;
@@ -45,6 +44,7 @@ export function setupLiquidNavPill(navEl) {
   pill.setAttribute('aria-hidden', 'true');
   navEl.prepend(pill);
 
+  let settleTimer = null;
   function moveTo(target, instant = false) {
     if (!target || window.innerWidth <= 768) {
       pill.style.opacity = '0';
@@ -53,7 +53,14 @@ export function setupLiquidNavPill(navEl) {
     const navRect = navEl.getBoundingClientRect();
     const tRect = target.getBoundingClientRect();
     if (tRect.width === 0) return;
-    if (instant) pill.style.transition = 'none';
+    if (instant) {
+      pill.style.transition = 'none';
+      pill.classList.remove('is-flowing');
+    } else {
+      pill.classList.add('is-flowing');
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => pill.classList.remove('is-flowing'), 240);
+    }
     pill.style.opacity = '1';
     pill.style.width = `${Math.round(tRect.width)}px`;
     pill.style.height = `${Math.round(tRect.height)}px`;
@@ -79,7 +86,7 @@ export function setupLiquidNavPill(navEl) {
 }
 
 /**
- * G5: Pulse-shaped red underline travelling to the active in-page segmented tab.
+ * A15: Pulse-shaped red underline travels to the active in-page tab.
  */
 export function setupTabPulseUnderline(rowEl) {
   if (!rowEl || prefersReducedMotion()) return;
@@ -101,26 +108,78 @@ export function setupTabPulseUnderline(rowEl) {
 }
 
 /**
- * G13: Count-up integer animation (no slot glitch).
+ * A13: Magnetic hover effect on desktop fine pointers only (I Need Blood, I Want to Give, Be a donor).
  */
-export function setupCountUp(el, targetValue, { suffix = '', durationMs = 700 } = {}) {
-  const num = Number(targetValue);
-  if (!el || !Number.isFinite(num) || num <= 0 || prefersReducedMotion()) {
-    if (el) el.textContent = `${Number.isFinite(num) ? num : 0}${suffix}`;
-    return;
-  }
-  const start = performance.now();
-  function tick(now) {
-    const p = Math.min(1, (now - start) / durationMs);
-    const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = `${Math.round(num * eased)}${suffix}`;
-    if (p < 1) requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
+export function attachMagnetic(el, strength = 0.18) {
+  if (!el || prefersReducedMotion()) return;
+  const fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!fine) return;
+  el.classList.add('bp-magnetic');
+  el.addEventListener('pointermove', (e) => {
+    const r = el.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width / 2)) * strength;
+    const dy = (e.clientY - (r.top + r.height / 2)) * strength;
+    el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+  });
+  el.addEventListener('pointerleave', () => {
+    el.style.transform = '';
+  });
 }
 
 /**
- * Scroll reveal (transform + opacity only, staggered lightly).
+ * A10: Liquid red fill on white cards and large capsule feature items on click.
+ */
+export function attachLiquidCardClick(el) {
+  if (!el) return;
+  el.classList.add('bp-liquid-card');
+  el.addEventListener('click', (e) => {
+    if (prefersReducedMotion()) return;
+    const r = el.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    el.style.setProperty('--liq-x', `${Math.round(x)}px`);
+    el.style.setProperty('--liq-y', `${Math.round(y)}px`);
+    el.classList.add('is-liquid-filled');
+    const isLink = el.tagName === 'A' && el.getAttribute('href') && !el.getAttribute('href').startsWith('#');
+    if (isLink) {
+      e.preventDefault();
+      setTimeout(() => { location.href = el.href; }, 220);
+    } else {
+      setTimeout(() => el.classList.remove('is-liquid-filled'), 480);
+    }
+  });
+}
+
+/**
+ * A14: Count-up numbers only, starting when scrolled into view.
+ */
+export function observeCountUp(el, targetValue, { durationMs = 750 } = {}) {
+  const num = Number(targetValue);
+  if (!el || !Number.isFinite(num) || num <= 0 || prefersReducedMotion() || !('IntersectionObserver' in window)) {
+    if (el) el.textContent = String(Number.isFinite(num) ? num : 0);
+    return;
+  }
+  const run = () => {
+    const start = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / durationMs);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(num * eased));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) {
+      io.disconnect();
+      run();
+    }
+  }, { threshold: 0.1 });
+  io.observe(el);
+}
+
+/**
+ * A15: Scroll reveal with staggered cards (stays visible if already in view or reduced motion).
  */
 export function setupScrollReveal(root = document) {
   const els = root.querySelectorAll('[data-reveal]');
@@ -137,85 +196,26 @@ export function setupScrollReveal(root = document) {
         io.unobserve(entry.target);
       });
     },
-    { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    { threshold: 0.04, rootMargin: '0px 0px -12px 0px' }
   );
   els.forEach((el) => io.observe(el));
 }
 
 /**
- * G10: Bottom glass Undo bar with draining 4.5s progress line.
+ * A16: Footer words slide in one by one when scrolled into view.
  */
-export function showUndoBar({ message, undoLabel = 'Undo', onUndo, onCommit, durationMs = 4500 } = {}) {
-  document.querySelector('.bp-undo-bar')?.remove();
-  const bar = document.createElement('div');
-  bar.className = 'bp-undo-bar';
-  bar.setAttribute('role', 'status');
-  bar.setAttribute('aria-live', 'polite');
-
-  const msg = document.createElement('span');
-  msg.textContent = message || '';
-
-  const undoBtn = document.createElement('button');
-  undoBtn.type = 'button';
-  undoBtn.className = 'bp-btn bp-btn--secondary bp-btn--sm';
-  undoBtn.textContent = undoLabel;
-
-  const track = document.createElement('span');
-  track.className = 'bp-undo-bar__track';
-  const fill = document.createElement('span');
-  fill.className = 'bp-undo-bar__fill';
-  if (!prefersReducedMotion()) {
-    fill.style.transition = `transform ${durationMs}ms linear`;
-  }
-  track.appendChild(fill);
-
-  bar.append(msg, undoBtn, track);
-  document.body.appendChild(bar);
-
-  let settled = false;
-  const timer = setTimeout(() => {
-    if (settled) return;
-    settled = true;
-    bar.remove();
-    if (onCommit) onCommit();
-  }, durationMs);
-
-  requestAnimationFrame(() => {
-    fill.style.transform = 'scaleX(0)';
+export function setupFooterWordSlide(footerEl) {
+  if (!footerEl || prefersReducedMotion() || !('IntersectionObserver' in window)) return;
+  const items = footerEl.querySelectorAll('.bp-footer__col-title, .bp-footer__item');
+  items.forEach((el, idx) => {
+    el.style.transitionDelay = `${Math.min(idx * 22, 340)}ms`;
+    el.classList.add('bp-footer-slide-item');
   });
-
-  undoBtn.addEventListener('click', () => {
-    if (settled) return;
-    settled = true;
-    clearTimeout(timer);
-    bar.remove();
-    if (onUndo) onUndo();
-  });
-}
-
-/**
- * G9: Hold-to-confirm button behavior (serious actions only).
- */
-export function attachHoldToConfirm(btn, onConfirm, { holdMs = 1400 } = {}) {
-  if (!btn) return;
-  let timer = null;
-  const clear = () => {
-    btn.classList.remove('is-holding');
-    if (timer) {
-      clearTimeout(timer);
-      timer = null;
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) {
+      footerEl.classList.add('is-footer-revealed');
+      io.disconnect();
     }
-  };
-  btn.classList.add('bp-btn--hold');
-  btn.addEventListener('pointerdown', () => {
-    if (btn.disabled) return;
-    btn.classList.add('is-holding');
-    timer = setTimeout(() => {
-      clear();
-      if (onConfirm) onConfirm();
-    }, holdMs);
-  });
-  btn.addEventListener('pointerup', clear);
-  btn.addEventListener('pointerleave', clear);
-  btn.addEventListener('pointercancel', clear);
+  }, { threshold: 0.08 });
+  io.observe(footerEl);
 }

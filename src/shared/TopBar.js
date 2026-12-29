@@ -5,12 +5,13 @@ import { getLang, toggleLang, t } from './i18n.js';
 import { getTheme, toggleTheme, getTextSize, setTextSize } from './theme.js';
 import { setupLiquidNavPill, spreadThemeTransition } from './motion.js';
 import { openSignInModal } from './accountModal.js';
+import { createTopSearch } from './topSearch.js';
 
 const TABS = [
-  { id: 'blood', labelKey: 'navBlood', icon: ICONS.blood, href: ROUTES.blood },
-  { id: 'nearYou', labelKey: 'navNearYou', icon: ICONS.nearYou, href: ROUTES.nearYou },
-  { id: 'health', labelKey: 'navHealth', icon: ICONS.health, href: ROUTES.health },
-  { id: 'stories', labelKey: 'navStories', icon: ICONS.stories, href: ROUTES.stories },
+  { id: 'blood', labelKey: 'navBlood', icon: ICONS.blood, href: ROUTES.blood, anim: 'drop' },
+  { id: 'nearYou', labelKey: 'navNearYou', icon: ICONS.nearYou, href: ROUTES.nearYou, anim: 'people' },
+  { id: 'health', labelKey: 'navHealth', icon: ICONS.health, href: ROUTES.health, anim: 'shield' },
+  { id: 'stories', labelKey: 'navStories', icon: ICONS.stories, href: ROUTES.stories, anim: 'cards' },
 ];
 
 export function createTopBar({ activeTab = 'blood' } = {}) {
@@ -27,8 +28,8 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   const logo = document.createElement('img');
   logo.src = logoUrl;
   logo.alt = 'BloodPulse';
-  logo.width = 28;
-  logo.height = 28;
+  logo.width = 32;
+  logo.height = 32;
   logo.className = 'bp-brand__logo';
 
   const wordmark = document.createElement('span');
@@ -43,26 +44,39 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
 
   const tabLinks = TABS.map((tab) => {
     const a = document.createElement('a');
-    a.className = `bp-tab${tab.id === activeTab ? ' is-active' : ''}`;
+    a.className = `bp-tab bp-tab--${tab.anim}${tab.id === activeTab ? ' is-active' : ''}`;
     a.href = tab.href || '#';
     if (tab.id === activeTab) a.setAttribute('aria-current', 'page');
-    a.innerHTML = `<span class="bp-tab__icon">${tab.icon}</span><span class="bp-tab__label"></span>`;
-    a.querySelector('.bp-tab__label').textContent = t(tab.labelKey);
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'bp-tab__icon';
+    iconSpan.innerHTML = tab.icon;
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'bp-tab__label';
+    labelSpan.textContent = t(tab.labelKey);
+    a.append(iconSpan, labelSpan);
     tabsNav.appendChild(a);
-    return { el: a, labelKey: tab.labelKey };
+    return { el: a, labelEl: labelSpan, labelKey: tab.labelKey };
   });
 
   const actions = document.createElement('div');
   actions.className = 'bp-topbar__actions';
+
+  const search = createTopSearch();
 
   const langBtn = document.createElement('button');
   langBtn.type = 'button';
   langBtn.className = 'bp-icon-btn bp-lang-btn';
   langBtn.innerHTML = `${ICONS.globe}<span class="bp-lang-btn__code"></span>`;
 
+  // A6: Sliding sun/moon knob theme toggle
   const themeBtn = document.createElement('button');
   themeBtn.type = 'button';
-  themeBtn.className = 'bp-icon-btn bp-theme-btn';
+  themeBtn.className = 'bp-theme-switch';
+  themeBtn.setAttribute('role', 'switch');
+  const knob = document.createElement('span');
+  knob.className = 'bp-theme-switch__knob';
+  knob.setAttribute('aria-hidden', 'true');
+  themeBtn.appendChild(knob);
 
   const personWrap = document.createElement('div');
   personWrap.className = 'bp-person-wrap';
@@ -72,7 +86,13 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   personBtn.className = 'bp-person-btn';
   personBtn.setAttribute('aria-expanded', 'false');
   personBtn.setAttribute('aria-controls', 'bp-person-menu');
-  personBtn.innerHTML = ICONS.person;
+  personBtn.innerHTML = `<span class="bp-person-btn__icon">${ICONS.person}</span>`;
+
+  // A5: Whole-page blur backdrop when profile menu is open
+  const pageBlur = document.createElement('div');
+  pageBlur.className = 'bp-page-blur-overlay';
+  pageBlur.hidden = true;
+  document.body.appendChild(pageBlur);
 
   const menu = document.createElement('div');
   menu.id = 'bp-person-menu';
@@ -83,7 +103,6 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   const sliderLabel = document.createElement('label');
   sliderLabel.className = 'bp-textsize-label';
   sliderLabel.htmlFor = 'bp-textsize-range';
-
   const sliderTitle = document.createElement('span');
   const sliderVal = document.createElement('span');
   sliderVal.className = 'bp-textsize-val';
@@ -91,7 +110,6 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
 
   const sliderTrack = document.createElement('div');
   sliderTrack.className = 'bp-textsize-track';
-
   const range = document.createElement('input');
   range.id = 'bp-textsize-range';
   range.type = 'range';
@@ -99,12 +117,10 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   range.max = '130';
   range.step = '5';
   range.className = 'bp-textsize-range';
-
   const dropThumb = document.createElement('span');
   dropThumb.className = 'bp-drop-thumb';
   dropThumb.setAttribute('aria-hidden', 'true');
   dropThumb.innerHTML = '<svg viewBox="0 0 24 28" fill="currentColor"><path d="M12 1C12 1 3 11.2 3 17.5a9 9 0 0 0 18 0C21 11.2 12 1 12 1z"/></svg>';
-
   sliderTrack.append(range, dropThumb);
 
   const menuDivider = document.createElement('hr');
@@ -112,15 +128,12 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
 
   const accountLinks = document.createElement('div');
   accountLinks.className = 'bp-account-menu__links';
-
   const profileLink = document.createElement('a');
   profileLink.className = 'bp-account-menu__item';
   profileLink.href = ROUTES.profile;
-
   const signInItem = document.createElement('button');
   signInItem.type = 'button';
   signInItem.className = 'bp-account-menu__item';
-
   const playLink = document.createElement('a');
   playLink.className = 'bp-account-menu__item';
   playLink.href = ROUTES.playAndLearn;
@@ -128,7 +141,7 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   accountLinks.append(profileLink, signInItem, playLink);
   menu.append(sliderLabel, sliderTrack, menuDivider, accountLinks);
   personWrap.append(personBtn, menu);
-  actions.append(langBtn, themeBtn, personWrap);
+  actions.append(search.el, langBtn, themeBtn, personWrap);
   navWrap.append(brand, tabsNav, actions);
   header.appendChild(navWrap);
 
@@ -142,28 +155,52 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
     sliderVal.textContent = `${val}%`;
   }
 
+  function syncThemeKnob() {
+    const isDark = getTheme() === 'dark';
+    themeBtn.classList.toggle('is-dark', isDark);
+    themeBtn.setAttribute('aria-checked', String(isDark));
+    knob.innerHTML = isDark ? ICONS.sun : ICONS.moon;
+  }
+
   function syncLabels() {
     const lang = getLang();
     wordmark.textContent = t('brandName', lang);
     tabLinks.forEach((item) => {
-      item.el.querySelector('.bp-tab__label').textContent = t(item.labelKey, lang);
+      item.labelEl.textContent = t(item.labelKey, lang);
     });
     langBtn.querySelector('.bp-lang-btn__code').textContent = t('langLabel', lang);
     langBtn.setAttribute('aria-label', t('langToggleAria', lang));
     themeBtn.setAttribute('aria-label', t('themeToggleAria', lang));
-    themeBtn.innerHTML = getTheme() === 'dark' ? ICONS.sun : ICONS.moon;
+    syncThemeKnob();
+    search.syncLabels();
     personBtn.setAttribute('aria-label', t('personMenuAria', lang));
     menu.setAttribute('aria-label', t('personMenuAria', lang));
     sliderTitle.textContent = t('textSizeLabel', lang);
-    profileLink.textContent = lang === 'bn' ? 'আমার প্রোফাইল (প্রিভিউ)' : 'My Profile (preview)';
+    profileLink.textContent = lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile';
     signInItem.textContent = lang === 'bn' ? 'সাইন ইন — শীঘ্রই আসছে' : 'Sign in — Coming soon';
     playLink.textContent = t('playAndLearn', lang);
   }
 
   function setMenuOpen(open) {
-    menu.hidden = !open;
     personBtn.setAttribute('aria-expanded', String(open));
-    if (open) range.focus();
+    if (open) {
+      menu.hidden = false;
+      pageBlur.hidden = false;
+      requestAnimationFrame(() => {
+        menu.classList.add('is-open');
+        pageBlur.classList.add('is-open');
+      });
+      range.focus();
+    } else {
+      menu.classList.remove('is-open');
+      pageBlur.classList.remove('is-open');
+      setTimeout(() => {
+        if (!menu.classList.contains('is-open')) {
+          menu.hidden = true;
+          pageBlur.hidden = true;
+        }
+      }, 200);
+    }
   }
 
   range.value = String(getTextSize());
@@ -178,7 +215,7 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   themeBtn.addEventListener('click', () => {
     spreadThemeTransition(themeBtn, () => {
       toggleTheme();
-      syncLabels();
+      syncThemeKnob();
     });
   });
 
@@ -192,15 +229,15 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
     setMenuOpen(menu.hidden);
   });
 
+  pageBlur.addEventListener('click', () => setMenuOpen(false));
+
   range.addEventListener('input', () => {
     const next = setTextSize(range.value);
     updateThumb(next);
   });
 
   document.addEventListener('click', (e) => {
-    if (!menu.hidden && !personWrap.contains(e.target)) {
-      setMenuOpen(false);
-    }
+    if (!menu.hidden && !personWrap.contains(e.target)) setMenuOpen(false);
   });
 
   document.addEventListener('keydown', (e) => {
