@@ -33,7 +33,7 @@ function renderPulseAI(main) {
 
   // Left: PulseAI red-glow box
   const chatBox = document.createElement('div');
-  chatBox.className = 'bp-pulseai-box';
+  chatBox.className = 'bp-pulseai-box bp-pulseai-glow bp-card';
   chatBox.style.display = 'grid';
   chatBox.style.gap = '1rem';
   chatBox.style.alignContent = 'start';

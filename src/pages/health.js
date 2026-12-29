@@ -113,7 +113,7 @@ function renderHealth(main) {
 
     // Featured AI Analysis card on top (matching r12 mobile hub; no upload on web)
     const aiCard = document.createElement('section');
-    aiCard.className = 'bp-ai-featured';
+    aiCard.className = 'bp-ai-featured bp-pulseai-glow';
     aiCard.setAttribute('aria-labelledby', 'bp-ai-feat-title');
 
     const aiTop = document.createElement('div');
@@ -139,9 +139,9 @@ function renderHealth(main) {
     aiActions.className = 'bp-ai-featured__actions';
     aiActions.appendChild(
       createButton({
-        label: t('commonSoon'),
+        label: `${t('htAiCta')} →`,
         variant: 'primary',
-        disabled: true,
+        href: './pulseai.html',
       })
     );
     const aiMore = document.createElement('a');

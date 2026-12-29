@@ -33,6 +33,27 @@ function render404(main) {
   );
   main.appendChild(heroBand);
 
+  // Endless running round red blood drop character on heartbeat ECG line
+  const runnerStage = document.createElement('div');
+  runnerStage.className = 'bp-404-runner-stage';
+  runnerStage.setAttribute('aria-hidden', 'true');
+  runnerStage.innerHTML = `
+    <svg class="bp-404-ecg-line" viewBox="0 0 1200 60" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="3">
+      <polyline points="0,36 160,36 185,36 205,12 225,52 245,22 265,36 520,36 545,36 565,10 585,52 605,22 625,36 880,36 905,36 925,12 945,52 965,22 985,36 1200,36"/>
+    </svg>
+    <div class="bp-404-drop-runner">
+      <svg class="bp-404-drop-runner__body" viewBox="0 0 64 76" fill="none">
+        <path d="M32 4 C32 4 10 28 10 44 C10 56.5 19.8 66 32 66 C44.2 66 54 56.5 54 44 C54 28 32 4 32 4 Z" fill="#C30121"/>
+        <circle cx="24" cy="42" r="2.8" fill="#FFFFFF"/>
+        <circle cx="40" cy="42" r="2.8" fill="#FFFFFF"/>
+        <path d="M26 50 Q32 55 38 50" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M12 45 L3 38 M52 45 L61 38" stroke="#C30121" stroke-width="4" stroke-linecap="round"/>
+        <path d="M24 64 L18 73 M40 64 L46 73" stroke="#8E0016" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+  `;
+  main.appendChild(runnerStage);
+
   const gameSec = createSection(t('g404SecTitle'), t('g404SecSub'));
   const card = document.createElement('div');
   card.className = 'bp-card';

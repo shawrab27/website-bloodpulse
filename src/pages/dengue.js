@@ -152,6 +152,20 @@ function renderDengue(main) {
   heroBand.className = 'bp-hero-band';
   heroBand.appendChild(createBreadcrumb(t('dengueTitle'), { label: t('giveTitle'), href: './give.html' }));
 
+  const heroCard = document.createElement('div');
+  heroCard.className = 'bp-dengue-hero-band';
+
+  // Faint mosquito line art (matching r04_dengue_overview_desktop)
+  const mosquitoArt = document.createElement('span');
+  mosquitoArt.className = 'bp-dengue-mosquito-art';
+  mosquitoArt.setAttribute('aria-hidden', 'true');
+  mosquitoArt.innerHTML = `<svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="82" cy="88" rx="18" ry="8" transform="rotate(-24 82 88)"/>
+    <ellipse cx="62" cy="98" rx="14" ry="5" transform="rotate(-24 62 98)"/>
+    <path d="M98 81 L122 68 M92 75 C106 46, 134 38, 128 60 M76 80 C62 48, 36 42, 48 64"/>
+    <path d="M72 96 L52 126 L38 124 M84 94 L76 130 L64 134 M94 90 L108 122 L122 124"/>
+  </svg>`;
+
   const heroGrid = document.createElement('div');
   heroGrid.className = 'bp-dengue-hero';
 
@@ -172,6 +186,10 @@ function renderDengue(main) {
   );
   heroLeft.append(hero.el, tagRow);
 
+  const dropWrap = document.createElement('div');
+  dropWrap.className = 'bp-dengue-amber-drop';
+  dropWrap.appendChild(createPlateletArt());
+
   const factsCol = document.createElement('div');
   factsCol.className = 'bp-dengue-facts';
   [
@@ -180,7 +198,7 @@ function renderDengue(main) {
     { icon: ICONS.blood, text: t('dengueFact3') },
   ].forEach((f) => {
     const pill = document.createElement('div');
-    pill.className = 'bp-fact-pill';
+    pill.className = 'bp-fact-pill bp-dengue-glass-card';
     const ic = document.createElement('span');
     ic.className = 'bp-fact-pill__icon';
     ic.innerHTML = f.icon;
@@ -190,8 +208,9 @@ function renderDengue(main) {
     factsCol.appendChild(pill);
   });
 
-  heroGrid.append(heroLeft, createPlateletArt(), factsCol);
-  heroBand.appendChild(heroGrid);
+  heroGrid.append(heroLeft, dropWrap, factsCol);
+  heroCard.append(mosquitoArt, heroGrid);
+  heroBand.appendChild(heroCard);
   main.appendChild(heroBand);
 
   // "Your steps" card (single step strip + radio option cards + Continue — no duplicate 5-step list)

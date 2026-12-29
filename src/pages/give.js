@@ -1,9 +1,10 @@
-import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
+import { EXTERNAL_LINKS, FEATURE_FLAGS, ROUTES, getAppUrl } from '../config/links.js';
+import { DISTRICTS } from '../config/districts.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
-import { t } from '../shared/i18n.js';
+import { getLang, t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
@@ -11,7 +12,50 @@ import {
   createCallout,
   createSegmentedTabs,
   createChoiceRow,
+  createField,
+  createBadge,
 } from '../shared/ui.js';
+
+function buildR02DonorFormUI(lang) {
+  const bn = lang === 'bn';
+  const sec = createSection(
+    bn ? 'রক্তদাতা নিবন্ধন ফর্ম (প্রিভিউ)' : 'Donor registration form (preview)',
+    bn ? 'শুধুমাত্র UI প্রিভিউ — কোনো তথ্য ব্যাকএন্ডে পাঠানো হয় না।' : 'UI preview only — no data is submitted to the backend.'
+  );
+  const card = document.createElement('form');
+  card.className = 'bp-card';
+  card.style.display = 'grid';
+  card.style.gap = '1rem';
+  card.addEventListener('submit', (ev) => ev.preventDefault());
+
+  const grid = document.createElement('div');
+  grid.className = 'bp-grid-2';
+  const nameF = createField({ id: 'r02-name', label: bn ? 'পূর্ণ নাম' : 'Full name', placeholder: bn ? 'আপনার নাম' : 'Your name' });
+  const bloodF = createField({
+    id: 'r02-blood',
+    label: bn ? 'রক্তের গ্রুপ' : 'Blood group',
+    type: 'select',
+    options: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((g) => ({ value: g, label: g })),
+  });
+  const distF = createField({
+    id: 'r02-district',
+    label: bn ? 'জেলা' : 'District',
+    type: 'select',
+    options: DISTRICTS.map((d) => ({ value: d.id, label: bn && d.nameBn ? d.nameBn : d.nameEn })),
+  });
+  const dateF = createField({ id: 'r02-last-date', label: bn ? 'সর্বশেষ রক্তদানের তারিখ' : 'Last donation date', type: 'date' });
+  grid.append(nameF.el, bloodF.el, distF.el, dateF.el);
+
+  const consent = createBadge(bn ? 'স্বেচ্ছায় ও বিনামূল্যে · ৯০ দিনের বিরতি · বয়স ১৮–৬৫' : 'Voluntary & free · 90-day interval · Age 18–65', 'info');
+  const submit = createButton({
+    label: bn ? 'সাবমিট বন্ধ (ফ্ল্যাগ প্রিভিউ)' : 'Submit disabled (preview flag)',
+    variant: 'primary',
+    disabled: true,
+  });
+  card.append(grid, consent, submit);
+  sec.appendChild(card);
+  return sec;
+}
 
 function renderGive(main) {
   const heroBand = document.createElement('div');
@@ -24,11 +68,10 @@ function renderGive(main) {
       actions: [
         createButton({ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
         createButton({
-          label: t(EXTERNAL_LINKS.playStoreLive ? 'commonGetApp' : 'getAppSoon'),
+          label: t('commonGetApp'),
           variant: 'secondary',
-          href: EXTERNAL_LINKS.playStoreLive ? EXTERNAL_LINKS.playStore : null,
-          external: EXTERNAL_LINKS.playStoreLive,
-          disabled: !EXTERNAL_LINKS.playStoreLive,
+          href: getAppUrl(),
+          external: true,
         }),
       ],
     }).el
@@ -143,6 +186,11 @@ function renderGive(main) {
   details.append(summary, inner);
   stepsSec.appendChild(details);
   main.appendChild(stepsSec);
+
+  // R02 normal donor registration form UI — behind FEATURE_FLAGS.donorForm (OFF by default, no backend submit)
+  if (FEATURE_FLAGS.donorForm) {
+    main.appendChild(buildR02DonorFormUI(getLang()));
+  }
 
   const noteSection = createSection('');
   noteSection.appendChild(
