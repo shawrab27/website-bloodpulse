@@ -1,0 +1,342 @@
+/**
+ * BloodPulse Home page (home.html) — built from r01 & r10 design references.
+ * Butterfly story is intentionally skipped here per OVERRIDE ("Later: story");
+ * index.html and all story files stay untouched.
+ */
+import logoUrl from '../assets/img/launcher_icon_transparent.png';
+import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
+import { getPublicStats } from '../shared/api.js';
+import { bootPage } from '../shared/pageBoot.js';
+import { createPageHero } from '../shared/PageHero.js';
+import { createButton } from '../shared/Button.js';
+import { ICONS } from '../shared/icons.js';
+import { getLang } from '../shared/i18n.js';
+import { openRequestPopup } from '../shared/requestPopup.js';
+import { prefersReducedMotion, setupCountUp } from '../shared/motion.js';
+import { createSection, createRichCard, createBadge } from '../shared/ui.js';
+
+const INTRO_SEEN_KEY = 'bp_home_intro_seen';
+
+function maybePlayHomeIntro() {
+  if (prefersReducedMotion()) return;
+  try {
+    if (localStorage.getItem(INTRO_SEEN_KEY) === '1') return;
+    localStorage.setItem(INTRO_SEEN_KEY, '1');
+  } catch {
+    return;
+  }
+  const bn = getLang() === 'bn';
+  const overlay = document.createElement('div');
+  overlay.className = 'bp-home-intro';
+  overlay.setAttribute('role', 'presentation');
+
+  const logo = document.createElement('img');
+  logo.src = logoUrl;
+  logo.alt = 'BloodPulse';
+  logo.className = 'bp-home-intro__logo';
+
+  const skip = document.createElement('span');
+  skip.className = 'bp-home-intro__skip';
+  skip.textContent = bn ? 'বাদ দিতে ট্যাপ করুন' : 'Tap to skip';
+
+  overlay.append(logo, skip);
+  document.body.appendChild(overlay);
+
+  let gone = false;
+  const dismiss = () => {
+    if (gone) return;
+    gone = true;
+    overlay.classList.add('is-leaving');
+    setTimeout(() => overlay.remove(), 300);
+  };
+  overlay.addEventListener('click', dismiss);
+  setTimeout(dismiss, 1150);
+}
+
+function renderHome(main) {
+  const bn = getLang() === 'bn';
+
+  // 1. Hero
+  const heroWrap = document.createElement('div');
+  heroWrap.className = 'bp-home-hero';
+
+  const needBtn = createButton({ label: bn ? 'আমার রক্ত দরকার' : 'I Need Blood', variant: 'primary' });
+  needBtn.addEventListener('click', () => openRequestPopup(needBtn));
+
+  const giveBtn = createButton({ label: bn ? 'আমি রক্ত দিতে চাই' : 'I Want to Give', variant: 'secondary', href: ROUTES.beADonor });
+
+  const hero = createPageHero({
+    isHome: true,
+    lines: bn ? ['আজ আপনার দান,', 'আজ ওদের প্রাণ।'] : ['You give today,', 'They live today'],
+    actions: [needBtn, giveBtn],
+  });
+
+  // Glowing Ask PulseAI bar
+  const aiBar = document.createElement('a');
+  aiBar.className = 'bp-home-ai-bar bp-pulseai-glow';
+  aiBar.href = './pulseai.html';
+  const aiText = document.createElement('span');
+  aiText.className = 'bp-home-ai-bar__text';
+  aiText.textContent = bn ? 'PulseAI-কে জিজ্ঞাসা করুন' : 'Ask PulseAI';
+  const aiGo = document.createElement('span');
+  aiGo.className = 'bp-home-ai-bar__go';
+  aiGo.setAttribute('aria-hidden', 'true');
+  aiGo.textContent = '→';
+  aiBar.append(aiText, aiGo);
+
+  heroWrap.append(hero.el, aiBar);
+  main.appendChild(heroWrap);
+
+  // 2. Maroon donor stats band (real API values or 0 — never fake numbers)
+  const statsBand = document.createElement('section');
+  statsBand.className = 'bp-stats-band';
+  statsBand.setAttribute('aria-label', bn ? 'পরিসংখ্যান' : 'Network stats');
+  statsBand.dataset.reveal = '';
+
+  const statDefs = [
+    { key: 'activeDonors', label: bn ? 'সক্রিয় রক্তদাতা' : 'Active donors' },
+    { key: 'registeredDonors', label: bn ? 'মোট সদস্য' : 'Total members' },
+    { key: 'peopleHelped', label: bn ? 'সহায়তা পেয়েছেন' : 'People helped' },
+    { key: 'districtsCovered', label: bn ? 'আওতাভুক্ত জেলা' : 'Districts reached' },
+  ];
+  const statNodes = {};
+  statDefs.forEach(({ key, label }) => {
+    const tile = document.createElement('div');
+    tile.className = 'bp-stat-tile';
+    const num = document.createElement('p');
+    num.className = 'bp-stat-tile__num';
+    num.textContent = '0';
+    const lbl = document.createElement('p');
+    lbl.className = 'bp-stat-tile__label';
+    lbl.textContent = label;
+    tile.append(num, lbl);
+    statsBand.appendChild(tile);
+    statNodes[key] = num;
+  });
+  main.appendChild(statsBand);
+
+  getPublicStats().then((res) => {
+    if (!res.ok || !statsBand.isConnected) return;
+    setupCountUp(statNodes.registeredDonors, res.data.registeredDonors);
+    setupCountUp(statNodes.districtsCovered, res.data.districtsCovered);
+    // API only exposes registered_donors & districts_covered; leave unexposed metrics at 0.
+  });
+
+  // 3. Quick-tool shortcuts (4 equal-height cards)
+  const toolsGrid = document.createElement('div');
+  toolsGrid.className = 'bp-grid-4';
+  toolsGrid.dataset.reveal = '';
+  const shortcuts = [
+    { title: bn ? 'পোস্টার তৈরি করুন' : 'Make a poster', icon: ICONS.stories, href: './poster.html' },
+    { title: bn ? 'ফ্যামিলি শিল্ড' : 'Family shield', icon: ICONS.shield || ICONS.health, href: './family-shield.html' },
+    { title: bn ? 'হাসপাতাল ও অ্যাম্বুলেন্স' : 'Hospital & ambulance', icon: ICONS.nearYou, href: './hospital.html' },
+    { title: bn ? 'খেলুন ও জানুন' : 'Play and learn', icon: ICONS.blood, href: './play.html' },
+  ];
+  shortcuts.forEach((s) => {
+    const a = document.createElement('a');
+    a.className = 'bp-card';
+    a.href = s.href;
+    a.style.textDecoration = 'none';
+    a.style.display = 'flex';
+    a.style.alignItems = 'center';
+    a.style.justifyContent = 'center';
+    a.style.flexDirection = 'column';
+    a.style.gap = '0.5rem';
+    a.style.textAlign = 'center';
+    const ic = document.createElement('span');
+    ic.style.width = '1.5rem';
+    ic.style.height = '1.5rem';
+    ic.style.color = 'var(--primary-text)';
+    ic.innerHTML = s.icon;
+    const ttl = document.createElement('span');
+    ttl.style.fontWeight = '700';
+    ttl.style.color = 'var(--heading)';
+    ttl.textContent = s.title;
+    a.append(ic, ttl);
+    toolsGrid.appendChild(a);
+  });
+  main.appendChild(toolsGrid);
+
+  // 4. Our Features (static cards + static visual showcase — no butterfly, no fake screenshots, no Coming soon)
+  const featSec = createSection(bn ? 'আমাদের সুবিধাসমূহ' : 'Our Features', bn ? 'জরুরি অনুরোধ থেকে ব্যাকআপ সুরক্ষা পর্যন্ত।' : 'Five connected moments from an urgent call to backup protection.');
+  featSec.id = 'our-features';
+  featSec.dataset.reveal = '';
+
+  const featGrid = document.createElement('div');
+  featGrid.className = 'bp-features-grid';
+
+  const featList = document.createElement('div');
+  featList.className = 'bp-features-list';
+
+  const scenarios = [
+    {
+      tag: bn ? 'ধাপ ১ · জরুরি' : 'Scenario 1 · Emergency',
+      title: bn ? 'রক্তের অনুরোধ' : 'Blood Request',
+      body: bn ? 'জরুরি প্রয়োজনে দ্রুত রক্তের অনুরোধ পাঠান।' : 'An urgent need triggers a structured blood request for nearby donors.',
+      cta: bn ? 'অনুরোধ পাঠান' : 'Send Blood Request',
+      onClick: (btn) => openRequestPopup(btn),
+      icon: ICONS.blood,
+    },
+    {
+      tag: bn ? 'ধাপ ২ · খোঁজ' : 'Scenario 2 · Discovery',
+      title: bn ? 'রক্তদাতা খুঁজুন' : 'Search for Donor',
+      body: bn ? 'রক্তের গ্রুপ ও ৬৪টি জেলা অনুযায়ী রক্তদাতা খুঁজুন।' : 'Filter opted-in voluntary donors by blood group and district.',
+      cta: bn ? 'কাছের রক্তদাতা খুঁজুন' : 'Find Nearby Donors',
+      href: './near-you.html#donors',
+      icon: ICONS.nearYou,
+    },
+    {
+      tag: bn ? 'ধাপ ৩ · নির্দেশনা' : 'Scenario 3 · Triage',
+      title: 'PulseAI',
+      body: bn ? 'রক্তদান যোগ্যতা ও সাধারণ নির্দেশনা জানুন।' : 'Instant donor eligibility checks and calm blood donation guidance.',
+      cta: bn ? 'PulseAI দেখুন' : 'Ask PulseAI',
+      href: './pulseai.html',
+      icon: ICONS.health,
+    },
+    {
+      tag: bn ? 'ধাপ ৪ · যাত্রাপথ' : 'Scenario 4 · On the Way',
+      title: bn ? 'রক্তদাতা ট্র্যাকিং' : 'Donor Tracking',
+      body: bn ? 'হাসপাতালে পৌঁছানো পর্যন্ত যোগাযোগ সহজ রাখুন।' : 'Coordinate arrival smoothly from donor match to hospital.',
+      cta: bn ? 'মানচিত্র দেখুন' : 'Open District Map',
+      href: './district-map.html',
+      icon: ICONS.nearYou,
+    },
+    {
+      tag: bn ? 'ধাপ ৫ · ব্যাকআপ' : 'Scenario 5 · Backup',
+      title: bn ? 'স্ট্যান্ডবাই রক্তদাতা' : 'Standby Donor',
+      body: bn ? 'প্রাথমিক দাতা দেরি করলে ব্যাকআপ প্রস্তুতি রাখুন।' : 'Keep a backup voluntary donor plan ready for peace of mind.',
+      cta: bn ? 'নিরাপত্তা নিয়ম' : 'Safety Rules',
+      href: './safety.html',
+      icon: ICONS.info,
+    },
+  ];
+
+  scenarios.forEach((sc) => {
+    const card = document.createElement('article');
+    card.className = 'bp-card';
+    card.style.display = 'flex';
+    card.style.flexWrap = 'wrap';
+    card.style.alignItems = 'center';
+    card.style.justifyContent = 'space-between';
+    card.style.gap = '1rem';
+
+    const copy = document.createElement('div');
+    copy.style.flex = '1 1 16rem';
+    copy.style.minWidth = '0';
+    const meta = createBadge(sc.tag, 'primary');
+    const h = document.createElement('h3');
+    h.className = 'bp-card__title';
+    h.style.marginTop = '0.5rem';
+    h.textContent = sc.title;
+    const p = document.createElement('p');
+    p.className = 'bp-card__body';
+    p.textContent = sc.body;
+    copy.append(meta, h, p);
+
+    const btn = createButton({
+      label: sc.cta,
+      variant: 'secondary',
+      href: sc.href || null,
+      arrow: Boolean(sc.href),
+    });
+    if (sc.onClick) btn.addEventListener('click', () => sc.onClick(btn));
+    card.append(copy, btn);
+    featList.appendChild(card);
+  });
+
+  // Maroon summary card
+  const endCard = document.createElement('article');
+  endCard.className = 'bp-card bp-maroon-banner';
+  endCard.style.display = 'flex';
+  endCard.style.flexWrap = 'wrap';
+  endCard.style.alignItems = 'center';
+  endCard.style.justifyContent = 'space-between';
+  endCard.style.gap = '1rem';
+  const endCopy = document.createElement('div');
+  const endH = document.createElement('h3');
+  endH.className = 'bp-card__title';
+  endH.textContent = bn ? 'BloodPulse নেটওয়ার্ক' : 'BloodPulse Network';
+  const endP = document.createElement('p');
+  endP.className = 'bp-card__body';
+  endP.textContent = bn ? 'স্বেচ্ছায় ও বিনামূল্যে রক্তদান — কখনোই অগ্রিম টাকা নয়।' : 'Voluntary and free across 64 districts of Bangladesh. No advance money.';
+  endCopy.append(endH, endP);
+  const openBtn = createButton({ label: bn ? 'BloodPulse খুলুন' : 'Open BloodPulse', variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true });
+  endCard.append(endCopy, openBtn);
+  featList.appendChild(endCard);
+
+  // Right column: static feature overview (no placeholder text, no Coming soon, no fake screenshots)
+  const showcase = document.createElement('div');
+  showcase.className = 'bp-features-showcase';
+  const sLogo = document.createElement('img');
+  sLogo.src = logoUrl;
+  sLogo.alt = 'BloodPulse';
+  sLogo.className = 'bp-features-showcase__logo';
+  const sTitle = document.createElement('h3');
+  sTitle.className = 'bp-card__title';
+  sTitle.textContent = bn ? 'একই প্ল্যাটফর্মে পুরো যাত্রা' : 'One connected flow';
+  const sSteps = document.createElement('div');
+  sSteps.className = 'bp-features-showcase__steps';
+  scenarios.forEach((sc) => {
+    const row = document.createElement('a');
+    row.className = 'bp-features-showcase__step';
+    row.style.textDecoration = 'none';
+    row.href = sc.href || '#';
+    if (sc.onClick) {
+      row.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        sc.onClick(row);
+      });
+    }
+    const ic = document.createElement('span');
+    ic.innerHTML = sc.icon;
+    const lbl = document.createElement('span');
+    lbl.textContent = sc.title;
+    row.append(ic, lbl);
+    sSteps.appendChild(row);
+  });
+  showcase.append(sLogo, sTitle, sSteps);
+
+  featGrid.append(featList, showcase);
+  featSec.appendChild(featGrid);
+  main.appendChild(featSec);
+
+  // 5. Trusted Partners (2 opposite-scrolling marquee rows; generic labels, zero fake brand names)
+  const partnerSec = createSection(bn ? 'বিশ্বস্ত সহযোগী নেটওয়ার্ক' : 'Trusted Partners', bn ? 'হাসপাতাল, ব্লাড ব্যাংক ও স্বেচ্ছা রক্তদান সংগঠন।' : 'Hospitals, blood banks, and voluntary community networks.');
+  partnerSec.dataset.reveal = '';
+  const marquee = document.createElement('div');
+  marquee.className = 'bp-marquee';
+
+  const row1Items = bn
+    ? ['হাসপাতাল', 'ব্লাড ব্যাংক', 'জরুরি সেবা', 'মেডিকেল কলেজ', 'স্বাস্থ্য কেন্দ্র']
+    : ['Hospital Network', 'Blood Bank', 'Emergency Care', 'Medical College', 'Health Center'];
+  const row2Items = bn
+    ? ['ক্যাম্পাস ক্লাব', 'স্থানীয় সংগঠন', 'যুব নেটওয়ার্ক', 'স্বেচ্ছাসেবক দল', 'কমিউনিটি পার্টনার']
+    : ['Campus Club', 'Local Community', 'Youth Network', 'Volunteer Group', 'Community Partner'];
+
+  function makeMarqueeRow(items, dir, iconHtml) {
+    const row = document.createElement('div');
+    row.className = `bp-marquee__row bp-marquee__row--${dir}`;
+    [...items, ...items].forEach((label) => {
+      const chip = document.createElement('span');
+      chip.className = 'bp-partner-chip';
+      const ic = document.createElement('span');
+      ic.innerHTML = iconHtml;
+      const txt = document.createElement('span');
+      txt.textContent = label;
+      chip.append(ic, txt);
+      row.appendChild(chip);
+    });
+    return row;
+  }
+
+  marquee.append(
+    makeMarqueeRow(row1Items, 'left', ICONS.health),
+    makeMarqueeRow(row2Items, 'right', ICONS.nearYou)
+  );
+  partnerSec.appendChild(marquee);
+  main.appendChild(partnerSec);
+
+  maybePlayHomeIntro();
+}
+
+bootPage({ activeTab: 'blood', render: renderHome });

@@ -3,6 +3,8 @@ import { ROUTES } from '../config/links.js';
 import { ICONS } from './icons.js';
 import { getLang, toggleLang, t } from './i18n.js';
 import { getTheme, toggleTheme, getTextSize, setTextSize } from './theme.js';
+import { setupLiquidNavPill, spreadThemeTransition } from './motion.js';
+import { openSignInModal } from './accountModal.js';
 
 const TABS = [
   { id: 'blood', labelKey: 'navBlood', icon: ICONS.blood, href: ROUTES.blood },
@@ -104,11 +106,33 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   dropThumb.innerHTML = '<svg viewBox="0 0 24 28" fill="currentColor"><path d="M12 1C12 1 3 11.2 3 17.5a9 9 0 0 0 18 0C21 11.2 12 1 12 1z"/></svg>';
 
   sliderTrack.append(range, dropThumb);
-  menu.append(sliderLabel, sliderTrack);
+
+  const menuDivider = document.createElement('hr');
+  menuDivider.className = 'bp-menu-divider';
+
+  const accountLinks = document.createElement('div');
+  accountLinks.className = 'bp-account-menu__links';
+
+  const profileLink = document.createElement('a');
+  profileLink.className = 'bp-account-menu__item';
+  profileLink.href = ROUTES.profile;
+
+  const signInItem = document.createElement('button');
+  signInItem.type = 'button';
+  signInItem.className = 'bp-account-menu__item';
+
+  const playLink = document.createElement('a');
+  playLink.className = 'bp-account-menu__item';
+  playLink.href = ROUTES.playAndLearn;
+
+  accountLinks.append(profileLink, signInItem, playLink);
+  menu.append(sliderLabel, sliderTrack, menuDivider, accountLinks);
   personWrap.append(personBtn, menu);
   actions.append(langBtn, themeBtn, personWrap);
   navWrap.append(brand, tabsNav, actions);
   header.appendChild(navWrap);
+
+  requestAnimationFrame(() => setupLiquidNavPill(tabsNav));
 
   function updateThumb(val) {
     const pct = (val - 90) / 40;
@@ -131,6 +155,9 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
     personBtn.setAttribute('aria-label', t('personMenuAria', lang));
     menu.setAttribute('aria-label', t('personMenuAria', lang));
     sliderTitle.textContent = t('textSizeLabel', lang);
+    profileLink.textContent = lang === 'bn' ? 'আমার প্রোফাইল (প্রিভিউ)' : 'My Profile (preview)';
+    signInItem.textContent = lang === 'bn' ? 'সাইন ইন — শীঘ্রই আসছে' : 'Sign in — Coming soon';
+    playLink.textContent = t('playAndLearn', lang);
   }
 
   function setMenuOpen(open) {
@@ -149,8 +176,15 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   });
 
   themeBtn.addEventListener('click', () => {
-    toggleTheme();
-    syncLabels();
+    spreadThemeTransition(themeBtn, () => {
+      toggleTheme();
+      syncLabels();
+    });
+  });
+
+  signInItem.addEventListener('click', () => {
+    setMenuOpen(false);
+    openSignInModal(personBtn);
   });
 
   personBtn.addEventListener('click', (e) => {

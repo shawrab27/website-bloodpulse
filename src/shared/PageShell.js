@@ -2,14 +2,19 @@ import { createTopBar } from './TopBar.js';
 import { createFooter } from './Footer.js';
 import { applyTheme, getTheme, applyTextSize, getTextSize } from './theme.js';
 import { applyLang, getLang, onLangChange } from './i18n.js';
+import { mountJoinBar } from './joinBar.js';
+import { setupScrollReveal } from './motion.js';
 
-export function createPageShell({ activeTab = 'blood', onRender = null } = {}) {
+const NO_SMOKE_PAGES = /district-map\.html|near-you\.html|give\.html|hospital\.html|profile\.html/i;
+
+export function createPageShell({ activeTab = 'blood', onRender = null, skipJoinBar = false } = {}) {
   applyTheme(getTheme());
   applyTextSize(getTextSize());
   applyLang(getLang());
 
   const shell = document.createElement('div');
-  shell.className = 'bp-shell';
+  const smokeOff = NO_SMOKE_PAGES.test(location.pathname);
+  shell.className = `bp-shell${smokeOff ? '' : ' has-red-smoke'}`;
 
   const topBar = createTopBar({ activeTab });
   const main = document.createElement('main');
@@ -18,13 +23,22 @@ export function createPageShell({ activeTab = 'blood', onRender = null } = {}) {
 
   shell.append(topBar.el, main, footer.el);
 
+  const joinBar = mountJoinBar({ skip: skipJoinBar });
+
   onLangChange(() => {
     topBar.syncLabels();
     footer.syncLabels();
-    if (onRender) onRender(main);
+    if (joinBar && joinBar.syncLabels) joinBar.syncLabels();
+    if (onRender) {
+      onRender(main);
+      setupScrollReveal(main);
+    }
   });
 
-  if (onRender) onRender(main);
+  if (onRender) {
+    onRender(main);
+    setupScrollReveal(main);
+  }
 
   return { el: shell, main };
 }

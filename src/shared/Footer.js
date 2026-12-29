@@ -1,5 +1,5 @@
 import logoUrl from '../assets/img/launcher_icon_transparent.png';
-import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
+import { EXTERNAL_LINKS, ROUTES, getAppUrl } from '../config/links.js';
 import { ICONS } from './icons.js';
 import { getLang, toggleLang, t } from './i18n.js';
 
@@ -139,17 +139,11 @@ export function createFooter() {
   langBtn.className = 'bp-icon-btn bp-lang-btn';
   langBtn.innerHTML = `${ICONS.globe}<span class="bp-lang-btn__code"></span>`;
 
-  const getAppEl = document.createElement(EXTERNAL_LINKS.playStoreLive ? 'a' : 'button');
-  getAppEl.className = `bp-btn bp-btn--secondary bp-btn--sm${EXTERNAL_LINKS.playStoreLive ? '' : ' bp-btn--disabled'}`;
-  if (EXTERNAL_LINKS.playStoreLive) {
-    getAppEl.href = EXTERNAL_LINKS.playStore;
-    getAppEl.target = '_blank';
-    getAppEl.rel = 'noopener noreferrer';
-  } else {
-    getAppEl.type = 'button';
-    getAppEl.disabled = true;
-    getAppEl.setAttribute('aria-disabled', 'true');
-  }
+  const getAppEl = document.createElement('a');
+  getAppEl.className = 'bp-btn bp-btn--secondary bp-btn--sm';
+  getAppEl.href = getAppUrl();
+  getAppEl.target = '_blank';
+  getAppEl.rel = 'noopener noreferrer';
 
   const webAppLink = document.createElement('a');
   webAppLink.className = 'bp-btn bp-btn--primary bp-btn--sm';
@@ -179,7 +173,7 @@ export function createFooter() {
     trustGuidance.querySelector('.bp-footer__trust-text').textContent = t('trustGuidanceOnly', lang);
     langBtn.querySelector('.bp-lang-btn__code').textContent = t('langLabel', lang);
     langBtn.setAttribute('aria-label', t('langToggleAria', lang));
-    getAppEl.textContent = t(EXTERNAL_LINKS.playStoreLive ? 'getApp' : 'getAppSoon', lang);
+    getAppEl.textContent = t('getApp', lang);
     webAppLink.textContent = t('openWebApp', lang);
   }
 

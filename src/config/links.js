@@ -1,6 +1,6 @@
 /**
- * External URLs and route targets for BloodPulse Release 1.
- * Items with `null` href have no built page yet and are hidden by Footer.
+ * External URLs, route targets, and feature flags for BloodPulse.
+ * "Get the app" opens the web app until the Play Store listing is live.
  */
 export const EXTERNAL_LINKS = {
   webApp: 'https://bloodpulse-283dc.web.app/',
@@ -9,25 +9,35 @@ export const EXTERNAL_LINKS = {
   playStoreLive: false,
 };
 
+export function getAppUrl() {
+  return EXTERNAL_LINKS.playStoreLive ? EXTERNAL_LINKS.playStore : EXTERNAL_LINKS.webApp;
+}
+
+export const FEATURE_FLAGS = {
+  // R02 normal donor registration form UI (no backend submit). OFF by default.
+  donorForm: false,
+};
+
 export const ROUTES = {
-  home: './layout-preview.html',
+  home: './home.html',
   blood: './give.html',
   nearYou: './near-you.html',
   health: './health.html',
   stories: './stories.html',
   playAndLearn: './play.html',
   beADonor: './give.html',
-  registerClub: null,
-  volunteer: null,
-  becomePartner: null,
-  howItWorks: null,
+  profile: './profile.html',
+  registerClub: './near-you.html#communities',
+  volunteer: './give.html',
+  becomePartner: './near-you.html#communities',
+  howItWorks: './near-you.html#how-it-works',
   safetyRules: './safety.html',
-  reportScammer: null,
-  checkDonorCard: null,
-  faq: null,
-  contact: null,
+  reportScammer: './safety.html',
+  checkDonorCard: null, // Release 2 ("Coming soon")
+  faq: './health.html?view=donation-guide',
+  contact: './safety.html',
   privacy: './privacy.html',
   terms: './terms.html',
-  deleteMyData: null,
-  medicalDisclaimer: null,
+  deleteMyData: './privacy.html',
+  medicalDisclaimer: './safety.html',
 };

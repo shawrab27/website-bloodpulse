@@ -1,3 +1,22 @@
+function appendTextWithDropOnFirstI(el, text) {
+  const isBangla = /[\u0980-\u09FF]/.test(text);
+  const idx = isBangla ? -1 : text.indexOf('i');
+  if (idx === -1) {
+    el.textContent = text;
+    return;
+  }
+  el.appendChild(document.createTextNode(text.slice(0, idx)));
+  const iSpan = document.createElement('span');
+  iSpan.className = 'bp-hero__drop-i';
+  iSpan.textContent = 'ı';
+  const dot = document.createElement('span');
+  dot.className = 'bp-hero__drop-dot';
+  dot.setAttribute('aria-hidden', 'true');
+  iSpan.appendChild(dot);
+  el.appendChild(iSpan);
+  el.appendChild(document.createTextNode(text.slice(idx + 1)));
+}
+
 export function createPageHero({ title, lines = null, isHome = false, lead = '', actions = [] } = {}) {
   const section = document.createElement('section');
   section.className = 'bp-hero';
@@ -5,14 +24,20 @@ export function createPageHero({ title, lines = null, isHome = false, lead = '',
   const h1 = document.createElement('h1');
   h1.className = `bp-hero__title${isHome ? ' bp-hero__title--home' : ''}`;
   if (Array.isArray(lines) && lines.length > 0) {
+    let dropped = false;
     lines.forEach((lineText) => {
       const span = document.createElement('span');
       span.className = 'bp-hero__line';
-      span.textContent = lineText;
+      if (!dropped && /[i]/.test(lineText) && !/[\u0980-\u09FF]/.test(lineText)) {
+        appendTextWithDropOnFirstI(span, lineText);
+        dropped = true;
+      } else {
+        span.textContent = lineText;
+      }
       h1.appendChild(span);
     });
   } else {
-    h1.textContent = title || '';
+    appendTextWithDropOnFirstI(h1, title || '');
   }
   section.appendChild(h1);
 

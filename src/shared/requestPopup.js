@@ -1,4 +1,4 @@
-import { EXTERNAL_LINKS } from '../config/links.js';
+import { EXTERNAL_LINKS, getAppUrl } from '../config/links.js';
 import { createButton } from './Button.js';
 import { t } from './i18n.js';
 
@@ -53,22 +53,14 @@ export function openRequestPopup(triggerEl = null) {
   webBtn.style.width = '100%';
 
   const appBtn = createButton({
-    label: t(EXTERNAL_LINKS.playStoreLive ? 'reqPopupGetApp' : 'getAppSoon'),
+    label: t('reqPopupGetApp'),
     variant: 'secondary',
-    href: EXTERNAL_LINKS.playStoreLive ? EXTERNAL_LINKS.playStore : null,
-    external: EXTERNAL_LINKS.playStoreLive,
-    disabled: !EXTERNAL_LINKS.playStoreLive,
+    href: getAppUrl(),
+    external: true,
   });
   appBtn.style.width = '100%';
 
   actionsCol.append(webBtn, appBtn);
-  if (!EXTERNAL_LINKS.playStoreLive) {
-    const playNote = document.createElement('small');
-    playNote.style.color = 'var(--neutral-text)';
-    playNote.style.textAlign = 'center';
-    playNote.textContent = t('reqPopupPlayNote');
-    actionsCol.appendChild(playNote);
-  }
   body.append(p, actionsCol);
 
   function close() {

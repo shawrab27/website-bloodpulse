@@ -1,7 +1,8 @@
 import { createButton } from './Button.js';
 import { ICONS } from './icons.js';
+import { setupTabPulseUnderline } from './motion.js';
 
-export function createBreadcrumb(currentLabel, parent = { label: 'Home', href: './index.html' }) {
+export function createBreadcrumb(currentLabel, parent = { label: 'Home', href: './home.html' }) {
   const nav = document.createElement('nav');
   nav.className = 'bp-breadcrumb';
   nav.setAttribute('aria-label', 'Breadcrumb');
@@ -171,12 +172,14 @@ export function createSegmentedTabs({ tabs, activeId, onChange } = {}) {
       });
       btn.classList.add('is-active');
       btn.setAttribute('aria-selected', 'true');
+      setupTabPulseUnderline(nav);
       if (onChange) onChange(tab.id);
     });
     nav.appendChild(btn);
     return btn;
   });
 
+  requestAnimationFrame(() => setupTabPulseUnderline(nav));
   return nav;
 }
 
