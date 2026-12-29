@@ -79,7 +79,7 @@ export const PHASE6_STRINGS = {
     // 404 Game
     g404Crumb: '404',
     g404Title: 'Page not found',
-    g404Lead: 'We could not find that page. Return home, or play a quick blood-drop catcher game while you are here.',
+    g404Lead: 'We could not find that page. Return home, or jump along the heartbeat line while you are here.',
     g404BackHome: 'Back to home',
     g404FindNear: 'Find donors near you',
     g404SecTitle: 'Blood Drop Catcher',
@@ -274,7 +274,7 @@ export const PHASE6_STRINGS = {
     // 404 Game
     g404Crumb: '৪০৪',
     g404Title: 'পৃষ্ঠাটি পাওয়া যায়নি',
-    g404Lead: 'আপনি যে পৃষ্ঠাটি খুঁজছেন তা পাওয়া যায়নি। হোমে ফিরে যান, অথবা এখানে সংক্ষিপ্ত ব্লাড-ড্রপ ক্যাচার গেমটি খেলুন।',
+    g404Lead: 'আপনি যে পৃষ্ঠাটি খুঁজছেন তা পাওয়া যায়নি। হোমে ফিরে যান, অথবা নিচের হার্টবিট লাইনে লাফিয়ে খেলুন।',
     g404BackHome: 'হোমে ফিরুন',
     g404FindNear: 'কাছাকাছি রক্তদাতা খুঁজুন',
     g404SecTitle: 'ব্লাড ড্রপ ক্যাচার',

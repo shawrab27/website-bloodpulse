@@ -1,9 +1,10 @@
 /**
  * BloodPulse Home page (home.html) — built from r01 & r10 design references.
- * Butterfly story is intentionally skipped here per OVERRIDE ("Later: story");
- * index.html and all story files stay untouched.
+ * EXCLUDES "Our Features" butterfly story area, index.html, and all story files.
+ * Uses src/assets/svg/hero-story-6.svg as hero background and exact A1–A16 motion.
  */
 import logoUrl from '../assets/img/launcher_icon_transparent.png';
+import heroBgUrl from '../assets/svg/hero-story-6.svg?url';
 import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
 import { getPublicStats } from '../shared/api.js';
 import { bootPage } from '../shared/pageBoot.js';
@@ -12,11 +13,19 @@ import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
 import { getLang } from '../shared/i18n.js';
 import { openRequestPopup } from '../shared/requestPopup.js';
-import { prefersReducedMotion, observeCountUp } from '../shared/motion.js';
-import { createSection, createRichCard, createBadge } from '../shared/ui.js';
+import {
+  prefersReducedMotion,
+  observeCountUp,
+  attachMagnetic,
+  attachLiquidCardClick,
+} from '../shared/motion.js';
+import { createSection, createBadge } from '../shared/ui.js';
 
 const INTRO_SEEN_KEY = 'bp_home_intro_seen';
 
+/**
+ * A1: First visit intro, 1–2s, tap to skip: drop falls, becomes logo, site emerges.
+ */
 function maybePlayHomeIntro() {
   if (prefersReducedMotion()) return;
   try {
@@ -30,16 +39,21 @@ function maybePlayHomeIntro() {
   overlay.className = 'bp-home-intro';
   overlay.setAttribute('role', 'presentation');
 
+  const dropWrap = document.createElement('span');
+  dropWrap.className = 'bp-home-intro__drop';
+  dropWrap.innerHTML = '<svg viewBox="0 0 24 28" fill="currentColor" style="width:100%;height:100%"><path d="M12 1C12 1 3 11.2 3 17.5a9 9 0 0 0 18 0C21 11.2 12 1 12 1z"/></svg>';
+
   const logo = document.createElement('img');
   logo.src = logoUrl;
   logo.alt = 'BloodPulse';
   logo.className = 'bp-home-intro__logo';
+  logo.hidden = true;
 
   const skip = document.createElement('span');
   skip.className = 'bp-home-intro__skip';
   skip.textContent = bn ? 'বাদ দিতে ট্যাপ করুন' : 'Tap to skip';
 
-  overlay.append(logo, skip);
+  overlay.append(dropWrap, logo, skip);
   document.body.appendChild(overlay);
 
   let gone = false;
@@ -49,49 +63,91 @@ function maybePlayHomeIntro() {
     overlay.classList.add('is-leaving');
     setTimeout(() => overlay.remove(), 300);
   };
+  setTimeout(() => {
+    if (gone) return;
+    dropWrap.hidden = true;
+    logo.hidden = false;
+    logo.classList.add('is-emerging');
+  }, 540);
   overlay.addEventListener('click', dismiss);
-  setTimeout(dismiss, 1150);
+  setTimeout(dismiss, 1450);
 }
 
 function renderHome(main) {
   const bn = getLang() === 'bn';
 
-  // 1. Hero
-  const heroWrap = document.createElement('div');
+  // 1. Hero (matching r01_home_main_screen_desktop + hero-story-6.svg bg)
+  const heroWrap = document.createElement('section');
   heroWrap.className = 'bp-home-hero';
+  heroWrap.setAttribute('aria-label', 'Hero');
 
+  const bgImg = document.createElement('img');
+  bgImg.src = heroBgUrl;
+  bgImg.alt = '';
+  bgImg.setAttribute('aria-hidden', 'true');
+  bgImg.className = 'bp-home-hero__bg';
+
+  const fg = document.createElement('div');
+  fg.className = 'bp-home-hero__fg';
+
+  // A9: "I Need Blood" has zero delay; A13: Magnetic desktop hover
   const needBtn = createButton({ label: bn ? 'আমার রক্ত দরকার' : 'I Need Blood', variant: 'primary' });
+  needBtn.style.height = '52px';
   needBtn.addEventListener('click', () => openRequestPopup(needBtn));
+  attachMagnetic(needBtn);
 
   const giveBtn = createButton({ label: bn ? 'আমি রক্ত দিতে চাই' : 'I Want to Give', variant: 'secondary', href: ROUTES.beADonor });
+  giveBtn.style.height = '52px';
+  attachMagnetic(giveBtn);
 
   const hero = createPageHero({
     isHome: true,
     lines: bn ? ['আজ আপনার দান,', 'আজ ওদের প্রাণ।'] : ['You give today,', 'They live today'],
     actions: [needBtn, giveBtn],
   });
+  hero.titleEl.classList.add('bp-hero-seq', 'bp-hero-seq--1');
+  const actionsRow = hero.el.querySelector('.bp-hero__actions');
+  if (actionsRow) {
+    actionsRow.classList.add('bp-hero-seq', 'bp-hero-seq--2');
+    actionsRow.style.display = 'grid';
+    actionsRow.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+    actionsRow.style.gap = '16px';
+    actionsRow.style.maxWidth = '460px';
+    actionsRow.style.width = '100%';
+    actionsRow.style.marginInline = 'auto';
+  }
 
-  // Glowing Ask PulseAI bar
+  // A7 / A12: Glowing Ask PulseAI bar with heartbeat logo + send arrow flying up-right
   const aiBar = document.createElement('a');
-  aiBar.className = 'bp-home-ai-bar bp-pulseai-glow';
+  aiBar.className = 'bp-home-ai-bar bp-pulseai-glow bp-hero-seq bp-hero-seq--3';
   aiBar.href = './pulseai.html';
+
+  const aiLogo = document.createElement('img');
+  aiLogo.src = logoUrl;
+  aiLogo.alt = '';
+  aiLogo.width = 24;
+  aiLogo.height = 24;
+  aiLogo.className = 'bp-pulseai-heart';
+  aiLogo.setAttribute('aria-hidden', 'true');
+
   const aiText = document.createElement('span');
   aiText.className = 'bp-home-ai-bar__text';
   aiText.textContent = bn ? 'PulseAI-কে জিজ্ঞাসা করুন' : 'Ask PulseAI';
+
   const aiGo = document.createElement('span');
   aiGo.className = 'bp-home-ai-bar__go';
   aiGo.setAttribute('aria-hidden', 'true');
   aiGo.textContent = '→';
-  aiBar.append(aiText, aiGo);
 
-  heroWrap.append(hero.el, aiBar);
+  aiBar.append(aiLogo, aiText, aiGo);
+  fg.append(hero.el, aiBar);
+  heroWrap.append(bgImg, fg);
   main.appendChild(heroWrap);
 
-  // 2. Maroon donor stats band (real API values or 0 — never fake numbers)
+  // 2. A14: Maroon stats band — 4 in ONE row (even on phone!), count-up on scroll into view
   const statsBand = document.createElement('section');
   statsBand.className = 'bp-stats-band';
   statsBand.setAttribute('aria-label', bn ? 'পরিসংখ্যান' : 'Network stats');
-  statsBand.dataset.reveal = '';
 
   const statDefs = [
     { key: 'activeDonors', label: bn ? 'সক্রিয় রক্তদাতা' : 'Active donors' },
@@ -119,15 +175,14 @@ function renderHome(main) {
     if (!res.ok || !statsBand.isConnected) return;
     observeCountUp(statNodes.registeredDonors, res.data.registeredDonors);
     observeCountUp(statNodes.districtsCovered, res.data.districtsCovered);
-    // API only exposes registered_donors & districts_covered; leave unexposed metrics at 0.
   });
 
-  // 3. Quick-tool shortcuts (4 equal-height cards)
+  // 3. A10: 4 quick-tool white shortcut cards with red liquid fill on click
   const toolsGrid = document.createElement('div');
   toolsGrid.className = 'bp-grid-4';
   const shortcuts = [
     { title: bn ? 'পোস্টার তৈরি করুন' : 'Make a poster', icon: ICONS.stories, href: './poster.html' },
-    { title: bn ? 'ফ্যামিলি শিল্ড' : 'Family shield', icon: ICONS.shield || ICONS.health, href: './family-shield.html' },
+    { title: bn ? 'ফ্যামিলি শিল্ড' : 'Family shield', icon: ICONS.health, href: './family-shield.html' },
     { title: bn ? 'হাসপাতাল ও অ্যাম্বুলেন্স' : 'Hospital & ambulance', icon: ICONS.nearYou, href: './hospital.html' },
     { title: bn ? 'খেলুন ও জানুন' : 'Play and learn', icon: ICONS.blood, href: './play.html' },
   ];
@@ -152,18 +207,20 @@ function renderHome(main) {
     ttl.style.color = 'var(--heading)';
     ttl.textContent = s.title;
     a.append(ic, ttl);
+    attachLiquidCardClick(a);
     toolsGrid.appendChild(a);
   });
   main.appendChild(toolsGrid);
 
-  // 4. Our Features (static cards + static visual showcase — no butterfly, no fake screenshots, no Coming soon)
-  const featSec = createSection(bn ? 'আমাদের সুবিধাসমূহ' : 'Our Features', bn ? 'জরুরি অনুরোধ থেকে ব্যাকআপ সুরক্ষা পর্যন্ত।' : 'Five connected moments from an urgent call to backup protection.');
+  // 4. Static Our Features section (EXCLUDES butterfly story per OVERRIDE)
+  const featSec = createSection(
+    bn ? 'আমাদের সুবিধাসমূহ' : 'Our Features',
+    bn ? 'জরুরি অনুরোধ থেকে ব্যাকআপ সুরক্ষা পর্যন্ত।' : 'Five connected moments from an urgent call to backup protection.'
+  );
   featSec.id = 'our-features';
-  featSec.dataset.reveal = '';
 
   const featGrid = document.createElement('div');
   featGrid.className = 'bp-features-grid';
-
   const featList = document.createElement('div');
   featList.className = 'bp-features-list';
 
@@ -243,7 +300,6 @@ function renderHome(main) {
     featList.appendChild(card);
   });
 
-  // Maroon summary card
   const endCard = document.createElement('article');
   endCard.className = 'bp-card bp-maroon-banner';
   endCard.style.display = 'flex';
@@ -259,11 +315,9 @@ function renderHome(main) {
   endP.className = 'bp-card__body';
   endP.textContent = bn ? 'স্বেচ্ছায় ও বিনামূল্যে রক্তদান — কখনোই অগ্রিম টাকা নয়।' : 'Voluntary and free across 64 districts of Bangladesh. No advance money.';
   endCopy.append(endH, endP);
-  const openBtn = createButton({ label: bn ? 'BloodPulse খুলুন' : 'Open BloodPulse', variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true });
-  endCard.append(endCopy, openBtn);
+  endCard.append(endCopy, createButton({ label: bn ? 'BloodPulse খুলুন' : 'Open BloodPulse', variant: 'secondary', href: EXTERNAL_LINKS.webApp, external: true }));
   featList.appendChild(endCard);
 
-  // Right column: static feature overview (no placeholder text, no Coming soon, no fake screenshots)
   const showcase = document.createElement('div');
   showcase.className = 'bp-features-showcase';
   const sLogo = document.createElement('img');
@@ -291,6 +345,7 @@ function renderHome(main) {
     const lbl = document.createElement('span');
     lbl.textContent = sc.title;
     row.append(ic, lbl);
+    attachLiquidCardClick(row);
     sSteps.appendChild(row);
   });
   showcase.append(sLogo, sTitle, sSteps);
@@ -299,9 +354,11 @@ function renderHome(main) {
   featSec.appendChild(featGrid);
   main.appendChild(featSec);
 
-  // 5. Trusted Partners (2 opposite-scrolling marquee rows; generic labels, zero fake brand names)
-  const partnerSec = createSection(bn ? 'বিশ্বস্ত সহযোগী নেটওয়ার্ক' : 'Trusted Partners', bn ? 'হাসপাতাল, ব্লাড ব্যাংক ও স্বেচ্ছা রক্তদান সংগঠন।' : 'Hospitals, blood banks, and voluntary community networks.');
-  partnerSec.dataset.reveal = '';
+  // 5. A16: Trusted Partners — 2 opposite-scrolling marquee rows
+  const partnerSec = createSection(
+    bn ? 'বিশ্বস্ত সহযোগী নেটওয়ার্ক' : 'Trusted Partners',
+    bn ? 'হাসপাতাল, ব্লাড ব্যাংক ও স্বেচ্ছা রক্তদান সংগঠন।' : 'Hospitals, blood banks, and voluntary community networks.'
+  );
   const marquee = document.createElement('div');
   marquee.className = 'bp-marquee';
 

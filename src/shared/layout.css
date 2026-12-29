@@ -52,11 +52,16 @@ html[lang='bn'] * {
   background: var(--surface-container);
   border: 1px solid var(--outline-variant);
   border-radius: var(--radius-pill);
+  box-shadow: 0 8px 24px rgba(102, 8, 31, 0.06);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
   min-width: 0;
+}
+
+[data-theme='dark'] .bp-topbar__inner {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 .bp-brand {
@@ -1335,9 +1340,6 @@ html[lang='bn'] .bp-hero__title {
 }
 
 @media (max-width: 64rem) {
-  .bp-stats-band {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .bp-features-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1807,13 +1809,22 @@ html[lang='bn'] .bp-hero__title {
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
-  opacity: 0.24;
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bp-home-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(36rem 18rem at 50% 34%, var(--bg) 25%, transparent 80%);
   pointer-events: none;
   z-index: 0;
 }
 
 [data-theme='dark'] .bp-home-hero__bg {
-  opacity: 0.14;
+  opacity: 0.16;
 }
 
 .bp-home-hero__fg {
