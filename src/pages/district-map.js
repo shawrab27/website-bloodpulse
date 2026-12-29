@@ -2,6 +2,8 @@ import { DISTRICTS, MAP_ATTRIBUTION } from '../config/districts.js';
 import {
   DISTRICT_BY_ID,
   distName,
+  districtsCountText,
+  regDonorLabel,
   createSvgEl,
   mountNationalMapSvg,
   applyNationalMapState,
@@ -12,6 +14,7 @@ import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
 import { getLang, t } from '../shared/i18n.js';
+import { onThemeChange } from '../shared/theme.js';
 import { divisionLabel } from '../shared/i18nStep3.js';
 import { createOfflineNotice } from '../shared/offlineNotice.js';
 import {
@@ -155,7 +158,7 @@ function renderDistrictMap(main) {
     if (statsData) {
       kpiRow.style.gridTemplateColumns = '';
       kpiRow.append(
-        makeKpiCard(String(statsData.registeredDonors), t('dmRegDonors')),
+        makeKpiCard(String(statsData.registeredDonors), regDonorLabel(statsData.registeredDonors)),
         makeKpiCard(`${statsData.districtsCovered} / ${DISTRICTS.length}`, t('dmDistCovered'))
       );
       if (heroLead) {
@@ -176,6 +179,13 @@ function renderDistrictMap(main) {
   function renderLegend() {
     renderInlineLegend(legendBarRow, legendFoot, { hasMapCounts, densityScale });
   }
+  const stopLegendTheme = onThemeChange(() => {
+    if (!legendBarRow.isConnected) {
+      stopLegendTheme();
+      return;
+    }
+    renderLegend();
+  });
 
   function countLabelFor(id) {
     const cnt = districtCounts.get(id) || 0;
@@ -409,7 +419,7 @@ function renderDistrictMap(main) {
   backBtn.textContent = `← ${t('dmAll64')}`;
   backBtn.hidden = true;
   backBtn.addEventListener('click', showNationalMap);
-  const modeBadge = createBadge(`${DISTRICTS.length} ${t('dmDistrictsSuffix')}`, 'default');
+  const modeBadge = createBadge(districtsCountText(DISTRICTS.length, lang), 'default');
   mapHead.append(backBtn, modeBadge);
 
   const mapCanvas = document.createElement('div');
@@ -587,7 +597,7 @@ function renderDistrictMap(main) {
     mapCanvas.scrollTo(0, 0);
     mapOverlay.hidden = true;
     backBtn.hidden = true;
-    modeBadge.textContent = `${DISTRICTS.length} ${t('dmDistrictsSuffix')}`;
+    modeBadge.textContent = districtsCountText(DISTRICTS.length, lang);
     nationalWrap.style.display = 'flex';
     drillWrap.style.display = 'none';
     mobileSelectField.input.value = selectedId || '';

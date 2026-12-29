@@ -484,6 +484,17 @@ function renderNearYou(main) {
     startInlineMap();
   }
 
+  // Campaigns (matches section chip order: above Hospitals & ambulance; no fake campaigns)
+  const campSec = createSection(t('nyCampTitle'), t('nyCampSub'));
+  campSec.id = 'campaigns';
+  campSec.appendChild(
+    createEmptyState({
+      title: t('nyCampEmptyTitle'),
+      body: t('nyCampEmptyBody'),
+    })
+  );
+  main.appendChild(campSec);
+
   // Hospitals & ambulance preview card
   const exploreSec = createSection(t('nyExploreHead'));
   exploreSec.appendChild(
@@ -495,17 +506,6 @@ function renderNearYou(main) {
     })
   );
   main.appendChild(exploreSec);
-
-  // Campaigns (no fake campaigns; Join disabled "Coming soon" when real campaigns render)
-  const campSec = createSection(t('nyCampTitle'), t('nyCampSub'));
-  campSec.id = 'campaigns';
-  campSec.appendChild(
-    createEmptyState({
-      title: t('nyCampEmptyTitle'),
-      body: t('nyCampEmptyBody'),
-    })
-  );
-  main.appendChild(campSec);
 
   // How BloodPulse works (4 numbered steps; steps 3 & 4 marked Coming soon)
   const howSec = createSection(t('nyHowTitle'), t('nyHowSub'));

@@ -8,17 +8,27 @@ import districtsSvgRaw from '../assets/geo/districts.svg?raw';
 import { getPublicStats, getGuestDonorMap } from './api.js';
 import { createButton } from './Button.js';
 import { getLang, t } from './i18n.js';
+import { getTheme, onThemeChange } from './theme.js';
 import { createBadge } from './ui.js';
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export const DENSITY_COLORS = [
-  'var(--primary-container)',
-  '#F59CA5',
-  '#E35B6E',
-  '#C30121',
-  '#68000C',
+  'var(--map-density-1)',
+  'var(--map-density-2)',
+  'var(--map-density-3)',
+  'var(--map-density-4)',
+  'var(--map-density-5)',
 ];
+
+export function regDonorLabel(count) {
+  return count === 1 ? t('dmRegDonorSing') : t('dmRegDonors');
+}
+
+export function districtsCountText(num, lang) {
+  const sep = lang === 'bn' ? '' : ' ';
+  return `${num}${sep}${t('dmDistrictsSuffix')}`;
+}
 
 export const DISTRICT_BY_ID = new Map(DISTRICTS.map((d) => [d.id, d]));
 
@@ -175,7 +185,8 @@ export function renderInlineLegend(barRow, footRow, { hasMapCounts, densityScale
   const fLeft = document.createElement('small');
   fLeft.textContent = t('dmSmallHidden');
   const fRight = document.createElement('small');
-  fRight.textContent = hasMapCounts ? t('dmHigherShade') : t('dmGreyNote');
+  const shadeKey = getTheme() === 'dark' ? 'dmBrighterShade' : 'dmHigherShade';
+  fRight.textContent = hasMapCounts ? t(shadeKey) : t('dmGreyNote');
   footRow.append(fLeft, fRight);
 }
 
@@ -267,6 +278,7 @@ export async function mountInlineDistrictMap(container) {
         )
       );
       bodyEl.textContent = t('nyMapInlineHint');
+      bodyEl.hidden = false;
       actions.appendChild(
         createButton({
           label: t('nyOpenMapBtn'),
@@ -276,15 +288,16 @@ export async function mountInlineDistrictMap(container) {
       );
     } else {
       titleEl.textContent = statsData
-        ? `${statsData.districtsCovered} / ${DISTRICTS.length} ${t('dmDistrictsSuffix')}`
-        : `${DISTRICTS.length} ${t('dmDistrictsSuffix')}`;
+        ? districtsCountText(`${statsData.districtsCovered} / ${DISTRICTS.length}`, lang)
+        : districtsCountText(DISTRICTS.length, lang);
       metaRow.appendChild(
         createBadge(
-          statsData ? `${statsData.registeredDonors} ${t('dmRegDonors')}` : t('dmNoPublicData'),
+          statsData ? `${statsData.registeredDonors} ${regDonorLabel(statsData.registeredDonors)}` : t('dmNoPublicData'),
           statsData ? 'primary' : 'muted'
         )
       );
-      bodyEl.textContent = t('nyMapCardBody');
+      bodyEl.textContent = '';
+      bodyEl.hidden = true;
       actions.appendChild(
         createButton({
           label: t('nyOpenMapBtn'),
@@ -300,6 +313,13 @@ export async function mountInlineDistrictMap(container) {
   container.appendChild(card);
 
   sync();
+  const stopTheme = onThemeChange(() => {
+    if (!container.isConnected) {
+      stopTheme();
+      return;
+    }
+    sync();
+  });
 
   const summary = await loadMapSummaryData();
   if (!container.isConnected) return;
