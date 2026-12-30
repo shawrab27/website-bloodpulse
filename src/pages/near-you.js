@@ -1,5 +1,6 @@
 import { ROUTES } from '../config/links.js';
 import { DISTRICTS } from '../config/districts.js';
+import { DEMO_MODE, DEMO_DONORS, DEMO_CAMPAIGNS } from '../demo/demoData.js';
 import { searchPublicDonors, getNationalCommunities, getLocalClubs } from '../shared/api.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
@@ -107,19 +108,49 @@ function renderNearYou(main) {
   const searchBar = document.createElement('div');
   searchBar.className = 'bp-card';
 
+  // C2: Reserved-space search button that expands into the full search bar; Esc/close collapses
+  const searchSlot = document.createElement('div');
+  searchSlot.className = 'bp-ny-search-slot';
+  const searchToggle = document.createElement('button');
+  searchToggle.type = 'button';
+  searchToggle.className = 'bp-ny-search-trigger';
+  searchToggle.setAttribute('aria-expanded', 'false');
+  searchToggle.setAttribute('aria-label', t('nySearchAreaLabel'));
+  searchToggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>';
+  searchSlot.appendChild(searchToggle);
+
+  const expandedBox = document.createElement('div');
+  expandedBox.className = 'bp-ny-search-expanded';
+  expandedBox.hidden = true;
+
   const fuzzyField = createField({
     id: 'bp-donor-fuzzy',
     label: t('nySearchAreaLabel'),
     placeholder: t('nySearchAreaPh'),
   });
+  const searchClose = document.createElement('button');
+  searchClose.type = 'button';
+  searchClose.className = 'bp-ny-search-close';
+  searchClose.setAttribute('aria-label', 'Close search');
+  searchClose.textContent = '×';
+  const expandedRow = document.createElement('div');
+  expandedRow.className = 'bp-ny-search-expanded__row';
+  expandedRow.append(fuzzyField.el, searchClose);
+
   const fuzzyHint = document.createElement('p');
   fuzzyHint.className = 'bp-fuzzy-hint';
   fuzzyHint.hidden = true;
   fuzzyHint.setAttribute('aria-live', 'polite');
+  expandedBox.append(expandedRow, fuzzyHint);
 
-  const searchGrid = document.createElement('div');
-  searchGrid.className = 'bp-grid-2';
-  searchGrid.style.marginTop = '0.75rem';
+  function setSearchOpen(open) {
+    expandedBox.hidden = !open;
+    searchToggle.setAttribute('aria-expanded', String(open));
+    searchToggle.classList.toggle('is-open', open);
+    if (open) fuzzyField.input.focus();
+  }
+  searchToggle.addEventListener('click', () => setSearchOpen(expandedBox.hidden));
+  searchClose.addEventListener('click', () => setSearchOpen(false));
 
   const distField = createField({ id: 'bp-donor-district', label: t('nyDistLabel'), type: 'select' });
   fillSelect(distField.input, [
@@ -133,15 +164,14 @@ function renderNearYou(main) {
     ...['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((g) => ({ value: g, label: g })),
   ], 'All blood groups');
 
-  searchGrid.append(groupField.el, distField.el);
+  const searchSubmitBtn = createButton({ label: t('nySearchBtn'), variant: 'primary', onClick: loadDonors });
 
-  const searchActionRow = document.createElement('div');
-  searchActionRow.className = 'bp-hero__actions';
-  searchActionRow.style.marginTop = '1rem';
-  searchActionRow.style.marginBottom = '0';
-  searchActionRow.appendChild(createButton({ label: t('nySearchBtn'), variant: 'primary', onClick: loadDonors }));
+  // C3: Desktop search button + filters on one line
+  const filterRow = document.createElement('div');
+  filterRow.className = 'bp-ny-filters-row';
+  filterRow.append(searchSlot, groupField.el, distField.el, searchSubmitBtn);
 
-  searchBar.append(fuzzyField.el, fuzzyHint, searchGrid, searchActionRow);
+  searchBar.append(filterRow, expandedBox);
 
   fuzzyField.input.addEventListener('input', () => {
     const q = fuzzyField.input.value.trim();
@@ -163,7 +193,10 @@ function renderNearYou(main) {
     }
   });
   fuzzyField.input.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Enter') {
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      setSearchOpen(false);
+    } else if (ev.key === 'Enter') {
       ev.preventDefault();
       loadDonors();
     }
@@ -187,7 +220,7 @@ function renderNearYou(main) {
     if (reqId !== donorReqId) return;
 
     donorResults.innerHTML = '';
-    if (!res.ok) {
+    if (!res.ok && !DEMO_MODE) {
       donorResults.appendChild(
         createErrorState({
           title: t('nyErrTitle'),
@@ -198,7 +231,24 @@ function renderNearYou(main) {
       return;
     }
 
-    if (res.data.results.length === 0) {
+    let list = res.ok ? res.data.results : [];
+    let total = res.ok ? res.data.total : 0;
+    if (DEMO_MODE) {
+      const bg = groupField.input.value;
+      const dist = distField.input.value;
+      const demoFiltered = DEMO_DONORS.filter((d) => {
+        const bgOk = !bg || bg === 'All blood groups' || d.blood_group === bg;
+        const dOk = !dist || dist === 'All districts' || d.district === dist;
+        return bgOk && dOk;
+      }).map((d) => ({ id: d.id, name: d.name, bloodGroup: d.blood_group, district: d.district, badge: d.badge }));
+      const seen = new Set(list.map((x) => String(x.id)));
+      demoFiltered.forEach((d) => {
+        if (!seen.has(String(d.id))) list.push(d);
+      });
+      total = Math.max(total, list.length);
+    }
+
+    if (list.length === 0) {
       const emptyBox = createEmptyState({
         title: t('nyEmptyDonorsTitle'),
         body: t('nyEmptyDonorsBody'),
@@ -213,13 +263,13 @@ function renderNearYou(main) {
     const summary = document.createElement('p');
     summary.className = 'bp-section__sub';
     summary.style.marginBottom = '0.75rem';
-    const word = res.data.total === 1 ? t('nyDonorSing') : t('nyDonorPl');
-    summary.textContent = `${t('nyShowing')} ${res.data.results.length} ${t('nyOf')} ${res.data.total} ${t('nyAvailable')} ${word}`;
+    const word = total === 1 ? t('nyDonorSing') : t('nyDonorPl');
+    summary.textContent = `${t('nyShowing')} ${list.length} ${t('nyOf')} ${total} ${t('nyAvailable')} ${word}`;
     donorResults.appendChild(summary);
 
     const grid = document.createElement('div');
     grid.className = 'bp-grid-2';
-    res.data.results.forEach((d) => {
+    list.forEach((d) => {
       const badges = [];
       if (d.bloodGroup) badges.push({ text: d.bloodGroup, variant: 'primary' });
       const translatedBadge = donorBadgeLabel(d.badge, lang);
@@ -492,15 +542,34 @@ function renderNearYou(main) {
     startInlineMap();
   }
 
-  // Campaigns (matches section chip order: above Hospitals & ambulance; no fake campaigns)
+  // Campaigns (matches section chip order: above Hospitals & ambulance)
   const campSec = createSection(t('nyCampTitle'), t('nyCampSub'));
   campSec.id = 'campaigns';
-  campSec.appendChild(
-    createEmptyState({
-      title: t('nyCampEmptyTitle'),
-      body: t('nyCampEmptyBody'),
-    })
-  );
+  if (DEMO_MODE) {
+    const campGrid = document.createElement('div');
+    campGrid.className = 'bp-grid-2';
+    DEMO_CAMPAIGNS.forEach((c) => {
+      campGrid.appendChild(
+        createRichCard({
+          title: c.title,
+          body: `${c.venue} · ${c.date}`,
+          badges: [
+            { text: lang === 'bn' ? 'নমুনা' : 'Sample', variant: 'info' },
+            { text: c.district, variant: 'primary' },
+          ],
+          actions: [{ label: t('nyCampJoinSoon'), variant: 'secondary', disabled: true }],
+        })
+      );
+    });
+    campSec.appendChild(campGrid);
+  } else {
+    campSec.appendChild(
+      createEmptyState({
+        title: t('nyCampEmptyTitle'),
+        body: t('nyCampEmptyBody'),
+      })
+    );
+  }
   main.appendChild(campSec);
 
   // Hospitals & ambulance preview card
