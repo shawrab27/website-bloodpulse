@@ -118,14 +118,6 @@ export function buildDonorHeroSvgMarkup(logoUrl) {
           <stop offset="0%" stop-color="#E7A278"></stop>
           <stop offset="100%" stop-color="#C77B50"></stop>
         </linearGradient>
-        <linearGradient id="ndPalmCrease" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#C6784C" stop-opacity="0.45"></stop>
-          <stop offset="100%" stop-color="#B86B41" stop-opacity="0.18"></stop>
-        </linearGradient>
-        <linearGradient id="ndSkinHighlight" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#FFE4CE" stop-opacity="0.55"></stop>
-          <stop offset="100%" stop-color="#F7C29F" stop-opacity="0"></stop>
-        </linearGradient>
         <linearGradient id="ndBallGrad" x1="0.18" y1="0.08" x2="0.82" y2="0.95">
           <stop offset="0%" stop-color="#E8243F"></stop>
           <stop offset="52%" stop-color="#BD001C"></stop>
@@ -166,174 +158,45 @@ export function buildDonorHeroSvgMarkup(logoUrl) {
         </clipPath>
       </defs>
 
-      <!-- Soft grounded blush aura & contact shadows (hand shadow directly under cupped palm) -->
+      <!-- Soft grounded blush aura & lightweight contact shadows (no blur filters) -->
       <ellipse cx="1095" cy="194" rx="108" ry="96" fill="#C30121" opacity="0.08"></ellipse>
       <ellipse cx="865" cy="200" rx="135" ry="78" fill="#C30121" opacity="0.05"></ellipse>
-      <ellipse cx="590" cy="240" rx="46" ry="9" fill="#7A0C20" opacity="0.11"></ellipse>
+      <ellipse cx="588" cy="252" rx="50" ry="10" fill="#7A0C20" opacity="0.09"></ellipse>
       <ellipse cx="835" cy="264" rx="106" ry="11" fill="#7A0C20" opacity="0.07"></ellipse>
       <ellipse cx="1100" cy="280" rx="62" ry="12" fill="#66081F" opacity="0.10"></ellipse>
 
-      <!-- LAYER: arm (continuous anatomical tapered forearm: wider elbow top -> smooth narrow wrist -> cupped palm) -->
-      <g data-layer="arm" id="donor-arm-base">
-        <path
-          d="M742 -96
-             C716 -46, 686 18, 650 92
-             C636 121, 628 144, 617 156
-             C608 164, 594 164, 581 164
-             C566 164, 554 176, 552 193
-             C550 212, 560 227, 577 232
-             C594 236, 613 231, 625 216
-             C636 203, 641 187, 649 169
-             C659 148, 673 122, 690 92
-             C724 32, 762 -30, 796 -68
-             Z"
-          fill="url(#ndArmSkin)"
-          stroke="#C87E55"
-          stroke-width="1.35"
-          stroke-linejoin="round"
-        ></path>
-        <!-- Soft anatomical forearm light ridge (inner elbow highlight) -->
-        <path
-          d="M752 -72 C718 -10, 682 58, 644 134"
-          fill="none"
-          stroke="url(#ndSkinHighlight)"
-          stroke-width="10"
-          stroke-linecap="round"
-        ></path>
-        <!-- Subtle inner forearm muscle contour & vein shadow -->
-        <path
-          d="M768 -48 C734 10, 698 76, 656 150"
-          fill="none"
-          stroke="url(#ndArmShade)"
-          stroke-width="2"
-          stroke-linecap="round"
-          opacity="0.38"
-        ></path>
-        <!-- Soft palm hollow shading behind heart ball -->
-        <path
-          d="M562 194 C562 214, 578 227, 598 225 C616 223, 628 208, 629 190 C620 202, 606 211, 588 210 C576 209, 567 203, 562 194 Z"
-          fill="url(#ndPalmCrease)"
-        ></path>
-        <!-- Subtle wrist & palm crease lines -->
-        <path d="M618 164 Q628 169 637 177" fill="none" stroke="#C1754A" stroke-width="1.15" stroke-linecap="round" opacity="0.35"></path>
-        <path d="M608 176 Q620 183 628 195" fill="none" stroke="#C1754A" stroke-width="1" stroke-linecap="round" opacity="0.28"></path>
+      <!-- LAYER: arm (extended far upward along same angle so end is always hidden behind TopBar at 1440/1280/1024/390) -->
+      <g data-layer="arm" id="donor-arm-base" style="transform-box: fill-box; transform-origin: 70% 10%;">
+        <path d="M882 -340 L917 -322 L650 178 C644 190, 636 208, 624 224 C608 242, 582 244, 566 230 C553 219, 552 200, 565 183 C577 168, 598 165, 614 154 L882 -340 Z" fill="url(#ndArmSkin)" stroke="#CC8258" stroke-width="1.3"></path>
+        <!-- Subtle forearm shading extending up behind the TopBar -->
+        <path d="M873 -295 L630 164" fill="none" stroke="url(#ndArmShade)" stroke-width="2" stroke-linecap="round" opacity="0.42"></path>
       </g>
 
-      <!-- LAYER: ball (heart-shaped stress ball seated INSIDE the cupped palm) -->
-      <g data-layer="ball" id="heart-stress-ball" style="transform-box: fill-box; transform-origin: 50% 62%;">
-        <path d="M589 175 C580 162, 561 167, 561 184 C561 200, 580 213, 593 220 C606 213, 625 200, 625 184 C625 167, 606 162, 597 175 C594 179, 592 179, 589 175 Z" fill="url(#ndBallGrad)" stroke="#6F091B" stroke-width="1.3"></path>
-        <path d="M571 177 C574 171, 581 171, 585 176" fill="none" stroke="#FFA6B2" stroke-width="2.2" stroke-linecap="round" opacity="0.82"></path>
-        <circle cx="570" cy="186" r="1.8" fill="#FFD3D9" opacity="0.55"></circle>
+      <!-- LAYER: ball (heart-shaped stress ball inside palm) -->
+      <g data-layer="ball" id="heart-stress-ball" style="transform-box: fill-box; transform-origin: 55% 62%;">
+        <path d="M588 176 C580 164, 562 168, 562 184 C562 200, 582 213, 594 219 C606 213, 626 200, 626 184 C626 168, 608 164, 600 176 C597 180, 591 180, 588 176 Z" fill="url(#ndBallGrad)" stroke="#6F091B" stroke-width="1.3"></path>
+        <path d="M572 178 C574 173, 580 173, 584 177" fill="none" stroke="#FFA6B2" stroke-width="2.2" stroke-linecap="round" opacity="0.82"></path>
+        <circle cx="571" cy="186" r="1.8" fill="#FFD3D9" opacity="0.55"></circle>
       </g>
 
-      <!-- LAYER: fingers (1 thumb + 4 joined, tapered fingers with 2 soft joint bends; rotate from MCP knuckles) -->
+      <!-- LAYER: fingers (1 thumb + 4 curled fingers closing naturally onto the heart) -->
       <g data-layer="fingers" id="donor-hand-squeeze">
-        <!-- Seamless fill-only palm skin bridge behind finger bases (no hard dark seam line) -->
-        <path
-          d="M554 196
-             C555 215, 567 229, 586 232
-             C605 234, 621 223, 626 206
-             C622 214, 614 218, 603 219
-             C586 221, 568 214, 558 202
-             Z"
-          fill="url(#ndArmSkin)"
-          stroke="none"
-        ></path>
-
-        <!-- Thumb (opposing from upper-left palm / thenar base across left lobe of heart) -->
-        <g data-finger="thumb" style="transform-origin: 560px 186px;">
-          <path
-            d="M556 189
-               C555 179, 561 172, 570 173
-               C576 174, 580 178, 580 183
-               C580 187, 576 190, 571 190
-               C567 190, 565 192, 564 196
-               Z"
-            fill="url(#ndArmSkin)"
-            stroke="#C87E55"
-            stroke-width="1.25"
-            stroke-linejoin="round"
-          ></path>
-          <path d="M566 179 Q569 182 567 186" fill="none" stroke="#C1754A" stroke-width="0.95" stroke-linecap="round" opacity="0.42"></path>
-          <ellipse cx="574.5" cy="180.5" rx="2.6" ry="1.8" transform="rotate(-12 574.5 180.5)" fill="#FFE7D6" opacity="0.72"></ellipse>
+        <g data-finger="thumb" style="transform-box: fill-box; transform-origin: 20% 70%;">
+          <path d="M568 184 C558 186, 551 194, 553 202 C555 209, 564 210, 571 204 C576 199, 576 190, 573 185 Z" fill="url(#ndArmSkin)" stroke="#CC8258" stroke-width="1.3"></path>
         </g>
-
-        <!-- Index finger (leftmost, medium-short, 2 soft joint bends up around front of heart) -->
-        <g data-finger="f1" style="transform-origin: 568px 220px;">
-          <path
-            d="M562 216
-               C560 209, 561 200, 564 194
-               C566 190, 570 188, 573 190
-               C576 192, 576 197, 574 202
-               C572 208, 573 215, 574 222
-               C570 224, 564 222, 562 216 Z"
-            fill="url(#ndArmSkin)"
-            stroke="#C87E55"
-            stroke-width="1.2"
-            stroke-linejoin="round"
-          ></path>
-          <path d="M564.5 204 Q568 205 572 203.5" fill="none" stroke="#C1754A" stroke-width="0.9" stroke-linecap="round" opacity="0.38"></path>
-          <ellipse cx="569" cy="193.5" rx="2.4" ry="1.7" transform="rotate(-10 569 193.5)" fill="#FFE7D6" opacity="0.74"></ellipse>
+        <g data-finger="curl" style="transform-box: fill-box; transform-origin: 50% 95%;">
+          <path d="M563 206 C560 214, 563 223, 570 225 C576 227, 581 221, 581 212 C581 206, 577 201, 572 201 C567 201, 564 203, 563 206 Z" fill="url(#ndArmSkin)" stroke="#CC8258" stroke-width="1.25"></path>
+          <path d="M577 208 C575 217, 578 228, 585 230 C591 231, 596 224, 596 214 C596 207, 592 203, 586 203 C581 203, 578 205, 577 208 Z" fill="url(#ndArmSkin)" stroke="#CC8258" stroke-width="1.25"></path>
+          <path d="M591 206 C589 215, 592 225, 599 227 C605 228, 610 221, 610 212 C610 205, 606 201, 600 201 C595 201, 592 203, 591 206 Z" fill="url(#ndArmSkin)" stroke="#CC8258" stroke-width="1.25"></path>
+          <path d="M604 202 C602 210, 605 219, 611 220 C617 221, 621 215, 621 207 C621 201, 617 197, 612 197 C608 197, 605 199, 604 202 Z" fill="url(#ndArmSkin)" stroke="#CC8258" stroke-width="1.25"></path>
+          <ellipse cx="572" cy="206" rx="2.4" ry="1.6" fill="#FFE7D6" opacity="0.72"></ellipse>
+          <ellipse cx="586" cy="208" rx="2.5" ry="1.7" fill="#FFE7D6" opacity="0.72"></ellipse>
+          <ellipse cx="600" cy="206" rx="2.4" ry="1.6" fill="#FFE7D6" opacity="0.72"></ellipse>
+          <ellipse cx="612" cy="202" rx="2.2" ry="1.5" fill="#FFE7D6" opacity="0.72"></ellipse>
         </g>
-
-        <!-- Middle finger (longest, curving over center front of heart) -->
-        <g data-finger="f2" style="transform-origin: 583px 225px;">
-          <path
-            d="M575 222
-               C574 212, 574 201, 576 193
-               C577 188, 581 186, 585 187
-               C589 189, 589 194, 588 200
-               C586 208, 586 217, 587 226
-               C582 228, 577 227, 575 222 Z"
-            fill="url(#ndArmSkin)"
-            stroke="#C87E55"
-            stroke-width="1.2"
-            stroke-linejoin="round"
-          ></path>
-          <path d="M577.5 203 Q582 204 586 202.5" fill="none" stroke="#C1754A" stroke-width="0.9" stroke-linecap="round" opacity="0.38"></path>
-          <ellipse cx="582.5" cy="191.5" rx="2.6" ry="1.8" transform="rotate(-5 582.5 191.5)" fill="#FFE7D6" opacity="0.74"></ellipse>
-        </g>
-
-        <!-- Ring finger (slightly shorter than middle) -->
-        <g data-finger="f3" style="transform-origin: 597px 223px;">
-          <path
-            d="M589 221
-               C588 212, 589 203, 591 196
-               C592 192, 596 190, 599 192
-               C602 194, 603 199, 601 205
-               C600 211, 600 218, 600 224
-               C596 226, 591 225, 589 221 Z"
-            fill="url(#ndArmSkin)"
-            stroke="#C87E55"
-            stroke-width="1.2"
-            stroke-linejoin="round"
-          ></path>
-          <path d="M591.5 206 Q595.5 207 599.5 205.5" fill="none" stroke="#C1754A" stroke-width="0.9" stroke-linecap="round" opacity="0.38"></path>
-          <ellipse cx="596" cy="195.8" rx="2.4" ry="1.6" transform="rotate(4 596 195.8)" fill="#FFE7D6" opacity="0.72"></ellipse>
-        </g>
-
-        <!-- Pinky finger (shortest, tapering softly on lower-right edge of heart) -->
-        <g data-finger="f4" style="transform-origin: 610px 218px;">
-          <path
-            d="M602 217
-               C602 210, 604 203, 606 199
-               C607 195, 611 194, 613.5 196.5
-               C616 199, 616 204, 614 209
-               C613 213, 612 217, 612 220
-               C608 222, 604 221, 602 217 Z"
-            fill="url(#ndArmSkin)"
-            stroke="#C87E55"
-            stroke-width="1.2"
-            stroke-linejoin="round"
-          ></path>
-          <path d="M604.5 207 Q608 208 611.5 207" fill="none" stroke="#C1754A" stroke-width="0.85" stroke-linecap="round" opacity="0.36"></path>
-          <ellipse cx="610" cy="199.5" rx="2.0" ry="1.4" transform="rotate(10 610 199.5)" fill="#FFE7D6" opacity="0.70"></ellipse>
-        </g>
-
-        <!-- Soft subtle squeeze arcs (opacity-only feedback) -->
         <g data-layer="pressure-arcs" opacity="0" fill="none" stroke="#C4001D" stroke-linecap="round">
-          <path d="M546 190 Q542 201 548 212" stroke-width="1.6" opacity="0.5"></path>
-          <path d="M540 194 Q537 202 542 210" stroke-width="1.25" opacity="0.32"></path>
+          <path d="M546 193 Q542 203 548 213" stroke-width="1.6" opacity="0.55"></path>
+          <path d="M540 197 Q537 204 542 211" stroke-width="1.3" opacity="0.34"></path>
         </g>
       </g>
 
@@ -483,12 +346,10 @@ export function initDonorHeroAnimation(heroBand) {
   const svg = heroBand.querySelector('.bp-r02-hero__svg');
   if (!svg) return () => {};
 
+  const armEl = svg.querySelector('[data-layer="arm"]');
   const ballEl = svg.querySelector('[data-layer="ball"]');
   const thumbEl = svg.querySelector('[data-finger="thumb"]');
-  const f1El = svg.querySelector('[data-finger="f1"]');
-  const f2El = svg.querySelector('[data-finger="f2"]');
-  const f3El = svg.querySelector('[data-finger="f3"]');
-  const f4El = svg.querySelector('[data-finger="f4"]');
+  const curlEl = svg.querySelector('[data-finger="curl"]');
   const pressureEl = svg.querySelector('[data-layer="pressure-arcs"]');
 
   const flowEdge = svg.querySelector('[data-flow="edge"]');
@@ -520,26 +381,19 @@ export function initDonorHeroAnimation(heroBand) {
   }
 
   function applySqueeze(s) {
-    // Whole hand and forearm NEVER slide or scale — only individual digits curl from their MCP knuckles.
     if (ballEl) {
-      const sx = 1 - 0.068 * s;
-      const sy = 1 - 0.032 * s;
-      ballEl.style.transform = `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      const sx = 1 - 0.075 * s;
+      const sy = 1 + 0.045 * s;
+      ballEl.style.transform = `translate(${(0.8 * s).toFixed(2)}px, ${(1.2 * s).toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
     }
     if (thumbEl) {
-      thumbEl.style.transform = `rotate(${(7.5 * s).toFixed(2)}deg)`;
+      thumbEl.style.transform = `translate(${(2.4 * s).toFixed(2)}px, ${(-1.1 * s).toFixed(2)}px) rotate(${(-7 * s).toFixed(2)}deg)`;
     }
-    if (f1El) {
-      f1El.style.transform = `rotate(${(5.5 * s).toFixed(2)}deg)`;
+    if (curlEl) {
+      curlEl.style.transform = `translate(0px, ${(-3.4 * s).toFixed(2)}px) scaleY(${(1 - 0.06 * s).toFixed(4)})`;
     }
-    if (f2El) {
-      f2El.style.transform = `rotate(${(3.8 * s).toFixed(2)}deg)`;
-    }
-    if (f3El) {
-      f3El.style.transform = `rotate(${(-2.8 * s).toFixed(2)}deg)`;
-    }
-    if (f4El) {
-      f4El.style.transform = `rotate(${(-4.8 * s).toFixed(2)}deg)`;
+    if (armEl) {
+      armEl.style.transform = `translate(${(-0.4 * s).toFixed(2)}px, ${(0.7 * s).toFixed(2)}px) rotate(${(-0.45 * s).toFixed(3)}deg)`;
     }
     if (pressureEl) {
       pressureEl.style.opacity = `${Math.max(0, s * 0.85).toFixed(3)}`;
