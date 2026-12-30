@@ -3781,3 +3781,430 @@ html[lang="bn"] .bp-banner-eyebrow {
     display: none;
   }
 }
+
+/* ============================================================================
+   R04 Dengue Platelet Donor Page — exact Stitch desktop/mobile layout
+   ============================================================================ */
+.bp-page-dengue .bp-topbar {
+  background: transparent;
+}
+
+.bp-page-dengue .bp-main {
+  padding-top: 0;
+}
+
+.bp-r04-hero {
+  position: relative;
+  overflow: hidden;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: -5.5rem;
+  padding: 7rem var(--space-md) 3rem;
+  background: linear-gradient(90deg, #FFF3E8 0%, #FBD6CE 55%, #F9D5D9 100%);
+}
+
+[data-theme='dark'] .bp-r04-hero {
+  background: linear-gradient(90deg, #24160F 0%, #2F1519 55%, #36131C 100%);
+}
+
+.bp-r04-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5.5rem;
+  background: linear-gradient(to bottom, transparent 0%, var(--bg) 100%);
+  pointer-events: none;
+}
+
+.bp-r04-discs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bp-r04-disc {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.42) 0%, rgba(251, 191, 36, 0.14) 70%, rgba(251, 191, 36, 0) 100%);
+  filter: blur(7px);
+  opacity: 0.48;
+}
+
+.bp-r04-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.5rem;
+  align-items: center;
+  min-height: 25rem;
+}
+
+.bp-r04-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.bp-r04-hero__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--h1-grad-start), var(--h1-grad-end));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme='dark'] .bp-r04-hero__title {
+  background: linear-gradient(90deg, #FF9DAA, #FF5A71);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bp-r04-amber-pill {
+  padding: 0.3rem 1rem;
+  border-radius: 9999px;
+  background: #FEF3C7;
+  border: 1px solid #F59E0B;
+  color: #92400E;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.bp-r04-amber-pill__ic {
+  width: 1rem;
+  height: 1rem;
+  color: #D97706;
+  display: inline-flex;
+}
+
+.bp-r04-amber-pill__ic svg {
+  width: 100%;
+  height: 100%;
+}
+
+[data-theme='dark'] .bp-r04-amber-pill {
+  background: rgba(180, 83, 9, 0.25);
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #FDE68A;
+}
+
+.bp-r04-hero__right {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.bp-r04-art-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.bp-r04-art-stage {
+  position: relative;
+  width: min(20rem, 78vw);
+  aspect-ratio: 1 / 1;
+}
+
+.bp-r04-art-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.bp-r04-mosquito {
+  stroke: #78350F;
+  opacity: 0.58;
+}
+
+[data-theme='dark'] .bp-r04-mosquito {
+  stroke: #FCD34D;
+  opacity: 0.42;
+}
+
+.bp-r04-orbit {
+  transform-origin: 164px 164px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bp-r04-orbit {
+    animation: bp-r03-cw 54s linear infinite;
+  }
+  .bp-r04-drop {
+    animation: bp-r04-drop-enter 900ms var(--ease-out) both;
+  }
+  .bp-r04-art-stage.is-paused .bp-r04-orbit {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes bp-r04-drop-enter {
+  from {
+    opacity: 0.6;
+    transform: translateY(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bp-r04-art-cap {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--neutral-text);
+  text-align: center;
+}
+
+.bp-r04-glass-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 1.5rem;
+  margin-left: -1rem;
+  flex-shrink: 0;
+}
+
+.bp-r04-glass-card {
+  border-radius: 1rem;
+  padding: 0.75rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 8px 24px rgba(102, 8, 31, 0.08);
+  color: var(--heading);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bp-r04-glass-card.is-shift-lg {
+  margin-left: 1.25rem;
+}
+
+.bp-r04-glass-card.is-shift-sm {
+  margin-left: 0.5rem;
+}
+
+.bp-r04-glass-card__ic {
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--primary-text);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.bp-r04-glass-card__ic svg {
+  width: 100%;
+  height: 100%;
+}
+
+[data-theme='dark'] .bp-r04-glass-card {
+  background: rgba(34, 18, 22, 0.78);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Consent checkboxes inside Step 4 */
+.bp-r04-consent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.bp-r04-consent-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--outline-variant);
+  background: var(--bg);
+  color: var(--heading);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+/* Who can / cannot give cards (soft blue for eligible per locked brand rule) */
+.bp-r04-elig-card {
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  box-shadow: 0 8px 24px rgba(102, 8, 31, 0.04);
+}
+
+.bp-r04-elig-head {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.bp-r04-elig-badge {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bp-r04-elig-badge.is-can {
+  background: #EBF4FF;
+  border: 1px solid #BFDBFE;
+  color: #1D4ED8;
+}
+
+.bp-r04-elig-badge.is-cannot {
+  background: var(--primary-container);
+  border: 1px solid rgba(195, 1, 33, 0.25);
+  color: var(--primary-text);
+}
+
+[data-theme='dark'] .bp-r04-elig-badge.is-can {
+  background: rgba(37, 99, 235, 0.22);
+  border-color: rgba(96, 165, 250, 0.45);
+  color: #93C5FD;
+}
+
+.bp-r04-elig-badge svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.bp-r04-elig-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--heading);
+}
+
+.bp-r04-elig-card.is-cannot .bp-r04-elig-list {
+  color: var(--neutral-text);
+}
+
+.bp-r04-elig-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.bp-r04-elig-ic {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.125rem;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.bp-r04-elig-ic.is-can {
+  color: #2563EB;
+}
+
+[data-theme='dark'] .bp-r04-elig-ic.is-can {
+  color: #60A5FA;
+}
+
+.bp-r04-elig-ic.is-cannot {
+  color: var(--primary-text);
+}
+
+.bp-r04-elig-ic svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Season timeline items */
+.bp-r04-step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  text-align: center;
+  padding: 0.25rem;
+}
+
+.bp-r04-step-dot {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: var(--surface-container);
+  border: 2px solid var(--primary);
+  color: var(--primary-text);
+  font-size: 1rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bp-r04-step-dot.is-active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.bp-r04-season-note {
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--outline-variant);
+  color: var(--neutral-text);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 64rem) {
+  .bp-r04-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bp-r04-hero__right {
+    flex-wrap: wrap;
+  }
+  .bp-r04-glass-col {
+    margin-left: 0;
+    padding-bottom: 0;
+  }
+  .bp-r04-glass-card.is-shift-lg,
+  .bp-r04-glass-card.is-shift-sm {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 48rem) {
+  .bp-r04-hero {
+    margin-top: 0;
+    padding: 1.5rem var(--space-md) 2rem;
+  }
+  .bp-r04-glass-col {
+    width: 100%;
+  }
+  .bp-r04-glass-card {
+    width: 100%;
+    white-space: normal;
+  }
+}
