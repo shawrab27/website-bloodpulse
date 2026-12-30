@@ -87,9 +87,9 @@ function openSeatModal(seat, onMockJoin) {
     const stepsList = document.createElement('ol');
     stepsList.className = 'bp-list';
     [
-      bn ? '১. রোগীর রক্তের গ্রুপ ও জেলা যাচাই করুন।' : '1. Match the patient’s blood group and district.',
-      bn ? '২. আপনার ৯০ দিনের বিরতি ও সুস্থতা নিশ্চিত করুন।' : '2. Confirm your 90-day donation interval and readiness.',
-      bn ? '৩. প্রোফাইল ছবি যোগ করে ডেমো সার্কেলে আপনার অবস্থান দেখুন।' : '3. Add your photo to preview your spot in the circle.',
+      bn ? 'রোগীর রক্তের গ্রুপ ও জেলা যাচাই করুন।' : 'Match the patient’s blood group and district.',
+      bn ? 'আপনার ৯০ দিনের বিরতি ও সুস্থতা নিশ্চিত করুন।' : 'Confirm your 90-day donation interval and readiness.',
+      bn ? 'প্রোফাইল ছবি যোগ করে ডেমো সার্কেলে আপনার অবস্থান দেখুন।' : 'Add your photo to preview your spot in the circle.',
     ].forEach((stepTxt) => {
       const li = document.createElement('li');
       li.textContent = stepTxt;
@@ -351,7 +351,7 @@ function renderThalassemia(main) {
     title: t('thalTitle'),
     lead: t('thalLead'),
     actions: [
-      createButton({ label: t('commonSoon'), variant: 'primary', disabled: true }),
+      createButton({ label: getLang() === 'bn' ? 'সার্কেলে যুক্ত হোন' : 'Join a circle', variant: 'primary', href: '#thal-circle' }),
       createButton({ label: t('commonHowItWorks'), variant: 'secondary', href: '#timeline' }),
     ],
   });
@@ -364,7 +364,9 @@ function renderThalassemia(main) {
     createBadge(t('thalPill3'))
   );
   heroLeft.append(hero.el, pills);
-  heroSplit.append(heroLeft, createTwoRingCircle());
+  const circleWidget = createTwoRingCircle();
+  circleWidget.id = 'thal-circle';
+  heroSplit.append(heroLeft, circleWidget);
   heroBand.appendChild(heroSplit);
   main.appendChild(heroBand);
 
@@ -455,9 +457,15 @@ function renderThalassemia(main) {
   footNote.append(noteIc, noteTx);
 
   const contBtn = createButton({
-    label: t('commonSoon'),
+    label: getLang() === 'bn' ? 'এগিয়ে যান' : 'Continue',
     variant: 'primary',
-    disabled: true,
+    onClick: () => {
+      const openSeat = CIRCLE_SEATS.find((s) => s.open) || CIRCLE_SEATS[0];
+      openSeatModal(openSeat, () => {
+        const el = document.getElementById('thal-circle');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    },
   });
   footRow.append(footNote, contBtn);
 

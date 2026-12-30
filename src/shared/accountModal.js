@@ -36,7 +36,7 @@ export function openSignInModal(triggerEl = null) {
   logoImg.className = 'bp-signin-modal__logo';
   logoWrap.appendChild(logoImg);
 
-  const badge = createBadge(bn ? 'শীঘ্রই আসছে' : 'Coming soon', 'muted');
+  const badge = createBadge(bn ? 'অ্যাপ / ওয়েব অ্যাপ অ্যাকাউন্ট' : 'App / Web App account', 'info');
   badge.style.justifySelf = 'start';
 
   const title = document.createElement('h2');
@@ -46,19 +46,17 @@ export function openSignInModal(triggerEl = null) {
   const sub = document.createElement('p');
   sub.className = 'bp-card__body';
   sub.textContent = bn
-    ? 'লগইন ও প্রোফাইল সুবিধা শীঘ্রই চালু হবে।'
-    : 'Sign-in and profile features are coming soon.';
+    ? 'আপনার নিরাপদ অ্যাকাউন্ট BloodPulse ওয়েব অ্যাপে পরিচালিত হয়।'
+    : 'Your secure account lives in the BloodPulse Web App.';
 
-  const emailF = createField({ id: 'bp-si-email', label: bn ? 'ইমেইল' : 'Email', placeholder: 'name@example.com' });
-  emailF.input.disabled = true;
-  const passF = createField({ id: 'bp-si-pass', label: bn ? 'পাসওয়ার্ড' : 'Password', placeholder: '••••••••' });
-  passF.input.type = 'password';
-  passF.input.disabled = true;
+  const emailF = createField({ id: 'bp-si-email', label: bn ? 'ইমেইল' : 'Email', type: 'email', placeholder: 'name@example.com' });
+  const passF = createField({ id: 'bp-si-pass', label: bn ? 'পাসওয়ার্ড' : 'Password', type: 'password', placeholder: '••••••••' });
 
   const submitBtn = createButton({
-    label: bn ? 'সাইন ইন — শীঘ্রই আসছে' : 'Sign in — Coming soon',
+    label: bn ? 'ওয়েব অ্যাপে সাইন ইন করুন' : 'Sign in on Web App',
     variant: 'primary',
-    disabled: true,
+    href: 'https://bloodpulse-283dc.web.app/',
+    external: true,
   });
 
   panel.append(closeX, logoWrap, badge, title, sub, emailF.el, passF.el, submitBtn);

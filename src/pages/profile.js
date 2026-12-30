@@ -95,7 +95,7 @@ function renderProfile(main) {
   right.style.gap = '0.875rem';
   right.style.alignContent = 'start';
 
-  const rBadge = createBadge(bn ? 'শীঘ্রই আসছে' : 'Coming soon', 'muted');
+  const rBadge = createBadge(bn ? 'অ্যাপ / ওয়েব অ্যাপ অ্যাকাউন্ট' : 'App / Web App account', 'info');
   rBadge.style.justifySelf = 'start';
   const rh = document.createElement('h2');
   rh.className = 'bp-card__title';
@@ -103,8 +103,8 @@ function renderProfile(main) {
   const rp = document.createElement('p');
   rp.className = 'bp-card__body';
   rp.textContent = bn
-    ? 'সাইন ইন ও প্রোফাইল সিঙ্ক শীঘ্রই আসছে। এখন অতিথি হিসেবে ঘুরে দেখুন।'
-    : 'Sign-in and profile sync are coming soon. Continue as a guest to explore.';
+    ? 'আপনার ডোনার কার্ড, রক্তদানের ইতিহাস ও রিমাইন্ডার পেতে BloodPulse ওয়েব অ্যাপে সাইন ইন করুন।'
+    : 'Sign in inside the BloodPulse Web App to unlock your donor card, history, and 90-day reminders.';
 
   const signInBtn = createButton({
     label: bn ? 'সাইন ইন' : 'Sign in',
@@ -113,15 +113,17 @@ function renderProfile(main) {
   signInBtn.addEventListener('click', () => openSignInModal(signInBtn));
 
   const googleBtn = createButton({
-    label: bn ? 'Google দিয়ে চালিয়ে যান — শীঘ্রই আসছে' : 'Continue with Google — Coming soon',
+    label: bn ? 'Google দিয়ে চালিয়ে যান' : 'Continue with Google',
     variant: 'secondary',
-    disabled: true,
+    href: 'https://bloodpulse-283dc.web.app/',
+    external: true,
   });
 
   const fbBtn = createButton({
-    label: bn ? 'Facebook দিয়ে চালিয়ে যান — শীঘ্রই আসছে' : 'Continue with Facebook — Coming soon',
+    label: bn ? 'Facebook দিয়ে চালিয়ে যান' : 'Continue with Facebook',
     variant: 'secondary',
-    disabled: true,
+    href: 'https://bloodpulse-283dc.web.app/',
+    external: true,
   });
 
   const guestBtn = createButton({

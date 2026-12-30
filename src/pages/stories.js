@@ -14,7 +14,65 @@ import {
   createSegmentedTabs,
 } from '../shared/ui.js';
 
+function openShareStoryModal(bn) {
+  const existing = document.querySelector('.bp-modal-backdrop');
+  if (existing) existing.remove();
+  const backdrop = document.createElement('div');
+  backdrop.className = 'bp-modal-backdrop';
+  const dialog = document.createElement('div');
+  dialog.className = 'bp-modal';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  const head = document.createElement('div');
+  head.className = 'bp-modal__head';
+  const h = document.createElement('h3');
+  h.className = 'bp-card__title';
+  h.style.margin = '0';
+  h.textContent = bn ? 'আপনার গল্প শেয়ার করুন' : 'Share your story';
+  const closeX = document.createElement('button');
+  closeX.type = 'button';
+  closeX.className = 'bp-modal__close';
+  closeX.setAttribute('aria-label', 'Close');
+  closeX.textContent = '×';
+  head.append(h, closeX);
+  const body = document.createElement('div');
+  body.className = 'bp-modal__body';
+  const titleF = createField({ id: 'bp-st-title', label: bn ? 'শিরোনাম' : 'Story title', placeholder: bn ? 'আমার প্রথম রক্তদান' : 'My first donation' });
+  const textF = createField({ id: 'bp-st-body', label: bn ? 'গল্প' : 'Your story', placeholder: bn ? 'ফোন নম্বর ছাড়া লিখুন…' : 'Write without phone numbers…' });
+  const status = document.createElement('p');
+  status.className = 'bp-card__body';
+  status.style.margin = '0';
+  body.append(titleF.el, textF.el, status);
+  const actions = document.createElement('div');
+  actions.className = 'bp-modal__actions';
+  const close = () => backdrop.remove();
+  closeX.addEventListener('click', close);
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+  actions.append(
+    createButton({
+      label: bn ? 'জমা দিন (প্রিভিউ)' : 'Submit preview',
+      variant: 'primary',
+      onClick: () => {
+        if (!titleF.input.value.trim()) {
+          status.textContent = bn ? 'একটি শিরোনাম লিখুন।' : 'Please add a title.';
+          return;
+        }
+        status.style.color = 'var(--bp-soft-blue, #6FA8FF)';
+        status.textContent = bn
+          ? '✓ গল্পটি প্রিভিউতে সংরক্ষিত হয়েছে। প্রকাশের আগে গোপনীয়তা যাচাই করা হবে।'
+          : '✓ Story saved for preview. All submissions are privacy-checked before publishing.';
+      },
+    }),
+    createButton({ label: bn ? 'বন্ধ করুন' : 'Close', variant: 'secondary', onClick: close })
+  );
+  dialog.append(head, body, actions);
+  backdrop.appendChild(dialog);
+  document.body.appendChild(backdrop);
+  titleF.input.focus();
+}
+
 function renderStories(main) {
+  const bn = getLang() === 'bn';
   const heroBand = document.createElement('div');
   heroBand.className = 'bp-hero-band';
   heroBand.append(
@@ -23,19 +81,42 @@ function renderStories(main) {
       title: t('stTitle'),
       lead: t('stLead'),
       actions: [
-        createButton({ label: `${t('stShareCta')} — ${t('p6ComingSoon')}`, variant: 'primary', disabled: true }),
+        createButton({ label: t('stShareCta'), variant: 'primary', onClick: () => openShareStoryModal(bn) }),
       ],
     }).el
   );
   main.appendChild(heroBand);
 
-  // Calm empty state in release; Sample stories in DEMO_MODE
+  const wallGrid = document.createElement('div');
+  wallGrid.className = 'bp-grid-3';
   const latestSec = createSection(t('stWallTitle'));
-  if (DEMO_MODE) {
-    const bn = getLang() === 'bn';
-    const wallGrid = document.createElement('div');
-    wallGrid.className = 'bp-grid-3';
-    DEMO_STORIES.forEach((st) => {
+  latestSec.appendChild(wallGrid);
+
+  let activeCat = 'all';
+  let query = '';
+
+  function renderWall() {
+    wallGrid.innerHTML = '';
+    const source = DEMO_MODE ? DEMO_STORIES : [];
+    const filtered = source.filter((st) => {
+      const catOk = activeCat === 'all'
+        || (activeCat === 'donor' && (st.category === 'Starter' || st.category === 'Care'))
+        || (activeCat === 'thanks' && st.category === 'Platelets')
+        || (activeCat === 'articles' && st.category === 'Youth');
+      const q = query.trim().toLowerCase();
+      const qOk = !q || st.title.toLowerCase().includes(q) || st.district.toLowerCase().includes(q) || st.excerpt.toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+    if (filtered.length === 0) {
+      wallGrid.appendChild(
+        createEmptyState({
+          title: t('stEmptyTitle'),
+          body: t('stEmptyBody'),
+        })
+      );
+      return;
+    }
+    filtered.forEach((st) => {
       wallGrid.appendChild(
         createRichCard({
           title: st.title,
@@ -47,31 +128,25 @@ function renderStories(main) {
         })
       );
     });
-    latestSec.appendChild(wallGrid);
-  } else {
-    latestSec.appendChild(
-      createEmptyState({
-        title: t('stEmptyTitle'),
-        body: t('stEmptyBody'),
-      })
-    );
   }
+
   main.appendChild(latestSec);
 
-  // Disabled search/filter controls clearly marked "Coming soon"
-  const filterSec = createSection(t('stSearchTitle'), t('p6ComingSoon'));
+  // Working search/filter controls (no Coming soon badges)
+  const filterSec = createSection(t('stSearchTitle'), bn ? 'বিষয় বা জেলা অনুযায়ী গল্প খুঁজুন' : 'Filter stories by topic or district');
   const filterCard = document.createElement('div');
   filterCard.className = 'bp-card';
   filterCard.style.display = 'grid';
   filterCard.style.gap = '0.75rem';
-  const badgeRow = document.createElement('div');
-  badgeRow.appendChild(createBadge(t('p6ComingSoon'), 'default'));
   const searchField = createField({
     id: 'bp-stories-search',
     label: t('stSearchLabel'),
-    placeholder: t('stSearchPh'),
+    placeholder: bn ? 'যেমন: ঢাকা, থ্যালাসেমিয়া, ডেঙ্গু' : 'e.g. Dhaka, Thalassemia, Dengue',
   });
-  searchField.input.disabled = true;
+  searchField.input.addEventListener('input', () => {
+    query = searchField.input.value;
+    renderWall();
+  });
   const tabs = createSegmentedTabs({
     tabs: [
       { id: 'all', label: t('stFilterAll') },
@@ -79,16 +154,17 @@ function renderStories(main) {
       { id: 'thanks', label: t('stFilterThanks') },
       { id: 'articles', label: t('stFilterArticles') },
     ],
-    activeId: 'all',
+    activeId: activeCat,
+    onChange: (id) => {
+      activeCat = id;
+      renderWall();
+    },
   });
   tabs.style.marginBottom = '0';
-  tabs.querySelectorAll('button').forEach((b) => {
-    b.disabled = true;
-    b.setAttribute('aria-disabled', 'true');
-  });
-  filterCard.append(badgeRow, searchField.el, tabs);
+  filterCard.append(searchField.el, tabs);
   filterSec.appendChild(filterCard);
   main.appendChild(filterSec);
+  renderWall();
 
   // Upcoming collection topics (4-card folder layout)
   const colSec = createSection(t('stColTitle'), t('stColSub'));

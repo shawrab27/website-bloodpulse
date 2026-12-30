@@ -159,7 +159,8 @@ function renderPlay(main) {
         createRichCard({
           title: t('plDeck5FearsTitle'),
           body: t('plDeck5FearsBody'),
-          badges: [{ text: t('p6ComingSoon'), variant: 'default' }],
+          badges: [{ text: t('p6LearningOnly'), variant: 'info' }],
+          actions: [{ label: t('plGuideCta'), variant: 'secondary', href: './health.html?view=donation-guide' }],
         }),
         createRichCard({
           title: t('plDeckGroupsTitle'),
@@ -182,7 +183,8 @@ function renderPlay(main) {
         createRichCard({
           title: t('plDeckWeeklyTitle'),
           body: t('plDeckWeeklyBody'),
-          badges: [{ text: t('p6ComingSoon'), variant: 'default' }],
+          badges: [{ text: t('p6LearningOnly'), variant: 'info' }],
+          actions: [{ label: t('plDeckCanDonateCta'), variant: 'secondary', href: './health.html?view=calculators' }],
         }),
         createRichCard({
           title: t('plDeckTfTitle'),
@@ -236,20 +238,23 @@ function renderPlay(main) {
         {
           title: bn ? 'মশা তাড়াও (Mosquito Hunt)' : 'Mosquito Hunt',
           body: bn ? 'ডেঙ্গু মৌসুমে প্লাটিলেট সচেতনতা নিয়ে দ্রুত ট্যাপ গেম।' : 'Tap-to-clear mosquito awareness challenge for Dengue platelet season.',
-          badge: bn ? 'শীঘ্রই আসছে' : 'Coming soon',
-          cta: bn ? 'খেলুন — শীঘ্রই আসছে' : 'Play — Coming soon',
+          badge: bn ? 'খেলার প্রিভিউ' : 'Preview',
+          cta: bn ? 'নিয়ম দেখুন' : 'View rules',
+          rules: bn ? 'ডেঙ্গু মৌসুমে এডিস মশার প্রজননস্থল চিনুন এবং প্লাটিলেট রক্তদানের সময় জানুন।' : 'Spot Aedes mosquito breeding risks and learn when Dengue patients need platelets.',
         },
         {
           title: bn ? 'ব্লাড গ্রুপ চ্যালেঞ্জ' : 'Blood Group Challenge',
           body: bn ? 'সঠিক রোগীর সাথে সঠিক রক্তের গ্রুপ মিলিয়ে দেখুন।' : 'Match compatible donor and patient blood groups under time pressure.',
-          badge: bn ? 'শীঘ্রই আসছে' : 'Coming soon',
-          cta: bn ? 'খেলুন — শীঘ্রই আসছে' : 'Play — Coming soon',
+          badge: bn ? 'খেলার প্রিভিউ' : 'Preview',
+          cta: bn ? 'নিয়ম দেখুন' : 'View rules',
+          rules: bn ? 'A+, A-, B+, B-, AB+, AB-, O+, O- গ্রুপের সঠিক সামঞ্জস্য যাচাই করুন।' : 'Match compatible A/B/AB/O donor groups accurately; hospitals always cross-match before transfusion.',
         },
         {
           title: bn ? 'সাহসের সিঁড়ি (Shahosher Sinri)' : 'Courage Ladder (Shahosher Sinri)',
           body: bn ? 'প্রথমবার রক্তদানের ভয় কাটাতে ধাপে ধাপে মজার কুইজ-সিঁড়ি।' : 'Climb each step by answering myth-busting first-time donor prompts.',
-          badge: bn ? 'শীঘ্রই আসছে' : 'Coming soon',
-          cta: bn ? 'খেলুন — শীঘ্রই আসছে' : 'Play — Coming soon',
+          badge: bn ? 'খেলার প্রিভিউ' : 'Preview',
+          cta: bn ? 'নিয়ম দেখুন' : 'View rules',
+          rules: bn ? 'রক্তদান সম্পর্কে প্রচলিত ভুল ধারণা দূর করে প্রতিটি ধাপ অতিক্রম করুন।' : 'Answer short myth-busting prompts step by step to build first-time donor confidence.',
         },
       ];
       gameDefs.forEach((g) => {
@@ -258,7 +263,48 @@ function renderPlay(main) {
             title: g.title,
             body: g.body,
             badges: [{ text: g.badge, variant: 'info' }],
-            actions: [{ label: g.cta, variant: 'secondary', disabled: true }],
+            actions: [{
+              label: g.cta,
+              variant: 'primary',
+              onClick: () => {
+                const existing = document.querySelector('.bp-modal-backdrop');
+                if (existing) existing.remove();
+                const backdrop = document.createElement('div');
+                backdrop.className = 'bp-modal-backdrop';
+                const dialog = document.createElement('div');
+                dialog.className = 'bp-modal';
+                dialog.setAttribute('role', 'dialog');
+                dialog.setAttribute('aria-modal', 'true');
+                const head = document.createElement('div');
+                head.className = 'bp-modal__head';
+                const h = document.createElement('h3');
+                h.className = 'bp-card__title';
+                h.style.margin = '0';
+                h.textContent = g.title;
+                const closeX = document.createElement('button');
+                closeX.type = 'button';
+                closeX.className = 'bp-modal__close';
+                closeX.setAttribute('aria-label', 'Close');
+                closeX.textContent = '×';
+                head.append(h, closeX);
+                const body = document.createElement('div');
+                body.className = 'bp-modal__body';
+                const p = document.createElement('p');
+                p.className = 'bp-card__body';
+                p.textContent = g.rules;
+                body.appendChild(p);
+                const actions = document.createElement('div');
+                actions.className = 'bp-modal__actions';
+                const close = () => backdrop.remove();
+                closeX.addEventListener('click', close);
+                backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+                actions.append(createButton({ label: bn ? 'বন্ধ করুন' : 'Close', variant: 'primary', onClick: close }));
+                dialog.append(head, body, actions);
+                backdrop.appendChild(dialog);
+                document.body.appendChild(backdrop);
+                closeX.focus();
+              },
+            }],
           })
         );
       });

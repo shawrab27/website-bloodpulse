@@ -173,7 +173,7 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
     menu.setAttribute('aria-label', t('personMenuAria', lang));
     sliderTitle.textContent = t('textSizeLabel', lang);
     profileLink.textContent = lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile';
-    signInItem.textContent = lang === 'bn' ? 'সাইন ইন — শীঘ্রই আসছে' : 'Sign in — Coming soon';
+    signInItem.textContent = lang === 'bn' ? 'সাইন ইন' : 'Sign in';
     playLink.textContent = t('playAndLearn', lang);
   }
 

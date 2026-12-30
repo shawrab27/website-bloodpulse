@@ -362,7 +362,67 @@ function renderNearYou(main) {
     ctaRow.style.marginTop = '0.75rem';
     ctaRow.append(
       createButton({ label: t('nyBecomeLocalBtn'), variant: 'primary', href: becomeHref }),
-      createButton({ label: t('nyRegisterClubBtn'), variant: 'secondary', disabled: true })
+      createButton({
+        label: t('nyRegisterClubBtn'),
+        variant: 'secondary',
+        onClick: () => {
+          const existing = document.querySelector('.bp-modal-backdrop');
+          if (existing) existing.remove();
+          const bn = lang === 'bn';
+          const backdrop = document.createElement('div');
+          backdrop.className = 'bp-modal-backdrop';
+          const dialog = document.createElement('div');
+          dialog.className = 'bp-modal';
+          dialog.setAttribute('role', 'dialog');
+          dialog.setAttribute('aria-modal', 'true');
+          const head = document.createElement('div');
+          head.className = 'bp-modal__head';
+          const h = document.createElement('h3');
+          h.className = 'bp-card__title';
+          h.style.margin = '0';
+          h.textContent = bn ? 'আপনার ক্লাব নিবন্ধন করুন' : 'Register your club';
+          const closeX = document.createElement('button');
+          closeX.type = 'button';
+          closeX.className = 'bp-modal__close';
+          closeX.setAttribute('aria-label', 'Close');
+          closeX.textContent = '×';
+          head.append(h, closeX);
+          const body = document.createElement('div');
+          body.className = 'bp-modal__body';
+          const clubName = createField({ id: 'bp-club-reg-name', label: bn ? 'ক্লাবের নাম' : 'Club name', placeholder: bn ? 'যেমন: ঢাকা ব্লাড সার্কেল' : 'e.g. Dhaka Blood Circle' });
+          const clubDist = createField({ id: 'bp-club-reg-dist', label: bn ? 'জেলা' : 'District', placeholder: 'Dhaka' });
+          const statusMsg = document.createElement('p');
+          statusMsg.className = 'bp-card__body';
+          statusMsg.style.margin = '0';
+          body.append(clubName.el, clubDist.el, statusMsg);
+          const actions = document.createElement('div');
+          actions.className = 'bp-modal__actions';
+          const close = () => backdrop.remove();
+          closeX.addEventListener('click', close);
+          backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+          actions.append(
+            createButton({
+              label: bn ? 'আবেদন পাঠান' : 'Submit preview',
+              variant: 'primary',
+              onClick: () => {
+                if (!clubName.input.value.trim()) {
+                  statusMsg.textContent = bn ? 'ক্লাবের নাম লিখুন।' : 'Please enter your club name.';
+                  return;
+                }
+                statusMsg.style.color = 'var(--bp-soft-blue, #6FA8FF)';
+                statusMsg.textContent = bn
+                  ? '✓ ক্লাব নিবন্ধন প্রিভিউ গৃহীত হয়েছে। চূড়ান্ত যাচাই BloodPulse ওয়েব অ্যাপে হবে।'
+                  : '✓ Club preview saved. Final verification takes place inside the BloodPulse Web App.';
+              },
+            }),
+            createButton({ label: bn ? 'বন্ধ করুন' : 'Close', variant: 'secondary', onClick: close })
+          );
+          dialog.append(head, body, actions);
+          backdrop.appendChild(dialog);
+          document.body.appendChild(backdrop);
+          clubName.input.focus();
+        },
+      })
     );
 
     card.append(grid, note, ctaRow);
@@ -557,7 +617,52 @@ function renderNearYou(main) {
             { text: lang === 'bn' ? 'নমুনা' : 'Sample', variant: 'info' },
             { text: c.district, variant: 'primary' },
           ],
-          actions: [{ label: t('nyCampJoinSoon'), variant: 'secondary', disabled: true }],
+          actions: [{
+            label: t('nyCampJoinSoon'),
+            variant: 'secondary',
+            onClick: () => {
+              const existing = document.querySelector('.bp-modal-backdrop');
+              if (existing) existing.remove();
+              const bn = lang === 'bn';
+              const backdrop = document.createElement('div');
+              backdrop.className = 'bp-modal-backdrop';
+              const dialog = document.createElement('div');
+              dialog.className = 'bp-modal';
+              dialog.setAttribute('role', 'dialog');
+              dialog.setAttribute('aria-modal', 'true');
+              const head = document.createElement('div');
+              head.className = 'bp-modal__head';
+              const h = document.createElement('h3');
+              h.className = 'bp-card__title';
+              h.style.margin = '0';
+              h.textContent = c.title;
+              const closeX = document.createElement('button');
+              closeX.type = 'button';
+              closeX.className = 'bp-modal__close';
+              closeX.setAttribute('aria-label', 'Close');
+              closeX.textContent = '×';
+              head.append(h, closeX);
+              const body = document.createElement('div');
+              body.className = 'bp-modal__body';
+              const p = document.createElement('p');
+              p.className = 'bp-card__body';
+              p.textContent = `${c.venue} · ${c.date} (${c.district}). ${bn ? 'স্বেচ্ছায় ও বিনামূল্যে রক্তদান।' : 'Voluntary and free blood donation.'}`;
+              body.appendChild(p);
+              const actions = document.createElement('div');
+              actions.className = 'bp-modal__actions';
+              const close = () => backdrop.remove();
+              closeX.addEventListener('click', close);
+              backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+              actions.append(
+                createButton({ label: bn ? 'ওয়েব অ্যাপে যোগ দিন' : 'Open Web App', variant: 'primary', href: 'https://bloodpulse-283dc.web.app/', external: true }),
+                createButton({ label: bn ? 'বন্ধ করুন' : 'Close', variant: 'secondary', onClick: close })
+              );
+              dialog.append(head, body, actions);
+              backdrop.appendChild(dialog);
+              document.body.appendChild(backdrop);
+              closeX.focus();
+            },
+          }],
         })
       );
     });

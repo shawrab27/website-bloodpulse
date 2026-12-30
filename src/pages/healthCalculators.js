@@ -377,7 +377,8 @@ export function buildCalculatorsView(readyBlock, navigateTo) {
         createRichCard({
           title: t('calcWellTitle'),
           body: t('calcWellBody'),
-          badges: [{ text: t('commonSoon') }],
+          badges: [{ text: 'Web App', variant: 'info' }],
+          actions: [{ label: 'Open Web App', variant: 'primary', href: 'https://bloodpulse-283dc.web.app/', external: true }],
         }),
     },
   ];

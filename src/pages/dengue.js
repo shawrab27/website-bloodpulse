@@ -1,8 +1,9 @@
+import { EXTERNAL_LINKS } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
-import { t } from '../shared/i18n.js';
+import { getLang, t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
@@ -189,7 +190,7 @@ function renderDengue(main) {
     title: t('dengueTitle'),
     lead: t('dengueLead'),
     actions: [
-      createButton({ label: t('commonSoon'), variant: 'primary', disabled: true }),
+      createButton({ label: getLang() === 'bn' ? 'যোগ্যতা যাচাই করুন' : 'Check readiness', variant: 'primary', href: '#steps' }),
       createButton({ label: t('commonHowItWorks'), variant: 'secondary', href: '#steps' }),
     ],
   });
@@ -315,9 +316,54 @@ function renderDengue(main) {
   footNote.append(footIc, footTx);
 
   const contBtn = createButton({
-    label: t('commonSoon'),
+    label: getLang() === 'bn' ? 'এগিয়ে যান' : 'Continue',
     variant: 'primary',
-    disabled: true,
+    onClick: () => {
+      const existing = document.querySelector('.bp-modal-backdrop');
+      if (existing) existing.remove();
+      const bn = getLang() === 'bn';
+      const backdrop = document.createElement('div');
+      backdrop.className = 'bp-modal-backdrop';
+      const dialog = document.createElement('div');
+      dialog.className = 'bp-modal';
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+      const head = document.createElement('div');
+      head.className = 'bp-modal__head';
+      const h = document.createElement('h3');
+      h.className = 'bp-card__title';
+      h.style.margin = '0';
+      h.textContent = selectedMode === 'platelet'
+        ? (bn ? 'প্লাটিলেট দাতার অঙ্গীকার (সারসংক্ষেপ)' : 'Platelet donor pledge (summary)')
+        : (bn ? 'সক্রিয় রক্তদাতা সহায়তা (সারসংক্ষেপ)' : 'Active donor support (summary)');
+      const closeX = document.createElement('button');
+      closeX.type = 'button';
+      closeX.className = 'bp-modal__close';
+      closeX.setAttribute('aria-label', 'Close');
+      closeX.textContent = '×';
+      head.append(h, closeX);
+      const body = document.createElement('div');
+      body.className = 'bp-modal__body';
+      const p = document.createElement('p');
+      p.className = 'bp-card__body';
+      p.textContent = bn
+        ? 'আপনার পছন্দটি প্রস্তুত। ডেঙ্গু মৌসুমে জরুরি অনুরোধ, যোগ্যতা যাচাই ও নোটিফিকেশন BloodPulse ওয়েব অ্যাপে পাবেন।'
+        : 'Your choice is ready. Live Dengue platelet requests, eligibility checks, and alerts are coordinated in the BloodPulse Web App.';
+      body.appendChild(p);
+      const actions = document.createElement('div');
+      actions.className = 'bp-modal__actions';
+      const close = () => backdrop.remove();
+      closeX.addEventListener('click', close);
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+      actions.append(
+        createButton({ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true }),
+        createButton({ label: bn ? 'বন্ধ করুন' : 'Close', variant: 'secondary', onClick: close })
+      );
+      dialog.append(head, body, actions);
+      backdrop.appendChild(dialog);
+      document.body.appendChild(backdrop);
+      closeX.focus();
+    },
   });
   footRow.append(footNote, contBtn);
 

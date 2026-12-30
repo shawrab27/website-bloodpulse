@@ -33,7 +33,7 @@ export const ROUTES = {
   howItWorks: './near-you.html#how-it-works',
   safetyRules: './safety.html',
   reportScammer: './safety.html',
-  checkDonorCard: null, // Release 2 ("Coming soon")
+  checkDonorCard: './safety.html',
   faq: './health.html?view=donation-guide',
   contact: './safety.html',
   privacy: './privacy.html',

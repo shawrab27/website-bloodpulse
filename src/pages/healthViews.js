@@ -323,7 +323,7 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     bP.className = 'bp-card__body';
     bP.textContent = t('accBannerBody');
     bText.append(bH, bP);
-    banner.append(bText, createBadge(t('commonSoon'), 'primary'));
+    banner.append(bText, createBadge('Web App', 'info'));
 
     const grid = document.createElement('div');
     grid.className = 'bp-grid-3';
@@ -332,17 +332,17 @@ export function renderHealthSubView(container, viewId, navigateTo) {
       createRichCard({
         title: t('acc1Title'),
         body: t('acc1Body'),
-        badges: [{ text: t('commonSoon') }],
+        badges: [{ text: 'App feature', variant: 'info' }],
       }),
       createRichCard({
         title: t('acc2Title'),
         body: t('acc2Body'),
-        badges: [{ text: t('commonSoon') }],
+        badges: [{ text: 'App feature', variant: 'info' }],
       }),
       createRichCard({
         title: t('acc3Title'),
         body: t('acc3Body'),
-        badges: [{ text: t('commonSoon') }],
+        badges: [{ text: 'App feature', variant: 'info' }],
       })
     );
     container.append(banner, grid);
@@ -542,9 +542,9 @@ export function renderHealthSubView(container, viewId, navigateTo) {
       })
     );
 
-    // Single merged "being added" card listing all categories
+    // Single merged directory card listing all categories
     const mergedCard = createCheckListCard({
-      badge: t('commonSoon'),
+      badge: 'Directory',
       title: t('resMergedTitle'),
       items: [
         t('resCatNearby'),
