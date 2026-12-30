@@ -1679,9 +1679,10 @@ html.is-theme-switching *::after {
   100% { transform: translateX(100%); }
 }
 
-/* A10: White card / large capsule red liquid fill on click */
+/* A10: White card / button red liquid fill on click (isolated stacking so text stays crisp white on top) */
 .bp-liquid-card {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   transition: color 220ms ease, border-color 220ms ease, transform var(--dur-fast) var(--ease-out);
 }
@@ -1699,7 +1700,7 @@ html.is-theme-switching *::after {
   opacity: 0;
   transition: transform 360ms var(--ease-out), opacity 220ms ease;
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
 }
 
 .bp-liquid-card > * {

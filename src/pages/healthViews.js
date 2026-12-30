@@ -298,7 +298,50 @@ export function renderHealthSubView(container, viewId, navigateTo) {
       })
     );
 
-    container.append(banner, grid);
+    // Interactive Confirm Values -> Analysis Result preview (no files uploaded)
+    const flowCard = document.createElement('section');
+    flowCard.className = 'bp-card';
+    flowCard.style.display = 'grid';
+    flowCard.style.gap = '1rem';
+    flowCard.style.marginTop = '1.5rem';
+
+    const flowHead = document.createElement('h3');
+    flowHead.className = 'bp-card__title';
+    flowHead.textContent = 'Confirm CBC values & preview analysis';
+
+    const valsGrid = document.createElement('div');
+    valsGrid.className = 'bp-grid-3';
+    const hbF = createField({ id: 'ai-hb', label: 'Hemoglobin (g/dL)', value: '13.4' });
+    const wbcF = createField({ id: 'ai-wbc', label: 'WBC (/µL)', value: '6800' });
+    const pltF = createField({ id: 'ai-plt', label: 'Platelets (/µL)', value: '240000' });
+    valsGrid.append(hbF.el, wbcF.el, pltF.el);
+
+    const outBox = document.createElement('div');
+    const analyzeBtn = createButton({
+      label: 'Preview Analysis Result →',
+      variant: 'primary',
+      onClick: () => {
+        const hb = Number(hbF.input.value);
+        const wbc = Number(wbcF.input.value);
+        const plt = Number(pltF.input.value);
+        const notes = [];
+        if (hb > 0 && hb < 12.5) notes.push(`Hemoglobin (${hb} g/dL) is below typical donation threshold (12.5+ g/dL).`);
+        else notes.push(`Hemoglobin (${hb} g/dL) looks within typical baseline range.`);
+        if (wbc > 11000 || (wbc > 0 && wbc < 4000)) notes.push(`WBC (${wbc}/µL) is outside typical range (4,000–11,000).`);
+        else notes.push(`WBC (${wbc}/µL) is within typical range.`);
+        if (plt > 0 && plt < 150000) notes.push(`Platelets (${plt}/µL) are low — consult a physician promptly.`);
+        else notes.push(`Platelets (${plt}/µL) are within typical range.`);
+        outBox.innerHTML = '';
+        outBox.appendChild(createCallout({
+          variant: hb < 12.5 || plt < 150000 ? 'warn' : 'info',
+          title: 'Plain-language summary (guidance only)',
+          text: `${notes.join(' ')} PulseAI does not provide a medical diagnosis — always confirm with a doctor.`,
+        }));
+      },
+    });
+    flowCard.append(flowHead, valsGrid, analyzeBtn, outBox);
+
+    container.append(banner, grid, flowCard);
     return;
   }
 

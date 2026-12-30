@@ -7,8 +7,9 @@ import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
 import { openSignInModal } from '../shared/accountModal.js';
-import { getLang } from '../shared/i18n.js';
-import { createBreadcrumb, createBadge } from '../shared/ui.js';
+import { getLang, toggleLang } from '../shared/i18n.js';
+import { getTextSize, setTextSize, getTheme, toggleTheme } from '../shared/theme.js';
+import { createBreadcrumb, createBadge, createSection } from '../shared/ui.js';
 
 function renderProfile(main) {
   const bn = getLang() === 'bn';
@@ -135,6 +136,86 @@ function renderProfile(main) {
   right.append(rBadge, rh, rp, signInBtn, googleBtn, fbBtn, guestBtn);
   grid.append(left, right);
   main.appendChild(grid);
+
+  // R14 Share Kit & TS01 Standalone Settings (Text size 90–130%, Theme, Language)
+  const extraGrid = document.createElement('div');
+  extraGrid.className = 'bp-grid-2';
+
+  const shareSec = createSection(bn ? 'শেয়ার কিট' : 'Share Kit');
+  const shareCard = document.createElement('article');
+  shareCard.className = 'bp-card';
+  shareCard.style.display = 'grid';
+  shareCard.style.gap = '0.75rem';
+  const shareP = document.createElement('p');
+  shareP.className = 'bp-card__body';
+  shareP.textContent = bn
+    ? 'বন্ধু ও পরিবারের সাথে BloodPulse শেয়ার করে স্বেচ্ছা রক্তদানে উৎসাহিত করুন।'
+    : 'Share BloodPulse with friends and family to grow voluntary blood donation.';
+  const copyStatus = document.createElement('span');
+  copyStatus.className = 'bp-field-status is-ok';
+  const copyBtn = createButton({
+    label: bn ? 'শেয়ার লিংক কপি করুন' : 'Copy share message',
+    variant: 'secondary',
+    onClick: () => {
+      const msg = bn
+        ? 'আজ আপনার দান, আজ ওদের প্রাণ। BloodPulse-এ যুক্ত হোন: https://bloodpulse-283dc.web.app/'
+        : 'You give today, They live today. Join BloodPulse: https://bloodpulse-283dc.web.app/';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).catch(() => {});
+      }
+      copyStatus.textContent = bn ? '✓ কপি হয়েছে!' : '✓ Copied to clipboard!';
+    },
+  });
+  shareCard.append(shareP, copyBtn, copyStatus);
+  shareSec.appendChild(shareCard);
+
+  const settingsSec = createSection(bn ? 'সেটিংস ও টেক্সট সাইজ' : 'Settings & Text Size');
+  const setCard = document.createElement('article');
+  setCard.className = 'bp-card';
+  setCard.style.display = 'grid';
+  setCard.style.gap = '0.875rem';
+
+  const sizeLbl = document.createElement('label');
+  sizeLbl.htmlFor = 'bp-settings-ts';
+  sizeLbl.style.fontWeight = '700';
+  sizeLbl.style.color = 'var(--heading)';
+  const curSize = getTextSize();
+  sizeLbl.textContent = `${bn ? 'টেক্সট সাইজ' : 'Text size'}: ${curSize}%`;
+  const range = document.createElement('input');
+  range.id = 'bp-settings-ts';
+  range.type = 'range';
+  range.min = '90';
+  range.max = '130';
+  range.step = '5';
+  range.value = String(curSize);
+  range.addEventListener('input', () => {
+    const next = setTextSize(range.value);
+    sizeLbl.textContent = `${bn ? 'টেক্সট সাইজ' : 'Text size'}: ${next}%`;
+  });
+
+  const toggleRow = document.createElement('div');
+  toggleRow.style.display = 'flex';
+  toggleRow.style.flexWrap = 'wrap';
+  toggleRow.style.gap = '0.5rem';
+  const themeBtn = createButton({
+    label: getTheme() === 'dark' ? (bn ? 'লাইট থিম' : 'Switch to Light') : (bn ? 'ডার্ক থিম' : 'Switch to Dark'),
+    variant: 'secondary',
+    onClick: () => {
+      const next = toggleTheme();
+      themeBtn.textContent = next === 'dark' ? (bn ? 'লাইট থিম' : 'Switch to Light') : (bn ? 'ডার্ক থিম' : 'Switch to Dark');
+    },
+  });
+  const langBtn = createButton({
+    label: bn ? 'English-এ পরিবর্তন' : 'Switch to বাংলা',
+    variant: 'secondary',
+    onClick: () => toggleLang(),
+  });
+  toggleRow.append(themeBtn, langBtn);
+  setCard.append(sizeLbl, range, toggleRow);
+  settingsSec.appendChild(setCard);
+
+  extraGrid.append(shareSec, settingsSec);
+  main.appendChild(extraGrid);
 }
 
 bootPage({ activeTab: 'blood', render: renderProfile });

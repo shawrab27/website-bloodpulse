@@ -229,6 +229,75 @@ function renderPlay(main) {
           actions: [{ label: t('plDeckScamsCta'), variant: 'secondary', href: './safety.html' }],
         })
       );
+      const bn = getLang() === 'bn';
+      const mediaDefs = [
+        {
+          title: bn ? 'ডকুমেন্টারি: রক্তদানের যাত্রা' : 'Documentary: Journey of a Drop',
+          body: bn ? 'সংগ্রহ থেকে নিরাপদ ট্রান্সফিউশন পর্যন্ত প্রতিটি ধাপ জানুন।' : 'Walk through collection, testing, storage, and safe hospital transfusion.',
+          badge: bn ? 'ডকুমেন্টারি' : 'Documentary',
+        },
+        {
+          title: bn ? 'ছবি গ্যালারি: প্রস্তুতি ও যত্ন' : 'Visual Guide: Before & After Care',
+          body: bn ? 'রক্তদানের আগে ও পরে করণীয় সহজ চিত্র-নির্দেশিকা।' : 'Illustrated hydration, meal, and 90-day recovery cards.',
+          badge: bn ? 'চিত্র গাইড' : 'Images',
+        },
+        {
+          title: bn ? 'ভিডিও গাইড: প্রথমবার রক্তদান' : 'Video Guide: First-Time Donor',
+          body: bn ? 'কীভাবে মাত্র ১০ মিনিটে নিরাপদে রক্তদান করবেন।' : 'Step-by-step walkthrough for calm, confident first-time donors.',
+          badge: bn ? 'ভিডিও গাইড' : 'Video',
+        },
+      ];
+      mediaDefs.forEach((m) => {
+        learnGrid.appendChild(
+          createRichCard({
+            title: m.title,
+            body: m.body,
+            badges: [{ text: m.badge, variant: 'info' }],
+            actions: [{
+              label: bn ? 'প্রিভিউ দেখুন' : 'Open preview',
+              variant: 'secondary',
+              onClick: () => {
+                const existing = document.querySelector('.bp-modal-backdrop');
+                if (existing) existing.remove();
+                const backdrop = document.createElement('div');
+                backdrop.className = 'bp-modal-backdrop';
+                const dialog = document.createElement('div');
+                dialog.className = 'bp-modal';
+                dialog.setAttribute('role', 'dialog');
+                dialog.setAttribute('aria-modal', 'true');
+                const head = document.createElement('div');
+                head.className = 'bp-modal__head';
+                const h = document.createElement('h3');
+                h.className = 'bp-card__title';
+                h.style.margin = '0';
+                h.textContent = m.title;
+                const closeX = document.createElement('button');
+                closeX.type = 'button';
+                closeX.className = 'bp-modal__close';
+                closeX.setAttribute('aria-label', 'Close');
+                closeX.textContent = '×';
+                head.append(h, closeX);
+                const body = document.createElement('div');
+                body.className = 'bp-modal__body';
+                const p = document.createElement('p');
+                p.className = 'bp-card__body';
+                p.textContent = m.body;
+                body.appendChild(p);
+                const actions = document.createElement('div');
+                actions.className = 'bp-modal__actions';
+                const close = () => backdrop.remove();
+                closeX.addEventListener('click', close);
+                backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+                actions.append(createButton({ label: bn ? 'বন্ধ করুন' : 'Close', variant: 'primary', onClick: close }));
+                dialog.append(head, body, actions);
+                backdrop.appendChild(dialog);
+                document.body.appendChild(backdrop);
+                closeX.focus();
+              },
+            }],
+          })
+        );
+      });
       contentWrap.appendChild(learnGrid);
     } else {
       const bn = getLang() === 'bn';
