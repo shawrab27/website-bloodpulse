@@ -215,25 +215,59 @@ export const DEMO_CAMPUS_SCHOOLS = DEMO_MODE
         ] },
       ],
       college: [
-        { name: 'Notre Dame College', district: 'Dhaka', depts: [
-          { code: 'Science', name: 'Science Group (HSC)', count: 28 },
-          { code: 'Business', name: 'Business Studies', count: 14 },
-          { code: 'Humanities', name: 'Humanities Group', count: 11 },
-        ] },
-        { name: 'Chattogram College', district: 'Chattogram', depts: [
-          { code: 'Science', name: 'Science Group (HSC)', count: 20 },
-          { code: 'Honours', name: 'Honours Blood Circle', count: 17 },
-        ] },
+        {
+          name: 'Saidpur Govt. College',
+          district: 'Nilphamari',
+          hscSections: [
+            { code: 'Science', name: 'HSC Science · Class 11 & 12', total: 34, c11: 16, c12: 18 },
+            { code: 'Commerce', name: 'Business Studies · Class 11 & 12', total: 24, c11: 11, c12: 13 },
+            { code: 'Arts', name: 'Humanities · Class 11 & 12', total: 19, c11: 9, c12: 10 },
+          ],
+          depts: [
+            { code: 'Bangla', name: 'B.A. (Hons) · 1st–4th Year', count: 14 },
+            { code: 'English', name: 'B.A. (Hons) · 1st–4th Year', count: 16 },
+            { code: 'Accounting', name: 'B.B.A. (Hons) · 1st–4th Year', count: 18 },
+            { code: 'Economics', name: 'B.S.S. (Hons) · 1st–4th Year', count: 12 },
+            { code: 'Physics', name: 'B.Sc. (Hons) · 1st–4th Year', count: 11 },
+            { code: 'Chemistry', name: 'B.Sc. (Hons) · 1st–4th Year', count: 10 },
+            { code: 'Management', name: 'B.B.A. (Hons) · 1st–4th Year', count: 15 },
+            { code: 'Pol. Sci.', name: 'B.S.S. (Hons) · 1st–4th Year', count: 13 },
+          ],
+        },
+        {
+          name: 'Notre Dame College',
+          district: 'Dhaka',
+          hscSections: [
+            { code: 'Science', name: 'HSC Science · Class 11 & 12', total: 28, c11: 13, c12: 15 },
+            { code: 'Commerce', name: 'Business Studies · Class 11 & 12', total: 14, c11: 6, c12: 8 },
+            { code: 'Arts', name: 'Humanities · Class 11 & 12', total: 11, c11: 5, c12: 6 },
+          ],
+          depts: [],
+        },
       ],
       school: [
-        { name: 'Sylhet Govt Pilot High School', district: 'Sylhet', depts: [
-          { code: 'Alumni', name: 'Alumni Donor Circle (18+)', count: 15 },
-          { code: 'Teachers', name: 'Teachers & Staff', count: 8 },
-        ] },
-        { name: 'Rajshahi Collegiate School', district: 'Rajshahi', depts: [
-          { code: 'Alumni', name: 'Alumni Donor Circle (18+)', count: 19 },
-          { code: 'Parents', name: 'Parents Support Network', count: 10 },
-        ] },
+        {
+          name: 'Cantonment Public School, Saidpur',
+          district: 'Nilphamari',
+          depts: [
+            { code: 'Class 10', name: 'SSC Candidate · Morning & Day', count: 14 },
+            { code: 'Class 9', name: 'Secondary · Section A & B', count: 11 },
+            { code: 'Class 8', name: 'Junior Secondary · Section A & B', count: 8 },
+            { code: 'Class 7', name: 'Junior Secondary · Section A & B', count: 6 },
+            { code: 'Class 6', name: 'Middle School · Section A & B', count: 5 },
+            { code: "SSC '26", name: 'Alumni & Senior Volunteers', count: 19 },
+            { code: "SSC '25", name: 'Alumni & Senior Volunteers', count: 22 },
+            { code: 'Faculty', name: 'Teachers & Campus Staff', count: 9 },
+          ],
+        },
+        {
+          name: 'Sylhet Govt Pilot High School',
+          district: 'Sylhet',
+          depts: [
+            { code: 'Alumni', name: 'Alumni Donor Circle (18+)', count: 15 },
+            { code: 'Faculty', name: 'Teachers & Campus Staff', count: 8 },
+          ],
+        },
       ],
     }
   : { university: [], college: [], school: [] };

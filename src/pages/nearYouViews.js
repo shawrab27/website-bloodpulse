@@ -343,38 +343,62 @@ export function renderNearYouSubView(main, view, lang) {
     return;
   }
 
-  // ===== 3. CAMPUS SEARCH (School / College / University + departments) =====
+  // ===== 3. CAMPUS SEARCH (School / College / University — exact Stitch screens) =====
   if (view === 'campus') {
-    let level = 'university';
+    const rawLevel = params.get('level') || 'university';
+    let level = ['school', 'college', 'university'].includes(rawLevel) ? rawLevel : 'university';
     let selectedSchoolIdx = 0;
-    const createCampusBtn = document.createElement('a');
-    createCampusBtn.className = 'bp-st-btn is-primary';
-    createCampusBtn.href = './give.html';
-    createCampusBtn.textContent = bn ? 'ক্যাম্পাস গ্রুপ খুলুন' : 'Create campus blood group';
+    let hscClassFilter = 'all';
 
-    main.appendChild(
-      makeSubHero({
-        bn,
-        plain: bn ? 'ক্যাম্পাস অনুসন্ধান' : 'Campus search',
-        pre: 'F',
-        post: 'nd a donor near you',
-        lead: bn ? 'স্কুল, কলেজ ও বিশ্ববিদ্যালয়ের শিক্ষার্থী রক্তদাতাদের সাথে যুক্ত হোন।' : 'Connect with student donors across schools, colleges, and universities.',
-        crumbs: [
-          { label: bn ? 'রক্ত' : 'Blood', href: ROUTES.home },
-          { label: bn ? 'কাছাকাছি' : 'Near You', href: './near-you.html' },
-          { label: bn ? 'ক্যাম্পাস' : 'Campus search' },
-        ],
-        action: createCampusBtn,
-      })
-    );
+    function setCampusLevel(nextLevel) {
+      level = nextLevel;
+      selectedSchoolIdx = 0;
+      hscClassFilter = 'all';
+      const url = new URL(window.location.href);
+      url.searchParams.set('view', 'campus');
+      url.searchParams.set('level', nextLevel);
+      window.history.replaceState({}, '', url);
+      paintCampusPage();
+    }
 
-    const levelBar = document.createElement('div');
-    levelBar.className = 'bp-r08-seg';
-    const host = document.createElement('div');
-    host.className = 'bp-nyv-campus-host';
+    function paintCampusPage() {
+      main.innerHTML = '';
+      const createCampusBtn = document.createElement('a');
+      createCampusBtn.className = 'bp-st-btn is-primary';
+      createCampusBtn.href = './give.html';
+      createCampusBtn.textContent = bn ? 'ক্যাম্পাস গ্রুপ খুলুন' : 'Create your campus blood group';
 
-    function paintCampus() {
-      levelBar.innerHTML = '';
+      const levelLabel = level === 'school' ? (bn ? 'স্কুল' : 'School') : level === 'college' ? (bn ? 'কলেজ' : 'College') : (bn ? 'বিশ্ববিদ্যালয়' : 'University');
+      const leadText =
+        level === 'school'
+          ? (bn ? 'স্কুল অনুসন্ধান · প্রাক্তন শিক্ষার্থী, সিনিয়র স্বেচ্ছাসেবক ও শিক্ষকদের সাথে যুক্ত হোন।' : 'School search · Connect with senior student donors, alumni, and faculty across schools.')
+          : level === 'college'
+            ? (bn ? 'কলেজ অনুসন্ধান · এইচএসসি বিভাগ ও অনার্স ডিপার্টমেন্ট অনুযায়ী রক্তদাতা খুঁজুন।' : 'College search · Find donors by HSC class, Science, Commerce, Arts, or Honours.')
+            : (bn ? 'ক্যাম্পাস অনুসন্ধান · স্কুল, কলেজ ও বিশ্ববিদ্যালয়ের শিক্ষার্থী রক্তদাতাদের সাথে যুক্ত হোন।' : 'Campus search · Connect with student donors across schools, colleges, and universities.');
+
+      main.appendChild(
+        makeSubHero({
+          bn,
+          plain: bn ? `${levelLabel} অনুসন্ধান` : 'Find a donor near you',
+          pre: 'F',
+          post: 'nd a donor near you',
+          lead: leadText,
+          crumbs: [
+            { label: bn ? 'রক্ত' : 'Blood', href: ROUTES.home },
+            { label: bn ? 'কাছাকাছি' : 'Near You', href: './near-you.html' },
+            { label: bn ? 'ক্যাম্পাস' : 'Campus search', href: './near-you.html?view=campus' },
+            { label: levelLabel },
+          ],
+          action: createCampusBtn,
+        })
+      );
+
+      const pageBody = document.createElement('div');
+      pageBody.className = 'bp-r11-body';
+
+      const levelBar = document.createElement('div');
+      levelBar.className = 'bp-r08-seg';
+      levelBar.style.alignSelf = 'flex-start';
       [
         ['school', bn ? 'স্কুল' : 'School'],
         ['college', bn ? 'কলেজ' : 'College'],
@@ -384,21 +408,31 @@ export function renderNearYouSubView(main, view, lang) {
         b.type = 'button';
         b.className = `bp-r08-seg__tab${level === id ? ' is-active' : ''}`;
         b.textContent = lbl;
-        b.addEventListener('click', () => {
-          level = id;
-          selectedSchoolIdx = 0;
-          paintCampus();
-        });
+        b.addEventListener('click', () => setCampusLevel(id));
         levelBar.appendChild(b);
       });
+      pageBody.appendChild(levelBar);
 
-      host.innerHTML = '';
+      if (level === 'school') {
+        const ageNote = document.createElement('div');
+        ageNote.className = 'bp-st-inshort';
+        const nt = document.createElement('strong');
+        nt.textContent = bn ? 'বয়স ও নিরাপত্তা নিয়ম' : 'Age & eligibility rule';
+        const np = document.createElement('p');
+        np.textContent = bn
+          ? 'বাংলাদেশে রক্তদানের জন্য বয়স ১৮–৬৫ বছর হতে হবে। স্কুলে শুধু ১৮+ প্রাক্তন শিক্ষার্থী, শিক্ষক ও কর্মীরা রক্তদান করতে পারেন।'
+          : 'Voluntary blood donors must be aged 18–65. For schools, only eligible 18+ alumni, senior volunteers, teachers, and staff can donate.';
+        ageNote.append(nt, np);
+        pageBody.appendChild(ageNote);
+      }
+
       const schools = DEMO_MODE ? (DEMO_CAMPUS_SCHOOLS[level] || []) : [];
       if (schools.length === 0) {
         const e = document.createElement('div');
         e.className = 'bp-st-empty';
         e.textContent = bn ? 'এই বিভাগে এখনো কোনো ক্যাম্পাস তালিকাভুক্ত হয়নি।' : 'No campuses listed in this category yet.';
-        host.appendChild(e);
+        pageBody.appendChild(e);
+        main.appendChild(pageBody);
         return;
       }
 
@@ -411,46 +445,114 @@ export function renderNearYouSubView(main, view, lang) {
         p.textContent = `${sc.name} · ${sc.district}`;
         p.addEventListener('click', () => {
           selectedSchoolIdx = idx;
-          paintCampus();
+          hscClassFilter = 'all';
+          paintCampusPage();
         });
         schoolPills.appendChild(p);
       });
-      host.appendChild(schoolPills);
+      pageBody.appendChild(schoolPills);
 
       const cur = schools[selectedSchoolIdx] || schools[0];
-      const dh = document.createElement('h2');
-      dh.className = 'bp-st-sec-title';
-      dh.textContent = bn ? `${cur.name} — বিভাগসমূহ (${cur.depts.length})` : `${cur.name} — Choose department (${cur.depts.length})`;
-      const dGrid = document.createElement('div');
-      dGrid.className = 'bp-st-grid-4';
-      cur.depts.forEach((dp) => {
-        const card = document.createElement('a');
-        card.className = 'bp-st-folder bp-nyv-dept-card';
-        card.href = `./near-you.html?view=results&dept=${encodeURIComponent(`${cur.name} · ${dp.code}`)}`;
-        const top = document.createElement('div');
-        top.className = 'bp-st-folder__top';
-        const code = document.createElement('span');
-        code.className = 'bp-nyv-blood-chip';
-        code.textContent = dp.code;
-        const cnt = document.createElement('span');
-        cnt.className = 'bp-st-pill is-sample';
-        cnt.textContent = `${dp.count} donors`;
-        top.append(code, cnt);
-        const nm = document.createElement('strong');
-        nm.className = 'bp-st-folder__title';
-        nm.textContent = dp.name;
-        const act = document.createElement('span');
-        act.className = 'bp-st-link-btn';
-        act.textContent = bn ? 'রক্তদাতা দেখুন →' : 'View donors →';
-        card.append(top, nm, act);
-        dGrid.appendChild(card);
-      });
-      host.append(dh, dGrid);
+
+      // College HSC sections (All Classes / Class 11 / Class 12 filter)
+      if (level === 'college' && Array.isArray(cur.hscSections) && cur.hscSections.length > 0) {
+        const hHead = document.createElement('div');
+        hHead.className = 'bp-st-sec-head';
+        const hh = document.createElement('h2');
+        hh.className = 'bp-st-sec-title';
+        hh.textContent = bn ? `${cur.name} — এইচএসসি বিভাগ (${cur.hscSections.length})` : `${cur.name} — Choose section (HSC · ${cur.hscSections.length})`;
+        const cTabs = document.createElement('div');
+        cTabs.className = 'bp-st-cats';
+        [
+          ['all', bn ? 'সব ক্লাস' : 'All Classes'],
+          ['11', bn ? 'একাদশ' : 'Class 11'],
+          ['12', bn ? 'দ্বাদশ' : 'Class 12'],
+        ].forEach(([fid, flbl]) => {
+          const fb = document.createElement('button');
+          fb.type = 'button';
+          fb.className = `bp-r11-jump-chip${hscClassFilter === fid ? ' is-active-red' : ''}`;
+          fb.textContent = flbl;
+          fb.addEventListener('click', () => {
+            hscClassFilter = fid;
+            paintCampusPage();
+          });
+          cTabs.appendChild(fb);
+        });
+        hHead.append(hh, cTabs);
+        pageBody.appendChild(hHead);
+
+        const hGrid = document.createElement('div');
+        hGrid.className = 'bp-st-grid-3';
+        cur.hscSections.forEach((sec) => {
+          const countVal = hscClassFilter === '11' ? sec.c11 : hscClassFilter === '12' ? sec.c12 : sec.total;
+          const card = document.createElement('a');
+          card.className = 'bp-st-folder bp-nyv-dept-card';
+          card.href = `./near-you.html?view=results&dept=${encodeURIComponent(`${cur.name} · ${sec.code}`)}`;
+          const top = document.createElement('div');
+          top.className = 'bp-st-folder__top';
+          const code = document.createElement('span');
+          code.className = 'bp-nyv-blood-chip';
+          code.textContent = sec.code;
+          const cnt = document.createElement('span');
+          cnt.className = 'bp-st-pill is-sample';
+          cnt.textContent = `${countVal} donors`;
+          top.append(code, cnt);
+          const nm = document.createElement('strong');
+          nm.className = 'bp-st-folder__title';
+          nm.textContent = sec.name;
+          const split = document.createElement('span');
+          split.className = 'bp-st-muted';
+          split.textContent = `Class 11 · ${sec.c11}  |  Class 12 · ${sec.c12}`;
+          const act = document.createElement('span');
+          act.className = 'bp-st-link-btn';
+          act.textContent = bn ? 'রক্তদাতা দেখুন →' : 'View donors →';
+          card.append(top, nm, split, act);
+          hGrid.appendChild(card);
+        });
+        pageBody.appendChild(hGrid);
+      }
+
+      // Classes (School) or Departments / Honours (College & University)
+      if (Array.isArray(cur.depts) && cur.depts.length > 0) {
+        const dh = document.createElement('h2');
+        dh.className = 'bp-st-sec-title';
+        dh.textContent =
+          level === 'school'
+            ? (bn ? `${cur.name} — ক্লাস ও ব্যাচ (${cur.depts.length})` : `${cur.name} — Choose class (${cur.depts.length} classes & batches)`)
+            : level === 'college'
+              ? (bn ? `অনার্স বিভাগ (${cur.depts.length})` : `Honours · ${cur.depts.length} departments`)
+              : (bn ? `${cur.name} — বিভাগসমূহ (${cur.depts.length})` : `${cur.name} — Choose department (${cur.depts.length})`);
+        const dGrid = document.createElement('div');
+        dGrid.className = 'bp-st-grid-4';
+        cur.depts.forEach((dp) => {
+          const card = document.createElement('a');
+          card.className = 'bp-st-folder bp-nyv-dept-card';
+          card.href = `./near-you.html?view=results&dept=${encodeURIComponent(`${cur.name} · ${dp.code}`)}`;
+          const top = document.createElement('div');
+          top.className = 'bp-st-folder__top';
+          const code = document.createElement('span');
+          code.className = 'bp-nyv-blood-chip';
+          code.textContent = dp.code;
+          const cnt = document.createElement('span');
+          cnt.className = 'bp-st-pill is-sample';
+          cnt.textContent = `${dp.count} donors`;
+          top.append(code, cnt);
+          const nm = document.createElement('strong');
+          nm.className = 'bp-st-folder__title';
+          nm.textContent = dp.name;
+          const act = document.createElement('span');
+          act.className = 'bp-st-link-btn';
+          act.textContent = bn ? 'রক্তদাতা দেখুন →' : 'View donors →';
+          card.append(top, nm, act);
+          dGrid.appendChild(card);
+        });
+        pageBody.append(dh, dGrid);
+      }
+
+      main.appendChild(pageBody);
     }
 
-    body.append(levelBar, host);
-    main.appendChild(body);
-    paintCampus();
+    paintCampusPage();
     return;
   }
 

@@ -638,8 +638,21 @@ function renderNearYou(main) {
         activeId: campusLevel,
         onChange: (id) => { campusLevel = id; renderCampusList(); },
       });
+      const openRow = document.createElement('div');
+      openRow.className = 'bp-st-cats';
+      [
+        ['school', bn ? 'পূর্ণ স্কুল পেজ →' : 'Open School page →'],
+        ['college', bn ? 'পূর্ণ কলেজ পেজ →' : 'Open College page →'],
+        ['university', bn ? 'পূর্ণ বিশ্ববিদ্যালয় পেজ →' : 'Open University page →'],
+      ].forEach(([lvl, txt]) => {
+        const a = document.createElement('a');
+        a.className = 'bp-r11-jump-chip';
+        a.href = `./near-you.html?view=campus&level=${lvl}`;
+        a.textContent = txt;
+        openRow.appendChild(a);
+      });
       cSearch.input.addEventListener('input', renderCampusList);
-      campusCard.append(cTabs, cSearch.el, cList);
+      campusCard.append(cTabs, cSearch.el, cList, openRow);
       commResults.appendChild(campusCard);
       renderCampusList();
       return;
