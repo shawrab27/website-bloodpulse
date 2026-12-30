@@ -14,7 +14,22 @@ const htmlInputs = Object.fromEntries(
 
 const proxyTarget = process.env.VITE_API_PROXY_TARGET || 'https://bloodpulse-backend.onrender.com';
 
+function enforceDemoModeGuard() {
+  return {
+    name: 'bloodpulse-demo-mode-guard',
+    buildStart() {
+      const demoPath = path.resolve(__dirname, 'src/demo/demoData.js');
+      if (!fs.existsSync(demoPath)) return;
+      const src = fs.readFileSync(demoPath, 'utf8');
+      if (/export\s+const\s+DEMO_MODE\s*=\s*true\b/.test(src) || process.env.VITE_DEMO_MODE === 'true') {
+        throw new Error('Release build aborted: DEMO_MODE must not be enabled in production builds.');
+      }
+    },
+  };
+}
+
 export default defineConfig({
+  plugins: [enforceDemoModeGuard()],
   server: {
     proxy: {
       '/api': {

@@ -55,7 +55,8 @@ Open items and known conflicts: docs/rules/KNOWN_ISSUES.md. If a task touches on
 - Release 1: marketing site, no sign-in, takes no blood requests. Request actions open a popup (Open Web App / Get the App).
 - Web app: https://bloodpulse-283dc.web.app/  Play: https://play.google.com/store/apps/details?id=com.bloodpulse.app (verify; else "Coming soon").
 - Donor age 18-65; 90 days between donations. OTP only for forgot password and after a request is sent.
-- No fake data, fake numbers or invented assets. Missing asset: STOP and ask.
+- Demo data is allowed ONLY in `src/demo/demoData.js` behind `DEMO_MODE` (`import.meta.env.DEV`); release builds must fail if `DEMO_MODE` is on. No fake data in production. Missing asset: STOP and ask.
+- On-site donor registration form (`R02`) uses a mocked submission adapter (never calls the live API); no TopBar search; footer uses reveal-from-underneath (or static when taller than viewport).
 - Slogan: "You give today, They live today" / "আজ আপনার দান, আজ ওদের প্রাণ।"
 - PulseAI: server-side key and rate limit only.
 
