@@ -14,6 +14,7 @@ import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
 import { getLang } from '../shared/i18n.js';
 import { openRequestPopup } from '../shared/requestPopup.js';
+import { openBecomeDonorModal } from '../shared/becomeDonorModal.js';
 import {
   prefersReducedMotion,
   observeCountUp,
@@ -98,8 +99,9 @@ function renderHome(main) {
   needBtn.addEventListener('click', () => openRequestPopup(needBtn));
   attachMagnetic(needBtn);
 
-  const giveBtn = createButton({ label: bn ? 'আমি রক্ত দিতে চাই' : 'I Want to Give', variant: 'secondary', href: ROUTES.beADonor });
+  const giveBtn = createButton({ label: bn ? 'আমি রক্ত দিতে চাই' : 'I Want to Give', variant: 'secondary' });
   giveBtn.style.height = '52px';
+  giveBtn.addEventListener('click', () => openBecomeDonorModal(giveBtn));
   attachMagnetic(giveBtn);
 
   const hero = createPageHero({
