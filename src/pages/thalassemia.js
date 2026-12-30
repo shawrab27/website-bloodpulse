@@ -1,13 +1,15 @@
+import { DEMO_MODE, DEMO_THALASSEMIA_PATIENTS } from '../demo/demoData.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
-import { t } from '../shared/i18n.js';
+import { getLang, t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
   createBadge,
   createEmptyState,
+  createRichCard,
   createCallout,
   createStepStrip,
 } from '../shared/ui.js';
@@ -39,9 +41,10 @@ function plusIconSvg(x, y, stroke) {
   `;
 }
 
-function openSeatModal(seat) {
+function openSeatModal(seat, onMockJoin) {
   const existing = document.querySelector('.bp-modal-backdrop');
   if (existing) existing.remove();
+  const bn = getLang() === 'bn';
 
   const backdrop = document.createElement('div');
   backdrop.className = 'bp-modal-backdrop';
@@ -59,7 +62,7 @@ function openSeatModal(seat) {
   title.className = 'bp-card__title';
   title.style.margin = '0';
   title.textContent = seat.open
-    ? `${t('circlePopupOpenTitle')} (#${seat.num})`
+    ? (bn ? 'কিভাবে সার্কেলে যুক্ত হবেন' : 'How to join a care circle')
     : `${t('circlePopupTakenTitle')} (#${seat.num})`;
 
   const closeX = document.createElement('button');
@@ -72,11 +75,46 @@ function openSeatModal(seat) {
   const body = document.createElement('div');
   body.className = 'bp-modal__body';
 
+  let uploadedPhotoUrl = null;
+
   if (seat.open) {
-    const p = document.createElement('p');
-    p.className = 'bp-card__body';
-    p.textContent = t('circlePopupOpenBody');
-    body.appendChild(p);
+    const intro = document.createElement('p');
+    intro.className = 'bp-card__body';
+    intro.textContent = bn
+      ? 'এটি একটি ডেমো চিত্র (সিট বুকিং নয়)। রক্তদাতা হিসেবে সার্কেলে যুক্ত হওয়ার ধাপসমূহ:'
+      : 'This is a demo picture (not seat booking). Step-by-step guide to join a patient care circle:';
+
+    const stepsList = document.createElement('ol');
+    stepsList.className = 'bp-list';
+    [
+      bn ? '১. রোগীর রক্তের গ্রুপ ও জেলা যাচাই করুন।' : '1. Match the patient’s blood group and district.',
+      bn ? '২. আপনার ৯০ দিনের বিরতি ও সুস্থতা নিশ্চিত করুন।' : '2. Confirm your 90-day donation interval and readiness.',
+      bn ? '৩. প্রোফাইল ছবি যোগ করে ডেমো সার্কেলে আপনার অবস্থান দেখুন।' : '3. Add your photo to preview your spot in the circle.',
+    ].forEach((stepTxt) => {
+      const li = document.createElement('li');
+      li.textContent = stepTxt;
+      stepsList.appendChild(li);
+    });
+
+    const photoInput = document.createElement('input');
+    photoInput.type = 'file';
+    photoInput.accept = 'image/*';
+    photoInput.hidden = true;
+    const photoStatus = document.createElement('span');
+    photoStatus.className = 'bp-field-status';
+    photoInput.addEventListener('change', () => {
+      const f = photoInput.files && photoInput.files[0];
+      if (!f) return;
+      uploadedPhotoUrl = URL.createObjectURL(f);
+      photoStatus.textContent = `✓ ${f.name}`;
+      photoStatus.classList.add('is-ok');
+    });
+    const pickBtn = createButton({
+      label: bn ? 'আপনার ছবি বেছে নিন' : 'Choose your photo',
+      variant: 'secondary',
+      onClick: () => photoInput.click(),
+    });
+    body.append(intro, stepsList, pickBtn, photoInput, photoStatus);
   } else {
     const rows = document.createElement('div');
     rows.className = 'bp-modal__rows';
@@ -111,12 +149,15 @@ function openSeatModal(seat) {
     if (ev.key === 'Escape') close();
   }
 
-  if (seat.open) {
+  if (seat.open && typeof onMockJoin === 'function') {
     actions.appendChild(
       createButton({
-        label: t('commonSoon'),
+        label: bn ? 'ডেমো সার্কেলে যুক্ত হোন' : 'Preview join circle',
         variant: 'primary',
-        disabled: true,
+        onClick: () => {
+          onMockJoin(seat.num, uploadedPhotoUrl);
+          close();
+        },
       })
     );
   }
@@ -140,53 +181,98 @@ function openSeatModal(seat) {
 }
 
 function createTwoRingCircle() {
+  const bn = getLang() === 'bn';
   const wrap = document.createElement('div');
+  wrap.className = 'bp-thal-circle-wrap';
   wrap.style.display = 'flex';
   wrap.style.flexDirection = 'column';
   wrap.style.alignItems = 'center';
   wrap.style.gap = '0.75rem';
 
-  const seatNodes = CIRCLE_SEATS.map((s) => {
-    const label = s.open
-      ? `${t('circleSeatOpenLabel')} ${s.num}`
-      : `${t('circleSeatTakenLabel')} ${s.num} (${t('commonExample')})`;
-    const circleMarkup = s.open
-      ? `<circle cx="${s.x}" cy="${s.y}" r="18" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="4 3"/>${plusIconSvg(s.x, s.y, 'var(--primary)')}`
-      : `<circle cx="${s.x}" cy="${s.y}" r="18" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>${personIconSvg(s.x, s.y, 'var(--primary)')}`;
-    return `<g class="bp-seat-btn" data-seat-num="${s.num}" role="button" tabindex="0" aria-label="${label}">${circleMarkup}</g>`;
-  }).join('');
+  let joinedSeat = null;
+  let joinedPhoto = null;
 
   const svgWrap = document.createElement('div');
   svgWrap.style.width = '100%';
   svgWrap.style.maxWidth = '20rem';
-  svgWrap.innerHTML = `
-    <svg viewBox="0 0 320 320" width="320" height="320" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="${t('thalCircleAria')}">
-      <circle cx="160" cy="160" r="122" fill="none" stroke="rgba(195, 1, 33, 0.34)" stroke-width="2" stroke-dasharray="5 5"/>
-      <circle cx="160" cy="160" r="70" fill="none" stroke="rgba(195, 1, 33, 0.55)" stroke-width="2"/>
-      <circle cx="160" cy="160" r="44" fill="var(--primary-container)" opacity="0.55"/>
-      <path d="M160 128 L136 138 V156 C136 172 146 186 160 190 C174 186 184 172 184 156 V138 Z" fill="var(--primary)"/>
-      <circle cx="160" cy="154" r="6" fill="var(--on-primary)"/>
-      <path d="M148 172 C148 166 153 162 160 162 C167 162 172 166 172 172" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round"/>
-      ${seatNodes}
-    </svg>
-  `;
-
-  CIRCLE_SEATS.forEach((seat) => {
-    const g = svgWrap.querySelector(`[data-seat-num="${seat.num}"]`);
-    if (!g) return;
-    g.addEventListener('click', () => openSeatModal(seat));
-    g.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter' || ev.key === ' ') {
-        ev.preventDefault();
-        openSeatModal(seat);
-      }
-    });
-  });
 
   const lbl = document.createElement('span');
   lbl.style.fontWeight = '700';
   lbl.style.color = 'var(--heading)';
-  lbl.textContent = t('thalCircleLabel');
+
+  function renderCircleSvg() {
+    const innerSeats = CIRCLE_SEATS.filter((s) => s.ring === 'inner');
+    const outerSeats = CIRCLE_SEATS.filter((s) => s.ring === 'outer');
+
+    const seatMarkup = (s, counterClass) => {
+      const isJoined = joinedSeat === s.num;
+      const label = isJoined
+        ? (bn ? 'আপনার সার্কেল অবস্থান' : 'Your circle spot')
+        : s.open
+          ? `${t('circleSeatOpenLabel')} ${s.num}`
+          : `${t('circleSeatTakenLabel')} ${s.num} (${t('commonExample')})`;
+      let inner = '';
+      if (isJoined && joinedPhoto) {
+        inner = `<defs><clipPath id="bp-seat-clip-${s.num}"><circle cx="${s.x}" cy="${s.y}" r="16"/></clipPath></defs><circle cx="${s.x}" cy="${s.y}" r="18" fill="var(--primary)" stroke="var(--primary)" stroke-width="2"/><image href="${joinedPhoto}" x="${s.x - 16}" y="${s.y - 16}" width="32" height="32" preserveAspectRatio="xMidYMid slice" clip-path="url(#bp-seat-clip-${s.num})"/>`;
+      } else if (isJoined) {
+        inner = `<circle cx="${s.x}" cy="${s.y}" r="18" fill="var(--primary)" stroke="var(--primary)" stroke-width="2"/>${personIconSvg(s.x, s.y, 'var(--on-primary)')}`;
+      } else if (s.open) {
+        inner = `<circle cx="${s.x}" cy="${s.y}" r="18" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="4 3"/>${plusIconSvg(s.x, s.y, 'var(--primary)')}`;
+      } else {
+        inner = `<circle cx="${s.x}" cy="${s.y}" r="18" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>${personIconSvg(s.x, s.y, 'var(--primary)')}`;
+      }
+      return `<g class="bp-seat-btn ${counterClass}" style="transform-origin:${s.x}px ${s.y}px" data-seat-num="${s.num}" role="button" tabindex="0" aria-label="${label}">${inner}</g>`;
+    };
+
+    svgWrap.innerHTML = `
+      <svg viewBox="0 0 320 320" width="320" height="320" style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="${t('thalCircleAria')}">
+        <circle cx="160" cy="160" r="122" fill="none" stroke="rgba(195, 1, 33, 0.34)" stroke-width="2" stroke-dasharray="5 5"/>
+        <circle cx="160" cy="160" r="70" fill="none" stroke="rgba(195, 1, 33, 0.55)" stroke-width="2"/>
+        <circle cx="160" cy="160" r="44" fill="var(--primary-container)" opacity="0.55"/>
+        <path d="M160 128 L136 138 V156 C136 172 146 186 160 190 C174 186 184 172 184 156 V138 Z" fill="var(--primary)"/>
+        <circle cx="160" cy="154" r="6" fill="var(--on-primary)"/>
+        <path d="M148 172 C148 166 153 162 160 162 C167 162 172 166 172 172" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round"/>
+        <g class="bp-orbit-ring bp-orbit-ring--inner">${innerSeats.map((s) => seatMarkup(s, 'bp-counter-ccw')).join('')}</g>
+        <g class="bp-orbit-ring bp-orbit-ring--outer">${outerSeats.map((s) => seatMarkup(s, 'bp-counter-cw')).join('')}</g>
+      </svg>
+    `;
+
+    lbl.textContent = joinedSeat
+      ? (bn ? 'আপনার ডেমো সার্কেল (যুক্ত হয়েছেন)' : 'Your care circle (demo joined)')
+      : t('thalCircleLabel');
+
+    CIRCLE_SEATS.forEach((seat) => {
+      const g = svgWrap.querySelector(`[data-seat-num="${seat.num}"]`);
+      if (!g) return;
+      const openHandler = () =>
+        openSeatModal(seat, (num, photoUrl) => {
+          joinedSeat = num;
+          joinedPhoto = photoUrl;
+          renderCircleSvg();
+        });
+      g.addEventListener('click', openHandler);
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          openHandler();
+        }
+      });
+    });
+  }
+
+  renderCircleSvg();
+
+  // Pause continuous orbit when off-screen or tab hidden
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      const visible = entries.some((e) => e.isIntersecting);
+      svgWrap.classList.toggle('is-paused', !visible || document.hidden);
+    }, { threshold: 0.05 });
+    io.observe(svgWrap);
+  }
+  document.addEventListener('visibilitychange', () => {
+    svgWrap.classList.toggle('is-paused', document.hidden);
+  });
 
   const legend = document.createElement('div');
   legend.className = 'bp-circle-legend';
@@ -440,12 +526,31 @@ function renderThalassemia(main) {
   main.appendChild(timeSec);
 
   const listSec = createSection(t('thalListHead'), t('thalListSub'));
-  listSec.appendChild(
-    createEmptyState({
-      title: t('thalEmptyTitle'),
-      body: t('thalEmptyBody'),
-    })
-  );
+  if (DEMO_MODE) {
+    const bn = getLang() === 'bn';
+    const pGrid = document.createElement('div');
+    pGrid.className = 'bp-grid-2';
+    DEMO_THALASSEMIA_PATIENTS.forEach((p) => {
+      pGrid.appendChild(
+        createRichCard({
+          title: p.nickname,
+          body: `${p.district} · ${bn ? 'পরবর্তী ট্রান্সফিউশন' : 'Next transfusion'}: ${p.next_transfusion}`,
+          badges: [
+            { text: p.blood_group, variant: 'primary' },
+            { text: bn ? 'নমুনা' : 'Sample', variant: 'info' },
+          ],
+        })
+      );
+    });
+    listSec.appendChild(pGrid);
+  } else {
+    listSec.appendChild(
+      createEmptyState({
+        title: t('thalEmptyTitle'),
+        body: t('thalEmptyBody'),
+      })
+    );
+  }
   main.appendChild(listSec);
 
   const noteSec = createSection('');
