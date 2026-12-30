@@ -12,6 +12,7 @@ import { createButton } from '../shared/Button.js';
 import { getLang } from '../shared/i18n.js';
 import { createCallout } from '../shared/ui.js';
 import { openBecomeDonorModal } from '../shared/becomeDonorModal.js';
+import { buildDonorHeroSvgMarkup, initDonorHeroAnimation } from '../shared/donorHeroAnim.js';
 
 const DIVISIONS = ['Dhaka', 'Chattogram', 'Rajshahi', 'Khulna', 'Barishal', 'Sylhet', 'Rangpur', 'Mymensingh'];
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -43,175 +44,6 @@ async function mockSubmitDonorAccount(payload) {
   return { ok: true, id: `demo-${Date.now()}`, ...payload };
 }
 
-function stitchDonorHeroSvg() {
-  return `
-    <svg viewBox="0 0 1280 330" preserveAspectRatio="xMidYMid meet" class="bp-r02-hero__svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="ndArmSkin" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#FAD4B8"></stop>
-          <stop offset="55%" stop-color="#F1B58E"></stop>
-          <stop offset="100%" stop-color="#DD9568"></stop>
-        </linearGradient>
-        <linearGradient id="ndBloodGrad" x1="0.2" y1="0" x2="0.8" y2="1">
-          <stop offset="0%" stop-color="#E11D38"></stop>
-          <stop offset="55%" stop-color="#B9001B"></stop>
-          <stop offset="100%" stop-color="#7A0C20"></stop>
-        </linearGradient>
-        <linearGradient id="ndBagPouch" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.94"></stop>
-          <stop offset="100%" stop-color="#E2E8F0" stop-opacity="0.88"></stop>
-        </linearGradient>
-        <linearGradient id="ndFadeLeft" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" style="stop-color: var(--bg); stop-opacity: 1"></stop>
-          <stop offset="32%" style="stop-color: var(--bg); stop-opacity: 0.96"></stop>
-          <stop offset="42%" style="stop-color: var(--bg); stop-opacity: 0.40"></stop>
-          <stop offset="50%" style="stop-color: var(--bg); stop-opacity: 0"></stop>
-        </linearGradient>
-        <linearGradient id="ndFadeBottom" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style="stop-color: var(--bg); stop-opacity: 0"></stop>
-          <stop offset="65%" style="stop-color: var(--bg); stop-opacity: 0.65"></stop>
-          <stop offset="100%" style="stop-color: var(--bg); stop-opacity: 1"></stop>
-        </linearGradient>
-        <linearGradient id="ndFadeRight" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" style="stop-color: var(--bg); stop-opacity: 0"></stop>
-          <stop offset="100%" style="stop-color: var(--bg); stop-opacity: 1"></stop>
-        </linearGradient>
-        <linearGradient id="ndTopbarCast" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#66081F" stop-opacity="0.26"></stop>
-          <stop offset="45%" stop-color="#66081F" stop-opacity="0.10"></stop>
-          <stop offset="100%" stop-color="#66081F" stop-opacity="0"></stop>
-        </linearGradient>
-        <filter id="ndSoftShadow" x="-15%" y="-15%" width="130%" height="130%">
-          <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#7A0C20" flood-opacity="0.13"></feDropShadow>
-        </filter>
-        <filter id="ndGroundBlur" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="8"></feGaussianBlur>
-        </filter>
-        <clipPath id="forearm-cast-clip">
-          <path d="M688 8 L722 26 L650 166 C644 178, 636 196, 624 212 C608 230, 582 232, 566 218 C553 207, 552 188, 565 171 C577 156, 598 153, 614 142 L688 8 Z"></path>
-        </clipPath>
-        <clipPath id="bag-blood-clip">
-          <rect x="13" y="42" width="102" height="122" rx="14"></rect>
-        </clipPath>
-      </defs>
-
-      <ellipse cx="1095" cy="182" rx="108" ry="96" fill="#C30121" opacity="0.08"></ellipse>
-      <ellipse cx="865" cy="188" rx="135" ry="78" fill="#C30121" opacity="0.05"></ellipse>
-
-      <ellipse cx="588" cy="240" rx="52" ry="11" fill="#7A0C20" opacity="0.11" filter="url(#ndGroundBlur)"></ellipse>
-      <ellipse cx="835" cy="252" rx="108" ry="12" fill="#7A0C20" opacity="0.09" filter="url(#ndGroundBlur)"></ellipse>
-      <ellipse cx="1100" cy="268" rx="64" ry="13" fill="#66081F" opacity="0.13" filter="url(#ndGroundBlur)"></ellipse>
-
-      <g id="donor-arm-base" filter="url(#ndSoftShadow)">
-        <path d="M688 8 L722 26 L650 166 C644 178, 636 196, 624 212 C608 230, 582 232, 566 218 C553 207, 552 188, 565 171 C577 156, 598 153, 614 142 L688 8 Z" fill="url(#ndArmSkin)" stroke="#CC8258" stroke-width="1.3"></path>
-        <path d="M686 48 L630 152" fill="none" stroke="#DC9369" stroke-width="1.8" stroke-linecap="round" opacity="0.45"></path>
-        <rect x="640" y="52" width="90" height="32" fill="url(#ndTopbarCast)" clip-path="url(#forearm-cast-clip)"></rect>
-      </g>
-
-      <g id="heart-stress-ball" filter="url(#ndSoftShadow)">
-        <path d="M588 164 C580 152, 562 156, 562 172 C562 188, 582 201, 594 207 C606 201, 626 188, 626 172 C626 156, 608 152, 600 164 C597 168, 591 168, 588 164 Z" fill="url(#ndBloodGrad)" stroke="#7A0C20" stroke-width="1.3"></path>
-        <path d="M572 166 C574 161, 580 161, 584 165" fill="none" stroke="#FFA3AE" stroke-width="2.2" stroke-linecap="round" opacity="0.78"></path>
-      </g>
-
-      <g id="donor-hand-squeeze">
-        <path d="M568 172 C558 174, 551 182, 553 190 C555 197, 564 198, 571 192 C576 187, 576 178, 573 173 Z" fill="url(#ndArmSkin)" stroke="#CC8258" stroke-width="1.3"></path>
-        <path d="M563 194 C560 202, 563 211, 570 213 C576 215, 581 209, 581 200 C581 194, 577 189, 572 189 C567 189, 564 191, 563 194 Z" fill="url(#ndArmSkin)" stroke="#CC8258" stroke-width="1.25"></path>
-        <path d="M577 196 C575 205, 578 216, 585 218 C591 219, 596 212, 596 202 C596 195, 592 191, 586 191 C581 191, 578 193, 577 196 Z" fill="url(#ndArmSkin)" stroke="#CC8258" stroke-width="1.25"></path>
-        <path d="M591 194 C589 203, 592 213, 599 215 C605 216, 610 209, 610 200 C610 193, 606 189, 600 189 C595 189, 592 191, 591 194 Z" fill="url(#ndArmSkin)" stroke="#CC8258" stroke-width="1.25"></path>
-        <path d="M604 190 C602 198, 605 207, 611 208 C617 209, 621 203, 621 195 C621 189, 617 185, 612 185 C608 185, 605 187, 604 190 Z" fill="url(#ndArmSkin)" stroke="#CC8258" stroke-width="1.25"></path>
-        <ellipse cx="572" cy="194" rx="2.4" ry="1.6" fill="#FFE7D6" opacity="0.72"></ellipse>
-        <ellipse cx="586" cy="196" rx="2.5" ry="1.7" fill="#FFE7D6" opacity="0.72"></ellipse>
-        <ellipse cx="600" cy="194" rx="2.4" ry="1.6" fill="#FFE7D6" opacity="0.72"></ellipse>
-        <ellipse cx="612" cy="190" rx="2.2" ry="1.5" fill="#FFE7D6" opacity="0.72"></ellipse>
-        <path d="M546 181 Q542 191 548 201" fill="none" stroke="#C4001D" stroke-width="1.6" stroke-linecap="round" opacity="0.45"></path>
-        <path d="M540 185 Q537 192 542 199" fill="none" stroke="#C4001D" stroke-width="1.3" stroke-linecap="round" opacity="0.28"></path>
-      </g>
-
-      <g transform="translate(662, 102) rotate(29)">
-        <path d="M-1 -31 Q1 -23, 0 -19" fill="none" stroke="#64748B" stroke-width="1.6" stroke-linecap="round" opacity="0.26"></path>
-        <ellipse cx="0" cy="-20" rx="2.8" ry="1.6" fill="#7A0C20" opacity="0.34"></ellipse>
-        <rect x="-17" y="-17" width="34" height="8.5" rx="1.6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9" opacity="0.9"></rect>
-        <path d="M-1.3 -11 L-0.6 -20.5 L0.6 -20.5 L1.3 -11 Z" fill="#E2E8F0" stroke="#334155" stroke-width="0.85"></path>
-        <line x1="-0.2" y1="-12" x2="-0.2" y2="-20" stroke="#FFFFFF" stroke-width="0.75"></line>
-      </g>
-
-      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M662 102 C656 116, 650 132, 646 148 C642 164, 637 176, 634 188 C629 206, 624 226, 623 238 C622 250, 636 250, 646 234 L676 184 C684 170, 696 196, 706 208 C726 230, 774 186, 808 142 C832 110, 828 80, 804 76 C788 73, 779 90, 777 99 C771 83, 756 78, 744 88 C726 102, 742 152, 778 196 C810 236, 870 248, 910 222 C938 204, 936 164, 912 158 C899 155, 892 166, 890 173 C885 162, 872 160, 864 170 C852 184, 872 214, 910 214 C948 214, 962 180, 964 128 C966 72, 998 44, 1028 54 C1048 61, 1058 82, 1062 108" stroke="#7A0C20" stroke-width="7.5" opacity="0.10" transform="translate(0, 3)"></path>
-        <path id="blood-pipe" d="M662 102 C656 116, 650 132, 646 148 C642 164, 637 176, 634 188 C629 206, 624 226, 623 238 C622 250, 636 250, 646 234 L676 184 C684 170, 696 196, 706 208 C726 230, 774 186, 808 142 C832 110, 828 80, 804 76 C788 73, 779 90, 777 99 C771 83, 756 78, 744 88 C726 102, 742 152, 778 196 C810 236, 870 248, 910 222 C938 204, 936 164, 912 158 C899 155, 892 166, 890 173 C885 162, 872 160, 864 170 C852 184, 872 214, 910 214 C948 214, 962 180, 964 128 C966 72, 998 44, 1028 54 C1048 61, 1058 82, 1062 108" stroke="#C4001D" stroke-width="5"></path>
-        <path d="M662 102 C656 116, 650 132, 646 148 C642 164, 637 176, 634 188 C629 206, 624 226, 623 238 C622 250, 636 250, 646 234 L676 184 C684 170, 696 196, 706 208 C726 230, 774 186, 808 142 C832 110, 828 80, 804 76 C788 73, 779 90, 777 99 C771 83, 756 78, 744 88 C726 102, 742 152, 778 196 C810 236, 870 248, 910 222 C938 204, 936 164, 912 158 C899 155, 892 166, 890 173 C885 162, 872 160, 864 170 C852 184, 872 214, 910 214 C948 214, 962 180, 964 128 C966 72, 998 44, 1028 54 C1048 61, 1058 82, 1062 108" stroke="#FF8A98" stroke-width="1.3" opacity="0.55"></path>
-        <path class="bp-r02-pipe-flow" d="M662 102 C656 116, 650 132, 646 148 C642 164, 637 176, 634 188 C629 206, 624 226, 623 238 C622 250, 636 250, 646 234 L676 184 C684 170, 696 196, 706 208 C726 230, 774 186, 808 142 C832 110, 828 80, 804 76 C788 73, 779 90, 777 99 C771 83, 756 78, 744 88 C726 102, 742 152, 778 196 C810 236, 870 248, 910 222 C938 204, 936 164, 912 158 C899 155, 892 166, 890 173 C885 162, 872 160, 864 170 C852 184, 872 214, 910 214 C948 214, 962 180, 964 128 C966 72, 998 44, 1028 54 C1048 61, 1058 82, 1062 108" stroke="#FFE4E6" stroke-width="2" stroke-dasharray="10 22" opacity="0.4"></path>
-      </g>
-
-      <g transform="translate(662, 102) rotate(29)">
-        <rect x="-17" y="2" width="34" height="8.5" rx="1.6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9" opacity="0.82"></rect>
-        <rect x="-4" y="-12" width="8" height="15" rx="2.5" fill="#1D63B8" stroke="#14498C" stroke-width="1.15"></rect>
-        <rect x="-1.8" y="-9.5" width="2" height="10" rx="1" fill="#93C5FD" opacity="0.72"></rect>
-      </g>
-
-      <g transform="translate(634, 188) rotate(18)">
-        <rect x="-4.5" y="-13" width="9" height="26" rx="3" fill="#1D63B8" stroke="#14498C" stroke-width="1.2"></rect>
-        <rect x="-2" y="-10" width="2" height="20" rx="1" fill="#60A5FA" opacity="0.65"></rect>
-      </g>
-
-      <g id="blood-bag" transform="translate(1026, 80) rotate(-6)" filter="url(#ndSoftShadow)">
-        <rect x="24" y="0" width="15" height="26" rx="3" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.2"></rect>
-        <line x1="27" y1="6" x2="36" y2="6" stroke="#94A3B8" stroke-width="1.2"></line>
-        <line x1="27" y1="11" x2="36" y2="11" stroke="#94A3B8" stroke-width="1.2"></line>
-        <line x1="27" y1="16" x2="36" y2="16" stroke="#94A3B8" stroke-width="1.2"></line>
-
-        <rect x="57" y="4" width="13" height="22" rx="2.5" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.2"></rect>
-        <rect x="89" y="0" width="15" height="26" rx="3" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.2"></rect>
-        <line x1="92" y1="6" x2="101" y2="6" stroke="#94A3B8" stroke-width="1.2"></line>
-        <line x1="92" y1="11" x2="101" y2="11" stroke="#94A3B8" stroke-width="1.2"></line>
-        <line x1="92" y1="16" x2="101" y2="16" stroke="#94A3B8" stroke-width="1.2"></line>
-
-        <rect x="4" y="22" width="120" height="160" rx="20" fill="url(#ndBagPouch)" stroke="#CBD5E1" stroke-width="1.8"></rect>
-        <rect x="47" y="168" width="34" height="6" rx="3" style="fill: var(--bg)" stroke="#CBD5E1" stroke-width="1.1"></rect>
-
-        <g clip-path="url(#bag-blood-clip)">
-          <path d="M10 66 C24 58, 38 70, 50 62 C62 54, 76 60, 90 56 C102 52, 112 58, 118 66 L118 175 L10 175 Z" fill="url(#ndBloodGrad)"></path>
-        </g>
-
-        <path d="M20 56 C18 86, 18 120, 22 148" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.30"></path>
-
-        <rect x="24" y="68" width="80" height="75" rx="4.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.1"></rect>
-        <foreignObject x="27" y="75" width="30" height="30">
-          <img xmlns="http://www.w3.org/1999/xhtml" src="${logoUrl}" alt="BP" style="width:100%;height:100%;object-fit:contain;display:block;" />
-        </foreignObject>
-        <text x="80" y="101" text-anchor="middle" font-family="inherit" font-size="23" font-weight="800" fill="#1E1919">A+</text>
-        <g fill="#1E1919" transform="translate(31, 113)">
-          <rect x="0" y="0" width="2" height="10.5"></rect>
-          <rect x="3.5" y="0" width="1.1" height="10.5"></rect>
-          <rect x="6.5" y="0" width="2.6" height="10.5"></rect>
-          <rect x="11" y="0" width="1.3" height="10.5"></rect>
-          <rect x="14" y="0" width="2.2" height="10.5"></rect>
-          <rect x="18" y="0" width="1.1" height="10.5"></rect>
-          <rect x="20.5" y="0" width="2.8" height="10.5"></rect>
-          <rect x="25" y="0" width="1.3" height="10.5"></rect>
-          <rect x="28" y="0" width="1.8" height="10.5"></rect>
-          <rect x="31.5" y="0" width="1.1" height="10.5"></rect>
-          <rect x="34.5" y="0" width="2.5" height="10.5"></rect>
-          <rect x="39" y="0" width="1.3" height="10.5"></rect>
-          <rect x="42" y="0" width="2.2" height="10.5"></rect>
-          <rect x="46" y="0" width="1.1" height="10.5"></rect>
-          <rect x="49" y="0" width="2.6" height="10.5"></rect>
-          <rect x="53.5" y="0" width="1.3" height="10.5"></rect>
-          <rect x="56.5" y="0" width="2.2" height="10.5"></rect>
-          <rect x="60.5" y="0" width="1.2" height="10.5"></rect>
-          <rect x="63.5" y="0" width="2" height="10.5"></rect>
-        </g>
-        <rect x="31" y="129" width="26" height="2.6" rx="1.3" fill="#CBD5E1"></rect>
-        <rect x="61" y="129" width="34" height="2.6" rx="1.3" fill="#CBD5E1"></rect>
-        <rect x="31" y="134.5" width="38" height="2.2" rx="1.1" fill="#E2E8F0"></rect>
-        <rect x="73" y="134.5" width="22" height="2.2" rx="1.1" fill="#E2E8F0"></rect>
-      </g>
-
-      <rect x="0" y="0" width="580" height="330" fill="url(#ndFadeLeft)"></rect>
-      <rect x="0" y="278" width="1280" height="52" fill="url(#ndFadeBottom)"></rect>
-      <rect x="1220" y="0" width="60" height="330" fill="url(#ndFadeRight)"></rect>
-    </svg>
-  `;
-}
 
 function makeLabeledInput({ id, label, type = 'text', placeholder = '', value = '', options = null, rightIcon = null }) {
   const wrap = document.createElement('div');
@@ -289,7 +121,7 @@ function renderGive(main) {
   const heroArtWrap = document.createElement('div');
   heroArtWrap.className = 'bp-r02-hero__art-wrap';
   heroArtWrap.setAttribute('aria-hidden', 'true');
-  heroArtWrap.innerHTML = stitchDonorHeroSvg();
+  heroArtWrap.innerHTML = buildDonorHeroSvgMarkup(logoUrl);
 
   const heroInner = document.createElement('div');
   heroInner.className = 'bp-r02-hero__inner';
@@ -789,6 +621,7 @@ function renderGive(main) {
   formCard.append(sec1, sec2, sec3, sec4);
   layout.append(formCard, sidebar);
   main.appendChild(layout);
+  initDonorHeroAnimation(heroBand);
 }
 
 bootPage({ activeTab: 'blood', render: renderGive });
