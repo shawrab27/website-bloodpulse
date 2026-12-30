@@ -2,7 +2,7 @@ import { ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
-import { t } from '../shared/i18n.js';
+import { getLang, t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
@@ -145,7 +145,7 @@ function renderPlay(main) {
   );
   main.appendChild(heroBand);
 
-  let activeTab = 'quizzes';
+  let activeTab = 'games';
   const contentWrap = document.createElement('div');
   contentWrap.style.marginTop = 'var(--space-md)';
 
@@ -229,21 +229,39 @@ function renderPlay(main) {
       );
       contentWrap.appendChild(learnGrid);
     } else {
+      const bn = getLang() === 'bn';
       const gamesGrid = document.createElement('div');
-      gamesGrid.className = 'bp-grid-2';
-      gamesGrid.append(
-        createRichCard({
-          title: t('plGameCatcherTitle'),
-          body: t('plGameCatcherBody'),
-          badges: [{ text: t('plGameCatcherBadge'), variant: 'primary' }],
-          actions: [{ label: t('plGameCatcherCta'), variant: 'primary', href: './404.html' }],
-        }),
-        createRichCard({
-          title: t('plGameXpTitle'),
-          body: t('plGameXpBody'),
-          badges: [{ text: t('plGameXpBadge'), variant: 'info' }],
-        })
-      );
+      gamesGrid.className = 'bp-grid-3';
+      const gameDefs = [
+        {
+          title: bn ? 'মশা তাড়াও (Mosquito Hunt)' : 'Mosquito Hunt',
+          body: bn ? 'ডেঙ্গু মৌসুমে প্লাটিলেট সচেতনতা নিয়ে দ্রুত ট্যাপ গেম।' : 'Tap-to-clear mosquito awareness challenge for Dengue platelet season.',
+          badge: bn ? 'শীঘ্রই আসছে' : 'Coming soon',
+          cta: bn ? 'খেলুন — শীঘ্রই আসছে' : 'Play — Coming soon',
+        },
+        {
+          title: bn ? 'ব্লাড গ্রুপ চ্যালেঞ্জ' : 'Blood Group Challenge',
+          body: bn ? 'সঠিক রোগীর সাথে সঠিক রক্তের গ্রুপ মিলিয়ে দেখুন।' : 'Match compatible donor and patient blood groups under time pressure.',
+          badge: bn ? 'শীঘ্রই আসছে' : 'Coming soon',
+          cta: bn ? 'খেলুন — শীঘ্রই আসছে' : 'Play — Coming soon',
+        },
+        {
+          title: bn ? 'সাহসের সিঁড়ি (Shahosher Sinri)' : 'Courage Ladder (Shahosher Sinri)',
+          body: bn ? 'প্রথমবার রক্তদানের ভয় কাটাতে ধাপে ধাপে মজার কুইজ-সিঁড়ি।' : 'Climb each step by answering myth-busting first-time donor prompts.',
+          badge: bn ? 'শীঘ্রই আসছে' : 'Coming soon',
+          cta: bn ? 'খেলুন — শীঘ্রই আসছে' : 'Play — Coming soon',
+        },
+      ];
+      gameDefs.forEach((g) => {
+        gamesGrid.appendChild(
+          createRichCard({
+            title: g.title,
+            body: g.body,
+            badges: [{ text: g.badge, variant: 'info' }],
+            actions: [{ label: g.cta, variant: 'secondary', disabled: true }],
+          })
+        );
+      });
       contentWrap.appendChild(gamesGrid);
     }
   }
