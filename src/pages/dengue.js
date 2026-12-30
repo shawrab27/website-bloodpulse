@@ -1,23 +1,25 @@
 /**
- * R04 Dengue platelet donor page (dengue.html) — exact Stitch desktop/mobile layout:
- * Full-bleed warm peach-to-rose hero with amber discs, animated amber platelet drop,
- * 2 rotating dashed rings with 6 discs, faint mosquito line-art motif, and 3 staggered glass cards;
- * 5-step "Your steps" card with 2 large role cards + full interactive CBC flow;
- * 2-column "Who can give platelets" (soft blue for eligible per brand rule) and 4-step process timeline.
+ * R04 Dengue platelet donor page (dengue.html) — exact Stitch desktop/mobile screens:
+ *  - Warm peach-to-rose hero with amber discs, animated amber platelet drop, 2 rotating dashed rings,
+ *    faint mosquito line art, and 3 staggered glass fact cards.
+ *  - Full 5-step Stitch flow + Results & Success views:
+ *    1) Choose role  2) Upload report (7/5 dashed dropzone + "What we check")
+ *    3) Check details (6/6 zoomable CBC report preview + editable fields, plus Unreadable photo state)
+ *       -> Result tabs: Eligible (soft blue) / Needs doctor advice (amber) / Not yet (crimson) / Unverified (amber)
+ *    4) Last donation date (720px main card + 360px "Platelet rules" card)
+ *    5) Give consent (720px 4-checkbox card + 360px "Safety & privacy" card)
+ *       -> Success ("You are registered" soft-blue check circle + summary table)
+ *  - 2-column "Who can give platelets" (soft blue for eligible per brand rule) & 4-step process timeline.
  */
-import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
+import { ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createButton } from '../shared/Button.js';
 import { getLang } from '../shared/i18n.js';
-import {
-  createCallout,
-  createField,
-  createSegmentedTabs,
-} from '../shared/ui.js';
 
 const R04_ICONS = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
   dropFill: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.6C12 2.6 5.5 10.2 5.5 14.8a6.5 6.5 0 0 0 13 0C18.5 10.2 12 2.6 12 2.6z"/></svg>',
+  drop: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6C12 2.6 5.5 10.2 5.5 14.8a6.5 6.5 0 0 0 13 0C18.5 10.2 12 2.6 12 2.6z"/></svg>',
   clock: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   recover: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.4"/><path d="M3 4v5h5"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
   calendar: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
@@ -29,6 +31,17 @@ const R04_ICONS = {
   check: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   cancelCircle: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
   close: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h4"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M12 18v-6M9.5 14.5L12 12l2.5 2.5"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.5"/></svg>',
+  science: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 16h9"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L2.8 19.5h18.4L12 3.5z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.8" r="0.8" fill="currentColor" stroke="none"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8L4.5 6v5.8c0 4.9 3.2 8.9 7.5 10.4 4.3-1.5 7.5-5.5 7.5-10.4V6L12 2.8z"/><path d="M9 12.2l2.1 2.1 4-4.2"/></svg>',
+  med: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 10.5v6M9 13.5h6"/></svg>',
+  history: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
+  minus: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  compass: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>',
 };
 
 function createStitchPlateletArt(bn) {
@@ -48,8 +61,6 @@ function createStitchPlateletArt(bn) {
           <stop offset="100%" stop-color="#D97706"></stop>
         </linearGradient>
       </defs>
-
-      <!-- Rotating dashed rings and 6 platelet discs -->
       <g class="bp-r04-orbit">
         <circle cx="164" cy="164" r="136" fill="none" stroke="rgba(217, 119, 6, 0.28)" stroke-width="2" stroke-dasharray="6 6"></circle>
         <circle cx="164" cy="164" r="104" fill="none" stroke="rgba(217, 119, 6, 0.42)" stroke-width="2" stroke-dasharray="6 6"></circle>
@@ -60,8 +71,6 @@ function createStitchPlateletArt(bn) {
         <circle cx="64" cy="196" r="9" fill="#FBBF24" opacity="0.82"></circle>
         <circle cx="240" cy="94" r="5" fill="#D97706" opacity="0.48"></circle>
       </g>
-
-      <!-- Faint thin line-art mosquito motif at upper left -->
       <g class="bp-r04-mosquito" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
         <path d="M 22 28 L 34 38"></path>
         <path d="M 34 38 L 42 44"></path>
@@ -72,11 +81,7 @@ function createStitchPlateletArt(bn) {
         <path d="M 34 38 L 36 48 L 40 53"></path>
         <path d="M 46 48 Q 84 62 114 96" stroke-dasharray="2 6"></path>
       </g>
-
-      <!-- Soft grounded contact shadow beneath drop (no expensive filter) -->
       <ellipse cx="164" cy="284" rx="54" ry="10" fill="#92400E" opacity="0.14"></ellipse>
-
-      <!-- Large smooth amber-to-gold platelet drop (falls softly on enter) -->
       <g class="bp-r04-drop">
         <path d="M 164 52 C 164 52, 92 140, 92 200 C 92 239.8, 124.2 272, 164 272 C 203.8 272, 236 239.8, 236 200 C 236 140, 164 52, 164 52 Z" fill="url(#r04DropGrad)"></path>
         <path d="M 122 198 C 122 172, 136 142, 152 114" fill="none" stroke="rgba(255, 255, 255, 0.58)" stroke-width="5" stroke-linecap="round"></path>
@@ -87,8 +92,7 @@ function createStitchPlateletArt(bn) {
 
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
-      const visible = entries.some((e) => e.isIntersecting);
-      stage.classList.toggle('is-paused', !visible || document.hidden);
+      stage.classList.toggle('is-paused', !entries.some((e) => e.isIntersecting) || document.hidden);
     }, { threshold: 0.05 });
     io.observe(stage);
   }
@@ -139,7 +143,6 @@ function renderDengue(main) {
   const heroInner = document.createElement('div');
   heroInner.className = 'bp-r03-hero__inner';
 
-  // Breadcrumb row
   const crumbRow = document.createElement('div');
   crumbRow.className = 'bp-r03-crumb-row';
   const backBtn = document.createElement('a');
@@ -172,7 +175,6 @@ function renderDengue(main) {
   crumb.append(cBlood, s1, cGive, s2, cCurr);
   crumbRow.append(backBtn, crumb);
 
-  // Split 6/6 hero grid
   const heroGrid = document.createElement('div');
   heroGrid.className = 'bp-r04-hero__grid';
 
@@ -187,7 +189,10 @@ function renderDengue(main) {
   h1.textContent = bn ? 'ডেঙ্গু রক্তদাতা' : 'Dengue donor';
   const platePill = document.createElement('span');
   platePill.className = 'bp-r04-amber-pill';
-  platePill.innerHTML = `<span class="bp-r04-amber-pill__ic">${R04_ICONS.dropFill}</span><span>${bn ? 'শুধু প্লাটিলেট' : 'Platelets only'}</span>`;
+  platePill.innerHTML = `<span class="bp-r04-amber-pill__ic">${R04_ICONS.dropFill}</span>`;
+  const pillTx = document.createElement('span');
+  pillTx.textContent = bn ? 'শুধু প্লাটিলেট' : 'Platelets only';
+  platePill.appendChild(pillTx);
   titleRow.append(h1, platePill);
 
   const lead = document.createElement('p');
@@ -206,8 +211,6 @@ function renderDengue(main) {
 
   const heroRight = document.createElement('div');
   heroRight.className = 'bp-r04-hero__right';
-  const dropArt = createStitchPlateletArt(bn);
-
   const glassCol = document.createElement('div');
   glassCol.className = 'bp-r04-glass-col';
   [
@@ -217,22 +220,23 @@ function renderDengue(main) {
   ].forEach(([ic, txt, cls]) => {
     const card = document.createElement('div');
     card.className = `bp-r04-glass-card${cls ? ` ${cls}` : ''}`;
-    card.innerHTML = `<span class="bp-r04-glass-card__ic">${ic}</span><span>${txt}</span>`;
+    card.innerHTML = `<span class="bp-r04-glass-card__ic">${ic}</span>`;
+    const sp = document.createElement('span');
+    sp.textContent = txt;
+    card.appendChild(sp);
     glassCol.appendChild(card);
   });
 
-  heroRight.append(dropArt, glassCol);
+  heroRight.append(createStitchPlateletArt(bn), glassCol);
   heroGrid.append(heroLeft, heroRight);
-
   heroInner.append(crumbRow, heroGrid);
   heroBand.append(discsHost, heroInner);
   main.appendChild(heroBand);
 
-  // Content stack (64px section gap)
   const contentStack = document.createElement('div');
   contentStack.className = 'bp-r03-stack';
 
-  // 2) "YOUR STEPS" CARD (exact R03/R04 5-step card + 2 role cards + interactive CBC flow)
+  // 2) "YOUR STEPS" CARD — full Stitch flow (0=Role, 1=Upload, 2=Check/Unreadable, 3=Result, 4=Last date, 5=Consent, 6=Success)
   const stepsCard = document.createElement('section');
   stepsCard.className = 'bp-r03-card';
   stepsCard.setAttribute('aria-labelledby', 'steps-heading');
@@ -242,16 +246,31 @@ function renderDengue(main) {
   stepsTitle.className = 'bp-r03-section-title';
   stepsTitle.textContent = bn ? 'আপনার ধাপসমূহ' : 'Your steps';
 
-  let activeStep = 0;
+  let stage = 0; // 0 role, 1 upload, 2 check, 3 result, 4 lastdate, 5 consent, 6 success
   let selectedMode = 'platelet';
-  let uploadedName = '';
+  let uploadedName = 'platelet_report.jpg';
+  let hasFile = false;
   let unreadablePhoto = false;
-  const dState = { group: 'O+', platelets: '240000', hb: '13.5', lastDate: '', consent1: true, consent2: true, consent3: true };
+  let zoomPct = 100;
   let resultKind = 'eligible';
+  const dState = {
+    platelets: '215,000',
+    hb: '13.6',
+    date: '14 Dec 2026',
+    lastDate: '18 Nov 2026',
+    past3: true,
+    firstTime: false,
+    c1: true,
+    c2: true,
+    c3: true,
+    c4: true,
+  };
 
   const STEP_LABELS = bn
     ? ['ইমেইল যাচাই', 'প্লাটিলেট রিপোর্ট আপলোড', 'তথ্য যাচাই করুন', 'শেষ রক্তদানের তারিখ', 'সম্মতি দিন']
     : ['Verify email', 'Upload blood report with platelet count', 'Check details', 'Last donation date', 'Give consent'];
+
+  const stageToStepper = (s) => (s === 0 ? 0 : s === 1 ? 1 : s <= 3 ? 2 : s === 4 ? 3 : s === 5 ? 4 : 5);
 
   const stepperOl = document.createElement('ol');
   stepperOl.className = 'bp-r03-stepper';
@@ -260,11 +279,12 @@ function renderDengue(main) {
 
   function renderStepper() {
     stepperOl.innerHTML = '';
+    const activeIdx = stageToStepper(stage);
     STEP_LABELS.forEach((lbl, idx) => {
       const li = document.createElement('li');
-      const isActive = idx === activeStep;
-      const isDone = idx < activeStep;
-      const isLocked = idx > activeStep;
+      const isActive = idx === activeIdx;
+      const isDone = idx < activeIdx || stage === 6;
+      const isLocked = idx > activeIdx && stage !== 6;
       li.className = `bp-r03-step-pill${isActive ? ' is-active' : ''}${isDone ? ' is-done' : ''}${isLocked ? ' is-locked' : ''}`;
       if (isLocked) li.setAttribute('aria-disabled', 'true');
 
@@ -286,28 +306,38 @@ function renderDengue(main) {
         li.appendChild(lockEl);
       } else {
         li.style.cursor = 'pointer';
-        li.addEventListener('click', () => { activeStep = idx; renderStep(); });
+        li.addEventListener('click', () => {
+          stage = idx === 0 ? 0 : idx === 1 ? 1 : idx === 2 ? 2 : idx === 3 ? 4 : 5;
+          renderStage();
+        });
       }
       stepperOl.appendChild(li);
     });
   }
 
-  function makeFootRow(backIdx, nextText, onNext) {
+  function makeFootRow(backStage, nextText, onNext) {
     const foot = document.createElement('div');
     foot.className = 'bp-r03-step-foot';
 
     const info = document.createElement('p');
     info.className = 'bp-r03-info-line';
-    info.innerHTML = `<span class="bp-r03-info-icon">${R04_ICONS.info}</span><span>${
-      bn
-        ? 'প্রায় ৩ বার পূর্ববর্তী রক্তদান প্রয়োজন। প্লাটিলেট দানের মধ্যে ১৪ দিন বিরতি নিন।'
-        : 'About 3 past donations are needed. Wait 14 days between platelet donations.'
-    }</span>`;
+    const ic = document.createElement('span');
+    ic.className = 'bp-r03-info-icon';
+    ic.innerHTML = R04_ICONS.info;
+    const sp = document.createElement('span');
+    sp.textContent = bn
+      ? 'প্রায় ৩ বার পূর্ববর্তী রক্তদান প্রয়োজন। প্লাটিলেট দানের মধ্যে ১৪ দিন বিরতি নিন।'
+      : 'About 3 past donations are needed. Wait 14 days between platelet donations.';
+    info.append(ic, sp);
 
     const btns = document.createElement('div');
     btns.className = 'bp-r03-foot-btns';
-    if (backIdx !== null) {
-      btns.appendChild(createButton({ label: bn ? '← পেছনে' : '← Back', variant: 'secondary', onClick: () => { activeStep = backIdx; renderStep(); } }));
+    if (backStage !== null) {
+      btns.appendChild(createButton({
+        label: bn ? 'পেছনে' : 'Back',
+        variant: 'secondary',
+        onClick: () => { stage = backStage; renderStage(); },
+      }));
     }
     if (nextText) {
       const nextBtn = createButton({ label: nextText, variant: 'primary', onClick: onNext });
@@ -327,7 +357,6 @@ function renderDengue(main) {
     btn.className = `bp-r03-role-card${selected ? ' is-selected' : ''}`;
     btn.setAttribute('aria-pressed', String(selected));
     btn.dataset.roleValue = value;
-
     const left = document.createElement('span');
     left.className = 'bp-r03-role-card__left';
     const ic = document.createElement('span');
@@ -346,7 +375,6 @@ function renderDengue(main) {
     l2.textContent = line2;
     copy.append(h, l1, l2);
     left.append(ic, copy);
-
     const ring = document.createElement('span');
     ring.className = 'bp-r03-role-card__radio';
     ring.setAttribute('aria-hidden', 'true');
@@ -359,11 +387,38 @@ function renderDengue(main) {
     return btn;
   }
 
-  function renderStep() {
+  function buildRuleAside(titleText, items, footText) {
+    const aside = document.createElement('aside');
+    aside.className = 'bp-flow-aside-card';
+    const top = document.createElement('div');
+    top.className = 'bp-flow-col-gap';
+    const h = document.createElement('h3');
+    h.className = 'bp-r03-sub-title';
+    h.textContent = titleText;
+    const ul = document.createElement('ul');
+    ul.className = 'bp-flow-next-list';
+    items.forEach(([ic, txt]) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="bp-flow-next-ic">${ic}</span>`;
+      const sp = document.createElement('span');
+      sp.textContent = txt;
+      li.appendChild(sp);
+      ul.appendChild(li);
+    });
+    top.append(h, ul);
+    const foot = document.createElement('p');
+    foot.className = 'bp-flow-lock-note';
+    foot.textContent = footText;
+    aside.append(top, foot);
+    return aside;
+  }
+
+  function renderStage() {
     renderStepper();
     stageHost.innerHTML = '';
 
-    if (activeStep === 0) {
+    // STAGE 0: Role selection
+    if (stage === 0) {
       const h = document.createElement('h3');
       h.className = 'bp-r03-sub-title';
       h.textContent = bn ? 'আপনি কীভাবে সাহায্য করবেন তা বেছে নিন' : 'Choose how you help';
@@ -371,7 +426,6 @@ function renderDengue(main) {
       const roleGrid = document.createElement('div');
       roleGrid.className = 'bp-r03-role-grid';
       roleGrid.setAttribute('role', 'radiogroup');
-
       const cA = buildRoleCard({
         value: 'platelet',
         icon: R04_ICONS.dropFill,
@@ -388,18 +442,18 @@ function renderDengue(main) {
         line2: bn ? 'চূড়ান্ত সিদ্ধান্ত হাসপাতালের স্ক্রিনিংয়ে নেওয়া হয়।' : 'Final decision is made by hospital screening.',
         selected: selectedMode === 'active',
       });
-      cA.addEventListener('click', () => { selectedMode = 'platelet'; renderStep(); });
-      cB.addEventListener('click', () => { selectedMode = 'active'; renderStep(); });
+      cA.addEventListener('click', () => { selectedMode = 'platelet'; renderStage(); });
+      cB.addEventListener('click', () => { selectedMode = 'active'; renderStage(); });
       roleGrid.append(cA, cB);
-
-      stageHost.append(h, roleGrid, makeFootRow(null, bn ? 'এগিয়ে যান' : 'Continue', () => { activeStep = 1; renderStep(); }));
+      stageHost.append(h, roleGrid, makeFootRow(null, bn ? 'এগিয়ে যান' : 'Continue', () => { stage = 1; renderStage(); }));
       return;
     }
 
-    if (activeStep === 1) {
-      const h = document.createElement('h3');
-      h.className = 'bp-r03-sub-title';
-      h.textContent = bn ? 'CBC / প্লাটিলেট রিপোর্ট আপলোড করুন' : 'Upload CBC / platelet report';
+    // STAGE 1: Upload (r04-upload.html 7/5 dashed dropzone + "What we check")
+    if (stage === 1) {
+      const grid = document.createElement('div');
+      grid.className = 'bp-flow-grid-7-5';
+
       const fileIn = document.createElement('input');
       fileIn.type = 'file';
       fileIn.accept = 'image/*,.pdf';
@@ -408,117 +462,608 @@ function renderDengue(main) {
         const f = fileIn.files && fileIn.files[0];
         if (!f) return;
         uploadedName = f.name;
+        hasFile = true;
         unreadablePhoto = false;
-        renderStep();
+        stage = 2;
+        renderStage();
       });
-      const btns = document.createElement('div');
-      btns.className = 'bp-photo-picker-row';
-      btns.append(
-        createButton({ label: bn ? 'ফাইল বেছে নিন' : 'Choose CBC file', variant: 'primary', onClick: () => fileIn.click() }),
-        createButton({ label: bn ? 'অস্পষ্ট ছবির অবস্থা দেখুন' : 'Preview unreadable photo', variant: 'secondary', onClick: () => { unreadablePhoto = true; renderStep(); } })
-      );
-      const status = document.createElement('p');
-      status.className = 'bp-card__body';
-      status.textContent = uploadedName ? `✓ ${uploadedName}` : (bn ? 'কোনো ফাইল সার্ভারে আপলোড হয় না (প্রিভিউ)।' : 'No file is uploaded to any server in this preview.');
-      stageHost.append(h, btns, fileIn, status);
-      if (unreadablePhoto) {
-        stageHost.appendChild(createCallout({
-          variant: 'warn',
-          title: bn ? 'ছবিটি অস্পষ্ট' : 'Photo is unreadable',
-          text: bn ? 'প্লাটিলেট সংখ্যা ও তারিখ স্পষ্ট দেখা যায় এমন ছবি আবার আপলোড করুন।' : 'Retake a sharp photo showing the platelet count and report date clearly.',
-        }));
-      }
-      stageHost.appendChild(makeFootRow(0, bn ? 'তথ্য যাচাই করুন' : 'Check details', () => { activeStep = 2; renderStep(); }));
-      return;
-    }
 
-    if (activeStep === 2) {
-      const h = document.createElement('h3');
-      h.className = 'bp-r03-sub-title';
-      h.textContent = bn ? 'রিপোর্টের মান নিশ্চিত করুন' : 'Check CBC details';
-      const grid = document.createElement('div');
-      grid.className = 'bp-r02-grid-2';
-      const gF = createField({ id: 'dg-chk-group', label: bn ? 'রক্তের গ্রুপ' : 'Blood group', type: 'select', options: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((g) => ({ value: g, label: g })), value: dState.group });
-      const pltF = createField({ id: 'dg-chk-plt', label: bn ? 'প্লাটিলেট কাউন্ট (/µL)' : 'Platelet count (/µL)', value: dState.platelets });
-      const hbF = createField({ id: 'dg-chk-hb', label: 'Hemoglobin (g/dL)', value: dState.hb });
-      gF.input.addEventListener('change', () => { dState.group = gF.input.value; });
-      pltF.input.addEventListener('input', () => { dState.platelets = pltF.input.value; });
-      hbF.input.addEventListener('input', () => { dState.hb = hbF.input.value; });
-      grid.append(gF.el, pltF.el, hbF.el);
-      stageHost.append(h, grid, makeFootRow(1, bn ? 'শেষ রক্তদান ও সম্মতি' : 'Last date & consent', () => { activeStep = 3; renderStep(); }));
-      return;
-    }
+      const dropzone = document.createElement('div');
+      dropzone.className = 'bp-flow-dropzone';
+      const dzIc = document.createElement('span');
+      dzIc.className = 'bp-flow-dropzone__ic';
+      dzIc.innerHTML = R04_ICONS.doc;
+      const dzTitle = document.createElement('h3');
+      dzTitle.className = 'bp-r03-sub-title';
+      dzTitle.textContent = bn ? 'রিপোর্ট এখানে আনুন বা ফাইল বাছুন' : 'Drag your report here or browse files';
+      const dzSub = document.createElement('p');
+      dzSub.className = 'bp-flow-muted';
+      dzSub.textContent = hasFile ? `✓ ${uploadedName}` : 'PDF, JPG or PNG';
+      const dzBtns = document.createElement('div');
+      dzBtns.className = 'bp-flow-btn-row';
+      const browseBtn = createButton({ label: bn ? 'ফাইল বাছুন' : 'Browse files', variant: 'primary', onClick: () => fileIn.click() });
+      browseBtn.insertAdjacentHTML('afterbegin', `<span class="bp-flow-btn-ic">${R04_ICONS.upload}</span>`);
+      const photoBtn = createButton({
+        label: bn ? 'ছবি তুলুন' : 'Take a photo',
+        variant: 'secondary',
+        onClick: () => { unreadablePhoto = true; stage = 2; renderStage(); },
+      });
+      photoBtn.insertAdjacentHTML('afterbegin', `<span class="bp-flow-btn-ic">${R04_ICONS.camera}</span>`);
+      dzBtns.append(browseBtn, photoBtn);
+      dropzone.append(dzIc, dzTitle, dzSub, dzBtns, fileIn);
 
-    if (activeStep === 3) {
-      const h = document.createElement('h3');
-      h.className = 'bp-r03-sub-title';
-      h.textContent = bn ? 'সর্বশেষ রক্তদানের তারিখ ও সম্মতি' : 'Last donation date & consent';
-      const dateF = createField({ id: 'dg-last-date', label: bn ? 'সর্বশেষ রক্তদানের তারিখ' : 'Last donation date', type: 'date', value: dState.lastDate });
-      dateF.input.addEventListener('change', () => { dState.lastDate = dateF.input.value; });
-      const checks = document.createElement('div');
-      checks.className = 'bp-r04-consent-list';
+      const aside = document.createElement('aside');
+      aside.className = 'bp-flow-aside-card';
+      const aTitle = document.createElement('h3');
+      aTitle.className = 'bp-r03-sub-title';
+      aTitle.textContent = bn ? 'আমরা যা যাচাই করি' : 'What we check';
+      const list = document.createElement('ul');
+      list.className = 'bp-flow-check-list';
       [
-        ['consent1', bn ? 'আমি স্বেচ্ছায় ও বিনামূল্যে প্লাটিলেট দিতে চাই।' : 'I volunteer freely with no advance payment.'],
-        ['consent2', bn ? 'আমার বয়স ১৮–৬৫ বছরের মধ্যে।' : 'I am between 18 and 65 years old.'],
-        ['consent3', bn ? 'চূড়ান্ত সিদ্ধান্ত হাসপাতালে ডাক্তারের পরীক্ষায় হবে।' : 'Final screening will be confirmed by the hospital doctor.'],
-      ].forEach(([key, label]) => {
-        const lbl = document.createElement('label');
-        lbl.className = 'bp-r04-consent-row';
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.checked = Boolean(dState[key]);
-        cb.addEventListener('change', () => { dState[key] = cb.checked; });
-        lbl.append(cb, document.createTextNode(label));
-        checks.appendChild(lbl);
+        [R04_ICONS.drop, bn ? 'প্লাটিলেট কাউন্ট (/µL)' : 'Platelet count (/µL)'],
+        [R04_ICONS.science, 'Hemoglobin (g/dL)'],
+        [R04_ICONS.calendar, bn ? 'রিপোর্টের তারিখ' : 'Report date'],
+      ].forEach(([ic, txt]) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="bp-flow-circle-ic">${ic}</span>`;
+        const sp = document.createElement('span');
+        sp.textContent = txt;
+        li.appendChild(sp);
+        list.appendChild(li);
       });
-      stageHost.append(h, dateF.el, checks, makeFootRow(2, bn ? 'ফলাফল দেখুন' : 'View result', () => {
-        const plt = Number(dState.platelets);
-        resultKind = plt >= 150000 ? 'eligible' : plt >= 100000 ? 'doctor' : 'notyet';
-        activeStep = 4;
-        renderStep();
+      const lockLine = document.createElement('p');
+      lockLine.className = 'bp-flow-lock-note';
+      lockLine.innerHTML = `<span class="bp-flow-lock-ic">${R04_ICONS.lock}</span>`;
+      const lt = document.createElement('span');
+      lt.textContent = bn ? 'আপনার রিপোর্ট কেবল এই যাচাইয়ের জন্য ব্যবহৃত হয়' : 'Your report is used only for this check';
+      lockLine.appendChild(lt);
+      aside.append(aTitle, list, lockLine);
+
+      grid.append(dropzone, aside);
+      stageHost.append(grid, makeFootRow(0, bn ? 'এগিয়ে যান' : 'Continue', () => {
+        hasFile = true;
+        unreadablePhoto = false;
+        stage = 2;
+        renderStage();
       }));
       return;
     }
 
+    // STAGE 2: Check details OR Unreadable photo (r04-check.html / r04-unreadable.html)
+    if (stage === 2) {
+      const grid = document.createElement('div');
+      grid.className = 'bp-flow-grid-6-6';
+
+      const previewPane = document.createElement('div');
+      previewPane.className = 'bp-flow-preview-pane';
+      const pHead = document.createElement('div');
+      pHead.className = 'bp-flow-between';
+      const fName = document.createElement('div');
+      fName.className = 'bp-flow-fname';
+      fName.innerHTML = `<span class="bp-flow-lock-ic">${R04_ICONS.doc}</span>`;
+      const fnTxt = document.createElement('strong');
+      fnTxt.textContent = uploadedName;
+      fName.appendChild(fnTxt);
+
+      const zoomBar = document.createElement('div');
+      zoomBar.className = 'bp-flow-zoom';
+      const zOut = document.createElement('button');
+      zOut.type = 'button';
+      zOut.setAttribute('aria-label', bn ? 'ছোট করুন' : 'Zoom out');
+      zOut.innerHTML = R04_ICONS.minus;
+      const zLbl = document.createElement('span');
+      zLbl.textContent = `${zoomPct}%`;
+      const zIn = document.createElement('button');
+      zIn.type = 'button';
+      zIn.setAttribute('aria-label', bn ? 'বড় করুন' : 'Zoom in');
+      zIn.innerHTML = R04_ICONS.plus;
+      zoomBar.append(zOut, zLbl, zIn);
+      pHead.append(fName, zoomBar);
+
+      const sheetWrap = document.createElement('div');
+      sheetWrap.className = 'bp-flow-sheet-wrap';
+      const sheet = document.createElement('div');
+      sheet.className = `bp-flow-sheet${unreadablePhoto ? ' is-unreadable' : ''}`;
+      sheet.style.transform = `scale(${zoomPct / 100})`;
+      const sTop = document.createElement('div');
+      sTop.className = 'bp-flow-sheet__head';
+      const sTitle = document.createElement('strong');
+      sTitle.textContent = 'CBC & Platelet Report';
+      const sDate = document.createElement('span');
+      sDate.textContent = unreadablePhoto ? '14 Dec' : dState.date;
+      sTop.append(sTitle, sDate);
+
+      const sRows = document.createElement('div');
+      sRows.className = 'bp-flow-sheet__rows';
+      [
+        ['Platelet Count', unreadablePhoto ? '—' : `${dState.platelets} /µL`, true],
+        ['Hemoglobin', unreadablePhoto ? '—' : `${dState.hb} g/dL`, false],
+        ['Report Date', unreadablePhoto ? '—' : dState.date, false],
+      ].forEach(([k, v, hi]) => {
+        const r = document.createElement('div');
+        r.className = `bp-flow-sheet__row${hi && !unreadablePhoto ? ' is-highlight' : ''}`;
+        const ks = document.createElement('span');
+        ks.textContent = k;
+        const vs = document.createElement('strong');
+        vs.textContent = v;
+        r.append(ks, vs);
+        sRows.appendChild(r);
+      });
+      const sFoot = document.createElement('div');
+      sFoot.className = 'bp-flow-sheet__foot';
+      sFoot.textContent = unreadablePhoto ? (bn ? 'অস্পষ্ট স্ক্যান' : 'Unreadable scan') : (bn ? 'যাচাইকৃত ল্যাব প্রিন্টআউট' : 'Verified lab printout');
+      sheet.append(sTop, sRows, sFoot);
+      sheetWrap.appendChild(sheet);
+
+      zOut.addEventListener('click', () => { zoomPct = Math.max(80, zoomPct - 10); zLbl.textContent = `${zoomPct}%`; sheet.style.transform = `scale(${zoomPct / 100})`; });
+      zIn.addEventListener('click', () => { zoomPct = Math.min(130, zoomPct + 10); zLbl.textContent = `${zoomPct}%`; sheet.style.transform = `scale(${zoomPct / 100})`; });
+      previewPane.append(pHead, sheetWrap);
+
+      const rightPane = document.createElement('div');
+      rightPane.className = 'bp-flow-aside-card';
+
+      if (unreadablePhoto) {
+        const errBox = document.createElement('div');
+        errBox.className = 'bp-flow-unreadable-box';
+        const errIc = document.createElement('span');
+        errIc.className = 'bp-flow-status-icon is-danger';
+        errIc.innerHTML = R04_ICONS.warn;
+        const errH = document.createElement('h3');
+        errH.className = 'bp-r03-sub-title';
+        errH.textContent = bn ? 'আমরা এই ছবিটি পড়তে পারিনি' : 'We could not read this photo';
+        const errP = document.createElement('p');
+        errP.className = 'bp-flow-muted';
+        errP.textContent = bn ? 'ভালো আলোতে পুরো পৃষ্ঠার স্পষ্ট ছবি তুলুন।' : 'Try a clear, well-lit photo of the full page';
+        const retakeBtn = createButton({
+          label: bn ? 'আবার ছবি তুলুন' : 'Retake photo',
+          variant: 'primary',
+          onClick: () => { unreadablePhoto = false; renderStage(); },
+        });
+        retakeBtn.insertAdjacentHTML('afterbegin', `<span class="bp-flow-btn-ic">${R04_ICONS.camera}</span>`);
+        errBox.append(errIc, errH, errP, retakeBtn);
+        rightPane.appendChild(errBox);
+        grid.append(previewPane, rightPane);
+        stageHost.append(grid, makeFootRow(1, bn ? 'স্পষ্ট প্রিভিউ দেখুন' : 'Use clear report', () => { unreadablePhoto = false; renderStage(); }));
+        return;
+      }
+
+      const rHead = document.createElement('div');
+      rHead.className = 'bp-flow-between';
+      const rTitle = document.createElement('h3');
+      rTitle.className = 'bp-r03-sub-title';
+      rTitle.textContent = bn ? 'আপনার তথ্য যাচাই করুন' : 'Check your details';
+      const sBadge = document.createElement('span');
+      sBadge.className = 'bp-r03-pill-badge';
+      sBadge.textContent = bn ? 'নমুনা' : 'Sample';
+      rHead.append(rTitle, sBadge);
+
+      const fields = document.createElement('div');
+      fields.className = 'bp-flow-col-gap';
+      [
+        ['platelets', bn ? 'প্লাটিলেট কাউন্ট (/µL)' : 'Platelet count (/µL)', 'dg-plt', true],
+        ['hb', 'Hemoglobin (g/dL)', 'dg-hb', false],
+        ['date', bn ? 'রিপোর্টের তারিখ' : 'Report date', 'dg-date', false],
+      ].forEach(([key, label, id, primaryField]) => {
+        const f = document.createElement('div');
+        f.className = 'bp-flow-field';
+        const top = document.createElement('div');
+        top.className = 'bp-flow-between';
+        const lbl = document.createElement('label');
+        lbl.className = 'bp-flow-label';
+        lbl.htmlFor = id;
+        lbl.textContent = label;
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'bp-flow-edit-link';
+        editBtn.textContent = bn ? 'সম্পাদনা' : 'Edit';
+        const input = document.createElement('input');
+        input.id = id;
+        input.type = 'text';
+        input.className = `bp-flow-input${primaryField ? ' is-featured' : ''}`;
+        input.value = dState[key];
+        editBtn.addEventListener('click', () => input.focus());
+        input.addEventListener('input', () => { dState[key] = input.value; });
+        top.append(lbl, editBtn);
+        f.append(top, input);
+        fields.appendChild(f);
+      });
+
+      const toggleBad = document.createElement('button');
+      toggleBad.type = 'button';
+      toggleBad.className = 'bp-flow-edit-link bp-flow-align-start';
+      toggleBad.textContent = bn ? 'অস্পষ্ট ছবির অবস্থা দেখুন' : 'Preview unreadable photo state';
+      toggleBad.addEventListener('click', () => { unreadablePhoto = true; renderStage(); });
+
+      rightPane.append(rHead, fields, toggleBad);
+      grid.append(previewPane, rightPane);
+      stageHost.append(grid, makeFootRow(1, bn ? 'নিশ্চিত করে এগিয়ে যান' : 'Confirm and continue', () => {
+        const plt = Number(String(dState.platelets).replace(/[^\d]/g, ''));
+        resultKind = plt >= 150000 ? 'eligible' : plt >= 100000 ? 'doctor' : plt > 0 ? 'notyet' : 'unverified';
+        stage = 3;
+        renderStage();
+      }));
+      return;
+    }
+
+    // STAGE 3: Eligibility results (Eligible soft blue, Doctor advice amber, Not yet crimson, Unverified amber)
+    if (stage === 3) {
+      const switcher = document.createElement('div');
+      switcher.className = 'bp-flow-result-switch';
+      [
+        ['eligible', bn ? 'যোগ্য' : 'Eligible'],
+        ['doctor', bn ? 'ডাক্তারের পরামর্শ' : 'Needs doctor advice'],
+        ['notyet', bn ? 'এখনো নয়' : 'Not yet'],
+        ['unverified', bn ? 'যাচাই হয়নি' : 'Unverified'],
+      ].forEach(([id, lbl]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `bp-r05-state-btn${resultKind === id ? ' is-active' : ''}`;
+        b.textContent = lbl;
+        b.addEventListener('click', () => { resultKind = id; renderStage(); });
+        switcher.appendChild(b);
+      });
+
+      const cfg = {
+        eligible: {
+          cls: 'is-eligible',
+          ic: R04_ICONS.checkCircle,
+          label: bn ? 'প্লাটিলেট দানের জন্য যোগ্য' : 'Eligible for platelet donation',
+          text: bn ? `প্লাটিলেট কাউন্ট ${dState.platelets} /µL ও হিমোগ্লোবিন ${dState.hb} g/dL অ্যাফেরেসিস মানদণ্ড পূরণ করেছে।` : `Platelet count ${dState.platelets} /µL and hemoglobin ${dState.hb} g/dL meet apheresis criteria.`,
+          rows: [
+            [bn ? 'প্লাটিলেট কাউন্ট' : 'Platelet count', bn ? '১৫০,০০০ /µL বা বেশি' : '150,000 /µL or higher', `${dState.platelets} /µL`, 'ok'],
+            ['Hemoglobin', bn ? '১২.৫ g/dL বা বেশি' : '12.5 g/dL or higher', `${dState.hb} g/dL`, 'ok'],
+            [bn ? 'রিপোর্টের তারিখ' : 'Report date', bn ? 'সর্বশেষ রক্তের রিপোর্ট' : 'Latest blood report', dState.date, 'ok'],
+          ],
+          next: [
+            [R04_ICONS.clock, bn ? '৬০–৯০ মিনিট অ্যাফেরেসিস। লোহিত রক্তকণিকা আপনার শরীরে ফিরে যায়।' : '60-90 min apheresis. Red blood cells return to you.'],
+            [R04_ICONS.recover, bn ? '৪৮ ঘণ্টায় প্লাটিলেট পুনরুদ্ধার হয়। প্রতি বারের মধ্যে ১৪ দিন বিরতি নিন।' : 'Platelets recover in 48 hours. Wait 14 days between turns.'],
+            [R04_ICONS.shield, bn ? 'চূড়ান্ত সিদ্ধান্ত হাসপাতালের স্ক্রিনিংয়ে নেওয়া হয়।' : 'Final decision is made by hospital screening.'],
+          ],
+          ctaLabel: bn ? 'ধাপ ৪ এ যান' : 'Continue to step 4',
+          ctaStage: 4,
+        },
+        doctor: {
+          cls: 'is-warn',
+          ic: R04_ICONS.med,
+          label: bn ? 'ডাক্তারের পরামর্শ প্রয়োজন' : 'Needs doctor advice',
+          text: bn ? 'সর্বশেষ রিপোর্টের মান সীমার কাছাকাছি। আগে কেন্দ্রের চিকিৎসকের সাথে নিশ্চিত করুন।' : 'Your latest report shows a borderline value. Confirm with a center doctor first.',
+          rows: [
+            [bn ? 'প্লাটিলেট কাউন্ট' : 'Platelet count', bn ? 'কেন্দ্রের চিকিৎসকের সাথে নিশ্চিত করুন' : 'Confirm with a center doctor', '148,000 /µL', 'warn'],
+            ['Hemoglobin', bn ? 'আপনার রিপোর্ট থেকে' : 'From your report', `${dState.hb} g/dL`, 'ok'],
+            [bn ? 'রিপোর্টের তারিখ' : 'Report date', bn ? 'আপনার রিপোর্ট থেকে' : 'From your report', dState.date, 'ok'],
+          ],
+          next: [
+            [R04_ICONS.med, bn ? 'সময় নির্ধারণের আগে কেন্দ্রের চিকিৎসকের সাথে নিশ্চিত করুন।' : 'Confirm with a center doctor first before scheduling.'],
+            [R04_ICONS.upload, bn ? 'ডাক্তার বললে নতুন রিপোর্ট আপলোড করুন।' : 'Upload a newer blood report if your doctor advises a repeat check.'],
+            [R04_ICONS.shield, bn ? 'চূড়ান্ত সিদ্ধান্ত হাসপাতালের স্ক্রিনিংয়ে নেওয়া হয়।' : 'Final decision is made by hospital screening.'],
+          ],
+          ctaLabel: bn ? 'আবার আপলোড করুন' : 'Upload again',
+          ctaStage: 1,
+        },
+        notyet: {
+          cls: 'is-notyet',
+          ic: R04_ICONS.clock,
+          label: bn ? 'এখনো নয়' : 'Not yet',
+          text: bn ? 'প্লাটিলেট কাউন্ট ১৫০,০০০ /µL এর নিচে। অনুগ্রহ করে অপেক্ষা করুন।' : 'Platelet count is below 150,000 /µL. Please wait before donating platelets.',
+          rows: [
+            [bn ? 'প্লাটিলেট কাউন্ট' : 'Platelet count', bn ? 'পুনরায় চেষ্টা করুন: Jan 20, 2027' : 'Try again after: Jan 20, 2027', '42,000 /µL', 'clock'],
+            ['Hemoglobin', bn ? '১২.৫ g/dL বা বেশি' : '12.5 g/dL or higher', `${dState.hb} g/dL`, 'ok'],
+            [bn ? 'রিপোর্টের তারিখ' : 'Report date', bn ? 'সর্বশেষ রক্তের রিপোর্ট' : 'Latest blood report', dState.date, 'ok'],
+          ],
+          next: [
+            [R04_ICONS.calendar, bn ? 'Jan 20, 2027 এর পরে পুনরায় চেষ্টা করুন।' : 'Try again after Jan 20, 2027.'],
+            [R04_ICONS.clock, bn ? 'রিপোর্ট পুনরায় যাচাইয়ের আগে ১৪ দিন বিরতি নিন।' : 'Wait 14 days between turns before re-checking your report.'],
+            [R04_ICONS.shield, bn ? 'চূড়ান্ত সিদ্ধান্ত হাসপাতালের স্ক্রিনিংয়ে নেওয়া হয়।' : 'Final decision is made by hospital screening.'],
+          ],
+          ctaLabel: bn ? 'পেছনে যান' : 'Back',
+          ctaStage: 2,
+        },
+        unverified: {
+          cls: 'is-warn',
+          ic: R04_ICONS.info,
+          label: bn ? 'যাচাই হয়নি' : 'Unverified',
+          text: bn ? 'আমরা এখনো আপনার রিপোর্ট নিশ্চিত করতে পারিনি। তবুও BloodPulse ব্যবহার চালিয়ে যেতে পারবেন।' : 'We could not confirm your report yet. You can still use the rest of BloodPulse.',
+          rows: [
+            [bn ? 'প্লাটিলেট কাউন্ট' : 'Platelet count', bn ? 'রিপোর্ট থেকে নিশ্চিত করা যায়নি' : 'Could not confirm from report', bn ? 'অনিশ্চিত' : 'Not confirmed', 'warn'],
+            ['Hemoglobin', bn ? 'আপনার রিপোর্ট থেকে' : 'From your report', `${dState.hb} g/dL`, 'ok'],
+            [bn ? 'রিপোর্টের তারিখ' : 'Report date', bn ? 'আপনার রিপোর্ট থেকে' : 'From your report', dState.date, 'ok'],
+          ],
+          next: [
+            [R04_ICONS.upload, bn ? 'সর্বশেষ রক্তের রিপোর্টের স্পষ্ট ছবি বা PDF আপলোড করুন।' : 'Upload a clearer photo or PDF of your latest blood report.'],
+            [R04_ICONS.compass, bn ? 'পুনরায় চেষ্টা করার সময়ও BloodPulse ব্যবহার চালিয়ে যেতে পারবেন।' : 'You can still use the rest of BloodPulse while you retry.'],
+            [R04_ICONS.shield, bn ? 'চূড়ান্ত সিদ্ধান্ত হাসপাতালের স্ক্রিনিংয়ে নেওয়া হয়।' : 'Final decision is made by hospital screening.'],
+          ],
+          ctaLabel: bn ? 'স্পষ্ট রিপোর্ট আপলোড করুন' : 'Upload a clearer report',
+          ctaStage: 1,
+        },
+      }[resultKind];
+
+      const grid = document.createElement('div');
+      grid.className = 'bp-flow-grid-7-5';
+
+      const left = document.createElement('div');
+      left.className = 'bp-flow-col-gap';
+      const pill = document.createElement('span');
+      pill.className = `bp-flow-status-pill ${cfg.cls}`;
+      pill.innerHTML = `<span class="bp-flow-pill-ic">${cfg.ic}</span>`;
+      const pl = document.createElement('span');
+      pl.textContent = cfg.label;
+      pill.appendChild(pl);
+      const desc = document.createElement('p');
+      desc.className = 'bp-flow-lead-text';
+      desc.textContent = cfg.text;
+      left.append(pill, desc);
+
+      if (resultKind === 'notyet') {
+        const wBar = document.createElement('div');
+        wBar.className = 'bp-flow-warn-bar';
+        wBar.innerHTML = `<span class="bp-flow-pill-ic">${R04_ICONS.med}</span>`;
+        const wt = document.createElement('span');
+        wt.textContent = bn ? 'প্লাটিলেট কাউন্ট খুব কম। অনুগ্রহ করে দ্রুত চিকিৎসক দেখান।' : 'Platelet count is very low. Please see a doctor soon.';
+        wBar.appendChild(wt);
+        left.appendChild(wBar);
+      }
+
+      const vH = document.createElement('h3');
+      vH.className = 'bp-r03-sub-title';
+      vH.textContent = bn ? 'আপনার মানসমূহ' : 'Your values';
+      const valList = document.createElement('div');
+      valList.className = 'bp-flow-values-list';
+      cfg.rows.forEach(([k, sub, val, state]) => {
+        const row = document.createElement('div');
+        row.className = 'bp-flow-val-row';
+        const lCol = document.createElement('div');
+        const kEl = document.createElement('strong');
+        kEl.textContent = k;
+        const sEl = document.createElement('span');
+        sEl.textContent = sub;
+        lCol.append(kEl, sEl);
+        const rCol = document.createElement('div');
+        rCol.className = 'bp-flow-val-right';
+        const vEl = document.createElement('strong');
+        vEl.textContent = val;
+        const ic = document.createElement('span');
+        ic.className = `bp-flow-val-ic is-${state}`;
+        ic.innerHTML = state === 'ok' ? R04_ICONS.checkCircle : state === 'clock' ? R04_ICONS.clock : R04_ICONS.warn;
+        rCol.append(vEl, ic);
+        row.append(lCol, rCol);
+        valList.appendChild(row);
+      });
+      left.append(vH, valList);
+
+      const aside = document.createElement('aside');
+      aside.className = 'bp-flow-aside-card';
+      const nTop = document.createElement('div');
+      nTop.className = 'bp-flow-col-gap';
+      const nH = document.createElement('h3');
+      nH.className = 'bp-r03-sub-title';
+      nH.textContent = bn ? 'এরপর যা হবে' : 'What happens next';
+      const nUl = document.createElement('ul');
+      nUl.className = 'bp-flow-next-list';
+      cfg.next.forEach(([ic, txt]) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="bp-flow-next-ic">${ic}</span>`;
+        const sp = document.createElement('span');
+        sp.textContent = txt;
+        li.appendChild(sp);
+        nUl.appendChild(li);
+      });
+      nTop.append(nH, nUl);
+      const nBtns = document.createElement('div');
+      nBtns.className = 'bp-r03-modal-stack bp-flow-divider-top';
+      const prim = createButton({
+        label: cfg.ctaLabel,
+        variant: 'primary',
+        onClick: () => { stage = cfg.ctaStage; renderStage(); },
+      });
+      prim.classList.add('bp-r03-modal-fullbtn');
+      const arr = document.createElement('span');
+      arr.className = 'bp-r03-btn-arr';
+      arr.innerHTML = R04_ICONS.arrowRight;
+      prim.appendChild(arr);
+      const backOv = createButton({
+        label: bn ? 'ওভারভিউতে ফিরুন' : 'Back to overview',
+        variant: 'secondary',
+        onClick: () => { stage = 0; renderStage(); },
+      });
+      backOv.classList.add('bp-r03-modal-fullbtn');
+      nBtns.append(prim, backOv);
+      aside.append(nTop, nBtns);
+
+      grid.append(left, aside);
+      const disc = document.createElement('p');
+      disc.className = 'bp-r05-disclaimer';
+      disc.textContent = bn ? 'আমাদের যোগ্যতার নিয়ম অনুসারে ফলাফল নির্ধারিত। এটি চিকিৎসা পরামর্শ নয়।' : 'Result decided by our eligibility rules. Not medical advice.';
+      stageHost.append(switcher, grid, disc);
+      return;
+    }
+
+    // STAGE 4: Last donation date (separate step matching r04-lastdate.html: 720px + 360px Platelet rules)
+    if (stage === 4) {
+      const split = document.createElement('div');
+      split.className = 'bp-flow-split-form';
+
+      const mainCard = document.createElement('div');
+      mainCard.className = 'bp-flow-main-card';
+      const copy = document.createElement('div');
+      copy.className = 'bp-flow-col-gap';
+      const h = document.createElement('h3');
+      h.className = 'bp-r03-sub-title';
+      h.textContent = bn ? 'আপনি সর্বশেষ কবে রক্ত দিয়েছেন?' : 'When did you last donate?';
+      const p = document.createElement('p');
+      p.className = 'bp-flow-lead-text';
+      p.textContent = bn ? 'আপনার সর্বশেষ রক্ত বা প্লাটিলেট দানের তারিখ লিখুন।' : 'Enter your most recent blood or platelet donation date.';
+
+      const field = document.createElement('div');
+      field.className = 'bp-flow-field';
+      const lbl = document.createElement('label');
+      lbl.className = 'bp-flow-label';
+      lbl.htmlFor = 'dg-last-date';
+      lbl.textContent = bn ? 'সর্বশেষ রক্তদানের তারিখ' : 'Last donation date';
+      const dateIn = document.createElement('input');
+      dateIn.id = 'dg-last-date';
+      dateIn.type = 'text';
+      dateIn.className = 'bp-flow-input';
+      dateIn.placeholder = 'DD MMM YYYY';
+      dateIn.value = dState.lastDate;
+      dateIn.addEventListener('input', () => { dState.lastDate = dateIn.value; });
+      field.append(lbl, dateIn);
+
+      const checks = document.createElement('div');
+      checks.className = 'bp-flow-col-gap-sm';
+      [
+        ['past3', bn ? 'আমি প্রায় ৩ বার পূর্ববর্তী রক্তদান সম্পন্ন করেছি।' : 'I have completed about 3 past donations.'],
+        ['firstTime', bn ? 'প্রথমবার প্লাটিলেট দিচ্ছি।' : 'First time donating platelets.'],
+      ].forEach(([key, txt]) => {
+        const cl = document.createElement('label');
+        cl.className = 'bp-flow-check-card';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = Boolean(dState[key]);
+        cb.addEventListener('change', () => { dState[key] = cb.checked; });
+        const sp = document.createElement('span');
+        sp.textContent = txt;
+        cl.append(cb, sp);
+        checks.appendChild(cl);
+      });
+
+      copy.append(h, p, field, checks);
+
+      const fRow = document.createElement('div');
+      fRow.className = 'bp-flow-between bp-flow-divider-top';
+      fRow.appendChild(createButton({ label: bn ? 'পেছনে' : 'Back', variant: 'secondary', onClick: () => { stage = 3; renderStage(); } }));
+      const nextBtn = createButton({ label: bn ? 'ধাপ ৫ এ যান' : 'Continue to step 5', variant: 'primary', onClick: () => { stage = 5; renderStage(); } });
+      nextBtn.insertAdjacentHTML('beforeend', `<span class="bp-r03-btn-arr">${R04_ICONS.arrowRight}</span>`);
+      fRow.appendChild(nextBtn);
+      mainCard.append(copy, fRow);
+
+      const ruleAside = buildRuleAside(
+        bn ? 'প্লাটিলেট নিয়মাবলি' : 'Platelet rules',
+        [
+          [R04_ICONS.clock, bn ? 'প্লাটিলেট দানের মধ্যে ১৪ দিন বিরতি নিন।' : 'Wait 14 days between platelet donations.'],
+          [R04_ICONS.history, bn ? 'প্রায় ৩ বার পূর্ববর্তী রক্তদান প্রয়োজন।' : 'About 3 past donations are needed.'],
+          [R04_ICONS.shield, bn ? 'চূড়ান্ত সিদ্ধান্ত হাসপাতালের স্ক্রিনিংয়ে নেওয়া হয়।' : 'Final decision is made by hospital screening.'],
+        ],
+        bn ? 'শুধুমাত্র স্বেচ্ছায় রক্তদান। কোনো অর্থ প্রদান নয়।' : 'Voluntary donation only. No payments.'
+      );
+
+      split.append(mainCard, ruleAside);
+      stageHost.appendChild(split);
+      return;
+    }
+
+    // STAGE 5: Give consent (separate step matching r04-consent.html: 720px 4 checkboxes + 360px Safety & privacy)
+    if (stage === 5) {
+      const split = document.createElement('div');
+      split.className = 'bp-flow-split-form';
+
+      const mainCard = document.createElement('div');
+      mainCard.className = 'bp-flow-main-card';
+      const copy = document.createElement('div');
+      copy.className = 'bp-flow-col-gap';
+      const h = document.createElement('h3');
+      h.className = 'bp-r03-sub-title';
+      h.textContent = bn ? 'আপনার সম্মতি নিশ্চিত করুন' : 'Confirm your consent';
+      const p = document.createElement('p');
+      p.className = 'bp-flow-lead-text';
+      p.textContent = bn ? 'শেষ করতে নিচের প্রতিটি বিবৃতি পড়ে টিক দিন।' : 'Please review and tick each statement below to finish.';
+
+      const checks = document.createElement('div');
+      checks.className = 'bp-flow-col-gap-sm';
+      const list = [
+        ['c1', bn ? 'আমি কোনো অর্থ ছাড়াই স্বেচ্ছায় প্লাটিলেট দিতে সম্মত।' : 'I agree to donate platelets voluntarily with no payments.'],
+        ['c2', bn ? 'আমি জানি অ্যাফেরেসিসে ৬০–৯০ মিনিট লাগে এবং লোহিত রক্তকণিকা আমার শরীরে ফিরে আসে।' : 'I understand apheresis takes 60-90 minutes and my red blood cells return to me.'],
+        ['c3', bn ? 'আমি জানি চূড়ান্ত সিদ্ধান্ত হাসপাতালের স্ক্রিনিংয়ে নেওয়া হয়।' : 'I understand the final decision is made by hospital screening.'],
+        ['c4', bn ? 'কাছাকাছি ডেঙ্গু রোগীর প্লাটিলেট প্রয়োজন হলে আমাকে যোগাযোগ করতে সম্মত।' : 'I agree to be contacted when a dengue patient needs platelets nearby.'],
+      ];
+      list.forEach(([key, txt]) => {
+        const cl = document.createElement('label');
+        cl.className = 'bp-flow-check-card';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = Boolean(dState[key]);
+        cb.addEventListener('change', () => { dState[key] = cb.checked; });
+        const sp = document.createElement('span');
+        sp.textContent = txt;
+        cl.append(cb, sp);
+        checks.appendChild(cl);
+      });
+      copy.append(h, p, checks);
+
+      const fRow = document.createElement('div');
+      fRow.className = 'bp-flow-between bp-flow-divider-top';
+      fRow.appendChild(createButton({ label: bn ? 'পেছনে' : 'Back', variant: 'secondary', onClick: () => { stage = 4; renderStage(); } }));
+      const finishBtn = createButton({
+        label: bn ? 'নিবন্ধন সম্পন্ন করুন' : 'Complete registration',
+        variant: 'primary',
+        onClick: () => { stage = 6; renderStage(); },
+      });
+      finishBtn.insertAdjacentHTML('beforeend', `<span class="bp-r03-btn-arr">${R04_ICONS.arrowRight}</span>`);
+      fRow.appendChild(finishBtn);
+      mainCard.append(copy, fRow);
+
+      const safetyAside = buildRuleAside(
+        bn ? 'নিরাপত্তা ও গোপনীয়তা' : 'Safety & privacy',
+        [
+          [R04_ICONS.heartHand, bn ? 'শুধুমাত্র স্বেচ্ছায় রক্তদান। কোনো অর্থ প্রদান নয়।' : 'Voluntary donation only. No payments.'],
+          [R04_ICONS.lock, bn ? 'আপনার ফোন নম্বর কখনো প্রকাশ করা হয় না।' : 'Your phone is never public.'],
+          [R04_ICONS.shield, bn ? 'চূড়ান্ত সিদ্ধান্ত হাসপাতালের স্ক্রিনিংয়ে নেওয়া হয়।' : 'Final decision is made by hospital screening.'],
+        ],
+        bn ? 'চিকিৎসকের পরামর্শে প্রয়োজন।' : 'Needed when a doctor says so.'
+      );
+
+      split.append(mainCard, safetyAside);
+      stageHost.appendChild(split);
+      return;
+    }
+
+    // STAGE 6: Success ("You are registered" matching r04-success.html — soft blue per brand rule)
+    const okWrap = document.createElement('div');
+    okWrap.className = 'bp-flow-success-card';
+    const circle = document.createElement('span');
+    circle.className = 'bp-flow-success-circle';
+    circle.innerHTML = R04_ICONS.checkCircle;
     const h = document.createElement('h3');
-    h.className = 'bp-r03-sub-title';
-    h.textContent = bn ? 'প্লাটিলেট যোগ্যতার ফলাফল' : 'Platelet screening result';
-    const tabs = createSegmentedTabs({
-      tabs: [
-        { id: 'eligible', label: bn ? 'যোগ্য' : 'Eligible' },
-        { id: 'doctor', label: bn ? 'ডাক্তারের পরামর্শ' : 'Doctor advice' },
-        { id: 'notyet', label: bn ? 'এখনো নয়' : 'Not yet' },
-        { id: 'unverified', label: bn ? 'যাচাই হয়নি' : 'Unverified' },
-        { id: 'success', label: bn ? 'সফল' : 'Success' },
-      ],
-      activeId: resultKind,
-      onChange: (id) => { resultKind = id; renderStep(); },
+    h.className = 'bp-r03-modal-grad-title is-lg';
+    h.textContent = bn ? 'আপনি নিবন্ধিত হয়েছেন' : 'You are registered';
+    const p = document.createElement('p');
+    p.className = 'bp-flow-lead-text';
+    p.textContent = bn ? 'অ্যাফেরেসিসের মাধ্যমে কেবল প্লাটিলেট সংগ্রহ করা হয়। লোহিত রক্তকণিকা আপনার শরীরে ফিরে আসে।' : 'Only platelets are collected via apheresis. Your red blood cells are returned to you.';
+
+    const table = document.createElement('div');
+    table.className = 'bp-flow-summary-table';
+    [
+      [bn ? 'রক্তদানের ধরন' : 'Donation type', bn ? 'শুধু প্লাটিলেট (অ্যাফেরেসিস)' : 'Platelets only (apheresis)'],
+      [bn ? 'প্লাটিলেট কাউন্ট' : 'Platelet count', `${dState.platelets} /µL`],
+      [bn ? 'পুনরুদ্ধার ও বিরতি' : 'Recovery & interval', bn ? '৪৮ ঘণ্টা · ১৪ দিন বিরতি' : '48 hours · Wait 14 days'],
+      [bn ? 'স্ক্রিনিং' : 'Screening', bn ? 'হাসপাতালের স্ক্রিনিংয়ে চূড়ান্ত সিদ্ধান্ত' : 'Final decision by hospital screening'],
+    ].forEach(([k, v]) => {
+      const r = document.createElement('div');
+      r.className = 'bp-flow-summary-row';
+      const ks = document.createElement('span');
+      ks.textContent = k;
+      const vs = document.createElement('strong');
+      vs.textContent = v;
+      r.append(ks, vs);
+      table.appendChild(r);
     });
-    const map = {
-      eligible: { title: bn ? 'প্রাথমিকভাবে যোগ্য' : 'Result: Eligible (preview)', text: bn ? `প্লাটিলেট ${dState.platelets}/µL ও Hb ${dState.hb} g/dL প্রাথমিক নির্দেশনায় উপযুক্ত।` : `Platelets ${dState.platelets}/µL and Hb ${dState.hb} g/dL fit baseline platelet criteria.`, variant: 'info' },
-      doctor: { title: bn ? 'ডাক্তারের পরামর্শ নিন' : 'Result: Doctor advice needed', text: bn ? 'রিপোর্টের মান সীমার কাছাকাছি; রক্তদানের আগে অবশ্যই চিকিৎসকের সাথে পরামর্শ করুন।' : 'Values are borderline — please confirm directly with a transfusion physician.', variant: 'warn' },
-      notyet: { title: bn ? 'এখনো রক্তদান করবেন না' : 'Result: Not yet', text: bn ? 'প্লাটিলেট বা হিমোগ্লোবিন পর্যাপ্ত নয়। সম্পূর্ণ সুস্থ হওয়ার পর পুনরায় চেষ্টা করুন।' : 'Platelet count or recovery status is below baseline. Rest and check again later.', variant: 'warn' },
-      unverified: { title: bn ? 'যাচাই প্রয়োজন' : 'Result: Unverified', text: bn ? 'স্বয়ংক্রিয়ভাবে তথ্য যাচাই করা যায়নি। হাসপাতালে সরাসরি পরীক্ষা করুন।' : 'Automated check could not confirm the report. Verify at the hospital blood bank.', variant: 'warn' },
-      success: { title: bn ? 'প্রস্তুতি সম্পন্ন!' : 'Ready — Pledge preview complete', text: bn ? 'লাইভ ডেঙ্গু প্লাটিলেট অনুরোধ ও নোটিফিকেশন BloodPulse ওয়েব অ্যাপে পাবেন।' : 'Live Dengue platelet requests and alerts are handled inside the BloodPulse Web App.', variant: 'info' },
-    };
-    const cur = map[resultKind];
-    stageHost.append(h, tabs, createCallout({ title: cur.title, text: cur.text, variant: cur.variant }));
-    stageHost.appendChild(
-      resultKind === 'success'
-        ? makeNavButton(0, bn ? 'ওয়েব অ্যাপ খুলুন' : 'Open Web App', () => window.open(EXTERNAL_LINKS.webApp, '_blank', 'noopener,noreferrer'))
-        : makeFootRow(3, bn ? 'সম্পন্ন দেখুন' : 'Continue to success', () => { resultKind = 'success'; renderStep(); })
-    );
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'bp-flow-btn-row is-wide';
+    const backOv = createButton({ label: bn ? 'ওভারভিউতে ফিরুন' : 'Back to overview', variant: 'secondary', onClick: () => { stage = 0; renderStage(); } });
+    const goProf = createButton({ label: bn ? 'আমার প্রোফাইলে যান' : 'Go to my profile', variant: 'primary', href: ROUTES.profile });
+    goProf.insertAdjacentHTML('beforeend', `<span class="bp-r03-btn-arr">${R04_ICONS.arrowRight}</span>`);
+    btnRow.append(backOv, goProf);
+
+    okWrap.append(circle, h, p, table, btnRow);
+    stageHost.appendChild(okWrap);
   }
 
-  function makeNavButton(backIdx, label, onClick) {
-    return makeFootRow(backIdx, label, onClick);
-  }
-
-  renderStep();
+  renderStage();
   stepsCard.append(stepsTitle, stepperOl, stageHost);
   contentStack.appendChild(stepsCard);
 
-  // 3) "WHO CAN GIVE PLATELETS" (2 equal cards — soft calm blue for eligible per brand rule)
+  // 3) "WHO CAN GIVE PLATELETS" (soft blue for eligible per locked brand rule)
   const eligSec = document.createElement('section');
   eligSec.className = 'bp-r03-list-sec';
   eligSec.setAttribute('aria-labelledby', 'eligibility-heading');
@@ -564,41 +1109,21 @@ function renderDengue(main) {
       isCan: true,
       titleText: bn ? 'যাঁরা দিতে পারবেন' : 'Who can give',
       items: bn
-        ? [
-            'সক্রিয় রক্তদাতা (প্রায় ৩ বার পূর্ববর্তী রক্তদান)',
-            'প্লাটিলেট কাউন্টসহ যাচাইকৃত রক্তের রিপোর্ট',
-            'সর্বশেষ প্লাটিলেট দানের পর অন্তত ১৪ দিন পার হয়েছে',
-            'সংগ্রহের আগে হাসপাতালের স্ক্রিনিংয়ে অনুমোদিত',
-          ]
-        : [
-            'Active donors with about 3 past donations',
-            'Verified blood report with platelet count',
-            'At least 14 days since your last platelet donation',
-            'Cleared by hospital screening before collection',
-          ],
+        ? ['সক্রিয় রক্তদাতা (প্রায় ৩ বার পূর্ববর্তী রক্তদান)', 'প্লাটিলেট কাউন্টসহ যাচাইকৃত রক্তের রিপোর্ট', 'সর্বশেষ প্লাটিলেট দানের পর অন্তত ১৪ দিন পার হয়েছে', 'সংগ্রহের আগে হাসপাতালের স্ক্রিনিংয়ে অনুমোদিত']
+        : ['Active donors with about 3 past donations', 'Verified blood report with platelet count', 'At least 14 days since your last platelet donation', 'Cleared by hospital screening before collection'],
     }),
     buildEligCard({
       isCan: false,
       titleText: bn ? 'যাঁরা এখনই দিতে পারবেন না' : 'Who cannot give yet',
       items: bn
-        ? [
-            'এখনো BloodPulse-এ সক্রিয় রক্তদাতা নন',
-            'গত ১৪ দিনের মধ্যে প্লাটিলেট দান করেছেন',
-            'প্লাটিলেট কাউন্ট রিপোর্ট অনুপস্থিত বা অস্পষ্ট',
-            'হাসপাতালের স্ক্রিনিংয়ে অনুমোদন পাননি',
-          ]
-        : [
-            'Not yet an active donor on BloodPulse',
-            'Donated platelets within the last 14 days',
-            'Missing or unread platelet count report',
-            'Not cleared by hospital screening',
-          ],
+        ? ['এখনো BloodPulse-এ সক্রিয় রক্তদাতা নন', 'গত ১৪ দিনের মধ্যে প্লাটিলেট দান করেছেন', 'প্লাটিলেট কাউন্ট রিপোর্ট অনুপস্থিত বা অস্পষ্ট', 'হাসপাতালের স্ক্রিনিংয়ে অনুমোদন পাননি']
+        : ['Not yet an active donor on BloodPulse', 'Donated platelets within the last 14 days', 'Missing or unread platelet count report', 'Not cleared by hospital screening'],
     })
   );
   eligSec.append(eligH, eligGrid);
   contentStack.appendChild(eligSec);
 
-  // 4) "WHEN PATIENTS NEED PLATELETS" (4-step horizontal timeline card)
+  // 4) "WHEN PATIENTS NEED PLATELETS" (4-step horizontal timeline)
   const seasonCard = document.createElement('section');
   seasonCard.className = 'bp-r03-card';
   seasonCard.setAttribute('aria-labelledby', 'season-heading');
