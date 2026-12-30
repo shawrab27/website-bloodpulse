@@ -3,7 +3,7 @@ import { createFooter } from './Footer.js';
 import { applyTheme, getTheme, applyTextSize, getTextSize } from './theme.js';
 import { applyLang, getLang, onLangChange } from './i18n.js';
 import { mountJoinBar } from './joinBar.js';
-import { setupScrollReveal, setupFooterWordSlide } from './motion.js';
+import { prefersReducedMotion, setupScrollReveal } from './motion.js';
 
 const NO_SMOKE_PAGES = /district-map\.html|near-you\.html|give\.html|hospital\.html|profile\.html/i;
 
@@ -22,7 +22,14 @@ export function createPageShell({ activeTab = 'blood', onRender = null, skipJoin
   const footer = createFooter();
 
   shell.append(topBar.el, main, footer.el);
-  setupFooterWordSlide(footer.el);
+
+  function syncRevealFooter() {
+    const canReveal = !prefersReducedMotion() && footer.el.offsetHeight > 0 && footer.el.offsetHeight < window.innerHeight - 24;
+    footer.el.classList.toggle('bp-footer--reveal', canReveal);
+    footer.el.classList.toggle('bp-footer--static', !canReveal);
+  }
+  requestAnimationFrame(syncRevealFooter);
+  window.addEventListener('resize', syncRevealFooter, { passive: true });
 
   const joinBar = mountJoinBar({ skip: skipJoinBar });
 

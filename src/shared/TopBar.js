@@ -5,7 +5,6 @@ import { getLang, toggleLang, t } from './i18n.js';
 import { getTheme, toggleTheme, getTextSize, setTextSize } from './theme.js';
 import { setupLiquidNavPill, spreadThemeTransition } from './motion.js';
 import { openSignInModal } from './accountModal.js';
-import { createTopSearch } from './topSearch.js';
 
 const TABS = [
   { id: 'blood', labelKey: 'navBlood', icon: ICONS.blood, href: ROUTES.blood, anim: 'drop' },
@@ -60,8 +59,6 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
 
   const actions = document.createElement('div');
   actions.className = 'bp-topbar__actions';
-
-  const search = createTopSearch();
 
   const langBtn = document.createElement('button');
   langBtn.type = 'button';
@@ -141,7 +138,7 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   accountLinks.append(profileLink, signInItem, playLink);
   menu.append(sliderLabel, sliderTrack, menuDivider, accountLinks);
   personWrap.append(personBtn, menu);
-  actions.append(search.el, langBtn, themeBtn, personWrap);
+  actions.append(langBtn, themeBtn, personWrap);
   navWrap.append(brand, tabsNav, actions);
   header.appendChild(navWrap);
 
@@ -172,7 +169,6 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
     langBtn.setAttribute('aria-label', t('langToggleAria', lang));
     themeBtn.setAttribute('aria-label', t('themeToggleAria', lang));
     syncThemeKnob();
-    search.syncLabels();
     personBtn.setAttribute('aria-label', t('personMenuAria', lang));
     menu.setAttribute('aria-label', t('personMenuAria', lang));
     sliderTitle.textContent = t('textSizeLabel', lang);

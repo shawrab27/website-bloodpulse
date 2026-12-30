@@ -121,14 +121,19 @@ export function setupLiquidNavPill(navEl) {
     tab.addEventListener('focus', () => moveTo(tab));
   });
   navEl.addEventListener('mouseleave', () => moveTo(navEl.querySelector('.bp-tab.is-active')));
+  navEl.addEventListener('focusout', (e) => {
+    if (!e.relatedTarget || !navEl.contains(e.relatedTarget)) {
+      moveTo(navEl.querySelector('.bp-tab.is-active'));
+    }
+  });
   window.addEventListener('resize', () => moveTo(navEl.querySelector('.bp-tab.is-active'), true), { passive: true });
 }
 
 /**
- * A15: Pulse-shaped red underline travels to the active in-page tab.
+ * A5: Heartbeat-shaped red underline travels ONLY on plain-text tab rows.
  */
 export function setupTabPulseUnderline(rowEl) {
-  if (!rowEl || prefersReducedMotion()) return;
+  if (!rowEl || !rowEl.classList.contains('bp-seg-tabs--underline') || prefersReducedMotion()) return;
   const active = rowEl.querySelector('.bp-seg-tab.is-active');
   if (!active) return;
   let line = rowEl.querySelector('.bp-tab-pulse-line');
@@ -136,14 +141,15 @@ export function setupTabPulseUnderline(rowEl) {
     line = document.createElement('span');
     line.className = 'bp-tab-pulse-line';
     line.setAttribute('aria-hidden', 'true');
+    line.innerHTML = '<svg viewBox="0 0 64 10" preserveAspectRatio="none"><path d="M0 5 L22 5 L26 1.5 L31 8.5 L35 2.5 L38 5 L64 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     rowEl.style.position = 'relative';
     rowEl.appendChild(line);
   }
   const rRect = rowEl.getBoundingClientRect();
   const aRect = active.getBoundingClientRect();
   if (aRect.width === 0) return;
-  line.style.width = `${Math.max(24, Math.round(aRect.width * 0.65))}px`;
-  line.style.transform = `translate3d(${Math.round(aRect.left - rRect.left + aRect.width * 0.175)}px, 0, 0)`;
+  line.style.width = `${Math.round(aRect.width)}px`;
+  line.style.transform = `translate3d(${Math.round(aRect.left - rRect.left)}px, 0, 0)`;
 }
 
 /**
@@ -166,23 +172,24 @@ export function attachMagnetic(el, strength = 0.18) {
 }
 
 /**
- * A10: Liquid red fill on white cards and large capsule feature items on click.
+ * A7: Liquid red fill on white buttons and clickable cards from click point.
  */
 export function attachLiquidCardClick(el) {
   if (!el) return;
   el.classList.add('bp-liquid-card');
   el.addEventListener('click', (e) => {
-    if (prefersReducedMotion()) return;
+    if (el.dataset.noDelay === '1' || prefersReducedMotion()) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
     const r = el.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
+    const x = e.clientX ? e.clientX - r.left : r.width / 2;
+    const y = e.clientY ? e.clientY - r.top : r.height / 2;
     el.style.setProperty('--liq-x', `${Math.round(x)}px`);
     el.style.setProperty('--liq-y', `${Math.round(y)}px`);
     el.classList.add('is-liquid-filled');
-    const isLink = el.tagName === 'A' && el.getAttribute('href') && !el.getAttribute('href').startsWith('#');
+    const isLink = el.tagName === 'A' && el.getAttribute('href') && !el.getAttribute('href').startsWith('#') && el.target !== '_blank';
     if (isLink) {
       e.preventDefault();
-      setTimeout(() => { location.href = el.href; }, 220);
+      setTimeout(() => { location.href = el.href; }, 300);
     } else {
       setTimeout(() => el.classList.remove('is-liquid-filled'), 480);
     }
@@ -190,7 +197,7 @@ export function attachLiquidCardClick(el) {
 }
 
 /**
- * A14: Count-up numbers only, starting when scrolled into view.
+ * B3: Count-up numbers every time the element enters the viewport.
  */
 export function observeCountUp(el, targetValue, { durationMs = 750 } = {}) {
   const num = Number(targetValue);
@@ -198,22 +205,28 @@ export function observeCountUp(el, targetValue, { durationMs = 750 } = {}) {
     if (el) el.textContent = String(Number.isFinite(num) ? num : 0);
     return;
   }
+  let running = false;
   const run = () => {
+    if (running) return;
+    running = true;
     const start = performance.now();
     const step = (now) => {
       const p = Math.min(1, (now - start) / durationMs);
       const eased = 1 - Math.pow(1 - p, 3);
       el.textContent = String(Math.round(num * eased));
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        running = false;
+      }
     };
     requestAnimationFrame(step);
   };
   const io = new IntersectionObserver((entries) => {
     if (entries.some((e) => e.isIntersecting)) {
-      io.disconnect();
       run();
     }
-  }, { threshold: 0.1 });
+  }, { threshold: 0.15 });
   io.observe(el);
 }
 
@@ -238,23 +251,4 @@ export function setupScrollReveal(root = document) {
     { threshold: 0.04, rootMargin: '0px 0px -12px 0px' }
   );
   els.forEach((el) => io.observe(el));
-}
-
-/**
- * A16: Footer words slide in one by one when scrolled into view.
- */
-export function setupFooterWordSlide(footerEl) {
-  if (!footerEl || prefersReducedMotion() || !('IntersectionObserver' in window)) return;
-  const items = footerEl.querySelectorAll('.bp-footer__col-title, .bp-footer__item');
-  items.forEach((el, idx) => {
-    el.style.transitionDelay = `${Math.min(idx * 22, 340)}ms`;
-    el.classList.add('bp-footer-slide-item');
-  });
-  const io = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) {
-      footerEl.classList.add('is-footer-revealed');
-      io.disconnect();
-    }
-  }, { threshold: 0.08 });
-  io.observe(footerEl);
 }

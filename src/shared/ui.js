@@ -153,9 +153,9 @@ export function createErrorState({
   return box;
 }
 
-export function createSegmentedTabs({ tabs, activeId, onChange } = {}) {
+export function createSegmentedTabs({ tabs, activeId, onChange, underline = false } = {}) {
   const nav = document.createElement('div');
-  nav.className = 'bp-seg-tabs';
+  nav.className = `bp-seg-tabs${underline ? ' bp-seg-tabs--underline' : ''}`;
   nav.setAttribute('role', 'tablist');
 
   const buttons = tabs.map((tab) => {
@@ -172,14 +172,14 @@ export function createSegmentedTabs({ tabs, activeId, onChange } = {}) {
       });
       btn.classList.add('is-active');
       btn.setAttribute('aria-selected', 'true');
-      setupTabPulseUnderline(nav);
+      if (underline) setupTabPulseUnderline(nav);
       if (onChange) onChange(tab.id);
     });
     nav.appendChild(btn);
     return btn;
   });
 
-  requestAnimationFrame(() => setupTabPulseUnderline(nav));
+  if (underline) requestAnimationFrame(() => setupTabPulseUnderline(nav));
   return nav;
 }
 
