@@ -194,6 +194,110 @@ export const DEMO_STORY_STATS = DEMO_MODE
   ? { shared: 148, thankYous: 92, districts: 38 }
   : null;
 
+export const DEMO_CAMPUS_SCHOOLS = DEMO_MODE
+  ? {
+      university: [
+        { name: 'BAUST, Saidpur', district: 'Nilphamari', depts: [
+          { code: 'CSE', name: 'Computer Science & Engineering', count: 18 },
+          { code: 'EEE', name: 'Electrical & Electronic Eng.', count: 12 },
+          { code: 'BBA', name: 'Business Administration', count: 15 },
+          { code: 'English', name: 'English Language & Literature', count: 9 },
+          { code: 'Law', name: 'Department of Law', count: 7 },
+          { code: 'IPE', name: 'Industrial & Production Eng.', count: 11 },
+          { code: 'Civil', name: 'Civil Engineering', count: 14 },
+          { code: 'Arch', name: 'Architecture & Design', count: 6 },
+        ] },
+        { name: 'Dhaka University', district: 'Dhaka', depts: [
+          { code: 'CSE', name: 'Computer Science & Engineering', count: 24 },
+          { code: 'Physics', name: 'Department of Physics', count: 16 },
+          { code: 'Economics', name: 'Department of Economics', count: 19 },
+          { code: 'Law', name: 'Department of Law', count: 13 },
+        ] },
+      ],
+      college: [
+        { name: 'Notre Dame College', district: 'Dhaka', depts: [
+          { code: 'Science', name: 'Science Group (HSC)', count: 28 },
+          { code: 'Business', name: 'Business Studies', count: 14 },
+          { code: 'Humanities', name: 'Humanities Group', count: 11 },
+        ] },
+        { name: 'Chattogram College', district: 'Chattogram', depts: [
+          { code: 'Science', name: 'Science Group (HSC)', count: 20 },
+          { code: 'Honours', name: 'Honours Blood Circle', count: 17 },
+        ] },
+      ],
+      school: [
+        { name: 'Sylhet Govt Pilot High School', district: 'Sylhet', depts: [
+          { code: 'Alumni', name: 'Alumni Donor Circle (18+)', count: 15 },
+          { code: 'Teachers', name: 'Teachers & Staff', count: 8 },
+        ] },
+        { name: 'Rajshahi Collegiate School', district: 'Rajshahi', depts: [
+          { code: 'Alumni', name: 'Alumni Donor Circle (18+)', count: 19 },
+          { code: 'Parents', name: 'Parents Support Network', count: 10 },
+        ] },
+      ],
+    }
+  : { university: [], college: [], school: [] };
+
+export const DEMO_NATIONAL_ORGS = DEMO_MODE
+  ? [
+      { id: 'badhan', name: 'Badhan', badge: '50k+ Members', desc: 'A voluntary blood donors organization primarily based in university campuses, dedicated to ensuring safe blood supply across Bangladesh.', isSample: true },
+      { id: 'quantum', name: 'Quantum Foundation', badge: '100k+ Donors', desc: 'A nationwide non-profit voluntary blood donation movement operating modern lab testing and 24/7 emergency dispatch centers.', isSample: true },
+      { id: 'red-crescent', name: 'Bangladesh Red Crescent Society', badge: '35k+ Donors', desc: 'Nationwide humanitarian blood service supporting emergency response and voluntary blood collection across districts.', isSample: true },
+    ]
+  : [];
+
+export const DEMO_CLUB_DETAILS = DEMO_MODE
+  ? {
+      c1: {
+        id: 'c1',
+        name: 'Dhanmondi Blood Circle',
+        district: 'Dhaka',
+        upazila: 'Dhanmondi',
+        about: 'Dhanmondi Blood Circle is a community-led voluntary blood donor network connecting verified local donors with hospitals and families across Dhaka.',
+        members: 240,
+        activeDonors: 118,
+        drives: 14,
+        units: '520+',
+        committee: [
+          { name: 'Nafis Rahman', role: 'President' },
+          { name: 'Tasnim Akter', role: 'General Secretary' },
+          { name: 'Mahmudul Hasan', role: 'Donor Coordinator' },
+        ],
+      },
+      c2: {
+        id: 'c2',
+        name: 'Mirpur Youth Donors',
+        district: 'Dhaka',
+        upazila: 'Mirpur',
+        about: 'Active student and neighborhood donors responding rapidly to hospital blood requests across Mirpur and surrounding areas.',
+        members: 185,
+        activeDonors: 92,
+        drives: 9,
+        units: '340+',
+        committee: [
+          { name: 'Imran Hossain', role: 'Convener' },
+          { name: 'Sadia Islam', role: 'Coordinator' },
+          { name: 'Rashed Karim', role: 'Volunteer Lead' },
+        ],
+      },
+      badhan: {
+        id: 'badhan',
+        name: 'Badhan',
+        district: 'Dhaka',
+        upazila: 'DU Campus',
+        about: 'A voluntary blood donors organization based in university campuses across Bangladesh, promoting free and safe blood donation since 1997.',
+        members: '50k+',
+        activeDonors: '12k+',
+        drives: '400+',
+        units: '100k+',
+        committee: [
+          { name: 'Sample Representative', role: 'Central Committee' },
+          { name: 'Sample Coordinator', role: 'Campus Zone Lead' },
+        ],
+      },
+    }
+  : {};
+
 export const DEMO_PROFILE_DATA = DEMO_MODE
   ? {
       name: 'Arif Hossain',

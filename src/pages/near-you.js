@@ -11,6 +11,7 @@ import { openRequestPopup } from '../shared/requestPopup.js';
 import { createOfflineNotice } from '../shared/offlineNotice.js';
 import { fuzzyMatchDistricts } from '../shared/fuzzyMatch.js';
 import { loadDistrictAreas } from '../shared/geoAreas.js';
+import { renderNearYouSubView } from './nearYouViews.js';
 import {
   createBreadcrumb,
   createSection,
@@ -61,6 +62,11 @@ function fillSelect(selectEl, items, currentValue = '') {
 function renderNearYou(main) {
   const lang = getLang();
   const bn = lang === 'bn';
+  const view = new URLSearchParams(window.location.search).get('view') || '';
+  if (['search', 'results', 'campus', 'clubs', 'club-detail', 'local', 'local-donors'].includes(view)) {
+    renderNearYouSubView(main, view, lang);
+    return;
+  }
   document.body.classList.add('bp-page-r11');
 
   const heroReqBtn = createButton({ label: t('nyReqBtn'), variant: 'primary' });
@@ -147,6 +153,14 @@ function renderNearYou(main) {
   // Find donors (typo-tolerant district search + blood group + district select)
   const donorsSec = createSection(t('nyDonorsTitle'), t('nyDonorsSub'));
   donorsSec.id = 'donors';
+  const donorsHead = donorsSec.querySelector('.bp-section__head');
+  if (donorsHead) {
+    const seeAll = document.createElement('a');
+    seeAll.className = 'bp-map-inline-link';
+    seeAll.href = './near-you.html?view=search';
+    seeAll.textContent = bn ? 'সব দেখুন →' : 'See all →';
+    donorsHead.appendChild(seeAll);
+  }
 
   const searchBar = document.createElement('div');
   searchBar.className = 'bp-card';
@@ -341,6 +355,14 @@ function renderNearYou(main) {
   // Communities (National / Local / Campus)
   const commSec = createSection(t('nyCommTitle'), t('nyCommSub'));
   commSec.id = 'communities';
+  const commHead = commSec.querySelector('.bp-section__head');
+  if (commHead) {
+    const seeAll = document.createElement('a');
+    seeAll.className = 'bp-map-inline-link';
+    seeAll.href = './near-you.html?view=clubs';
+    seeAll.textContent = bn ? 'সব দেখুন →' : 'See all →';
+    commHead.appendChild(seeAll);
+  }
   const commResults = document.createElement('div');
   let commTab = 'national';
   let localDiv = 'All';

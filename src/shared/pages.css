@@ -12819,3 +12819,131 @@ html[lang="bn"] .bp-banner-eyebrow {
     transition: none;
   }
 }
+
+/* R11 Dedicated Sub-views (nearYouViews.js) */
+.bp-nyv-title {
+  color: var(--heading);
+}
+
+.bp-nyv-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bp-nyv-search-grow {
+  flex: 1 1 320px;
+  max-width: none;
+}
+
+.bp-nyv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bp-nyv-donor-card {
+  border-radius: 20px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.bp-nyv-donor-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.bp-nyv-donor-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bp-nyv-blood-chip {
+  min-width: 48px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--primary-container);
+  color: var(--primary-text);
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bp-nyv-card-title {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  color: var(--heading);
+}
+
+.bp-nyv-muted-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.9375rem;
+  color: var(--neutral-text);
+}
+
+.bp-nyv-status {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
+  color: var(--neutral-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bp-nyv-status.is-active {
+  background: var(--bp-soft-blue-bg);
+  border-color: transparent;
+  color: var(--bp-soft-blue-ink);
+}
+
+.bp-nyv-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bp-nyv-campus-host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bp-nyv-dept-card {
+  text-decoration: none;
+}
+
+.bp-nyv-club-photo {
+  border-radius: 24px;
+  border: 1px dashed var(--outline-variant);
+  background: var(--surface-container);
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--neutral-text);
+  font-weight: 600;
+}
