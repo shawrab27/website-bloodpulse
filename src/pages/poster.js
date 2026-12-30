@@ -177,17 +177,21 @@ const QUICK_SWATCHES = [
   { name: 'Charcoal', hex: '#1F1A1A' },
 ];
 
+// 1 kept classic ("Urgent") + 6 new clean editable templates inspired by user references
 const TEMPLATES = [
-  { id: 'urgent', en: 'Urgent', bn: 'জরুরি', bg: '#C30121', accent: '#FFFFFF', bar: '#1F1A1A', badgeBg: '#1F1A1A', badgeFg: '#FFFFFF' },
-  { id: 'clean', en: 'Clean', bn: 'ক্লিন', bg: '#FFFFFF', accent: '#C30121', bar: '#C30121', badgeBg: '#1F1A1A', badgeFg: '#FFFFFF' },
-  { id: 'photo', en: 'Photo', bn: 'ছবি', bg: '#3B0F1A', accent: '#C30121', bar: '#C30121', badgeBg: '#C30121', badgeFg: '#FFFFFF' },
-  { id: 'hope', en: 'Hope', bn: 'আশা', bg: '#FFEDEB', accent: '#66081F', bar: '#66081F', badgeBg: '#66081F', badgeFg: '#FFFFFF' },
+  { id: 'urgent', en: 'Urgent', bn: 'জরুরি', bg: '#C30121', accent: '#FFFFFF', bar: '#1F1A1A', highlight: '#FFE4E6' },
+  { id: 'pulsedark', en: 'Pulse Dark', bn: 'পালস ডার্ক', bg: '#0F172A', accent: '#E11D48', bar: '#C30121', highlight: '#F43F5E' },
+  { id: 'minimal', en: 'Minimal Square', bn: 'মিনিমাল', bg: '#FAF7F7', accent: '#C30121', bar: '#C30121', highlight: '#C30121' },
+  { id: 'banner', en: 'Bold Banner', bn: 'বোল্ড ব্যানার', bg: '#B9001A', accent: '#FFFFFF', bar: '#1F1A1A', highlight: '#C30121' },
+  { id: 'bag', en: 'Clean Bag', bn: 'ব্লাড ব্যাগ', bg: '#FFFBFB', accent: '#C30121', bar: '#C30121', highlight: '#C30121' },
+  { id: 'diagonal', en: 'Diagonal Split', bn: 'ডায়াগোনাল', bg: '#FFFFFF', accent: '#C30121', bar: '#C30121', highlight: '#C30121' },
+  { id: 'rounded', en: 'Rounded Card', bn: 'রাউন্ডেড কার্ড', bg: '#7A0C20', accent: '#FFEDEB', bar: '#4A0714', highlight: '#FF8FA3' },
 ];
 
 const RATIOS = {
-  '1:1': { w: 1080, h: 1080, aspect: '1 / 1', maxW: '31rem' },
-  '4:5': { w: 1080, h: 1350, aspect: '4 / 5', maxW: '26rem' },
-  '9:16': { w: 1080, h: 1920, aspect: '9 / 16', maxW: '19.5rem' },
+  '1:1': { w: 1080, h: 1080, aspect: 1 },
+  '4:5': { w: 1080, h: 1350, aspect: 4 / 5 },
+  '9:16': { w: 1080, h: 1920, aspect: 9 / 16 },
 };
 
 function getLuminance(hex) {
@@ -228,46 +232,148 @@ function clamp(n, min, max) {
   return Math.max(min, Math.min(max, n));
 }
 
-function makeDefaultLayers(state) {
+function makeTemplateLayers(tplId, state) {
   const pBn = state.posterLang === 'bn';
+  const g = state.bloodGroup;
+  const bags = state.bags;
+  const h = state.hospital;
+  const t = state.time;
+  const n = state.note;
+  const emerg = pBn ? 'জরুরি' : 'EMERGENCY';
+  const urgent3 = pBn ? 'জরুরি\nরক্ত\nপ্রয়োজন' : 'URGENT\nBLOOD\nNEEDED';
+
+  const shortBags = String(bags || '').replace(/\s*needed$/i, '').trim() || bags;
+  if (tplId === 'pulsedark') {
+    return [
+      { id: 'brand', type: 'brand', x: 22, y: 10, scale: 0.92, rotation: 0 },
+      { id: 'todayPill', type: 'pill', variant: 'accent', text: `▲ ${emerg}`, x: 77, y: 10, scale: 0.92, rotation: 0 },
+      { id: 'dropBadge', type: 'dropBadge', text: g, sub: shortBags, x: 25, y: 40, scale: 1.15, rotation: 0 },
+      { id: 'div1', type: 'vDivider', x: 47, y: 41, scale: 1, rotation: 0 },
+      { id: 'headline', type: 'headlineAccent', text: urgent3, x: 72, y: 41, scale: 0.95, rotation: 0 },
+      { id: 'hospital', type: 'detail', icon: 'hospital', text: h, x: 35, y: 65, scale: 0.92, rotation: 0 },
+      { id: 'time', type: 'detail', icon: 'clock', text: t, x: 29, y: 72, scale: 0.92, rotation: 0 },
+      { id: 'note', type: 'detail', icon: 'info', text: n, x: 34, y: 79, scale: 0.92, rotation: 0 },
+    ];
+  }
+
+  if (tplId === 'minimal') {
+    return [
+      { id: 'brand', type: 'brand', x: 22, y: 10, scale: 0.92, rotation: 0 },
+      { id: 'todayPill', type: 'pill', variant: 'soft', text: emerg, x: 78, y: 10, scale: 0.96, rotation: 0 },
+      { id: 'dropBadge', type: 'squareBadge', text: g, sub: shortBags, x: 24, y: 40, scale: 1.05, rotation: 0 },
+      { id: 'div1', type: 'vDivider', x: 46, y: 40, scale: 1, rotation: 0 },
+      { id: 'headline', type: 'headlineAccent', text: urgent3, x: 72, y: 40, scale: 0.95, rotation: 0 },
+      { id: 'hospital', type: 'detail', icon: 'hospital', text: h, x: 35, y: 65, scale: 0.92, rotation: 0 },
+      { id: 'time', type: 'detail', icon: 'clock', text: t, x: 29, y: 72, scale: 0.92, rotation: 0 },
+      { id: 'note', type: 'detail', icon: 'info', text: n, x: 34, y: 79, scale: 0.92, rotation: 0 },
+    ];
+  }
+
+  if (tplId === 'banner') {
+    return [
+      { id: 'brand', type: 'brand', x: 22, y: 10, scale: 0.92, rotation: 0 },
+      { id: 'headline', type: 'bannerHeadline', text: urgent3, x: 48, y: 34, scale: 1.0, rotation: -4 },
+      { id: 'dropBadge', type: 'comboPill', text: g, sub: shortBags, x: 50, y: 58, scale: 1.0, rotation: 0 },
+      { id: 'hospital', type: 'detail', icon: 'hospital', text: h, x: 50, y: 69, scale: 0.88, rotation: 0 },
+      { id: 'time', type: 'detail', icon: 'clock', text: t, x: 50, y: 75, scale: 0.88, rotation: 0 },
+      { id: 'note', type: 'detail', icon: 'info', text: n, x: 50, y: 81, scale: 0.88, rotation: 0 },
+    ];
+  }
+
+  if (tplId === 'bag') {
+    return [
+      { id: 'brand', type: 'brand', x: 22, y: 10, scale: 0.92, rotation: 0 },
+      { id: 'dropBadge', type: 'bagBadge', text: g, sub: shortBags, x: 25, y: 47, scale: 1.08, rotation: 0 },
+      { id: 'headline', type: 'headlineAccent', text: urgent3, x: 70, y: 34, scale: 0.96, rotation: 0 },
+      { id: 'div1', type: 'hDivider', x: 64, y: 52, scale: 1, rotation: 0 },
+      { id: 'hospital', type: 'detail', icon: 'hospital', text: h, x: 67, y: 61, scale: 0.88, rotation: 0 },
+      { id: 'time', type: 'detail', icon: 'clock', text: t, x: 62, y: 68, scale: 0.88, rotation: 0 },
+      { id: 'note', type: 'detail', icon: 'info', text: n, x: 66, y: 75, scale: 0.88, rotation: 0 },
+    ];
+  }
+
+  if (tplId === 'diagonal') {
+    return [
+      { id: 'brand', type: 'brand', x: 22, y: 10, scale: 0.92, rotation: 0 },
+      { id: 'headline', type: 'headlineAccent', text: urgent3, x: 32, y: 38, scale: 0.98, rotation: 0 },
+      { id: 'dropBadge', type: 'dropBadge', text: g, sub: shortBags, x: 78, y: 44, scale: 1.15, rotation: 0 },
+      { id: 'hospital', type: 'detail', icon: 'hospital', text: h, x: 33, y: 63, scale: 0.9, rotation: 0 },
+      { id: 'time', type: 'detail', icon: 'clock', text: t, x: 27, y: 70, scale: 0.9, rotation: 0 },
+      { id: 'note', type: 'detail', icon: 'info', text: n, x: 32, y: 77, scale: 0.9, rotation: 0 },
+    ];
+  }
+
+  if (tplId === 'rounded') {
+    return [
+      { id: 'brand', type: 'brand', x: 50, y: 10, scale: 0.92, rotation: 0 },
+      { id: 'headline', type: 'headlineAccent', text: urgent3, align: 'center', x: 50, y: 35, scale: 1.02, rotation: 0 },
+      { id: 'dropBadge', type: 'dropBadge', text: g, sub: '', x: 26, y: 68, scale: 0.82, rotation: 0 },
+      { id: 'div1', type: 'vDivider', x: 40, y: 68, scale: 0.78, rotation: 0 },
+      { id: 'hospital', type: 'detail', icon: 'hospital', text: h, x: 64, y: 61, scale: 0.85, rotation: 0 },
+      { id: 'time', type: 'detail', icon: 'clock', text: t, x: 58, y: 68, scale: 0.85, rotation: 0 },
+      { id: 'note', type: 'detail', icon: 'info', text: n, x: 63, y: 75, scale: 0.85, rotation: 0 },
+    ];
+  }
+
+  // Default kept classic: "urgent"
   return [
     { id: 'brand', type: 'brand', x: 23, y: 11, scale: 1, rotation: 0 },
-    {
-      id: 'todayPill', type: 'pill', variant: 'accent',
-      text: pBn ? 'আজ রক্ত প্রয়োজন' : 'Blood needed today',
-      x: 78, y: 11, scale: 1, rotation: 0,
-    },
-    {
-      id: 'dropBadge', type: 'dropBadge',
-      text: state.bloodGroup,
-      x: 19, y: 37, scale: 1, rotation: 0,
-    },
-    {
-      id: 'bagsPill', type: 'pill', variant: 'bar',
-      text: state.bags,
-      x: 52, y: 26, scale: 1, rotation: 0,
-    },
-    {
-      id: 'headline', type: 'headline',
-      text: pBn ? 'জরুরি\nরক্ত প্রয়োজন' : 'URGENT\nBLOOD NEEDED',
-      x: 64, y: 40, scale: 1, rotation: 0,
-    },
-    {
-      id: 'hospital', type: 'detail', icon: 'hospital',
-      text: state.hospital,
-      x: 36, y: 61, scale: 1, rotation: 0,
-    },
-    {
-      id: 'time', type: 'detail', icon: 'clock',
-      text: state.time,
-      x: 30, y: 69, scale: 1, rotation: 0,
-    },
-    {
-      id: 'note', type: 'detail', icon: 'info',
-      text: state.note,
-      x: 35, y: 77, scale: 1, rotation: 0,
-    },
+    { id: 'todayPill', type: 'pill', variant: 'accent', text: pBn ? 'আজ রক্ত প্রয়োজন' : 'Blood needed today', x: 76, y: 11, scale: 0.92, rotation: 0 },
+    { id: 'dropBadge', type: 'dropBadge', text: g, sub: '', x: 20, y: 38, scale: 1, rotation: 0 },
+    { id: 'bagsPill', type: 'pill', variant: 'bar', text: bags, x: 54, y: 26, scale: 0.95, rotation: 0 },
+    { id: 'headline', type: 'headline', text: pBn ? 'জরুরি\nরক্ত প্রয়োজন' : 'URGENT\nBLOOD NEEDED', x: 65, y: 41, scale: 0.95, rotation: 0 },
+    { id: 'hospital', type: 'detail', icon: 'hospital', text: h, x: 35, y: 63, scale: 0.94, rotation: 0 },
+    { id: 'time', type: 'detail', icon: 'clock', text: t, x: 29, y: 70, scale: 0.94, rotation: 0 },
+    { id: 'note', type: 'detail', icon: 'info', text: n, x: 34, y: 77, scale: 0.94, rotation: 0 },
   ];
+}
+
+function makeDefaultLayers(state) {
+  return makeTemplateLayers(state.template || 'urgent', state);
+}
+
+function templateBackdropSvg(tplId, accentHex, bgHex) {
+  const isLight = getLuminance(bgHex) > 0.45;
+  if (tplId === 'pulsedark') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-r06-backdrop-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle cx="380" cy="390" r="170" fill="${accentHex}" opacity="0.16"/>
+      <path d="M210 300 H282 L298 256 L316 334 L334 282 L348 300 H404" fill="none" stroke="${accentHex}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+    </svg>`;
+  }
+  if (tplId === 'minimal') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-r06-backdrop-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle cx="360" cy="18" r="118" fill="${accentHex}" opacity="0.1"/>
+      <circle cx="390" cy="350" r="95" fill="${accentHex}" opacity="0.08"/>
+      <rect x="28" y="222" width="235" height="106" rx="16" fill="none" stroke="${accentHex}" stroke-opacity="0.22" stroke-width="2"/>
+    </svg>`;
+  }
+  if (tplId === 'banner') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-r06-backdrop-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <polygon points="0,0 245,0 130,400 0,400" fill="#000000" opacity="0.14"/>
+      <circle cx="360" cy="40" r="90" fill="#FFFFFF" opacity="0.06"/>
+    </svg>`;
+  }
+  if (tplId === 'bag') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-r06-backdrop-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle cx="375" cy="15" r="96" fill="${accentHex}" opacity="0.14"/>
+      <circle cx="15" cy="370" r="88" fill="${accentHex}" opacity="0.1"/>
+    </svg>`;
+  }
+  if (tplId === 'diagonal') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-r06-backdrop-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <polygon points="300,0 400,0 400,400 185,400" fill="${accentHex}"/>
+      <polygon points="265,0 290,0 175,400 150,400" fill="${accentHex}" opacity="0.18"/>
+    </svg>`;
+  }
+  if (tplId === 'rounded') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-r06-backdrop-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M0 95 Q190 40 400 150 V400 H0 Z" fill="#FFFFFF" opacity="0.05"/>
+      <rect x="28" y="214" width="344" height="114" rx="57" fill="#FFEDEB" opacity="0.96"/>
+    </svg>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-r06-backdrop-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M335 72 C335 72 260 162 260 218 C260 262 293.6 296 335 296 C376.4 296 410 262 410 218 C410 162 335 72 335 72Z" fill="${isLight ? '#000000' : '#FFFFFF'}" opacity="0.11"/>
+  </svg>`;
 }
 
 function renderPoster(main) {
@@ -291,6 +397,7 @@ function renderPoster(main) {
     bgColor: '#C30121',
     accentColor: '#FFFFFF',
     barColor: '#1F1A1A',
+    highlightColor: '#FFE4E6',
     colorTarget: 'bg',
     posterLang: uiBn ? 'bn' : 'en',
     bloodGroup: 'B+',
@@ -351,6 +458,10 @@ function renderPoster(main) {
   function syncLayerFromField(id, text) {
     const l = state.layers.find((x) => x.id === id);
     if (l) l.text = text;
+    if (id === 'bagsPill') {
+      const b = state.layers.find((x) => x.id === 'dropBadge' && 'sub' in x);
+      if (b) b.sub = text;
+    }
   }
 
   // 1) FULL-BLEED BLUSH HERO
@@ -521,21 +632,46 @@ function renderPoster(main) {
     return state.posterLang === 'bn' ? '"Anek Bangla", sans-serif' : '"Anek Latin", "Inter", sans-serif';
   }
 
+  function fitPosterBox() {
+    const r = RATIOS[state.ratio];
+    const sw = Math.max(180, stageArea.clientWidth - 16);
+    const sh = Math.max(220, stageArea.clientHeight - 16);
+    const fitH = Math.min(sh, sw / r.aspect);
+    const fitW = fitH * r.aspect;
+    posterBox.style.width = `${Math.round(fitW)}px`;
+    posterBox.style.height = `${Math.round(fitH)}px`;
+    posterBox.style.maxWidth = '100%';
+    posterBox.style.maxHeight = '100%';
+    const pu = clamp(Math.min(fitW, fitH) / 480, 0.56, 1.06);
+    posterBox.style.setProperty('--pu', String(pu));
+  }
+
+  window.addEventListener('resize', () => {
+    fitPosterBox();
+  });
+
   function applyTemplate(tplId) {
     const tpl = TEMPLATES.find((t) => t.id === tplId) || TEMPLATES[0];
     state.template = tpl.id;
     state.bgColor = tpl.bg;
     state.accentColor = tpl.accent;
     state.barColor = tpl.bar;
-    state.themeId = tpl.id === 'urgent' ? 'crimson' : tpl.id === 'clean' ? 'white' : tpl.id === 'hope' ? 'rose' : 'maroon';
+    state.highlightColor = tpl.highlight || tpl.accent;
+    state.themeId = tpl.id === 'urgent' ? 'crimson' : tpl.id === 'minimal' || tpl.id === 'bag' || tpl.id === 'diagonal' ? 'white' : tpl.id === 'rounded' ? 'maroon' : 'custom';
+    state.layers = makeTemplateLayers(tpl.id, state);
+    state.selectedId = null;
+    state.editingId = null;
   }
 
   function buildLayerContent(layer, fg, barFg) {
     const content = document.createElement('div');
     content.className = 'bp-r06-layer__inner';
+    const isRoundedDetail = state.template === 'rounded' && layer.type === 'detail';
+    const effectiveFg = isRoundedDetail ? '#1F1A1A' : fg;
 
     if (layer.type === 'brand') {
       content.classList.add('bp-r06-poster__brand');
+      content.style.color = fg;
       const logoWrap = document.createElement('span');
       logoWrap.className = 'bp-r06-poster__logo-wrap';
       const img = document.createElement('img');
@@ -552,17 +688,121 @@ function renderPoster(main) {
     if (layer.type === 'pill') {
       content.classList.add('bp-r06-poster__pill');
       const isBar = layer.variant === 'bar';
-      const bg = isBar ? state.barColor : state.accentColor;
+      const isSoft = layer.variant === 'soft';
+      const bg = isBar ? state.barColor : isSoft ? '#FDE4E7' : state.accentColor;
       content.style.background = bg;
-      content.style.color = isBar ? barFg : contrastText(bg);
+      content.style.color = isBar ? barFg : isSoft ? '#C30121' : contrastText(bg);
       content.textContent = layer.text;
       return content;
     }
 
     if (layer.type === 'dropBadge') {
       content.classList.add('bp-r06-poster__drop');
-      const fill = state.template === 'clean' || state.template === 'hope' ? state.barColor : state.accentColor;
+      const fill = state.template === 'rounded' ? '#C30121' : state.template === 'diagonal' ? '#FFFFFF' : state.accentColor;
       content.appendChild(createDropSvgEl(layer.text, fill, contrastText(fill)));
+      if (layer.sub) {
+        const sub = document.createElement('span');
+        sub.className = 'bp-r06-drop-sub';
+        sub.style.color = contrastText(fill);
+        sub.textContent = layer.sub;
+        content.appendChild(sub);
+      }
+      return content;
+    }
+
+    if (layer.type === 'squareBadge') {
+      content.classList.add('bp-r06-sq-badge');
+      content.style.background = state.accentColor;
+      content.style.color = contrastText(state.accentColor);
+      const big = document.createElement('strong');
+      big.textContent = layer.text;
+      content.appendChild(big);
+      if (layer.sub) {
+        const sm = document.createElement('span');
+        sm.textContent = layer.sub;
+        content.appendChild(sm);
+      }
+      return content;
+    }
+
+    if (layer.type === 'bagBadge') {
+      content.classList.add('bp-r06-bag-badge');
+      content.innerHTML = `<svg viewBox="0 0 110 156" class="bp-r06-bag-svg" aria-hidden="true">
+        <path d="M55 4V16" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
+        <rect x="14" y="16" width="82" height="108" rx="18" fill="#E2E8F0"/>
+        <rect x="20" y="22" width="70" height="96" rx="13" fill="#FFFFFF"/>
+        <path d="M20 40H90V105C90 112.2 84.2 118 77 118H33C25.8 118 20 112.2 20 105V40Z" fill="${state.accentColor}"/>
+        <rect x="22" y="48" width="66" height="44" rx="8" fill="#FFFFFF"/>
+        <rect x="46" y="124" width="18" height="10" rx="3" fill="#94A3B8"/>
+        <path d="M55 134V154" stroke="${state.accentColor}" stroke-width="5" stroke-linecap="round"/>
+      </svg>`;
+      const label = document.createElement('div');
+      label.className = 'bp-r06-bag-label';
+      const big = document.createElement('strong');
+      big.textContent = layer.text;
+      label.appendChild(big);
+      if (layer.sub) {
+        const sm = document.createElement('span');
+        sm.textContent = layer.sub;
+        label.appendChild(sm);
+      }
+      content.appendChild(label);
+      return content;
+    }
+
+    if (layer.type === 'comboPill') {
+      content.classList.add('bp-r06-combo-pill');
+      const d = document.createElement('span');
+      d.className = 'bp-r06-combo-drop';
+      d.style.background = state.bgColor;
+      d.style.color = '#FFFFFF';
+      d.textContent = layer.text;
+      const bar = document.createElement('span');
+      bar.className = 'bp-r06-combo-sep';
+      const s = document.createElement('strong');
+      s.style.color = state.bgColor;
+      s.textContent = layer.sub || '2 bags';
+      content.append(d, bar, s);
+      return content;
+    }
+
+    if (layer.type === 'bannerHeadline') {
+      content.classList.add('bp-r06-banner-box');
+      const lines = String(layer.text || '').split('\n');
+      lines.forEach((ln, i) => {
+        const sp = document.createElement('span');
+        sp.textContent = ln;
+        if (i === 1) sp.style.color = state.highlightColor || '#C30121';
+        content.appendChild(sp);
+      });
+      return content;
+    }
+
+    if (layer.type === 'headlineAccent') {
+      content.classList.add('bp-r06-poster__headline', 'is-accented');
+      if (layer.align === 'center') content.style.textAlign = 'center';
+      content.style.color = layer.customColor || fg;
+      const lines = String(layer.text || '').split('\n');
+      lines.forEach((ln, i) => {
+        const sp = document.createElement('span');
+        sp.className = 'bp-r06-hl-line';
+        sp.textContent = ln;
+        if (i === 1) sp.style.color = state.highlightColor || state.accentColor;
+        content.appendChild(sp);
+      });
+      return content;
+    }
+
+    if (layer.type === 'vDivider') {
+      content.classList.add('bp-r06-vdivider');
+      content.style.background = isLightColor(state.bgColor) ? 'rgba(31,26,26,0.28)' : 'rgba(255,255,255,0.35)';
+      if (state.template === 'rounded') content.style.background = 'rgba(122,12,32,0.35)';
+      return content;
+    }
+
+    if (layer.type === 'hDivider') {
+      content.classList.add('bp-r06-hdivider');
+      content.style.background = state.accentColor;
       return content;
     }
 
@@ -582,7 +822,7 @@ function renderPoster(main) {
 
     if (layer.type === 'detail') {
       content.classList.add('bp-r06-poster__detail-row');
-      content.style.color = fg;
+      content.style.color = effectiveFg;
       const ic = document.createElement('span');
       ic.className = 'bp-r06-poster__det-ic';
       ic.innerHTML = UI_ICONS[layer.icon] || UI_ICONS.info;
@@ -613,13 +853,18 @@ function renderPoster(main) {
     return content;
   }
 
+  function isLightColor(hex) {
+    return getLuminance(hex) > 0.45;
+  }
+
   function startInlineEdit(layer, layerEl) {
-    if (!['pill', 'dropBadge', 'headline', 'detail', 'customText'].includes(layer.type)) return;
+    if (!['pill', 'dropBadge', 'squareBadge', 'bagBadge', 'comboPill', 'headline', 'headlineAccent', 'bannerHeadline', 'detail', 'customText'].includes(layer.type)) return;
     state.selectedId = layer.id;
     state.editingId = layer.id;
     layerEl.classList.add('is-editing');
 
-    const input = document.createElement(layer.type === 'headline' || layer.type === 'customText' ? 'textarea' : 'input');
+    const isMulti = ['headline', 'headlineAccent', 'bannerHeadline', 'customText'].includes(layer.type);
+    const input = document.createElement(isMulti ? 'textarea' : 'input');
     input.className = 'bp-r06-inline-edit';
     input.value = layer.text;
     if (input.tagName === 'TEXTAREA') input.rows = 2;
@@ -825,33 +1070,22 @@ function renderPoster(main) {
   }
 
   function drawPreview() {
-    const r = RATIOS[state.ratio];
+    fitPosterBox();
     const fg = contrastText(state.bgColor);
     const barFg = contrastText(state.barColor);
     const font = getPosterFont();
 
-    posterBox.style.aspectRatio = r.aspect;
-    posterBox.style.maxWidth = r.maxW;
     posterBox.style.color = fg;
     posterBox.style.fontFamily = font;
-    posterBox.style.background = state.template === 'photo' && state.photoDataUrl
-      ? `linear-gradient(rgba(102,8,31,0.78), rgba(20,11,13,0.9)), url(${state.photoDataUrl}) center/cover`
-      : state.bgColor;
+    posterBox.style.background = state.bgColor;
     posterBox.innerHTML = '';
 
-    // Watermark drop
+    // Clean geometric vector backdrop specific to each template
     const wm = document.createElement('div');
-    wm.className = 'bp-r06-poster__wm';
+    wm.className = 'bp-r06-poster__wm-full';
     wm.setAttribute('aria-hidden', 'true');
-    wm.innerHTML = '<svg viewBox="0 0 180 220" fill="none"><path d="M90 8C90 8 18 92 18 142C18 181.8 50.2 214 90 214C129.8 214 162 181.8 162 142C162 92 90 8 90 8Z" fill="currentColor"/></svg>';
+    wm.innerHTML = templateBackdropSvg(state.template, state.accentColor, state.bgColor);
     posterBox.appendChild(wm);
-
-    if (state.template === 'clean') {
-      const strip = document.createElement('div');
-      strip.className = 'bp-r06-poster__strip';
-      strip.style.background = state.barColor;
-      posterBox.appendChild(strip);
-    }
 
     // Live rotation angle pill
     const angleBadge = document.createElement('div');
@@ -929,16 +1163,11 @@ function renderPoster(main) {
       }
     }
 
-    ctx.save();
-    ctx.globalAlpha = 0.12;
-    ctx.fillStyle = fg;
-    drawDropPath(ctx, dw - 165, dh * 0.42, 6);
-    ctx.fill();
-    ctx.restore();
-
-    if (state.template === 'clean') {
-      ctx.fillStyle = state.barColor;
-      ctx.fillRect(0, 0, dw, 22);
+    // Draw template SVG backdrop cleanly onto export canvas
+    const bdSvg = templateBackdropSvg(state.template, state.accentColor, state.bgColor);
+    const bdImg = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(bdSvg)}`);
+    if (bdImg) {
+      ctx.drawImage(bdImg, 0, 0, dw, dh);
     }
 
     const logoImg = await loadImage(logoUrl);
@@ -948,6 +1177,9 @@ function renderPoster(main) {
       ctx.translate((layer.x / 100) * dw, (layer.y / 100) * dh);
       ctx.rotate((layer.rotation * Math.PI) / 180);
       ctx.scale(layer.scale, layer.scale);
+
+      const isRoundedDetail = state.template === 'rounded' && layer.type === 'detail';
+      const effFg = isRoundedDetail ? '#1F1A1A' : fg;
 
       if (layer.type === 'brand') {
         if (logoImg) {
@@ -963,8 +1195,9 @@ function renderPoster(main) {
         ctx.fillText('BloodPulse', -38, 0);
       } else if (layer.type === 'pill') {
         const isBar = layer.variant === 'bar';
-        const bg = isBar ? state.barColor : state.accentColor;
-        const pfg = isBar ? barFg : contrastText(bg);
+        const isSoft = layer.variant === 'soft';
+        const bg = isBar ? state.barColor : isSoft ? '#FDE4E7' : state.accentColor;
+        const pfg = isBar ? barFg : isSoft ? '#C30121' : contrastText(bg);
         const fz = Math.round((isBar ? 16 : 13) * unit);
         ctx.font = `800 ${fz}px ${font}`;
         const tw = ctx.measureText(layer.text).width;
@@ -978,7 +1211,7 @@ function renderPoster(main) {
         ctx.textBaseline = 'middle';
         ctx.fillText(layer.text, 0, 1);
       } else if (layer.type === 'dropBadge') {
-        const fill = state.template === 'clean' || state.template === 'hope' ? state.barColor : state.accentColor;
+        const fill = state.template === 'rounded' ? '#C30121' : state.template === 'diagonal' ? '#FFFFFF' : state.accentColor;
         drawDropPath(ctx, 0, -10, 4.1);
         ctx.fillStyle = fill;
         ctx.fill();
@@ -986,21 +1219,98 @@ function renderPoster(main) {
         ctx.font = `800 84px ${font}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(layer.text, 0, 52);
-      } else if (layer.type === 'headline' || layer.type === 'customText') {
-        const fz = Math.round((layer.type === 'headline' ? 35 : 22) * unit);
+        ctx.fillText(layer.text, 0, layer.sub ? 38 : 52);
+        if (layer.sub) {
+          ctx.font = `700 28px ${font}`;
+          ctx.fillText(layer.sub, 0, 96);
+        }
+      } else if (layer.type === 'squareBadge') {
+        const s = Math.round(120 * unit);
+        drawRoundedRect(ctx, -s / 2, -s / 2, s, s, 28);
+        ctx.fillStyle = state.accentColor;
+        ctx.fill();
+        ctx.fillStyle = contrastText(state.accentColor);
+        ctx.font = `900 ${Math.round(44 * unit)}px ${font}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(layer.text, 0, layer.sub ? -14 : 0);
+        if (layer.sub) {
+          ctx.font = `700 ${Math.round(14 * unit)}px ${font}`;
+          ctx.fillText(layer.sub, 0, 38);
+        }
+      } else if (layer.type === 'bagBadge') {
+        const bagSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 156"><path d="M55 4V16" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/><rect x="14" y="16" width="82" height="108" rx="18" fill="#E2E8F0"/><rect x="20" y="22" width="70" height="96" rx="13" fill="#FFFFFF"/><path d="M20 40H90V105C90 112.2 84.2 118 77 118H33C25.8 118 20 112.2 20 105V40Z" fill="${state.accentColor}"/><rect x="28" y="48" width="54" height="44" rx="8" fill="#FFFFFF"/><rect x="46" y="124" width="18" height="10" rx="3" fill="#94A3B8"/><path d="M55 134V154" stroke="${state.accentColor}" stroke-width="5" stroke-linecap="round"/></svg>`;
+        const bImg = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(bagSvg)}`);
+        const bw = Math.round(115 * unit);
+        const bh = Math.round(162 * unit);
+        if (bImg) ctx.drawImage(bImg, -bw / 2, -bh / 2, bw, bh);
+        ctx.fillStyle = '#1F1A1A';
+        ctx.font = `900 ${Math.round(24 * unit)}px ${font}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(layer.text, 0, layer.sub ? -14 : -4);
+        if (layer.sub) {
+          ctx.font = `800 ${Math.round(11 * unit)}px ${font}`;
+          ctx.fillText(layer.sub, 0, 14);
+        }
+      } else if (layer.type === 'comboPill') {
+        const pw = Math.round(210 * unit);
+        const ph = Math.round(52 * unit);
+        drawRoundedRect(ctx, -pw / 2, -ph / 2, pw, ph, ph / 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.fillStyle = state.bgColor;
+        ctx.beginPath();
+        ctx.arc(-pw / 2 + ph / 2 + 8, 0, ph * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `900 ${Math.round(16 * unit)}px ${font}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(layer.text, -pw / 2 + ph / 2 + 8, 1);
+        ctx.fillStyle = state.bgColor;
+        ctx.font = `900 ${Math.round(19 * unit)}px ${font}`;
+        ctx.fillText(layer.sub || '2 bags', 28, 1);
+      } else if (layer.type === 'bannerHeadline') {
+        const fz = Math.round(35 * unit);
         const lines = String(layer.text || '').split('\n');
-        ctx.fillStyle = layer.customColor || fg;
-        ctx.font = `800 ${fz}px ${font}`;
-        ctx.textAlign = 'left';
+        ctx.font = `900 ${fz}px ${font}`;
+        const maxW = Math.max(...lines.map((l) => ctx.measureText(l).width), 120);
+        const bw = maxW + Math.round(56 * unit);
+        const bh = lines.length * fz * 1.05 + Math.round(28 * unit);
+        drawRoundedRect(ctx, -bw / 2, -bh / 2, bw, bh, 18);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const startY = -((lines.length - 1) * fz * 1.05) / 2;
+        lines.forEach((ln, idx) => {
+          ctx.fillStyle = idx === 1 ? (state.highlightColor || '#C30121') : '#1F1A1A';
+          ctx.fillText(ln, 0, startY + idx * fz * 1.05);
+        });
+      } else if (layer.type === 'vDivider') {
+        ctx.fillStyle = isLightColor(state.bgColor) ? 'rgba(31,26,26,0.28)' : 'rgba(255,255,255,0.35)';
+        ctx.fillRect(-2, -Math.round(70 * unit), 4, Math.round(140 * unit));
+      } else if (layer.type === 'hDivider') {
+        ctx.fillStyle = state.accentColor;
+        ctx.fillRect(-Math.round(44 * unit), -3, Math.round(88 * unit), 6);
+      } else if (layer.type === 'headline' || layer.type === 'headlineAccent' || layer.type === 'customText') {
+        const fz = Math.round((layer.type === 'customText' ? 22 : 34) * unit);
+        const lines = String(layer.text || '').split('\n');
+        ctx.font = `900 ${fz}px ${font}`;
+        const centered = layer.align === 'center';
+        ctx.textAlign = centered ? 'center' : 'left';
         ctx.textBaseline = 'middle';
         const maxW = Math.max(...lines.map((l) => ctx.measureText(l).width), 40);
-        const lh = fz * 1.05;
+        const lh = fz * 1.02;
         const startY = -((lines.length - 1) * lh) / 2;
-        lines.forEach((ln, idx) => ctx.fillText(ln, -maxW / 2, startY + idx * lh));
+        lines.forEach((ln, idx) => {
+          ctx.fillStyle = layer.type === 'headlineAccent' && idx === 1 ? (state.highlightColor || state.accentColor) : (layer.customColor || fg);
+          ctx.fillText(ln, centered ? 0 : -maxW / 2, startY + idx * lh);
+        });
       } else if (layer.type === 'detail') {
-        const fz = Math.round(16 * unit);
-        ctx.fillStyle = fg;
+        const fz = Math.round(15 * unit);
+        ctx.fillStyle = effFg;
         ctx.font = `700 ${fz}px ${font}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1140,46 +1450,33 @@ function renderPoster(main) {
       tick.innerHTML = UI_ICONS.check;
       mini.appendChild(tick);
     }
-    if (tpl.id === 'clean') {
-      const s = document.createElement('div');
-      s.className = 'bp-r06-mini__strip';
-      s.style.background = tpl.bar;
-      mini.appendChild(s);
+
+    const bgWrap = document.createElement('div');
+    bgWrap.className = 'bp-r06-mini__bg';
+    bgWrap.innerHTML = templateBackdropSvg(tpl.id, tpl.accent, tpl.bg);
+    mini.appendChild(bgWrap);
+
+    const mBody = document.createElement('div');
+    mBody.className = 'bp-r06-mini__content';
+    const topTxt = document.createElement('span');
+    topTxt.className = 'bp-r06-mini__brand';
+    topTxt.textContent = 'BloodPulse';
+    const center = document.createElement('div');
+    center.className = `bp-r06-mini__hero is-${tpl.id}`;
+    const bdg = document.createElement('span');
+    bdg.className = `bp-r06-mini__badge is-${tpl.id}`;
+    bdg.style.background = tpl.id === 'rounded' ? '#C30121' : tpl.id === 'diagonal' ? '#FFFFFF' : tpl.accent;
+    bdg.style.color = contrastText(bdg.style.background);
+    bdg.textContent = state.bloodGroup;
+    const hl = document.createElement('strong');
+    hl.textContent = uiBn ? 'জরুরি রক্ত' : 'URGENT\nBLOOD';
+    if (tpl.id === 'banner') {
+      hl.className = 'bp-r06-mini__banner-hl';
     }
-    if (tpl.id === 'photo') {
-      mini.style.background = 'linear-gradient(180deg, #66081F 0%, #241016 100%)';
-    }
-
-    const mTop = document.createElement('div');
-    mTop.className = 'bp-r06-mini__top';
-    const bName = document.createElement('span');
-    bName.textContent = 'BloodPulse';
-    const tTag = document.createElement('span');
-    tTag.textContent = uiBn ? 'আজ' : 'Today';
-    mTop.append(bName, tTag);
-
-    const mMid = document.createElement('div');
-    mMid.className = 'bp-r06-mini__mid';
-    const d = document.createElement('span');
-    d.className = 'bp-r06-mini__drop';
-    const dFill = tpl.id === 'clean' || tpl.id === 'hope' ? tpl.bar : tpl.accent;
-    d.style.background = dFill;
-    d.style.color = contrastText(dFill);
-    d.textContent = state.bloodGroup;
-    const tx = document.createElement('div');
-    tx.className = 'bp-r06-mini__tx';
-    const bgTag = document.createElement('span');
-    bgTag.style.background = tpl.badgeBg;
-    bgTag.style.color = tpl.badgeFg;
-    bgTag.textContent = uiBn ? '২ ব্যাগ' : '2 bags';
-    const hTxt = document.createElement('strong');
-    hTxt.textContent = uiBn ? 'জরুরি রক্ত' : 'URGENT BLOOD';
-    tx.append(bgTag, hTxt);
-    mMid.append(d, tx);
-
-    const mLoc = document.createElement('div');
-    mLoc.className = 'bp-r06-mini__loc';
-    mLoc.textContent = uiBn ? 'ঢাকা মেডিকেল · ৬ টা' : 'Dhaka Medical · 6 PM';
+    if (tpl.id === 'diagonal') center.append(hl, bdg);
+    else if (tpl.id === 'banner') center.append(hl, bdg);
+    else center.append(bdg, hl);
+    mBody.append(topTxt, center);
 
     const mBar = document.createElement('div');
     mBar.className = 'bp-r06-mini__bar';
@@ -1187,7 +1484,7 @@ function renderPoster(main) {
     mBar.style.color = contrastText(tpl.bar);
     mBar.textContent = state.phone;
 
-    mini.append(mTop, mMid, mLoc, mBar);
+    mini.append(mBody, mBar);
     const lbl = document.createElement('span');
     lbl.className = 'bp-r06-tpl-lbl';
     lbl.textContent = uiBn ? tpl.bn : tpl.en;
@@ -1559,6 +1856,7 @@ function renderPoster(main) {
           state.bgColor = th.bg;
           state.accentColor = th.dot;
           state.barColor = th.bar;
+          state.highlightColor = th.dot === '#FFFFFF' ? '#FFE4E6' : th.dot;
           drawPreview();
           renderToolPanel();
         });
