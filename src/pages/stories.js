@@ -45,7 +45,14 @@ function openShareStoryModal(bn) {
   body.append(titleF.el, textF.el, status);
   const actions = document.createElement('div');
   actions.className = 'bp-modal__actions';
-  const close = () => backdrop.remove();
+  const close = () => {
+    document.removeEventListener('keydown', onKey);
+    backdrop.remove();
+  };
+  const onKey = (e) => {
+    if (e.key === 'Escape') close();
+  };
+  document.addEventListener('keydown', onKey);
   closeX.addEventListener('click', close);
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
   actions.append(
@@ -73,19 +80,56 @@ function openShareStoryModal(bn) {
 
 function renderStories(main) {
   const bn = getLang() === 'bn';
-  const heroBand = document.createElement('div');
-  heroBand.className = 'bp-hero-band';
-  heroBand.append(
-    createBreadcrumb(t('stTitle'), { label: t('commonHome'), href: ROUTES.home }),
-    createPageHero({
-      title: t('stTitle'),
-      lead: t('stLead'),
-      actions: [
-        createButton({ label: t('stShareCta'), variant: 'primary', onClick: () => openShareStoryModal(bn) }),
-      ],
-    }).el
-  );
+  document.body.classList.add('bp-page-r15');
+
+  const heroBand = document.createElement('section');
+  heroBand.className = 'bp-r15-hero';
+  const heroInner = document.createElement('div');
+  heroInner.className = 'bp-r15-hero__inner';
+  const crumbRow = document.createElement('div');
+  crumbRow.className = 'bp-r03-crumb-row';
+  const backLink = document.createElement('a');
+  backLink.className = 'bp-breadcrumb__back bp-r03-back';
+  backLink.href = ROUTES.home;
+  backLink.setAttribute('aria-label', bn ? 'ফিরে যান' : 'Back');
+  backLink.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+  const nav = document.createElement('nav');
+  nav.className = 'bp-r03-crumb';
+  nav.setAttribute('aria-label', 'Breadcrumb');
+  const a1 = document.createElement('a');
+  a1.className = 'bp-breadcrumb__link';
+  a1.href = ROUTES.home;
+  a1.textContent = bn ? 'রক্ত' : 'Blood';
+  const sep = document.createElement('span');
+  sep.className = 'bp-breadcrumb__sep';
+  sep.textContent = '/';
+  const curr = document.createElement('span');
+  curr.className = 'bp-breadcrumb__curr';
+  curr.setAttribute('aria-current', 'page');
+  curr.textContent = t('stTitle');
+  nav.append(a1, sep, curr);
+  crumbRow.append(backLink, nav);
+
+  const heroRow = document.createElement('div');
+  heroRow.className = 'bp-r11-hero__row';
+  const copy = document.createElement('div');
+  copy.className = 'bp-r15-hero__copy';
+  const h1 = document.createElement('h1');
+  h1.className = 'bp-r15-hero__title';
+  h1.textContent = t('stTitle');
+  const p = document.createElement('p');
+  p.className = 'bp-r15-hero__lead';
+  p.textContent = t('stLead');
+  copy.append(h1, p);
+  const shareBtn = createButton({ label: t('stShareCta'), variant: 'primary', onClick: () => openShareStoryModal(bn) });
+  heroRow.append(copy, shareBtn);
+  heroInner.append(crumbRow, heroRow);
+  heroBand.appendChild(heroInner);
   main.appendChild(heroBand);
+
+  const bodyWrap = document.createElement('div');
+  bodyWrap.className = 'bp-r15-body';
+  main.appendChild(bodyWrap);
 
   const wallGrid = document.createElement('div');
   wallGrid.className = 'bp-grid-3';
@@ -163,7 +207,14 @@ function renderStories(main) {
               body.append(meta, fullP);
               const actions = document.createElement('div');
               actions.className = 'bp-modal__actions';
-              const close = () => backdrop.remove();
+              const close = () => {
+                document.removeEventListener('keydown', onKey);
+                backdrop.remove();
+              };
+              const onKey = (e) => {
+                if (e.key === 'Escape') close();
+              };
+              document.addEventListener('keydown', onKey);
               closeX.addEventListener('click', close);
               backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
               actions.append(createButton({ label: bn ? 'বন্ধ করুন' : 'Close', variant: 'primary', onClick: close }));
@@ -178,7 +229,7 @@ function renderStories(main) {
     });
   }
 
-  main.appendChild(latestSec);
+  bodyWrap.appendChild(latestSec);
 
   // Working search/filter controls
   const filterSec = createSection(t('stSearchTitle'), bn ? 'বিষয় বা জেলা অনুযায়ী গল্প খুঁজুন' : 'Filter stories by topic or district');
@@ -211,7 +262,7 @@ function renderStories(main) {
   tabs.style.marginBottom = '0';
   filterCard.append(searchField.el, tabs);
   filterSec.appendChild(filterCard);
-  main.appendChild(filterSec);
+  bodyWrap.appendChild(filterSec);
   renderWall();
 
   // Upcoming collection topics (4-card folder layout — click opens filtered collection)
@@ -242,7 +293,7 @@ function renderStories(main) {
     );
   });
   colSec.appendChild(colGrid);
-  main.appendChild(colSec);
+  bodyWrap.appendChild(colSec);
 
   // How stories are reviewed
   const verSec = createSection(t('stHowTitle'));
@@ -254,7 +305,7 @@ function renderStories(main) {
     createRichCard({ title: t('stStep3Title'), body: t('stStep3Body') })
   );
   verSec.appendChild(verGrid);
-  main.appendChild(verSec);
+  bodyWrap.appendChild(verSec);
 }
 
 bootPage({ activeTab: 'stories', render: renderStories });

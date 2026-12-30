@@ -47,6 +47,82 @@ let healthPopHandler = null;
 
 function renderHealth(main) {
   let activeView = currentViewFromUrl();
+  const bn = getLang() === 'bn';
+  document.body.classList.add('bp-page-r12');
+
+  function makeHealthHero({ title, lead, crumbLabel, backHref, backAction }) {
+    const hero = document.createElement('section');
+    hero.className = 'bp-r12-hero';
+    const inner = document.createElement('div');
+    inner.className = 'bp-r12-hero__inner';
+
+    const crumbRow = document.createElement('div');
+    crumbRow.className = 'bp-r03-crumb-row';
+    const back = document.createElement('a');
+    back.className = 'bp-breadcrumb__back bp-r03-back';
+    back.href = backHref;
+    back.setAttribute('aria-label', bn ? 'ফিরে যান' : 'Back');
+    back.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+    if (backAction) {
+      back.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        backAction();
+      });
+    }
+
+    const nav = document.createElement('nav');
+    nav.className = 'bp-r03-crumb';
+    nav.setAttribute('aria-label', 'Breadcrumb');
+    const a1 = document.createElement('a');
+    a1.className = 'bp-breadcrumb__link';
+    a1.href = ROUTES.home;
+    a1.textContent = bn ? 'রক্ত' : 'Blood';
+    const s1 = document.createElement('span');
+    s1.className = 'bp-breadcrumb__sep';
+    s1.textContent = '/';
+    nav.append(a1, s1);
+
+    if (backAction) {
+      const a2 = document.createElement('a');
+      a2.className = 'bp-breadcrumb__link';
+      a2.href = './health.html';
+      a2.textContent = t('healthTitle');
+      a2.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        backAction();
+      });
+      const s2 = document.createElement('span');
+      s2.className = 'bp-breadcrumb__sep';
+      s2.textContent = '/';
+      const curr = document.createElement('span');
+      curr.className = 'bp-breadcrumb__curr';
+      curr.setAttribute('aria-current', 'page');
+      curr.textContent = crumbLabel;
+      nav.append(a2, s2, curr);
+    } else {
+      const curr = document.createElement('span');
+      curr.className = 'bp-breadcrumb__curr';
+      curr.setAttribute('aria-current', 'page');
+      curr.textContent = crumbLabel;
+      nav.append(curr);
+    }
+
+    crumbRow.append(back, nav);
+
+    const copy = document.createElement('div');
+    copy.className = 'bp-r12-hero__copy';
+    const h1 = document.createElement('h1');
+    h1.className = 'bp-r12-hero__title';
+    h1.textContent = title;
+    const p = document.createElement('p');
+    p.className = 'bp-r12-hero__lead';
+    p.textContent = lead;
+    copy.append(h1, p);
+
+    inner.append(crumbRow, copy);
+    hero.appendChild(inner);
+    return hero;
+  }
 
   function navigateTo(viewId = '') {
     const next = TILE_BY_ID.has(viewId) ? viewId : '';
@@ -66,28 +142,22 @@ function renderHealth(main) {
       const tile = TILE_BY_ID.get(activeView);
       const tileTitle = t(tile.titleKey);
       const tileDesc = t(tile.descKey);
-      const heroBand = document.createElement('div');
-      heroBand.className = 'bp-hero-band';
-      const bc = createBreadcrumb(tileTitle, { label: t('healthTitle'), href: './health.html' });
-      bc.querySelectorAll('a').forEach((a) => {
-        a.addEventListener('click', (ev) => {
-          ev.preventDefault();
-          navigateTo('');
-        });
-      });
-      heroBand.append(
-        bc,
-        createPageHero({
+      main.appendChild(
+        makeHealthHero({
           title: tileTitle,
           lead: tileDesc,
-        }).el
+          crumbLabel: tileTitle,
+          backHref: './health.html',
+          backAction: () => navigateTo(''),
+        })
       );
-      main.appendChild(heroBand);
 
+      const bodyWrap = document.createElement('div');
+      bodyWrap.className = 'bp-r12-body';
       const contentSec = createSection('');
       contentSec.style.marginTop = '0';
       renderHealthSubView(contentSec, activeView, navigateTo);
-      main.appendChild(contentSec);
+      bodyWrap.appendChild(contentSec);
 
       const backSec = createSection('');
       backSec.appendChild(
@@ -96,22 +166,25 @@ function renderHealth(main) {
           text: t('healthSubCalloutText'),
         })
       );
-      main.appendChild(backSec);
+      bodyWrap.appendChild(backSec);
+      main.appendChild(bodyWrap);
       return;
     }
 
-    const heroBand = document.createElement('div');
-    heroBand.className = 'bp-hero-band';
-    heroBand.append(
-      createBreadcrumb(t('healthTitle'), { label: t('commonHome'), href: ROUTES.home }),
-      createPageHero({
+    main.appendChild(
+      makeHealthHero({
         title: t('healthTitle'),
         lead: t('healthLead'),
-      }).el
+        crumbLabel: t('healthTitle'),
+        backHref: ROUTES.home,
+        backAction: null,
+      })
     );
-    main.appendChild(heroBand);
 
-    // Featured AI Analysis card on top (matching r12 mobile hub; no upload on web)
+    const bodyWrap = document.createElement('div');
+    bodyWrap.className = 'bp-r12-body';
+
+    // Featured AI Analysis card on top (matching r12 hub; no upload on web)
     const aiCard = document.createElement('section');
     aiCard.className = 'bp-ai-featured bp-pulseai-glow';
     aiCard.style.boxShadow = 'var(--pulse-glow)';
@@ -140,7 +213,7 @@ function renderHealth(main) {
     aiActions.className = 'bp-ai-featured__actions';
     aiActions.appendChild(
       createButton({
-        label: getLang() === 'bn' ? 'PulseAI-কে জিজ্ঞাসা করুন →' : 'Ask PulseAI →',
+        label: bn ? 'PulseAI-কে জিজ্ঞাসা করুন →' : 'Ask PulseAI →',
         variant: 'primary',
         href: './pulseai.html',
       })
@@ -156,18 +229,18 @@ function renderHealth(main) {
     aiActions.appendChild(aiMore);
 
     aiCard.append(aiTop, aiActions);
-    main.appendChild(aiCard);
+    bodyWrap.appendChild(aiCard);
 
-    // Compact 2-column grid for the 6 tiles + Recovery & Aftercare full width
+    // Compact Stitch grid for the 6 tools + Recovery & Aftercare wide card
     const toolsSec = createSection(t('healthSectionTitle'));
-    toolsSec.style.marginTop = '1.5rem';
+    toolsSec.style.marginTop = '0';
     const grid = document.createElement('div');
-    grid.className = 'bp-hub-grid';
+    grid.className = 'bp-hub-grid bp-r12-grid';
 
     HUB_GRID_IDS.forEach((id) => {
       const tile = TILE_BY_ID.get(id);
       const a = document.createElement('a');
-      a.className = `bp-hub-tile${id === 'recovery-aftercare' ? ' bp-hub-tile--wide' : ''}`;
+      a.className = `bp-hub-tile bp-r12-tile${id === 'recovery-aftercare' ? ' bp-hub-tile--wide' : ''}`;
       a.href = `./health.html?view=${encodeURIComponent(tile.id)}`;
       a.addEventListener('click', (ev) => {
         ev.preventDefault();
@@ -194,23 +267,24 @@ function renderHealth(main) {
       grid.appendChild(a);
     });
     toolsSec.appendChild(grid);
-    main.appendChild(toolsSec);
+    bodyWrap.appendChild(toolsSec);
 
     // Quiet note without external web app button
     const saveNote = document.createElement('p');
     saveNote.className = 'bp-hub-save-note';
     saveNote.textContent = t('healthSaveNote');
-    main.appendChild(saveNote);
+    bodyWrap.appendChild(saveNote);
 
     const noteSec = createSection('');
-    noteSec.style.marginTop = '1rem';
+    noteSec.style.marginTop = '0';
     noteSec.appendChild(
       createCallout({
         title: t('commonCrossMatchTitle'),
         text: t('commonGuidanceOnly'),
       })
     );
-    main.appendChild(noteSec);
+    bodyWrap.appendChild(noteSec);
+    main.appendChild(bodyWrap);
   }
 
   if (healthPopHandler) window.removeEventListener('popstate', healthPopHandler);

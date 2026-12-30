@@ -134,20 +134,56 @@ function buildMiniQuiz() {
 }
 
 function renderPlay(main) {
-  const heroBand = document.createElement('div');
-  heroBand.className = 'bp-hero-band';
-  heroBand.append(
-    createBreadcrumb(t('plTitle'), { label: t('commonHome'), href: ROUTES.home }),
-    createPageHero({
-      title: t('plTitle'),
-      lead: t('plLead'),
-    }).el
-  );
+  const bn = getLang() === 'bn';
+  document.body.classList.add('bp-page-r13');
+
+  const heroBand = document.createElement('section');
+  heroBand.className = 'bp-r13-hero';
+  const heroInner = document.createElement('div');
+  heroInner.className = 'bp-r13-hero__inner';
+  const crumbRow = document.createElement('div');
+  crumbRow.className = 'bp-r03-crumb-row';
+  const backLink = document.createElement('a');
+  backLink.className = 'bp-breadcrumb__back bp-r03-back';
+  backLink.href = ROUTES.home;
+  backLink.setAttribute('aria-label', bn ? 'ফিরে যান' : 'Back');
+  backLink.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+  const nav = document.createElement('nav');
+  nav.className = 'bp-r03-crumb';
+  nav.setAttribute('aria-label', 'Breadcrumb');
+  const a1 = document.createElement('a');
+  a1.className = 'bp-breadcrumb__link';
+  a1.href = ROUTES.home;
+  a1.textContent = bn ? 'রক্ত' : 'Blood';
+  const sep = document.createElement('span');
+  sep.className = 'bp-breadcrumb__sep';
+  sep.textContent = '/';
+  const curr = document.createElement('span');
+  curr.className = 'bp-breadcrumb__curr';
+  curr.setAttribute('aria-current', 'page');
+  curr.textContent = t('plTitle');
+  nav.append(a1, sep, curr);
+  crumbRow.append(backLink, nav);
+  const copy = document.createElement('div');
+  copy.className = 'bp-r13-hero__copy';
+  const h1 = document.createElement('h1');
+  h1.className = 'bp-r13-hero__title';
+  h1.textContent = t('plTitle');
+  const p = document.createElement('p');
+  p.className = 'bp-r13-hero__lead';
+  p.textContent = t('plLead');
+  copy.append(h1, p);
+  heroInner.append(crumbRow, copy);
+  heroBand.appendChild(heroInner);
   main.appendChild(heroBand);
+
+  const bodyWrap = document.createElement('div');
+  bodyWrap.className = 'bp-r13-body';
+  main.appendChild(bodyWrap);
 
   let activeTab = 'games';
   const contentWrap = document.createElement('div');
-  contentWrap.style.marginTop = 'var(--space-md)';
+  contentWrap.style.marginTop = '0';
 
   function renderTab() {
     contentWrap.innerHTML = '';
@@ -395,16 +431,17 @@ function renderPlay(main) {
   });
   renderTab();
 
-  main.append(tabs, contentWrap);
+  bodyWrap.append(tabs, contentWrap);
 
   const noteSec = createSection('');
+  noteSec.style.marginTop = '0';
   noteSec.appendChild(
     createCallout({
       title: t('plNoteTitle'),
       text: t('plNoteText'),
     })
   );
-  main.appendChild(noteSec);
+  bodyWrap.appendChild(noteSec);
 }
 
 bootPage({ activeTab: 'health', render: renderPlay });

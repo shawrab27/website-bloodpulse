@@ -12,19 +12,53 @@ import { createBreadcrumb, createBadge, createSection } from '../shared/ui.js';
 
 function renderProfile(main) {
   const bn = getLang() === 'bn';
+  document.body.classList.add('bp-page-r14');
 
-  const heroBand = document.createElement('div');
-  heroBand.className = 'bp-hero-band';
-  heroBand.append(
-    createBreadcrumb(bn ? 'আমার প্রোফাইল' : 'My Profile', { label: bn ? 'হোম' : 'Home', href: ROUTES.home }),
-    createPageHero({
-      title: bn ? 'আমার প্রোফাইল' : 'My Profile',
-      lead: bn
-        ? 'আপনার ডিজিটাল ডোনার কার্ড, ৯০ দিনের রক্তদান কাউন্টডাউন ও শেয়ার কিট।'
-        : 'Your digital Donor Card, 90-day donation countdown, and verified donor record.',
-    }).el
-  );
+  const heroBand = document.createElement('section');
+  heroBand.className = 'bp-r14-hero';
+  const heroInner = document.createElement('div');
+  heroInner.className = 'bp-r14-hero__inner';
+  const crumbRow = document.createElement('div');
+  crumbRow.className = 'bp-r03-crumb-row';
+  const backLink = document.createElement('a');
+  backLink.className = 'bp-breadcrumb__back bp-r03-back';
+  backLink.href = ROUTES.home;
+  backLink.setAttribute('aria-label', bn ? 'ফিরে যান' : 'Back');
+  backLink.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+  const nav = document.createElement('nav');
+  nav.className = 'bp-r03-crumb';
+  nav.setAttribute('aria-label', 'Breadcrumb');
+  const a1 = document.createElement('a');
+  a1.className = 'bp-breadcrumb__link';
+  a1.href = ROUTES.home;
+  a1.textContent = bn ? 'রক্ত' : 'Blood';
+  const sep = document.createElement('span');
+  sep.className = 'bp-breadcrumb__sep';
+  sep.textContent = '/';
+  const curr = document.createElement('span');
+  curr.className = 'bp-breadcrumb__curr';
+  curr.setAttribute('aria-current', 'page');
+  curr.textContent = bn ? 'আমার প্রোফাইল' : 'My Profile';
+  nav.append(a1, sep, curr);
+  crumbRow.append(backLink, nav);
+  const copy = document.createElement('div');
+  copy.className = 'bp-r14-hero__copy';
+  const h1 = document.createElement('h1');
+  h1.className = 'bp-r14-hero__title';
+  h1.textContent = bn ? 'আমার প্রোফাইল' : 'My Profile';
+  const p = document.createElement('p');
+  p.className = 'bp-r14-hero__lead';
+  p.textContent = bn
+    ? 'আপনার ডিজিটাল ডোনার কার্ড, ৯০ দিনের রক্তদান কাউন্টডাউন ও শেয়ার কিট।'
+    : 'Your digital Donor Card, 90-day donation countdown, and verified donor record.';
+  copy.append(h1, p);
+  heroInner.append(crumbRow, copy);
+  heroBand.appendChild(heroInner);
   main.appendChild(heroBand);
+
+  const bodyWrap = document.createElement('div');
+  bodyWrap.className = 'bp-r14-body';
+  main.appendChild(bodyWrap);
 
   const grid = document.createElement('div');
   grid.className = 'bp-grid-2';
@@ -134,7 +168,7 @@ function renderProfile(main) {
 
   right.append(rBadge, rh, rp, signInBtn, googleBtn, fbBtn, guestBtn);
   grid.append(left, right);
-  main.appendChild(grid);
+  bodyWrap.appendChild(grid);
 
   // R14 Share Kit & TS01 Standalone Settings (Text size 90–130%, Theme, Language)
   const extraGrid = document.createElement('div');
@@ -169,6 +203,7 @@ function renderProfile(main) {
   shareSec.appendChild(shareCard);
 
   const settingsSec = createSection(bn ? 'সেটিংস ও টেক্সট সাইজ' : 'Settings & Text Size');
+  settingsSec.id = 'settings';
   const setCard = document.createElement('article');
   setCard.className = 'bp-card';
   setCard.style.display = 'grid';
@@ -214,7 +249,7 @@ function renderProfile(main) {
   settingsSec.appendChild(setCard);
 
   extraGrid.append(shareSec, settingsSec);
-  main.appendChild(extraGrid);
+  bodyWrap.appendChild(extraGrid);
 }
 
 bootPage({ activeTab: 'blood', render: renderProfile });

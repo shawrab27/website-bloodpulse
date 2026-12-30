@@ -117,7 +117,7 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   const dropThumb = document.createElement('span');
   dropThumb.className = 'bp-drop-thumb';
   dropThumb.setAttribute('aria-hidden', 'true');
-  dropThumb.innerHTML = '<svg viewBox="0 0 24 28" fill="currentColor"><path d="M12 1C12 1 3 11.2 3 17.5a9 9 0 0 0 18 0C21 11.2 12 1 12 1z"/></svg>';
+  dropThumb.innerHTML = '<svg viewBox="0 0 24 28" width="18" height="22" fill="currentColor"><path d="M12 1C12 1 3 11.2 3 17.5a9 9 0 0 0 18 0C21 11.2 12 1 12 1z"/></svg>';
   sliderTrack.append(range, dropThumb);
 
   const menuDivider = document.createElement('hr');
@@ -134,8 +134,17 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   const playLink = document.createElement('a');
   playLink.className = 'bp-account-menu__item';
   playLink.href = ROUTES.playAndLearn;
+  const settingsLink = document.createElement('a');
+  settingsLink.className = 'bp-account-menu__item';
+  settingsLink.href = `${ROUTES.profile}#settings`;
+  const privacyLink = document.createElement('a');
+  privacyLink.className = 'bp-account-menu__item';
+  privacyLink.href = ROUTES.privacy;
+  const termsLink = document.createElement('a');
+  termsLink.className = 'bp-account-menu__item';
+  termsLink.href = ROUTES.terms;
 
-  accountLinks.append(profileLink, signInItem, playLink);
+  accountLinks.append(profileLink, signInItem, playLink, settingsLink, privacyLink, termsLink);
   menu.append(sliderLabel, sliderTrack, menuDivider, accountLinks);
   personWrap.append(personBtn, menu);
   actions.append(langBtn, themeBtn, personWrap);
@@ -175,6 +184,9 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
     profileLink.textContent = lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile';
     signInItem.textContent = lang === 'bn' ? 'সাইন ইন' : 'Sign in';
     playLink.textContent = t('playAndLearn', lang);
+    settingsLink.textContent = lang === 'bn' ? 'সেটিংস ও টেক্সট সাইজ' : 'Settings & Text Size';
+    privacyLink.textContent = lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy Policy';
+    termsLink.textContent = lang === 'bn' ? 'শর্তাবলী' : 'Terms of Service';
   }
 
   function setMenuOpen(open) {
