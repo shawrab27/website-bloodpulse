@@ -92,10 +92,12 @@ export const DEMO_STORIES = DEMO_MODE
 
 export const DEMO_THALASSEMIA_PATIENTS = DEMO_MODE
   ? [
-      { nickname: 'Ayan (Sample)', blood_group: 'B+', district: 'Dhaka', next_transfusion: 'In 3 days' },
-      { nickname: 'Mahi (Sample)', blood_group: 'O+', district: 'Chattogram', next_transfusion: 'In 5 days' },
-      { nickname: 'Rahi (Sample)', blood_group: 'A+', district: 'Rajshahi', next_transfusion: 'Next Tuesday' },
-      { nickname: 'Tuli (Sample)', blood_group: 'AB+', district: 'Sylhet', next_transfusion: 'In 1 week' },
+      { nickname: 'Ayaan', blood_group: 'B+', district: 'Dhaka', next_transfusion: '22 Dec 2026' },
+      { nickname: 'Mim', blood_group: 'O+', district: 'Chattogram', next_transfusion: '27 Dec 2026' },
+      { nickname: 'Rafi', blood_group: 'A+', district: 'Sylhet', next_transfusion: '30 Dec 2026' },
+      { nickname: 'Nusrat', blood_group: 'AB+', district: 'Rajshahi', next_transfusion: '03 Jan 2027' },
+      { nickname: 'Tariq', blood_group: 'O-', district: 'Khulna', next_transfusion: '08 Jan 2027' },
+      { nickname: 'Zara', blood_group: 'B-', district: 'Rangpur', next_transfusion: '14 Jan 2027' },
     ]
   : [];
 

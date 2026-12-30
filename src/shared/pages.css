@@ -2957,3 +2957,827 @@ html[lang="bn"] .bp-banner-eyebrow {
     position: static;
   }
 }
+
+/* ============================================================================
+   R03 Thalassemia Page — exact Stitch desktop/mobile layout
+   ============================================================================ */
+.bp-page-thal .bp-topbar {
+  background: transparent;
+}
+
+.bp-page-thal .bp-main {
+  padding-top: 0;
+}
+
+.bp-r03-hero {
+  position: relative;
+  overflow: hidden;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: -5.5rem;
+  padding: 7rem var(--space-md) 3rem;
+  background: linear-gradient(90deg, #FFF6F6 0%, #F9D5D9 100%);
+}
+
+[data-theme='dark'] .bp-r03-hero {
+  background: linear-gradient(90deg, #1E1013 0%, #3A131C 100%);
+}
+
+.bp-r03-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5.5rem;
+  background: linear-gradient(to bottom, transparent 0%, var(--bg) 100%);
+  pointer-events: none;
+}
+
+.bp-r03-hero__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.bp-r03-crumb-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.bp-r03-back {
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.bp-r03-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+}
+
+.bp-r03-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  min-height: 23rem;
+}
+
+.bp-r03-hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.bp-r03-hero__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--heading);
+}
+
+.bp-r03-title-seg1 {
+  background: linear-gradient(90deg, var(--h1-grad-start), #A1061E);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bp-r03-title-seg2 {
+  background: linear-gradient(90deg, #A6051E, var(--h1-grad-end));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bp-r03-drop-i {
+  position: relative;
+  display: inline-block;
+}
+
+.bp-r03-drop-i__stem {
+  display: inline-block;
+  clip-path: inset(34% 0 0 0);
+  background: linear-gradient(90deg, #A1061E, #A6051E);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bp-r03-drop-i__drop {
+  position: absolute;
+  left: 50%;
+  top: 0.11em;
+  transform: translateX(-50%);
+  width: 0.2em;
+  height: 0.25em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+[data-theme='dark'] .bp-r03-title-seg1,
+[data-theme='dark'] .bp-r03-title-seg2,
+[data-theme='dark'] .bp-r03-drop-i__stem {
+  background: linear-gradient(90deg, #FF9DAA, #FF5A71);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bp-r03-hero__lead {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--neutral-text);
+}
+
+.bp-r03-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.bp-r03-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.bp-r03-chip {
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--outline-variant);
+  color: var(--heading);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+[data-theme='dark'] .bp-r03-chip {
+  background: rgba(34, 18, 22, 0.78);
+}
+
+/* 12-seat Rotating Concentric Donor Circle (4 inner + 8 outer) */
+.bp-r03-circle-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.bp-r03-circle {
+  position: relative;
+  width: min(20rem, 86vw);
+  aspect-ratio: 1 / 1;
+}
+
+.bp-r03-circle__rings {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bp-r03-circle__center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 4.5rem;
+  height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.bp-r03-orbit {
+  position: absolute;
+  inset: 0;
+  transform-origin: center center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bp-r03-orbit--inner {
+    animation: bp-r03-cw 42s linear infinite;
+  }
+  .bp-r03-orbit--outer {
+    animation: bp-r03-ccw 58s linear infinite;
+  }
+  .bp-r03-counter--ccw {
+    animation: bp-r03-ccw 42s linear infinite;
+  }
+  .bp-r03-counter--cw {
+    animation: bp-r03-cw 58s linear infinite;
+  }
+  .bp-r03-circle.is-paused .bp-r03-orbit,
+  .bp-r03-circle.is-paused .bp-r03-node {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes bp-r03-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bp-r03-ccw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.bp-r03-node {
+  position: absolute;
+  width: 3rem;
+  height: 3rem;
+  margin: -1.5rem 0 0 -1.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(195, 1, 33, 0.14);
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFF3F3 100%);
+  color: var(--primary-text);
+  box-shadow: 0 6px 16px rgba(102, 8, 31, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  padding: 0;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.bp-r03-node:hover {
+  border-color: var(--primary);
+  box-shadow: 0 8px 20px rgba(195, 1, 33, 0.22);
+}
+
+.bp-r03-node.is-open {
+  border: 2px dashed var(--primary);
+}
+
+.bp-r03-node.is-joined {
+  border: 2px solid var(--primary);
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.bp-r03-node svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.bp-r03-node__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+[data-theme='dark'] .bp-r03-node {
+  background: linear-gradient(135deg, #2B171B 0%, #1F1013 100%);
+  border-color: rgba(255, 140, 155, 0.28);
+}
+
+/* Main stacked sections */
+.bp-r03-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+  padding-top: 2rem;
+}
+
+.bp-r03-card {
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  border-radius: 1.5rem;
+  padding: 2.5rem;
+  box-shadow: 0 8px 24px rgba(102, 8, 31, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.bp-r03-section-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--heading);
+}
+
+.bp-r03-section-sub {
+  margin: 0.375rem 0 0;
+  font-size: 1.0625rem;
+  color: var(--neutral-text);
+}
+
+.bp-r03-sub-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.bp-r03-stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.bp-r03-step-pill {
+  min-height: 4.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--outline-variant);
+  background: var(--bg);
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--neutral-text);
+}
+
+.bp-r03-step-pill.is-locked {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.bp-r03-step-pill.is-active {
+  background: var(--primary-container);
+  border: 2px solid var(--primary);
+  color: var(--heading);
+  opacity: 1;
+}
+
+.bp-r03-step-pill.is-done {
+  border-color: var(--primary);
+  opacity: 1;
+  color: var(--heading);
+}
+
+.bp-r03-step-pill__left {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.bp-r03-step-pill__num {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  color: var(--neutral-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bp-r03-step-pill.is-active .bp-r03-step-pill__num,
+.bp-r03-step-pill.is-done .bp-r03-step-pill__num {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+.bp-r03-step-pill__lbl {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.bp-r03-step-pill__lock {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.bp-r03-step-pill__lock svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bp-r03-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.bp-r03-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.bp-r03-role-card {
+  min-height: 11.25rem;
+  border-radius: 1.5rem;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--heading);
+  padding: 2rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.bp-r03-role-card:hover {
+  border-color: var(--primary);
+}
+
+.bp-r03-role-card.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+.bp-r03-role-card__left {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.125rem;
+}
+
+.bp-r03-role-card__icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  background: var(--primary-container);
+  color: var(--primary-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bp-r03-role-card.is-selected .bp-r03-role-card__icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+}
+
+.bp-r03-role-card__icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.bp-r03-role-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bp-r03-role-card__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.bp-r03-role-card__l1 {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--neutral-text);
+}
+
+.bp-r03-role-card__l2 {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--neutral-text);
+}
+
+.bp-r03-role-card.is-selected .bp-r03-role-card__l1,
+.bp-r03-role-card.is-selected .bp-r03-role-card__l2 {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.bp-r03-role-card__radio {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  border: 2px solid var(--outline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+}
+
+.bp-r03-role-card.is-selected .bp-r03-role-card__radio {
+  border-color: #FFFFFF;
+}
+
+.bp-r03-role-card__dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  background: #FFFFFF;
+}
+
+.bp-r03-step-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  padding-top: 0.5rem;
+}
+
+.bp-r03-info-line {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.9375rem;
+  color: var(--neutral-text);
+}
+
+.bp-r03-info-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.bp-r03-info-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bp-r03-foot-btns {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.bp-r03-btn-arr {
+  display: inline-flex;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-left: 0.25rem;
+}
+
+.bp-r03-btn-arr svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Timeline card */
+.bp-r03-time-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.bp-r03-pill-badge {
+  padding: 0.375rem 1rem;
+  border-radius: 9999px;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.bp-r03-timeline {
+  position: relative;
+  padding-top: 0.5rem;
+}
+
+.bp-r03-timeline__line {
+  position: absolute;
+  top: 1.75rem;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  background: var(--outline-variant);
+}
+
+.bp-r03-timeline__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.bp-r03-time-btn {
+  border: 0;
+  background: transparent;
+  padding: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  cursor: pointer;
+  border-radius: 1rem;
+}
+
+.bp-r03-time-btn__dot {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: var(--surface-container);
+  border: 2px solid var(--outline-variant);
+  color: var(--neutral-text);
+  font-size: 1rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.bp-r03-time-btn.is-active .bp-r03-time-btn__dot {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+.bp-r03-time-btn__date {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.bp-r03-time-btn__donor {
+  font-size: 0.9375rem;
+  color: var(--neutral-text);
+}
+
+.bp-r03-time-btn.is-active .bp-r03-time-btn__donor {
+  color: var(--primary-text);
+  font-weight: 700;
+}
+
+/* Open patient list (3-column Stitch grid) */
+.bp-r03-list-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.bp-r03-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.bp-r03-list-head__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.bp-r03-outline-btn {
+  border: 2px solid var(--primary) !important;
+  color: var(--primary-text) !important;
+}
+
+.bp-r03-patient-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.bp-r03-patient-card {
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  transition: border-color 150ms ease, transform 160ms var(--ease-out);
+}
+
+.bp-r03-patient-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.bp-r03-patient-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.bp-r03-patient-card__name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.bp-r03-bg-pill {
+  padding: 0.25rem 0.875rem;
+  border-radius: 9999px;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.bp-r03-patient-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bp-r03-patient-card__meta p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.0625rem;
+  color: var(--neutral-text);
+}
+
+.bp-r03-meta-ic {
+  width: 1.25rem;
+  height: 1.25rem;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.bp-r03-meta-ic svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bp-r03-contact-link {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 0.25rem 0;
+  color: var(--primary-text);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.bp-r03-contact-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 64rem) {
+  .bp-r03-stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bp-r03-patient-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .bp-r03-hero {
+    margin-top: 0;
+    padding: 1.5rem var(--space-md) 2rem;
+  }
+  .bp-r03-hero__grid,
+  .bp-r03-role-grid,
+  .bp-r03-stepper,
+  .bp-r03-patient-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bp-r03-card {
+    padding: 1.5rem;
+  }
+  .bp-r03-timeline__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bp-r03-timeline__line {
+    display: none;
+  }
+}
