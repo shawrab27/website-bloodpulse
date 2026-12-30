@@ -12,6 +12,8 @@ import {
   createRichCard,
   createCallout,
   createStepStrip,
+  createField,
+  createSegmentedTabs,
 } from '../shared/ui.js';
 
 // 2 clearly separate concentric orbit rings, 4 seats each (6 example taken + 2 open "+")
@@ -381,95 +383,205 @@ function renderThalassemia(main) {
   stepsTitle.className = 'bp-section__title';
   stepsTitle.textContent = t('thalYourSteps');
 
-  const stepStrip = createStepStrip(
-    [
-      { label: t('thalS1'), locked: false },
-      { label: t('thalS2'), locked: true },
-      { label: t('thalS3'), locked: true },
-      { label: t('thalS4'), locked: true },
-      { label: t('thalS5'), locked: true },
-    ],
-    0
-  );
-
-  const subH = document.createElement('h3');
-  subH.className = 'bp-card__title';
-  subH.textContent = t('thalChooseHead');
-
+  const bn = getLang() === 'bn';
+  let activeStep = 0;
   let selectedMode = 'single';
-  const optGrid = document.createElement('div');
-  optGrid.className = 'bp-grid-2';
+  let uploadedName = '';
+  let unreadablePhoto = false;
+  let resultKind = 'eligible';
+  let joinSuccess = false;
+  let detailsState = { group: 'B+', hb: '13.2', ferritin: '45', date: '2026-12-20' };
 
-  const optA = createOptionCard({
-    icon: ICONS.heart,
-    title: t('thalOptATitle'),
-    desc: t('thalOptADesc'),
-    selected: true,
-  });
-  const optB = createOptionCard({
-    icon: ICONS.nearYou,
-    title: t('thalOptBTitle'),
-    desc: t('thalOptBDesc'),
-    selected: false,
-  });
+  const stripHost = document.createElement('div');
+  const stageHost = document.createElement('div');
+  stageHost.style.display = 'grid';
+  stageHost.style.gap = '1rem';
 
-  function syncOptions() {
-    const aSel = selectedMode === 'single';
-    optA.btn.classList.toggle('is-selected', aSel);
-    optA.btn.setAttribute('aria-pressed', aSel ? 'true' : 'false');
-    optA.radio.innerHTML = aSel ? '<span style="width:0.625rem;height:0.625rem;border-radius:9999px;background:currentColor;"></span>' : '';
-
-    optB.btn.classList.toggle('is-selected', !aSel);
-    optB.btn.setAttribute('aria-pressed', !aSel ? 'true' : 'false');
-    optB.radio.innerHTML = !aSel ? '<span style="width:0.625rem;height:0.625rem;border-radius:9999px;background:currentColor;"></span>' : '';
+  function renderStrip() {
+    stripHost.innerHTML = '';
+    stripHost.appendChild(
+      createStepStrip(
+        [
+          { label: t('thalS1'), locked: false },
+          { label: t('thalS2'), locked: activeStep < 1 },
+          { label: t('thalS3'), locked: activeStep < 2 },
+          { label: t('thalS4'), locked: activeStep < 3 },
+          { label: t('thalS5'), locked: activeStep < 4 },
+        ],
+        activeStep
+      )
+    );
   }
 
-  optA.btn.addEventListener('click', () => {
-    selectedMode = 'single';
-    syncOptions();
-  });
-  optB.btn.addEventListener('click', () => {
-    selectedMode = 'circle';
-    syncOptions();
-  });
-  optGrid.append(optA.btn, optB.btn);
+  function makeNavRow(backStep, nextLabel, onNext, noteText = t('thalFootNote')) {
+    const footRow = document.createElement('div');
+    footRow.style.display = 'flex';
+    footRow.style.flexWrap = 'wrap';
+    footRow.style.justifyContent = 'space-between';
+    footRow.style.alignItems = 'center';
+    footRow.style.gap = '1rem';
 
-  const footRow = document.createElement('div');
-  footRow.style.display = 'flex';
-  footRow.style.flexWrap = 'wrap';
-  footRow.style.justifyContent = 'space-between';
-  footRow.style.alignItems = 'center';
-  footRow.style.gap = '1rem';
+    const footNote = document.createElement('span');
+    footNote.style.display = 'inline-flex';
+    footNote.style.alignItems = 'center';
+    footNote.style.gap = '0.5rem';
+    footNote.style.color = 'var(--neutral-text)';
+    footNote.style.fontSize = '0.9375rem';
+    const noteIc = document.createElement('span');
+    noteIc.style.width = '1rem';
+    noteIc.style.height = '1rem';
+    noteIc.style.flexShrink = '0';
+    noteIc.innerHTML = ICONS.info;
+    const noteTx = document.createElement('span');
+    noteTx.textContent = noteText;
+    footNote.append(noteIc, noteTx);
 
-  const footNote = document.createElement('span');
-  footNote.style.display = 'inline-flex';
-  footNote.style.alignItems = 'center';
-  footNote.style.gap = '0.5rem';
-  footNote.style.color = 'var(--neutral-text)';
-  footNote.style.fontSize = '0.9375rem';
-  const noteIc = document.createElement('span');
-  noteIc.style.width = '1rem';
-  noteIc.style.height = '1rem';
-  noteIc.style.flexShrink = '0';
-  noteIc.innerHTML = ICONS.info;
-  const noteTx = document.createElement('span');
-  noteTx.textContent = t('thalFootNote');
-  footNote.append(noteIc, noteTx);
+    const btns = document.createElement('div');
+    btns.style.display = 'flex';
+    btns.style.gap = '0.5rem';
+    if (backStep !== null) {
+      btns.appendChild(createButton({ label: bn ? '← পেছনে' : '← Back', variant: 'secondary', onClick: () => { activeStep = backStep; renderStep(); } }));
+    }
+    if (nextLabel) {
+      btns.appendChild(createButton({ label: nextLabel, variant: 'primary', onClick: onNext }));
+    }
+    footRow.append(footNote, btns);
+    return footRow;
+  }
 
-  const contBtn = createButton({
-    label: getLang() === 'bn' ? 'এগিয়ে যান' : 'Continue',
-    variant: 'primary',
-    onClick: () => {
-      const openSeat = CIRCLE_SEATS.find((s) => s.open) || CIRCLE_SEATS[0];
-      openSeatModal(openSeat, () => {
-        const el = document.getElementById('thal-circle');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  function renderStep() {
+    renderStrip();
+    stageHost.innerHTML = '';
+
+    // Step 1: Choose mode
+    if (activeStep === 0) {
+      const subH = document.createElement('h3');
+      subH.className = 'bp-card__title';
+      subH.textContent = t('thalChooseHead');
+      const optGrid = document.createElement('div');
+      optGrid.className = 'bp-grid-2';
+      const optA = createOptionCard({ icon: ICONS.heart, title: t('thalOptATitle'), desc: t('thalOptADesc'), selected: selectedMode === 'single' });
+      const optB = createOptionCard({ icon: ICONS.nearYou, title: t('thalOptBTitle'), desc: t('thalOptBDesc'), selected: selectedMode === 'circle' });
+      optA.btn.addEventListener('click', () => { selectedMode = 'single'; renderStep(); });
+      optB.btn.addEventListener('click', () => { selectedMode = 'circle'; renderStep(); });
+      optGrid.append(optA.btn, optB.btn);
+      stageHost.append(subH, optGrid, makeNavRow(null, bn ? 'রিপোর্ট আপলোড →' : 'Upload report →', () => { activeStep = 1; renderStep(); }));
+      return;
+    }
+
+    // Step 2: Upload report & Unreadable photo state
+    if (activeStep === 1) {
+      const h = document.createElement('h3');
+      h.className = 'bp-card__title';
+      h.textContent = bn ? 'রিপোর্ট আপলোড করুন (ছবি / PDF)' : 'Upload medical report (Image / PDF)';
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*,.pdf';
+      fileInput.hidden = true;
+      const status = document.createElement('p');
+      status.className = 'bp-card__body';
+      status.textContent = uploadedName
+        ? `✓ ${uploadedName}`
+        : (bn ? 'কোনো ফাইল ডিভাইসের বাইরে পাঠানো হয় না (প্রিভিউ ফ্লো)।' : 'Files stay on your device during this UI preview.');
+      fileInput.addEventListener('change', () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        uploadedName = f.name;
+        unreadablePhoto = false;
+        renderStep();
       });
-    },
-  });
-  footRow.append(footNote, contBtn);
+      const actions = document.createElement('div');
+      actions.className = 'bp-photo-picker-row';
+      actions.append(
+        createButton({ label: bn ? 'ফাইল বেছে নিন' : 'Choose report file', variant: 'primary', onClick: () => fileInput.click() }),
+        createButton({ label: bn ? 'অস্পষ্ট ছবির অবস্থা দেখুন' : 'Preview unreadable photo', variant: 'secondary', onClick: () => { unreadablePhoto = true; renderStep(); } })
+      );
+      stageHost.append(h, actions, fileInput, status);
+      if (unreadablePhoto) {
+        stageHost.appendChild(createCallout({
+          variant: 'warn',
+          title: bn ? 'ছবিটি স্পষ্ট নয়' : 'Photo is unreadable',
+          text: bn ? 'ভালো আলোতে রিপোর্টের চার কোণা সহ আবার স্পষ্ট ছবি তুলুন।' : 'Please retake a clear, well-lit photo showing all four corners and printed numbers.',
+        }));
+      }
+      stageHost.appendChild(makeNavRow(0, bn ? 'তথ্য যাচাই করুন →' : 'Check details →', () => { activeStep = 2; renderStep(); }));
+      return;
+    }
 
-  stepsCard.append(stepsTitle, stepStrip, subH, optGrid, footRow);
+    // Step 3: Check details (editable values)
+    if (activeStep === 2) {
+      const h = document.createElement('h3');
+      h.className = 'bp-card__title';
+      h.textContent = bn ? 'রিপোর্টের তথ্য নিশ্চিত করুন' : 'Check extracted details';
+      const grid = document.createElement('div');
+      grid.className = 'bp-grid-2';
+      const gF = createField({ id: 'thal-chk-group', label: bn ? 'রক্তের গ্রুপ' : 'Blood group', type: 'select', options: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((g) => ({ value: g, label: g })), value: detailsState.group });
+      const hbF = createField({ id: 'thal-chk-hb', label: 'Hemoglobin (g/dL)', value: detailsState.hb });
+      const ferF = createField({ id: 'thal-chk-fer', label: 'Ferritin (ng/mL)', value: detailsState.ferritin });
+      const dF = createField({ id: 'thal-chk-date', label: bn ? 'রিপোর্টের তারিখ' : 'Report date', type: 'date', value: detailsState.date });
+      gF.input.addEventListener('change', () => { detailsState.group = gF.input.value; });
+      hbF.input.addEventListener('input', () => { detailsState.hb = hbF.input.value; });
+      ferF.input.addEventListener('input', () => { detailsState.ferritin = ferF.input.value; });
+      dF.input.addEventListener('change', () => { detailsState.date = dF.input.value; });
+      grid.append(gF.el, hbF.el, ferF.el, dF.el);
+      stageHost.append(h, grid, makeNavRow(1, bn ? 'ফলাফল দেখুন →' : 'View result →', () => {
+        const hbNum = Number(detailsState.hb);
+        resultKind = hbNum >= 12.5 ? 'eligible' : hbNum > 0 ? 'notyet' : 'unverified';
+        activeStep = 3;
+        renderStep();
+      }));
+      return;
+    }
+
+    // Step 4: Result (Eligible / Not yet / Unverified)
+    if (activeStep === 3) {
+      const h = document.createElement('h3');
+      h.className = 'bp-card__title';
+      h.textContent = bn ? 'যোগ্যতা যাচাইয়ের ফলাফল' : 'Screening result';
+      const tabs = createSegmentedTabs({
+        tabs: [
+          { id: 'eligible', label: bn ? 'যোগ্য' : 'Eligible' },
+          { id: 'notyet', label: bn ? 'এখনো নয়' : 'Not yet' },
+          { id: 'unverified', label: bn ? 'যাচাই হয়নি' : 'Unverified' },
+        ],
+        activeId: resultKind,
+        onChange: (id) => { resultKind = id; renderStep(); },
+      });
+      const copyMap = {
+        eligible: { title: bn ? 'প্রাথমিকভাবে যোগ্য' : 'Result: Eligible (preview)', text: bn ? `Hb ${detailsState.hb} g/dL · চূড়ান্ত সিদ্ধান্ত হাসপাতালে ডাক্তারের স্ক্রিনিংয়ে হবে।` : `Hb ${detailsState.hb} g/dL meets baseline guidance. Final approval is always done by hospital screening.`, variant: 'info' },
+        notyet: { title: bn ? 'এখনো উপযুক্ত নয়' : 'Result: Not yet', text: bn ? 'হিমোগ্লোবিন বা বিশ্রামের সময় পূরণ হয়নি। পুষ্টিকর খাবার ও বিশ্রামের পর পুনরায় যাচাই করুন।' : 'Baseline hemoglobin or recovery rest is not met yet. Rest, hydrate, and recheck with your doctor.', variant: 'warn' },
+        unverified: { title: bn ? 'তথ্য যাচাই প্রয়োজন' : 'Result: Unverified', text: bn ? 'পরিষ্কার রিপোর্ট বা হাসপাতালের সরাসরি পরীক্ষার মাধ্যমে তথ্য নিশ্চিত করুন।' : 'Report details could not be confirmed automatically. Please verify directly with the hospital lab.', variant: 'warn' },
+      };
+      const cur = copyMap[resultKind];
+      stageHost.append(h, tabs, createCallout({ title: cur.title, text: cur.text, variant: cur.variant }));
+      stageHost.appendChild(makeNavRow(2, bn ? 'যুক্ত হওয়ার ফর্ম →' : 'Join form →', () => { activeStep = 4; joinSuccess = false; renderStep(); }));
+      return;
+    }
+
+    // Step 5: Join form & Join form success
+    if (joinSuccess) {
+      stageHost.append(
+        createCallout({
+          title: bn ? 'সার্কেলে যুক্ত হওয়ার আবেদন সফল (নমুনা)' : 'Joined care circle (preview success)',
+          text: bn ? 'আপনার তথ্য ডেমো প্রিভিউতে সংরক্ষিত হয়েছে। লাইভ অনুরোধ BloodPulse ওয়েব অ্যাপে পাবেন।' : 'Your care circle preview is ready. Live patient coordination and reminders happen inside the BloodPulse Web App.',
+        }),
+        makeNavRow(0, bn ? 'শুরুতে ফিরুন' : 'Start over', () => { activeStep = 0; joinSuccess = false; renderStep(); })
+      );
+      return;
+    }
+    const h = document.createElement('h3');
+    h.className = 'bp-card__title';
+    h.textContent = bn ? 'থ্যালাসেমিয়া সার্কেলে যুক্ত হওয়ার ফর্ম' : 'Care circle join form';
+    const grid = document.createElement('div');
+    grid.className = 'bp-grid-2';
+    const jName = createField({ id: 'thal-join-name', label: bn ? 'আপনার নাম' : 'Full name', placeholder: bn ? 'আপনার নাম' : 'Your name' });
+    const jDist = createField({ id: 'thal-join-dist', label: bn ? 'জেলা' : 'District', placeholder: 'Dhaka' });
+    grid.append(jName.el, jDist.el);
+    stageHost.append(h, grid, makeNavRow(3, bn ? 'নিশ্চিত করুন' : 'Submit join preview', () => { joinSuccess = true; renderStep(); }));
+  }
+
+  renderStep();
+  stepsCard.append(stepsTitle, stripHost, stageHost);
   stepsSec.appendChild(stepsCard);
   main.appendChild(stepsSec);
 

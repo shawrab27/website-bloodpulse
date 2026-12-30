@@ -232,6 +232,40 @@ function buildR02DonorFormUI(lang) {
   photoActions.append(camBtn, galBtn, fileInput);
   photoWrap.append(photoLbl, photoActions, photoPreview);
 
+  // 0. R02 Student vs Civilian Form toggle
+  let donorRole = 'student';
+  const roleWrap = document.createElement('div');
+  roleWrap.className = 'bp-field';
+  const roleLbl = document.createElement('span');
+  roleLbl.className = 'bp-field__label';
+  roleLbl.textContent = bn ? 'নিবন্ধনের ধরন (শিক্ষার্থী / সাধারণ)' : 'Registration type (Student / Civilian)';
+  const roleExtra = document.createElement('div');
+  roleExtra.className = 'bp-grid-2';
+
+  const stuInstF = createField({ id: 'r02-stu-inst', label: bn ? 'শিক্ষাপ্রতিষ্ঠান' : 'University / College / School', placeholder: bn ? 'যেমন: ঢাকা বিশ্ববিদ্যালয়' : 'e.g. Dhaka University' });
+  const stuDeptF = createField({ id: 'r02-stu-dept', label: bn ? 'বিভাগ / শ্রেণি ও ব্যাচ' : 'Department / Class & Batch', placeholder: bn ? 'যেমন: CSE, ২০২২ ব্যাচ' : 'e.g. CSE, Batch 2022' });
+  const civJobF = createField({ id: 'r02-civ-job', label: bn ? 'পেশা / প্রতিষ্ঠান' : 'Occupation / Organization', placeholder: bn ? 'যেমন: প্রকৌশলী, শিক্ষক' : 'e.g. Engineer, Teacher' });
+  const civAreaF = createField({ id: 'r02-civ-area', label: bn ? 'এলাকা / কর্মস্থল' : 'Area / Neighborhood', placeholder: bn ? 'যেমন: ধানমন্ডি' : 'e.g. Dhanmondi' });
+
+  function renderRoleFields() {
+    roleExtra.innerHTML = '';
+    if (donorRole === 'student') roleExtra.append(stuInstF.el, stuDeptF.el);
+    else roleExtra.append(civJobF.el, civAreaF.el);
+  }
+  const roleTabs = createSegmentedTabs({
+    tabs: [
+      { id: 'student', label: bn ? 'শিক্ষার্থী (Student)' : 'Student Form' },
+      { id: 'civilian', label: bn ? 'সাধারণ (Civilian)' : 'Civilian Form' },
+    ],
+    activeId: donorRole,
+    onChange: (id) => {
+      donorRole = id;
+      renderRoleFields();
+    },
+  });
+  roleWrap.append(roleLbl, roleTabs);
+  renderRoleFields();
+
   const grid = document.createElement('div');
   grid.className = 'bp-grid-2';
   grid.append(nameF.el, emailF.el, phoneWrap, passF.el, confF.el, genderWrap, bloodF.el, divF.el, distF.el, dobF.el, lastDateF.el, photoWrap);
@@ -310,7 +344,7 @@ function buildR02DonorFormUI(lang) {
     }, 1800);
   });
 
-  form.append(grid, createBadge(bn ? 'স্বেচ্ছায় ও বিনামূল্যে · ৯০ দিনের বিরতি · বয়স ১৮–৬৫' : 'Voluntary & free · 90-day interval · Age 18–65', 'info'), submitBtn, statusBox);
+  form.append(roleWrap, roleExtra, grid, createBadge(bn ? 'স্বেচ্ছায় ও বিনামূল্যে · ৯০ দিনের বিরতি · বয়স ১৮–৬৫' : 'Voluntary & free · 90-day interval · Age 18–65', 'info'), submitBtn, statusBox);
   sec.appendChild(form);
   return sec;
 }
