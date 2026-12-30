@@ -6,6 +6,7 @@
 import logoUrl from '../assets/img/launcher_icon_transparent.png';
 import heroBgUrl from '../assets/svg/hero-story-6.svg?url';
 import { EXTERNAL_LINKS, ROUTES } from '../config/links.js';
+import { DEMO_MODE, DEMO_STATS } from '../demo/demoData.js';
 import { getPublicStats } from '../shared/api.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
@@ -75,8 +76,9 @@ function maybePlayHomeIntro() {
 
 function renderHome(main) {
   const bn = getLang() === 'bn';
+  document.body.classList.add('bp-page-home');
 
-  // 1. Hero (matching r01_home_main_screen_desktop + hero-story-6.svg bg)
+  // 1. B1: Full-width hero from very top (behind transparent topbar) down to number strip
   const heroWrap = document.createElement('section');
   heroWrap.className = 'bp-home-hero';
   heroWrap.setAttribute('aria-label', 'Hero');
@@ -90,8 +92,8 @@ function renderHome(main) {
   const fg = document.createElement('div');
   fg.className = 'bp-home-hero__fg';
 
-  // A9: "I Need Blood" has zero delay; A13: Magnetic desktop hover
-  const needBtn = createButton({ label: bn ? 'আমার রক্ত দরকার' : 'I Need Blood', variant: 'primary' });
+  // A7: "I Need Blood" only presses down, with no delay; A13: Magnetic desktop hover
+  const needBtn = createButton({ label: bn ? 'আমার রক্ত দরকার' : 'I Need Blood', variant: 'primary', noDelay: true });
   needBtn.style.height = '52px';
   needBtn.addEventListener('click', () => openRequestPopup(needBtn));
   attachMagnetic(needBtn);
@@ -171,11 +173,18 @@ function renderHome(main) {
   });
   main.appendChild(statsBand);
 
-  getPublicStats().then((res) => {
-    if (!res.ok || !statsBand.isConnected) return;
-    observeCountUp(statNodes.registeredDonors, res.data.registeredDonors);
-    observeCountUp(statNodes.districtsCovered, res.data.districtsCovered);
-  });
+  if (DEMO_MODE) {
+    observeCountUp(statNodes.activeDonors, DEMO_STATS.activeDonors);
+    observeCountUp(statNodes.registeredDonors, DEMO_STATS.totalMembers);
+    observeCountUp(statNodes.peopleHelped, DEMO_STATS.peopleHelped);
+    observeCountUp(statNodes.districtsCovered, DEMO_STATS.districtsReached);
+  } else {
+    getPublicStats().then((res) => {
+      if (!res.ok || !statsBand.isConnected) return;
+      observeCountUp(statNodes.registeredDonors, res.data.registeredDonors);
+      observeCountUp(statNodes.districtsCovered, res.data.districtsCovered);
+    });
+  }
 
   // 3. A10: 4 quick-tool white shortcut cards with red liquid fill on click
   const toolsGrid = document.createElement('div');
