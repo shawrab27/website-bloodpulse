@@ -377,7 +377,7 @@ function renderGive(main) {
 
   const submitMain = createButton({ label: bn ? 'অ্যাকাউন্ট তৈরি করুন' : 'Create account', variant: 'primary' });
   submitMain.type = 'submit';
-  submitMain.className = 'bp-r02-submit';
+  submitMain.classList.add('bp-r02-submit');
 
   const statusHost = document.createElement('div');
   statusHost.setAttribute('aria-live', 'polite');
@@ -409,7 +409,7 @@ function renderGive(main) {
   });
 
   const submitSide = createButton({ label: bn ? 'অ্যাকাউন্ট তৈরি করুন' : 'Create account', variant: 'primary' });
-  submitSide.className = 'bp-r02-submit';
+  submitSide.classList.add('bp-r02-submit');
   submitSide.addEventListener('click', () => formCard.requestSubmit());
   sidebar.appendChild(submitSide);
 

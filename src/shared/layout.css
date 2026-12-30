@@ -291,6 +291,15 @@ html[lang='bn'] * {
   min-width: 0;
 }
 
+.bp-main::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  background: var(--bg);
+  z-index: -1;
+  pointer-events: none;
+}
+
 .bp-hero__title {
   margin: 0 0 var(--space-md);
   padding-block: 0.12em;
