@@ -60,30 +60,66 @@ function fillSelect(selectEl, items, currentValue = '') {
 
 function renderNearYou(main) {
   const lang = getLang();
+  const bn = lang === 'bn';
+  document.body.classList.add('bp-page-r11');
 
   const heroReqBtn = createButton({ label: t('nyReqBtn'), variant: 'primary' });
   heroReqBtn.addEventListener('click', () => openRequestPopup(heroReqBtn));
 
-  const heroBand = document.createElement('div');
-  heroBand.className = 'bp-hero-band';
-  heroBand.append(
-    createBreadcrumb(t('nyTitle'), { label: t('commonHome'), href: ROUTES.home }),
-    createPageHero({
-      title: t('nyTitle'),
-      lead: t('nyLead'),
-      actions: [
-        heroReqBtn,
-        createButton({ label: t('nyBeDonor'), variant: 'secondary', href: './give.html' }),
-      ],
-    }).el
+  // Full-bleed R11 Stitch hero behind transparent TopBar
+  const heroBand = document.createElement('section');
+  heroBand.className = 'bp-r11-hero';
+  const heroInner = document.createElement('div');
+  heroInner.className = 'bp-r11-hero__inner';
+
+  const crumbRow = document.createElement('div');
+  crumbRow.className = 'bp-r03-crumb-row';
+  const backLink = document.createElement('a');
+  backLink.className = 'bp-breadcrumb__back bp-r03-back';
+  backLink.href = ROUTES.home;
+  backLink.setAttribute('aria-label', bn ? 'ফিরে যান' : 'Back');
+  backLink.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+  const crumbNav = document.createElement('nav');
+  crumbNav.className = 'bp-r03-crumb';
+  crumbNav.setAttribute('aria-label', 'Breadcrumb');
+  const cHome = document.createElement('a');
+  cHome.className = 'bp-breadcrumb__link';
+  cHome.href = ROUTES.home;
+  cHome.textContent = bn ? 'রক্ত' : 'Blood';
+  const cSep = document.createElement('span');
+  cSep.className = 'bp-breadcrumb__sep';
+  cSep.textContent = '/';
+  const cCurr = document.createElement('span');
+  cCurr.className = 'bp-breadcrumb__curr';
+  cCurr.setAttribute('aria-current', 'page');
+  cCurr.textContent = t('nyTitle');
+  crumbNav.append(cHome, cSep, cCurr);
+  crumbRow.append(backLink, crumbNav);
+
+  const heroRow = document.createElement('div');
+  heroRow.className = 'bp-r11-hero__row';
+  const heroCopy = document.createElement('div');
+  heroCopy.className = 'bp-r11-hero__copy';
+  const h1 = document.createElement('h1');
+  h1.className = 'bp-r11-hero__title';
+  h1.textContent = t('nyTitle');
+  const lead = document.createElement('p');
+  lead.className = 'bp-r11-hero__lead';
+  lead.textContent = t('nyLead');
+  heroCopy.append(h1, lead);
+
+  const heroActions = document.createElement('div');
+  heroActions.className = 'bp-r11-hero__actions';
+  heroActions.append(
+    heroReqBtn,
+    createButton({ label: t('nyBeDonor'), variant: 'secondary', href: './give.html' })
   );
-  main.appendChild(heroBand);
+  heroRow.append(heroCopy, heroActions);
 
-  main.appendChild(createOfflineNotice());
-
-  // Quick section jumps
-  const jumpNav = document.createElement('div');
-  jumpNav.className = 'bp-seg-tabs';
+  // Quick section jump chip bar (inside hero band for cohesive Stitch R11 flow)
+  const jumpNav = document.createElement('nav');
+  jumpNav.className = 'bp-r11-jumps';
+  jumpNav.setAttribute('aria-label', bn ? 'বিভাগসমূহ' : 'Page sections');
   [
     { label: t('nyJumpDonors'), href: '#donors' },
     { label: t('nyJumpComm'), href: '#communities' },
@@ -93,13 +129,20 @@ function renderNearYou(main) {
     { label: t('nyJumpHow'), href: '#how-it-works' },
   ].forEach((item) => {
     const a = document.createElement('a');
-    a.className = 'bp-seg-tab';
-    a.style.textDecoration = 'none';
+    a.className = 'bp-r11-jump-chip';
     a.href = item.href;
     a.textContent = item.label;
     jumpNav.appendChild(a);
   });
-  main.appendChild(jumpNav);
+
+  heroInner.append(crumbRow, heroRow, jumpNav);
+  heroBand.appendChild(heroInner);
+  main.appendChild(heroBand);
+
+  const bodyWrap = document.createElement('div');
+  bodyWrap.className = 'bp-r11-body';
+  bodyWrap.appendChild(createOfflineNotice());
+  main.appendChild(bodyWrap);
 
   // Find donors (typo-tolerant district search + blood group + district select)
   const donorsSec = createSection(t('nyDonorsTitle'), t('nyDonorsSub'));
@@ -116,7 +159,7 @@ function renderNearYou(main) {
   searchToggle.className = 'bp-ny-search-trigger';
   searchToggle.setAttribute('aria-expanded', 'false');
   searchToggle.setAttribute('aria-label', t('nySearchAreaLabel'));
-  searchToggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>';
+  searchToggle.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>';
   searchSlot.appendChild(searchToggle);
 
   const expandedBox = document.createElement('div');
@@ -241,9 +284,13 @@ function renderNearYou(main) {
         const dOk = !dist || dist === 'All districts' || d.district === dist;
         return bgOk && dOk;
       }).map((d) => ({ id: d.id, name: d.name, bloodGroup: d.blood_group, district: d.district, badge: d.badge }));
-      const seen = new Set(list.map((x) => String(x.id)));
+      const seen = new Set(list.map((x) => `${String(x.name || '').trim().toLowerCase()}|${x.bloodGroup || ''}|${String(x.district || '').trim().toLowerCase()}`));
       demoFiltered.forEach((d) => {
-        if (!seen.has(String(d.id))) list.push(d);
+        const key = `${String(d.name || '').trim().toLowerCase()}|${d.bloodGroup || ''}|${String(d.district || '').trim().toLowerCase()}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          list.push(d);
+        }
       });
       total = Math.max(total, list.length);
     }
@@ -289,7 +336,7 @@ function renderNearYou(main) {
   distField.input.addEventListener('change', loadDonors);
 
   donorsSec.append(searchBar, donorResults);
-  main.appendChild(donorsSec);
+  bodyWrap.appendChild(donorsSec);
 
   // Communities (National / Local / Campus)
   const commSec = createSection(t('nyCommTitle'), t('nyCommSub'));
@@ -645,7 +692,7 @@ function renderNearYou(main) {
     },
   });
   commSec.append(commTabs, commResults);
-  main.appendChild(commSec);
+  bodyWrap.appendChild(commSec);
 
   // Inline lazy-loaded 64-district map (reuses shared map core)
   const mapSec = createSection(t('nyMapCardTitle'), t('nyMapCardBody'));
@@ -661,7 +708,7 @@ function renderNearYou(main) {
   const mapMount = document.createElement('div');
   mapMount.appendChild(createLoadingState(t('nyMapInlineLoading')));
   mapSec.appendChild(mapMount);
-  main.appendChild(mapSec);
+  bodyWrap.appendChild(mapSec);
 
   let inlineMapStarted = false;
   function startInlineMap() {
@@ -768,39 +815,70 @@ function renderNearYou(main) {
       })
     );
   }
-  main.appendChild(campSec);
+  bodyWrap.appendChild(campSec);
 
-  // Hospitals & ambulance preview card
+  // Hospitals & ambulance split preview card (matches Stitch R11)
   const exploreSec = createSection(t('nyExploreHead'));
-  exploreSec.appendChild(
-    createRichCard({
-      title: t('nyHospCardTitle'),
-      body: t('nyHospCardBody'),
-      badges: [{ text: t('nyHospBadge'), variant: 'default' }],
-      actions: [{ label: t('nyViewHospBtn'), variant: 'secondary', href: './hospital.html' }],
+  const hospSplit = document.createElement('div');
+  hospSplit.className = 'bp-r11-hosp-banner';
+  const hospCopy = document.createElement('div');
+  hospCopy.className = 'bp-r11-hosp-banner__copy';
+  const hospBadge = document.createElement('span');
+  hospBadge.className = 'bp-r11-pill';
+  hospBadge.textContent = t('nyHospBadge');
+  const hospTitle = document.createElement('h3');
+  hospTitle.className = 'bp-r11-hosp-banner__title';
+  hospTitle.textContent = t('nyHospCardTitle');
+  const hospDesc = document.createElement('p');
+  hospDesc.className = 'bp-r11-hosp-banner__body';
+  hospDesc.textContent = t('nyHospCardBody');
+  hospCopy.append(hospBadge, hospTitle, hospDesc);
+
+  const hospBtns = document.createElement('div');
+  hospBtns.className = 'bp-r11-hosp-banner__actions';
+  hospBtns.append(
+    createButton({
+      label: bn ? 'হাসপাতাল ও ব্লাড ব্যাংক' : 'Hospitals & blood banks',
+      variant: 'primary',
+      href: './hospital.html?tab=hospitals',
+    }),
+    createButton({
+      label: bn ? 'অ্যাম্বুলেন্স' : 'Ambulance',
+      variant: 'secondary',
+      href: './hospital.html?tab=ambulance',
     })
   );
-  main.appendChild(exploreSec);
+  hospSplit.append(hospCopy, hospBtns);
+  exploreSec.appendChild(hospSplit);
+  bodyWrap.appendChild(exploreSec);
 
   // How BloodPulse works (4 numbered steps)
   const howSec = createSection(t('nyHowTitle'), t('nyHowSub'));
   howSec.id = 'how-it-works';
   const howGrid = document.createElement('div');
-  howGrid.className = 'bp-grid-4';
-  howGrid.append(
-    createRichCard({ title: t('nyHow1Title'), body: t('nyHow1Body') }),
-    createRichCard({ title: t('nyHow2Title'), body: t('nyHow2Body') }),
-    createRichCard({
-      title: t('nyHow3Title'),
-      body: t('nyHow3Body'),
-    }),
-    createRichCard({
-      title: t('nyHow4Title'),
-      body: t('nyHow4Body'),
-    })
-  );
+  howGrid.className = 'bp-grid-4 bp-r11-how-grid';
+  [
+    ['01', t('nyHow1Title'), t('nyHow1Body')],
+    ['02', t('nyHow2Title'), t('nyHow2Body')],
+    ['03', t('nyHow3Title'), t('nyHow3Body')],
+    ['04', t('nyHow4Title'), t('nyHow4Body')],
+  ].forEach(([num, title, body]) => {
+    const stepCard = document.createElement('article');
+    stepCard.className = 'bp-r11-step-card';
+    const badge = document.createElement('span');
+    badge.className = 'bp-r11-step-num';
+    badge.textContent = num;
+    const h = document.createElement('h3');
+    h.className = 'bp-r11-step-title';
+    h.textContent = title;
+    const p = document.createElement('p');
+    p.className = 'bp-r11-step-body';
+    p.textContent = body;
+    stepCard.append(badge, h, p);
+    howGrid.appendChild(stepCard);
+  });
   howSec.appendChild(howGrid);
-  main.appendChild(howSec);
+  bodyWrap.appendChild(howSec);
 
   // Bottom action row: keep only Be a donor (no web/app buttons outside Request, Be a donor, Footer)
   const bottomSec = createSection(t('nyBottomHead'));
@@ -808,11 +886,11 @@ function renderNearYou(main) {
   bottomRow.className = 'bp-bottom-cta';
   bottomRow.append(createButton({ label: t('nyBeDonor'), variant: 'primary', href: './give.html' }));
   bottomSec.appendChild(bottomRow);
-  main.appendChild(bottomSec);
+  bodyWrap.appendChild(bottomSec);
 
   const noteSec = createSection('');
   noteSec.appendChild(createCallout({ title: t('nySafeTitle'), text: t('nySafeBody') }));
-  main.appendChild(noteSec);
+  bodyWrap.appendChild(noteSec);
 
   loadDonors();
   loadCommunities();
