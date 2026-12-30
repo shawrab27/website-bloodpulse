@@ -1,8 +1,9 @@
 import { ROUTES } from '../config/links.js';
+import { DEMO_MODE, DEMO_STORIES } from '../demo/demoData.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
-import { t } from '../shared/i18n.js';
+import { getLang, t } from '../shared/i18n.js';
 import {
   createBreadcrumb,
   createSection,
@@ -28,14 +29,33 @@ function renderStories(main) {
   );
   main.appendChild(heroBand);
 
-  // Calm single empty state while stories API is not connected
+  // Calm empty state in release; Sample stories in DEMO_MODE
   const latestSec = createSection(t('stWallTitle'));
-  latestSec.appendChild(
-    createEmptyState({
-      title: t('stEmptyTitle'),
-      body: t('stEmptyBody'),
-    })
-  );
+  if (DEMO_MODE) {
+    const bn = getLang() === 'bn';
+    const wallGrid = document.createElement('div');
+    wallGrid.className = 'bp-grid-3';
+    DEMO_STORIES.forEach((st) => {
+      wallGrid.appendChild(
+        createRichCard({
+          title: st.title,
+          body: `${st.excerpt} — ${st.author}`,
+          badges: [
+            { text: bn ? 'নমুনা' : 'Sample', variant: 'info' },
+            { text: st.category, variant: 'primary' },
+          ],
+        })
+      );
+    });
+    latestSec.appendChild(wallGrid);
+  } else {
+    latestSec.appendChild(
+      createEmptyState({
+        title: t('stEmptyTitle'),
+        body: t('stEmptyBody'),
+      })
+    );
+  }
   main.appendChild(latestSec);
 
   // Disabled search/filter controls clearly marked "Coming soon"
@@ -70,10 +90,10 @@ function renderStories(main) {
   filterSec.appendChild(filterCard);
   main.appendChild(filterSec);
 
-  // Upcoming collection topics
+  // Upcoming collection topics (4-card folder layout)
   const colSec = createSection(t('stColTitle'), t('stColSub'));
   const colGrid = document.createElement('div');
-  colGrid.className = 'bp-grid-auto';
+  colGrid.className = 'bp-grid-4';
   colGrid.append(
     createRichCard({ title: t('stCol1Title'), body: t('stCol1Body'), badges: [{ text: t('stCol1Badge'), variant: 'info' }] }),
     createRichCard({ title: t('stCol2Title'), body: t('stCol2Body'), badges: [{ text: t('stCol2Badge'), variant: 'primary' }] }),
