@@ -2586,8 +2586,8 @@ html[lang="bn"] .bp-banner-eyebrow {
   width: 100%;
   padding: 0.625rem 0.75rem;
   border-radius: 0.75rem;
-  border: 1px solid transparent;
-  background: transparent;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
   color: var(--neutral-text);
   font-weight: 700;
   font-size: 0.9375rem;
@@ -2596,6 +2596,11 @@ html[lang="bn"] .bp-banner-eyebrow {
   gap: 0.625rem;
   text-align: left;
   cursor: pointer;
+}
+
+.bp-r02-choice-card--single {
+  justify-content: flex-start;
+  margin-bottom: 1.375rem;
 }
 
 .bp-r02-side-step.is-active {
