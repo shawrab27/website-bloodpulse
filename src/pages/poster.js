@@ -39,12 +39,12 @@ const UI_ICONS = {
   chat: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.8A8 8 0 1 1 21 12z"/></svg>',
   globe: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
   link: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11.2 4.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.8 2.8a5 5 0 0 0 7.1 7.1l1.6-1.6"/></svg>',
-  close: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  rotate: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>',
-  undo: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
-  copy: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
-  plus: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-  layerUp: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
+  close: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  rotate: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  layerUp: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
 };
 
 // 24 transparent blood-donation SVG stickers (NO white background boxes!)
@@ -411,48 +411,33 @@ function renderPoster(main) {
   previewPane.className = 'bp-r06-preview-pane';
   previewPane.setAttribute('aria-label', uiBn ? 'লাইভ পোস্টার ক্যানভাস' : 'Live editable poster canvas');
 
-  // Mini Canvas Toolbar (Undo / Duplicate / Bring forward / Reset)
-  const canvasBar = document.createElement('div');
-  canvasBar.className = 'bp-r06-canvas-bar';
+  // Top-right corner Undo / Reset buttons inside the template preview pane
+  const cornerUndo = document.createElement('div');
+  cornerUndo.className = 'bp-r06-corner-tools';
 
-  const mkToolBtn = (ic, label, onClick) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'bp-r06-mini-tool';
-    b.innerHTML = `<span class="bp-r06-mini-tool__ic">${ic}</span>`;
-    const sp = document.createElement('span');
-    sp.textContent = label;
-    b.appendChild(sp);
-    b.addEventListener('click', onClick);
-    return b;
-  };
+  const undoBtn = document.createElement('button');
+  undoBtn.type = 'button';
+  undoBtn.className = 'bp-r06-corner-btn';
+  undoBtn.title = uiBn ? 'আগের অবস্থা (Undo)' : 'Undo';
+  undoBtn.setAttribute('aria-label', uiBn ? 'আগের অবস্থা' : 'Undo');
+  undoBtn.innerHTML = UI_ICONS.undo;
+  undoBtn.addEventListener('click', undo);
 
-  const undoBtn = mkToolBtn(UI_ICONS.undo, uiBn ? 'আগের অবস্থা' : 'Undo', undo);
-  const dupBtn = mkToolBtn(UI_ICONS.copy, uiBn ? 'কপি' : 'Duplicate', () => {
-    const src = state.layers.find((l) => l.id === state.selectedId);
-    if (!src) return;
-    pushHistory();
-    const copy = { ...src, id: nextUid(src.type), x: clamp(src.x + 5, 10, 90), y: clamp(src.y + 5, 10, 82) };
-    state.layers.push(copy);
-    state.selectedId = copy.id;
-    drawPreview();
-  });
-  const frontBtn = mkToolBtn(UI_ICONS.layerUp, uiBn ? 'সামনে আনুন' : 'Front', () => {
-    const idx = state.layers.findIndex((l) => l.id === state.selectedId);
-    if (idx < 0 || idx === state.layers.length - 1) return;
-    pushHistory();
-    const [moved] = state.layers.splice(idx, 1);
-    state.layers.push(moved);
-    drawPreview();
-  });
-  const resetCanvasBtn = mkToolBtn(UI_ICONS.rotate, uiBn ? 'রিসেট' : 'Reset', () => {
+  const resetCanvasBtn = document.createElement('button');
+  resetCanvasBtn.type = 'button';
+  resetCanvasBtn.className = 'bp-r06-corner-btn';
+  resetCanvasBtn.title = uiBn ? 'টেমপ্লেট রিসেট' : 'Reset template';
+  resetCanvasBtn.setAttribute('aria-label', uiBn ? 'রিসেট' : 'Reset template');
+  resetCanvasBtn.innerHTML = UI_ICONS.rotate;
+  resetCanvasBtn.addEventListener('click', () => {
     pushHistory();
     state.layers = makeDefaultLayers(state);
     state.selectedId = null;
     state.editingId = null;
     drawPreview();
   });
-  canvasBar.append(undoBtn, dupBtn, frontBtn, resetCanvasBtn);
+
+  cornerUndo.append(undoBtn, resetCanvasBtn);
 
   const stageArea = document.createElement('div');
   stageArea.className = 'bp-r06-stage-area';
@@ -530,7 +515,7 @@ function renderPoster(main) {
     : 'Tip: Double-click any text to rewrite · Drag corners to resize · Drag top knob to rotate · Press Delete to remove.';
 
   stageArea.appendChild(posterBox);
-  previewPane.append(canvasBar, stageArea, ratioBar, tipLine);
+  previewPane.append(cornerUndo, stageArea, ratioBar, tipLine);
 
   function getPosterFont() {
     return state.posterLang === 'bn' ? '"Anek Bangla", sans-serif' : '"Anek Latin", "Inter", sans-serif';
@@ -716,6 +701,45 @@ function renderPoster(main) {
     });
 
     if (state.selectedId !== layer.id) return;
+
+    // Floating Duplicate / Bring to front action pill — ONLY visible when selected!
+    const selBar = document.createElement('div');
+    selBar.className = 'bp-r06-sel-bar';
+    selBar.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+
+    const dupBtn = document.createElement('button');
+    dupBtn.type = 'button';
+    dupBtn.className = 'bp-r06-sel-btn';
+    dupBtn.title = uiBn ? 'কপি করুন' : 'Duplicate';
+    dupBtn.setAttribute('aria-label', uiBn ? 'কপি করুন' : 'Duplicate');
+    dupBtn.innerHTML = UI_ICONS.copy;
+    dupBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      pushHistory();
+      const copy = { ...layer, id: nextUid(layer.type), x: clamp(layer.x + 5, 10, 90), y: clamp(layer.y + 5, 10, 82) };
+      state.layers.push(copy);
+      state.selectedId = copy.id;
+      drawPreview();
+    });
+
+    const frontBtn = document.createElement('button');
+    frontBtn.type = 'button';
+    frontBtn.className = 'bp-r06-sel-btn';
+    frontBtn.title = uiBn ? 'সামনে আনুন' : 'Bring to front';
+    frontBtn.setAttribute('aria-label', uiBn ? 'সামনে আনুন' : 'Bring to front');
+    frontBtn.innerHTML = UI_ICONS.layerUp;
+    frontBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const idx = state.layers.findIndex((l) => l.id === layer.id);
+      if (idx < 0 || idx === state.layers.length - 1) return;
+      pushHistory();
+      const [moved] = state.layers.splice(idx, 1);
+      state.layers.push(moved);
+      drawPreview();
+    });
+
+    selBar.append(dupBtn, frontBtn);
+    el.appendChild(selBar);
 
     // Delete button (×)
     const rmBtn = document.createElement('button');
