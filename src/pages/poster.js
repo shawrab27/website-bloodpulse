@@ -1,10 +1,12 @@
 /**
- * R06 Make a poster (poster.html) — exact Stitch desktop/mobile editor with all 5 sub-pages:
- *  - ?tab=design   (2x2 rich mini-poster templates + Canvas ratio)
- *  - ?tab=elements (search + category chips + 11 flat SVG stickers + Add from gallery + drag/resize/remove)
- *  - ?tab=text     (Blood group, Bags, Hospital, Needed by, Short message, Phone always shown, Bangla/English)
- *  - ?tab=color    (8 Aa theme swatches + Reset + Custom Background/Accent + Pick + auto-contrast)
- *  - ?tab=share    (Export & share: locked phone banner, PNG/JPG/PDF, Quality, WhatsApp/Facebook/Copy/More, soft-blue status)
+ * R06 Make a poster (poster.html) — Canva-style interactive poster editor:
+ *  - Every element of the template is an independent editable layer:
+ *    click to select, drag to move, drag any corner to resize (smaller/bigger),
+ *    drag top knob to rotate (-180° to +180°, Shift snaps 15°),
+ *    double-click text/pills to rewrite inline, click × or press Delete to remove.
+ *  - Transparent flat SVG sticker library (24 blood-donation elements, NO white background boxes!).
+ *  - Undo, Duplicate, Bring forward, Reset layout toolbar.
+ *  - All 5 Stitch tabs (?tab=design|elements|text|color|share) + exact high-res PNG/JPG/PDF export.
  */
 import logoUrl from '../assets/img/launcher_icon_transparent.png';
 import { ROUTES } from '../config/links.js';
@@ -14,7 +16,6 @@ import {
   canvasToPngBlob,
   loadImage,
   fitCanvasText,
-  wrapCanvasText,
   drawDropPath,
   drawRoundedRect,
 } from '../shared/downloadCanvas.js';
@@ -38,87 +39,120 @@ const UI_ICONS = {
   chat: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.8A8 8 0 1 1 21 12z"/></svg>',
   globe: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
   link: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11.2 4.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.8 2.8a5 5 0 0 0 7.1 7.1l1.6-1.6"/></svg>',
-  close: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  close: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  rotate: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  layerUp: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
 };
 
-// All 11 exact Stitch flat vector illustrations (Elements tab)
+// 24 transparent blood-donation SVG stickers (NO white background boxes!)
 const STICKERS = [
+  // Blood
   {
-    id: 'drop',
-    cat: 'Blood',
-    en: 'Blood drop',
-    bn: 'রক্তের ফোঁটা',
-    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><ellipse cx="36" cy="62" rx="18" ry="4" fill="#E7DFDF"/><path d="M36 10C36 10 16 32 16 45C16 55.5 25 61 36 61C47 61 56 55.5 56 45C56 32 36 10 36 10Z" fill="#C30121"/><path d="M36 10C36 10 56 32 56 45C56 55.5 47 61 36 61V10Z" fill="#66081F" opacity="0.22"/><path d="M25 41C25 46.5 28 51 32 53" stroke="#FFEDEB" stroke-width="3.5" stroke-linecap="round"/><circle cx="48" cy="24" r="5" fill="#FAD2B8"/></svg>',
+    id: 'drop', cat: 'Blood', en: 'Blood drop', bn: 'রক্তের ফোঁটা',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><path d="M36 8C36 8 15 31 15 45C15 56.6 24.4 64 36 64C47.6 64 57 56.6 57 45C57 31 36 8 36 8Z" fill="#C30121"/><path d="M36 8C36 8 57 31 57 45C57 56.6 47.6 64 36 64V8Z" fill="#66081F" opacity="0.24"/><path d="M25 41C25 47 28 52 32.5 54" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="3.6" stroke-linecap="round"/><circle cx="51" cy="22" r="5" fill="#FDE68A"/></svg>',
   },
   {
-    id: 'bag',
-    cat: 'Blood',
-    en: 'Donation bag',
-    bn: 'রক্তের ব্যাগ',
-    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><ellipse cx="36" cy="63" rx="18" ry="4" fill="#E7DFDF"/><path d="M36 8V14" stroke="#7C7272" stroke-width="3.5" stroke-linecap="round"/><rect x="20" y="14" width="32" height="44" rx="8" fill="#E7DFDF"/><rect x="24" y="18" width="24" height="36" rx="5" fill="#FFFFFF"/><path d="M24 35H48V49C48 51.8 45.8 54 43 54H29C26.2 54 24 51.8 24 49V35Z" fill="#C30121"/><rect x="29" y="22" width="14" height="9" rx="2" fill="#FAD2B8"/><path d="M36 40C36 40 31.5 44.5 31.5 47C31.5 49.2 33.5 51 36 51C38.5 51 40.5 49.2 40.5 47C40.5 44.5 36 40 36 40Z" fill="#FFEDEB"/></svg>',
+    id: 'bag', cat: 'Blood', en: 'Donation bag', bn: 'রক্তের ব্যাগ',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><path d="M36 6V13" stroke="#9CA3AF" stroke-width="3.5" stroke-linecap="round"/><rect x="19" y="13" width="34" height="46" rx="9" fill="#E5E7EB"/><rect x="23" y="17" width="26" height="38" rx="6" fill="#FFFFFF"/><path d="M23 36H49V50C49 52.8 46.8 55 44 55H28C25.2 55 23 52.8 23 50V36Z" fill="#C30121"/><rect x="29" y="21" width="14" height="9" rx="2" fill="#FCA5A5"/><path d="M36 40C36 40 31.5 44.5 31.5 47C31.5 49.2 33.5 51 36 51C38.5 51 40.5 49.2 40.5 47C40.5 44.5 36 40 36 40Z" fill="#FFFFFF" opacity="0.9"/><path d="M28 59V64C28 66.5 31 67 36 67" stroke="#C30121" stroke-width="3" stroke-linecap="round"/></svg>',
   },
   {
-    id: 'hands',
-    cat: 'People',
-    en: 'Heart hands',
-    bn: 'হাতে হৃদয়',
-    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><ellipse cx="36" cy="60" rx="22" ry="5" fill="#E7DFDF"/><path d="M36 16C31.5 10 20 12.5 20 22C20 31.5 36 41 36 41C36 41 52 31.5 52 22C52 12.5 40.5 10 36 16Z" fill="#C30121"/><path d="M36 16C40.5 10 52 12.5 52 22C52 31.5 36 41 36 41V16Z" fill="#66081F" opacity="0.22"/><path d="M26 20C25 22 25 24.5 26.5 26" stroke="#FFEDEB" stroke-width="2.5" stroke-linecap="round"/><path d="M12 43C15 39 21 39 26 43L34 49H22L12 43Z" fill="#FAD2B8"/><path d="M60 43C57 39 51 39 46 43L38 49H50L60 43Z" fill="#FAD2B8"/><path d="M10 47C10 43.5 14 42 18 44L32 51H40L54 44C58 42 62 43.5 62 47V57H10V47Z" fill="#7C7272"/><rect x="10" y="53" width="52" height="5" rx="2.5" fill="#66081F"/></svg>',
+    id: 'platelet', cat: 'Blood', en: 'Platelet drop', bn: 'প্লাটিলেট',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><path d="M36 8C36 8 15 31 15 45C15 56.6 24.4 64 36 64C47.6 64 57 56.6 57 45C57 31 36 8 36 8Z" fill="#F59E0B"/><path d="M36 8C36 8 57 31 57 45C57 56.6 47.6 64 36 64V8Z" fill="#D97706" opacity="0.45"/><path d="M25 41C25 47 28 52 32.5 54" stroke="#FEF3C7" stroke-width="3.6" stroke-linecap="round"/><circle cx="53" cy="20" r="4" fill="#FDE047"/><circle cx="19" cy="24" r="3" fill="#FCD34D"/></svg>',
   },
   {
-    id: 'hospital',
-    cat: 'Medical',
-    en: 'Hospital',
-    bn: 'হাসপাতাল',
-    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><ellipse cx="36" cy="62" rx="24" ry="4" fill="#E7DFDF"/><rect x="12" y="26" width="48" height="34" rx="4" fill="#E7DFDF"/><rect x="20" y="14" width="32" height="46" rx="4" fill="#FFFFFF" stroke="#E7DFDF" stroke-width="2"/><rect x="26" y="10" width="20" height="8" rx="3" fill="#C30121"/><path d="M36 20V32M30 26H42" stroke="#C30121" stroke-width="4" stroke-linecap="round"/><rect x="25" y="38" width="7" height="7" rx="1.5" fill="#FAD2B8"/><rect x="40" y="38" width="7" height="7" rx="1.5" fill="#FAD2B8"/><rect x="31" y="49" width="10" height="11" rx="2" fill="#7C7272"/></svg>',
+    id: 'ivdrip', cat: 'Blood', en: 'IV drip', bn: 'আইভি ড্রিপ',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><path d="M24 8H48" stroke="#64748B" stroke-width="4" stroke-linecap="round"/><path d="M36 8V14" stroke="#64748B" stroke-width="3.5"/><rect x="21" y="14" width="30" height="30" rx="8" fill="#E5E7EB" stroke="#94A3B8" stroke-width="2"/><path d="M23 28H49V36C49 39.3 46.3 42 43 42H29C25.7 42 23 39.3 23 36V28Z" fill="#C30121"/><path d="M36 44V52" stroke="#C30121" stroke-width="3"/><circle cx="36" cy="54" r="3.5" fill="#C30121"/><path d="M36 57.5C36 63 45 65 53 60" stroke="#C30121" stroke-width="3" stroke-linecap="round" fill="none"/></svg>',
   },
   {
-    id: 'ambulance',
-    cat: 'Medical',
-    en: 'Ambulance',
-    bn: 'অ্যাম্বুলেন্স',
-    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><ellipse cx="36" cy="58" rx="26" ry="4" fill="#E7DFDF"/><rect x="24" y="18" width="8" height="5" rx="2" fill="#C30121"/><path d="M10 25C10 22.8 11.8 21 14 21H42L56 32V49C56 50.7 54.7 52 53 52H13C11.3 52 10 50.7 10 49V25Z" fill="#E7DFDF"/><path d="M10 38H56V46H10V38Z" fill="#C30121"/><path d="M43 24H50L55 32H43V24Z" fill="#FAD2B8"/><path d="M24 26V34M20 30H28" stroke="#C30121" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="52" r="6" fill="#66081F"/><circle cx="22" cy="52" r="2.5" fill="#E7DFDF"/><circle cx="48" cy="52" r="6" fill="#66081F"/><circle cx="48" cy="52" r="2.5" fill="#E7DFDF"/></svg>',
+    id: 'tube', cat: 'Blood', en: 'Blood tube', bn: 'টেস্ট টিউব',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><g transform="rotate(24 36 36)"><rect x="27" y="10" width="18" height="8" rx="3" fill="#66081F"/><rect x="28" y="18" width="16" height="38" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5"/><path d="M29.5 34H42.5V48C42.5 51.6 39.6 54.5 36 54.5C32.4 54.5 29.5 51.6 29.5 48V34Z" fill="#C30121"/><path d="M32.5 25V31" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/><path d="M32.5 38V45" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2.5" stroke-linecap="round"/></g></svg>',
   },
   {
-    id: 'doctor',
-    cat: 'People',
-    en: 'Doctor',
-    bn: 'চিকিৎসক',
-    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><ellipse cx="36" cy="62" rx="22" ry="4" fill="#E7DFDF"/><circle cx="30" cy="22" r="10" fill="#FAD2B8"/><path d="M20 20C20 14 25 11 30 11C35 11 40 14 40 20" fill="#7C7272"/><path d="M14 58C14 44 21 36 30 36C39 36 46 44 46 58H14Z" fill="#E7DFDF"/><path d="M26 36L30 46L34 36" fill="#C30121"/><rect x="42" y="32" width="18" height="24" rx="3" fill="#66081F"/><rect x="45" y="36" width="12" height="16" rx="1.5" fill="#FFFFFF"/><rect x="47" y="30" width="8" height="4" rx="1.5" fill="#7C7272"/><path d="M48 42H54M48 47H52" stroke="#C30121" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    id: 'arms', cat: 'Blood', en: 'Donor arms', bn: 'রক্তদাতা',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><rect x="9" y="14" width="14" height="27" rx="7" fill="#FAD2B8"/><rect x="49" y="31" width="14" height="27" rx="7" fill="#FAD2B8"/><path d="M16 41C16 53 56 19 56 31" stroke="#E11D48" stroke-width="3.8" stroke-linecap="round"/><rect x="27" y="25" width="18" height="22" rx="6" fill="#C30121"/><path d="M36 30C36 30 31.8 34.8 31.8 37.5C31.8 39.8 33.7 41.7 36 41.7C38.3 41.7 40.2 39.8 40.2 37.5C40.2 34.8 36 30 36 30Z" fill="#FFFFFF"/></svg>',
+  },
+
+  // People
+  {
+    id: 'hands', cat: 'People', en: 'Heart hands', bn: 'হাতে হৃদয়',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><path d="M36 16C31.5 10 19.5 12.5 19.5 22.5C19.5 32.5 36 42 36 42C36 42 52.5 32.5 52.5 22.5C52.5 12.5 40.5 10 36 16Z" fill="#E11D48"/><path d="M36 16C40.5 10 52.5 12.5 52.5 22.5C52.5 32.5 36 42 36 42V16Z" fill="#881337" opacity="0.28"/><path d="M26 20C24.8 22 24.8 25 26.8 26.8" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round"/><path d="M11 45C14.5 40.5 21 40.5 26 44.5L34.5 51H21.5L11 45Z" fill="#FAD2B8"/><path d="M61 45C57.5 40.5 51 40.5 46 44.5L37.5 51H50.5L61 45Z" fill="#FAD2B8"/><path d="M9 49C9 45.2 13.2 43.8 17.5 45.8L32 53H40L54.5 45.8C58.8 43.8 63 45.2 63 49V59H9V49Z" fill="#64748B"/><rect x="9" y="55" width="54" height="5" rx="2.5" fill="#334155"/></svg>',
   },
   {
-    id: 'family',
-    cat: 'People',
-    en: 'Family',
-    bn: 'পরিবার',
-    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><ellipse cx="36" cy="61" rx="24" ry="4" fill="#E7DFDF"/><circle cx="23" cy="23" r="8" fill="#FAD2B8"/><path d="M12 57C12 43 16 35 23 35C30 35 34 43 34 57H12Z" fill="#C30121"/><circle cx="49" cy="24" r="7.5" fill="#FAD2B8"/><path d="M38 57C38 44 42 36 49 36C56 36 60 44 60 57H38Z" fill="#7C7272"/><circle cx="36" cy="36" r="6" fill="#FAD2B8"/><path d="M28 57C28 48 31 44 36 44C41 44 44 48 44 57H28Z" fill="#66081F"/></svg>',
+    id: 'family', cat: 'People', en: 'Family', bn: 'পরিবার',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><circle cx="22" cy="22" r="8.5" fill="#FAD2B8"/><path d="M10 59C10 44 14.5 35 22 35C29.5 35 34 44 34 59H10Z" fill="#C30121"/><circle cx="50" cy="23" r="8" fill="#FAD2B8"/><path d="M38 59C38 45 42.5 36 50 36C57.5 36 62 45 62 59H38Z" fill="#475569"/><circle cx="36" cy="36" r="6.5" fill="#FAD2B8"/><path d="M27 59C27 49 30.5 44.5 36 44.5C41.5 44.5 45 49 45 59H27Z" fill="#F59E0B"/></svg>',
   },
   {
-    id: 'heartbeat',
-    cat: 'Urgent',
-    en: 'Heartbeat',
-    bn: 'হৃৎস্পন্দন',
-    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><rect x="8" y="16" width="56" height="40" rx="10" fill="#E7DFDF"/><rect x="13" y="21" width="46" height="30" rx="6" fill="#FFFFFF"/><path d="M15 36H25L29.5 25L35.5 47L41 31L45 36H57" stroke="#C30121" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="51" cy="25" r="3" fill="#FAD2B8"/></svg>',
+    id: 'doctor', cat: 'People', en: 'Doctor', bn: 'চিকিৎসক',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><circle cx="29" cy="22" r="10.5" fill="#FAD2B8"/><path d="M18.5 20C18.5 13.5 23.5 10.5 29 10.5C34.5 10.5 39.5 13.5 39.5 20" fill="#475569"/><path d="M12 59C12 44.5 19.5 36 29 36C38.5 36 46 44.5 46 59H12Z" fill="#F1F5F9"/><path d="M25 36L29 47L33 36" fill="#C30121"/><rect x="42" y="32" width="19" height="25" rx="3.5" fill="#66081F"/><rect x="45" y="36" width="13" height="17" rx="2" fill="#FFFFFF"/><rect x="47.5" y="30" width="8" height="4" rx="1.5" fill="#64748B"/><path d="M48.5 42.5H54.5M48.5 47.5H52.5" stroke="#C30121" stroke-width="2.4" stroke-linecap="round"/></svg>',
   },
   {
-    id: 'clock',
-    cat: 'Urgent',
-    en: 'Clock',
-    bn: 'সময়',
-    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><ellipse cx="36" cy="62" rx="18" ry="4" fill="#E7DFDF"/><circle cx="36" cy="35" r="22" fill="#E7DFDF"/><circle cx="36" cy="35" r="17" fill="#FFFFFF"/><path d="M36 18A17 17 0 0 1 53 35H36V18Z" fill="#FAD2B8"/><path d="M36 24V35L44 40" stroke="#C30121" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="35" r="3" fill="#66081F"/></svg>',
+    id: 'donorhero', cat: 'People', en: 'Hero badge', bn: 'রক্তদাতা ব্যাজ',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="26" fill="#C30121"/><circle cx="36" cy="36" r="21" stroke="#FDE68A" stroke-width="2.5" stroke-dasharray="4 3"/><path d="M36 18C36 18 24 31 24 39.5C24 46.2 29.4 51.5 36 51.5C42.6 51.5 48 46.2 48 39.5C48 31 36 18 36 18Z" fill="#FFFFFF"/><path d="M36 33L37.5 36.2L41 36.6L38.4 39L39.1 42.4L36 40.7L32.9 42.4L33.6 39L31 36.6L34.5 36.2L36 33Z" fill="#C30121"/></svg>',
   },
   {
-    id: 'pin',
-    cat: 'Shapes',
-    en: 'Location pin',
-    bn: 'অবস্থান',
-    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><ellipse cx="36" cy="60" rx="18" ry="4.5" fill="#E7DFDF"/><path d="M36 11C24.4 11 15 20.4 15 32C15 46.5 36 58 36 58C36 58 57 46.5 57 32C57 20.4 47.6 11 36 11Z" fill="#C30121"/><path d="M36 11C47.6 11 57 20.4 57 32C57 46.5 36 58 36 58V11Z" fill="#66081F" opacity="0.22"/><circle cx="36" cy="31" r="9" fill="#FAD2B8"/><circle cx="36" cy="31" r="4.5" fill="#FFFFFF"/></svg>',
+    id: 'carecircle', cat: 'People', en: 'Care circle', bn: 'কেয়ার সার্কেল',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="23" stroke="#FCA5A5" stroke-width="3" stroke-dasharray="6 4"/><circle cx="36" cy="36" r="9.5" fill="#C30121"/><circle cx="36" cy="13" r="6" fill="#FFFFFF" stroke="#C30121" stroke-width="3"/><circle cx="59" cy="36" r="6" fill="#FFFFFF" stroke="#C30121" stroke-width="3"/><circle cx="36" cy="59" r="6" fill="#FFFFFF" stroke="#C30121" stroke-width="3"/><circle cx="13" cy="36" r="6" fill="#FFFFFF" stroke="#C30121" stroke-width="3"/></svg>',
+  },
+
+  // Medical
+  {
+    id: 'hospital', cat: 'Medical', en: 'Hospital', bn: 'হাসপাতাল',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><rect x="11" y="26" width="50" height="35" rx="4" fill="#E2E8F0"/><rect x="19" y="14" width="34" height="47" rx="4" fill="#FFFFFF"/><rect x="26" y="9" width="20" height="10" rx="3" fill="#C30121"/><path d="M36 19V31M30 25H42" stroke="#C30121" stroke-width="4.2" stroke-linecap="round"/><rect x="24" y="38" width="8" height="8" rx="1.5" fill="#BFDBFE"/><rect x="40" y="38" width="8" height="8" rx="1.5" fill="#BFDBFE"/><rect x="31" y="49" width="10" height="12" rx="2" fill="#475569"/></svg>',
   },
   {
-    id: 'arms',
-    cat: 'Blood',
-    en: 'Donor arms',
-    bn: 'রক্তদাতা',
-    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><ellipse cx="36" cy="61" rx="22" ry="4" fill="#E7DFDF"/><rect x="10" y="14" width="14" height="26" rx="6" fill="#FAD2B8"/><rect x="48" y="32" width="14" height="26" rx="6" fill="#FAD2B8"/><path d="M17 40C17 52 55 20 55 32" stroke="#66081F" stroke-width="3.5" stroke-linecap="round"/><rect x="28" y="26" width="16" height="20" rx="5" fill="#C30121"/><path d="M36 31C36 31 32.5 35 32.5 37C32.5 38.9 34.1 40.5 36 40.5C37.9 40.5 39.5 38.9 39.5 37C39.5 35 36 31 36 31Z" fill="#FFEDEB"/></svg>',
+    id: 'ambulance', cat: 'Medical', en: 'Ambulance', bn: 'অ্যাম্বুলেন্স',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><rect x="22" y="17" width="9" height="5" rx="2" fill="#EF4444"/><path d="M8 25C8 22.8 9.8 21 12 21H43L59 33V49C59 50.7 57.7 52 56 52H11C9.3 52 8 50.7 8 49V25Z" fill="#FFFFFF"/><path d="M8 38H59V46H8V38Z" fill="#C30121"/><path d="M44 24H51L57 33H44V24Z" fill="#93C5FD"/><path d="M23 26V34M19 30H27" stroke="#C30121" stroke-width="3.8" stroke-linecap="round"/><circle cx="21" cy="52" r="6.5" fill="#1E293B"/><circle cx="21" cy="52" r="2.6" fill="#E2E8F0"/><circle cx="49" cy="52" r="6.5" fill="#1E293B"/><circle cx="49" cy="52" r="2.6" fill="#E2E8F0"/></svg>',
+  },
+  {
+    id: 'medcross', cat: 'Medical', en: 'Medical cross', bn: 'মেডিকেল ক্রস',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="28" fill="#FFFFFF"/><path d="M36 18V54M18 36H54" stroke="#C30121" stroke-width="13" stroke-linecap="round"/></svg>',
+  },
+  {
+    id: 'firstaid', cat: 'Medical', en: 'First aid kit', bn: 'ফার্স্ট এইড',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><path d="M26 22V17C26 14.8 27.8 13 30 13H42C44.2 13 46 14.8 46 17V22" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/><rect x="10" y="22" width="52" height="36" rx="8" fill="#FFFFFF"/><rect x="10" y="22" width="52" height="10" rx="5" fill="#E2E8F0"/><path d="M36 33V49M28 41H44" stroke="#C30121" stroke-width="6" stroke-linecap="round"/></svg>',
+  },
+  {
+    id: 'steth', cat: 'Medical', en: 'Stethoscope', bn: 'স্টেথোস্কোপ',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><path d="M18 14V26C18 34.8 24.7 42 33 42C41.3 42 48 34.8 48 26V14" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round"/><circle cx="18" cy="12" r="3.5" fill="#C30121"/><circle cx="48" cy="12" r="3.5" fill="#C30121"/><path d="M33 42V51C33 57 38 61 44 61C50 61 55 57 55 51V44" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round"/><circle cx="55" cy="40" r="7" fill="#C30121" stroke="#FFFFFF" stroke-width="3"/></svg>',
+  },
+  {
+    id: 'bandage', cat: 'Medical', en: 'Care bandage', bn: 'ব্যান্ডেজ',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><g transform="rotate(-35 36 36)"><rect x="8" y="25" width="56" height="22" rx="11" fill="#FDE6C4"/><rect x="24" y="25" width="24" height="22" fill="#FFFFFF" opacity="0.9"/><circle cx="18" cy="33" r="1.8" fill="#D97706" opacity="0.5"/><circle cx="18" cy="39" r="1.8" fill="#D97706" opacity="0.5"/><circle cx="54" cy="33" r="1.8" fill="#D97706" opacity="0.5"/><circle cx="54" cy="39" r="1.8" fill="#D97706" opacity="0.5"/><path d="M36 30.5V41.5M30.5 36H41.5" stroke="#C30121" stroke-width="3.2" stroke-linecap="round"/></g></svg>',
+  },
+
+  // Urgent
+  {
+    id: 'heartbeat', cat: 'Urgent', en: 'Heartbeat', bn: 'হৃৎস্পন্দন',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><rect x="7" y="17" width="58" height="38" rx="10" fill="#1F1A1A" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="3"/><path d="M12 36H24L29.5 22L36 50L42 29L46.5 36H60" stroke="#F43F5E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="24" r="3" fill="#FDE047"/></svg>',
+  },
+  {
+    id: 'clock', cat: 'Urgent', en: 'Clock', bn: 'সময়',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><circle cx="36" cy="36" r="24" fill="#FFFFFF"/><path d="M36 17A19 19 0 0 1 55 36H36V17Z" fill="#FCA5A5"/><path d="M36 23V36L45 42" stroke="#C30121" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="36" r="3.5" fill="#66081F"/></svg>',
+  },
+  {
+    id: 'urgentstar', cat: 'Urgent', en: 'SOS starburst', bn: 'জরুরি ব্যাজ',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><path d="M36 4L43 16L57 12L54 26L68 33L56 41L62 55L47 54L41 68L32 56L19 63L20 48L6 44L17 34L10 21L25 22L28 8L36 4Z" fill="#FACC15"/><path d="M36 21V39" stroke="#991B1B" stroke-width="6.5" stroke-linecap="round"/><circle cx="36" cy="49" r="3.8" fill="#991B1B"/></svg>',
+  },
+  {
+    id: 'ribbon', cat: 'Urgent', en: 'Hope ribbon', bn: 'রিবন',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><path d="M36 10C26 10 21 17.5 21 25C21 35 39 51 47 62L55 56C47 45 31 32 31 25C31 21 33 19 36 19C39 19 41 21 41 25C41 32 25 45 17 56L25 62C33 51 51 35 51 25C51 17.5 46 10 36 10Z" fill="#E11D48"/></svg>',
+  },
+
+  // Shapes
+  {
+    id: 'pin', cat: 'Shapes', en: 'Location pin', bn: 'অবস্থান',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><path d="M36 9C23.8 9 14 18.8 14 31C14 46.8 36 62 36 62C36 62 58 46.8 58 31C58 18.8 48.2 9 36 9Z" fill="#EF4444"/><path d="M36 9C48.2 9 58 18.8 58 31C58 46.8 36 62 36 62V9Z" fill="#991B1B" opacity="0.25"/><circle cx="36" cy="30" r="10" fill="#FFFFFF"/><circle cx="36" cy="30" r="4.5" fill="#C30121"/></svg>',
+  },
+  {
+    id: 'heart', cat: 'Shapes', en: 'Heart', bn: 'হৃদয়',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><path d="M36 61C36 61 11 45.2 11 26.8C11 17.8 18 11 26.5 11C31.5 11 34.4 13.7 36 16.5C37.6 13.7 40.5 11 45.5 11C54 11 61 17.8 61 26.8C61 45.2 36 61 36 61Z" fill="#F43F5E"/><path d="M21 24C21 20 23.5 17 27 17" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  },
+  {
+    id: 'shield', cat: 'Shapes', en: 'Verified shield', bn: 'যাচাইকৃত শিল্ড',
+    svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none"><path d="M36 7L12 17V34.5C12 49.5 22.3 61.8 36 66C49.7 61.8 60 49.5 60 34.5V17L36 7Z" fill="#2563EB"/><path d="M25.5 36.5L32.8 43.8L47 29.5" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   },
 ];
 
@@ -127,7 +161,7 @@ const COLOR_THEMES = [
   { id: 'blush', name: 'Warm Blush', bg: '#FDF3F3', accent: '#C30121', bar: '#66081F', dot: '#C30121' },
   { id: 'white', name: 'Pure White', bg: '#FFFFFF', accent: '#C30121', bar: '#C30121', dot: '#C30121' },
   { id: 'maroon', name: 'Deep Maroon', bg: '#66081F', accent: '#C30121', bar: '#C30121', dot: '#FFEDEB' },
-  { id: 'crimson', name: 'Crimson', bg: '#C30121', accent: '#66081F', bar: '#1F1A1A', dot: '#FFFFFF' },
+  { id: 'crimson', name: 'Crimson', bg: '#C30121', accent: '#FFFFFF', bar: '#1F1A1A', dot: '#FFFFFF' },
   { id: 'charcoal', name: 'Charcoal', bg: '#1F1A1A', accent: '#C30121', bar: '#C30121', dot: '#C30121' },
   { id: 'rose', name: 'Soft Rose', bg: '#FFEDEB', accent: '#C30121', bar: '#66081F', dot: '#C30121' },
   { id: 'stone', name: 'Warm Stone', bg: '#EFECE8', accent: '#66081F', bar: '#C30121', dot: '#66081F' },
@@ -144,10 +178,10 @@ const QUICK_SWATCHES = [
 ];
 
 const TEMPLATES = [
-  { id: 'urgent', en: 'Urgent', bn: 'জরুরি', bg: '#C30121', accent: '#FFFFFF', bar: '#1F1A1A', pillBg: '#FFFFFF', pillFg: '#C30121', badgeBg: '#1F1A1A', badgeFg: '#FFFFFF' },
-  { id: 'clean', en: 'Clean', bn: 'ক্লিন', bg: '#FFFFFF', accent: '#C30121', bar: '#C30121', pillBg: '#FFEDEB', pillFg: '#66081F', badgeBg: '#1F1A1A', badgeFg: '#FFFFFF' },
-  { id: 'photo', en: 'Photo', bn: 'ছবি', bg: '#3B0F1A', accent: '#C30121', bar: '#C30121', pillBg: '#FFFFFF', pillFg: '#C30121', badgeBg: '#C30121', badgeFg: '#FFFFFF' },
-  { id: 'hope', en: 'Hope', bn: 'আশা', bg: '#FFEDEB', accent: '#66081F', bar: '#66081F', pillBg: '#66081F', pillFg: '#FFFFFF', badgeBg: '#66081F', badgeFg: '#FFFFFF' },
+  { id: 'urgent', en: 'Urgent', bn: 'জরুরি', bg: '#C30121', accent: '#FFFFFF', bar: '#1F1A1A', badgeBg: '#1F1A1A', badgeFg: '#FFFFFF' },
+  { id: 'clean', en: 'Clean', bn: 'ক্লিন', bg: '#FFFFFF', accent: '#C30121', bar: '#C30121', badgeBg: '#1F1A1A', badgeFg: '#FFFFFF' },
+  { id: 'photo', en: 'Photo', bn: 'ছবি', bg: '#3B0F1A', accent: '#C30121', bar: '#C30121', badgeBg: '#C30121', badgeFg: '#FFFFFF' },
+  { id: 'hope', en: 'Hope', bn: 'আশা', bg: '#FFEDEB', accent: '#66081F', bar: '#66081F', badgeBg: '#66081F', badgeFg: '#FFFFFF' },
 ];
 
 const RATIOS = {
@@ -190,6 +224,52 @@ function createDropSvgEl(groupText, fillHex, textHex) {
   return svg;
 }
 
+function clamp(n, min, max) {
+  return Math.max(min, Math.min(max, n));
+}
+
+function makeDefaultLayers(state) {
+  const pBn = state.posterLang === 'bn';
+  return [
+    { id: 'brand', type: 'brand', x: 23, y: 11, scale: 1, rotation: 0 },
+    {
+      id: 'todayPill', type: 'pill', variant: 'accent',
+      text: pBn ? 'আজ রক্ত প্রয়োজন' : 'Blood needed today',
+      x: 78, y: 11, scale: 1, rotation: 0,
+    },
+    {
+      id: 'dropBadge', type: 'dropBadge',
+      text: state.bloodGroup,
+      x: 19, y: 37, scale: 1, rotation: 0,
+    },
+    {
+      id: 'bagsPill', type: 'pill', variant: 'bar',
+      text: state.bags,
+      x: 52, y: 26, scale: 1, rotation: 0,
+    },
+    {
+      id: 'headline', type: 'headline',
+      text: pBn ? 'জরুরি\nরক্ত প্রয়োজন' : 'URGENT\nBLOOD NEEDED',
+      x: 64, y: 40, scale: 1, rotation: 0,
+    },
+    {
+      id: 'hospital', type: 'detail', icon: 'hospital',
+      text: state.hospital,
+      x: 36, y: 61, scale: 1, rotation: 0,
+    },
+    {
+      id: 'time', type: 'detail', icon: 'clock',
+      text: state.time,
+      x: 30, y: 69, scale: 1, rotation: 0,
+    },
+    {
+      id: 'note', type: 'detail', icon: 'info',
+      text: state.note,
+      x: 35, y: 77, scale: 1, rotation: 0,
+    },
+  ];
+}
+
 function renderPoster(main) {
   const shell = main.closest('.bp-shell');
   if (shell) shell.classList.add('bp-page-poster');
@@ -199,6 +279,9 @@ function renderPoster(main) {
   const initTab = ['design', 'elements', 'text', 'color', 'share'].includes(params.get('tab'))
     ? params.get('tab')
     : 'design';
+
+  let uidCounter = 1;
+  const nextUid = (prefix) => `${prefix}-${uidCounter++}`;
 
   const state = {
     tab: initTab,
@@ -217,21 +300,60 @@ function renderPoster(main) {
     note: uiBn ? 'জরুরি বিভাগ, বেড ১৪' : 'Emergency ward, Bed 14',
     phone: '01711-000000',
     photoDataUrl: '',
-    // Elements tab state
     elSearch: '',
     elCat: 'All',
-    stickerId: '',
-    stickerUrl: '',
-    stickerX: 80, // %
-    stickerY: 71, // %
-    stickerSize: 88, // px inside preview
-    // Export / Share tab state
+    layers: [],
+    selectedId: null,
+    editingId: null,
+    history: [],
     format: 'PNG',
     quality: 'high',
     statusMsg: uiBn ? 'পোস্টার ডাউনলোড বা শেয়ার করার জন্য প্রস্তুত।' : 'Poster ready to download or share.',
   };
+  state.layers = makeDefaultLayers(state);
 
-  // 1) FULL-BLEED BLUSH HERO (~200px, exact Stitch r06 header)
+  function pushHistory() {
+    state.history.push(JSON.stringify({
+      layers: state.layers,
+      bgColor: state.bgColor,
+      accentColor: state.accentColor,
+      barColor: state.barColor,
+      bloodGroup: state.bloodGroup,
+      bags: state.bags,
+      hospital: state.hospital,
+      time: state.time,
+      note: state.note,
+      phone: state.phone,
+    }));
+    if (state.history.length > 30) state.history.shift();
+  }
+
+  function undo() {
+    const snap = state.history.pop();
+    if (!snap) return;
+    const data = JSON.parse(snap);
+    Object.assign(state, data);
+    state.selectedId = null;
+    state.editingId = null;
+    drawPreview();
+    renderToolPanel();
+  }
+
+  function syncFieldFromLayer(layer) {
+    if (!layer) return;
+    if (layer.id === 'dropBadge') state.bloodGroup = layer.text;
+    else if (layer.id === 'bagsPill') state.bags = layer.text;
+    else if (layer.id === 'hospital') state.hospital = layer.text;
+    else if (layer.id === 'time') state.time = layer.text;
+    else if (layer.id === 'note') state.note = layer.text;
+  }
+
+  function syncLayerFromField(id, text) {
+    const l = state.layers.find((x) => x.id === id);
+    if (l) l.text = text;
+  }
+
+  // 1) FULL-BLEED BLUSH HERO
   const heroBand = document.createElement('section');
   heroBand.className = 'bp-r06-hero';
   const heroInner = document.createElement('div');
@@ -269,31 +391,109 @@ function renderPoster(main) {
   const lead = document.createElement('p');
   lead.className = 'bp-r03-hero__lead';
   lead.textContent = uiBn
-    ? 'কয়েক সেকেন্ডে পরিষ্কার রক্তের অনুরোধ পোস্টার তৈরি ও শেয়ার করুন।'
-    : 'Create and share a clear blood request poster in seconds.';
+    ? 'যেকোনো উপাদান ক্লিক করে সরান, বড়-ছোট করুন, ঘোরান, লিখুন বা মুছে ফেলুন।'
+    : 'Click any item to move, resize, rotate, double-click to edit text, or delete.';
   heroCopy.append(h1, lead);
 
   heroInner.append(crumbRow, heroCopy);
   heroBand.appendChild(heroInner);
   main.appendChild(heroBand);
 
-  // 2) MAIN 1200PX WORKSPACE CARD (Preview Left + 480px Tool Panel Right)
+  // 2) MAIN 1200PX WORKSPACE CARD
   const wrap = document.createElement('div');
   wrap.className = 'bp-r06-wrap';
 
   const workspace = document.createElement('div');
   workspace.className = 'bp-r06-workspace';
 
-  // LEFT: LIVE PREVIEW STAGE + RATIO SWITCHER
+  // LEFT: LIVE EDITABLE CANVAS STAGE + MINI TOOLBAR + RATIO SWITCHER
   const previewPane = document.createElement('section');
   previewPane.className = 'bp-r06-preview-pane';
-  previewPane.setAttribute('aria-label', uiBn ? 'লাইভ পোস্টার প্রিভিউ' : 'Live poster preview');
+  previewPane.setAttribute('aria-label', uiBn ? 'লাইভ পোস্টার ক্যানভাস' : 'Live editable poster canvas');
+
+  // Mini Canvas Toolbar (Undo / Duplicate / Bring forward / Reset)
+  const canvasBar = document.createElement('div');
+  canvasBar.className = 'bp-r06-canvas-bar';
+
+  const mkToolBtn = (ic, label, onClick) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bp-r06-mini-tool';
+    b.innerHTML = `<span class="bp-r06-mini-tool__ic">${ic}</span>`;
+    const sp = document.createElement('span');
+    sp.textContent = label;
+    b.appendChild(sp);
+    b.addEventListener('click', onClick);
+    return b;
+  };
+
+  const undoBtn = mkToolBtn(UI_ICONS.undo, uiBn ? 'আগের অবস্থা' : 'Undo', undo);
+  const dupBtn = mkToolBtn(UI_ICONS.copy, uiBn ? 'কপি' : 'Duplicate', () => {
+    const src = state.layers.find((l) => l.id === state.selectedId);
+    if (!src) return;
+    pushHistory();
+    const copy = { ...src, id: nextUid(src.type), x: clamp(src.x + 5, 10, 90), y: clamp(src.y + 5, 10, 82) };
+    state.layers.push(copy);
+    state.selectedId = copy.id;
+    drawPreview();
+  });
+  const frontBtn = mkToolBtn(UI_ICONS.layerUp, uiBn ? 'সামনে আনুন' : 'Front', () => {
+    const idx = state.layers.findIndex((l) => l.id === state.selectedId);
+    if (idx < 0 || idx === state.layers.length - 1) return;
+    pushHistory();
+    const [moved] = state.layers.splice(idx, 1);
+    state.layers.push(moved);
+    drawPreview();
+  });
+  const resetCanvasBtn = mkToolBtn(UI_ICONS.rotate, uiBn ? 'রিসেট' : 'Reset', () => {
+    pushHistory();
+    state.layers = makeDefaultLayers(state);
+    state.selectedId = null;
+    state.editingId = null;
+    drawPreview();
+  });
+  canvasBar.append(undoBtn, dupBtn, frontBtn, resetCanvasBtn);
 
   const stageArea = document.createElement('div');
   stageArea.className = 'bp-r06-stage-area';
 
   const posterBox = document.createElement('div');
   posterBox.className = 'bp-r06-poster';
+
+  // Deselect when clicking empty area
+  posterBox.addEventListener('pointerdown', (ev) => {
+    if (ev.target === posterBox || ev.target.classList.contains('bp-r06-poster__wm') || ev.target.closest('.bp-r06-poster__wm')) {
+      if (state.selectedId || state.editingId) {
+        state.selectedId = null;
+        state.editingId = null;
+        drawPreview();
+      }
+    }
+  });
+  stageArea.addEventListener('pointerdown', (ev) => {
+    if (ev.target === stageArea && (state.selectedId || state.editingId)) {
+      state.selectedId = null;
+      state.editingId = null;
+      drawPreview();
+    }
+  });
+
+  // Delete selected layer via Delete / Backspace key
+  document.addEventListener('keydown', (ev) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
+    if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.selectedId) {
+      ev.preventDefault();
+      pushHistory();
+      state.layers = state.layers.filter((l) => l.id !== state.selectedId);
+      state.selectedId = null;
+      drawPreview();
+    } else if (ev.key === 'Escape' && (state.selectedId || state.editingId)) {
+      state.selectedId = null;
+      state.editingId = null;
+      drawPreview();
+    }
+  });
 
   const ratioBar = document.createElement('div');
   ratioBar.className = 'bp-r06-ratio-bar';
@@ -323,17 +523,17 @@ function renderPoster(main) {
     ratioBar.appendChild(b);
   });
 
-  stageArea.appendChild(posterBox);
-  previewPane.append(stageArea, ratioBar);
+  const tipLine = document.createElement('p');
+  tipLine.className = 'bp-r06-canvas-tip';
+  tipLine.textContent = uiBn
+    ? 'টিপ: যেকোনো লেখায় ডাবল-ক্লিক করে সম্পাদনা করুন · কোণ টেনে বড়-ছোট · উপরের বৃত্ত টেনে ঘোরান · Delete চাপলে মুছে যাবে।'
+    : 'Tip: Double-click any text to rewrite · Drag corners to resize · Drag top knob to rotate · Press Delete to remove.';
 
-  function getPosterCopy() {
-    const pBn = state.posterLang === 'bn';
-    return {
-      today: pBn ? 'আজ রক্ত প্রয়োজন' : 'Blood needed today',
-      urgentTop: pBn ? 'জরুরি' : 'URGENT',
-      urgentBot: pBn ? 'রক্ত প্রয়োজন' : 'BLOOD NEEDED',
-      font: pBn ? '"Anek Bangla", sans-serif' : '"Anek Latin", "Inter", sans-serif',
-    };
+  stageArea.appendChild(posterBox);
+  previewPane.append(canvasBar, stageArea, ratioBar, tipLine);
+
+  function getPosterFont() {
+    return state.posterLang === 'bn' ? '"Anek Bangla", sans-serif' : '"Anek Latin", "Inter", sans-serif';
   }
 
   function applyTemplate(tplId) {
@@ -345,16 +545,271 @@ function renderPoster(main) {
     state.themeId = tpl.id === 'urgent' ? 'crimson' : tpl.id === 'clean' ? 'white' : tpl.id === 'hope' ? 'rose' : 'maroon';
   }
 
+  function buildLayerContent(layer, fg, barFg) {
+    const content = document.createElement('div');
+    content.className = 'bp-r06-layer__inner';
+
+    if (layer.type === 'brand') {
+      content.classList.add('bp-r06-poster__brand');
+      const logoWrap = document.createElement('span');
+      logoWrap.className = 'bp-r06-poster__logo-wrap';
+      const img = document.createElement('img');
+      img.src = logoUrl;
+      img.alt = 'BloodPulse';
+      img.draggable = false;
+      logoWrap.appendChild(img);
+      const name = document.createElement('strong');
+      name.textContent = 'BloodPulse';
+      content.append(logoWrap, name);
+      return content;
+    }
+
+    if (layer.type === 'pill') {
+      content.classList.add('bp-r06-poster__pill');
+      const isBar = layer.variant === 'bar';
+      const bg = isBar ? state.barColor : state.accentColor;
+      content.style.background = bg;
+      content.style.color = isBar ? barFg : contrastText(bg);
+      content.textContent = layer.text;
+      return content;
+    }
+
+    if (layer.type === 'dropBadge') {
+      content.classList.add('bp-r06-poster__drop');
+      const fill = state.template === 'clean' || state.template === 'hope' ? state.barColor : state.accentColor;
+      content.appendChild(createDropSvgEl(layer.text, fill, contrastText(fill)));
+      return content;
+    }
+
+    if (layer.type === 'headline') {
+      content.classList.add('bp-r06-poster__headline');
+      content.style.color = layer.customColor || fg;
+      content.textContent = layer.text;
+      return content;
+    }
+
+    if (layer.type === 'customText') {
+      content.classList.add('bp-r06-poster__custom-text');
+      content.style.color = layer.customColor || fg;
+      content.textContent = layer.text;
+      return content;
+    }
+
+    if (layer.type === 'detail') {
+      content.classList.add('bp-r06-poster__detail-row');
+      content.style.color = fg;
+      const ic = document.createElement('span');
+      ic.className = 'bp-r06-poster__det-ic';
+      ic.innerHTML = UI_ICONS[layer.icon] || UI_ICONS.info;
+      const tx = document.createElement('span');
+      tx.className = 'bp-r06-layer__text';
+      tx.textContent = layer.text;
+      content.append(ic, tx);
+      return content;
+    }
+
+    if (layer.type === 'sticker') {
+      const stk = STICKERS.find((s) => s.id === layer.stickerId);
+      content.classList.add('bp-r06-poster__sticker');
+      if (stk) content.insertAdjacentHTML('beforeend', stk.svg);
+      return content;
+    }
+
+    if (layer.type === 'image') {
+      content.classList.add('bp-r06-poster__sticker');
+      const img = document.createElement('img');
+      img.src = layer.src;
+      img.alt = '';
+      img.draggable = false;
+      content.appendChild(img);
+      return content;
+    }
+
+    return content;
+  }
+
+  function startInlineEdit(layer, layerEl) {
+    if (!['pill', 'dropBadge', 'headline', 'detail', 'customText'].includes(layer.type)) return;
+    state.selectedId = layer.id;
+    state.editingId = layer.id;
+    layerEl.classList.add('is-editing');
+
+    const input = document.createElement(layer.type === 'headline' || layer.type === 'customText' ? 'textarea' : 'input');
+    input.className = 'bp-r06-inline-edit';
+    input.value = layer.text;
+    if (input.tagName === 'TEXTAREA') input.rows = 2;
+
+    const commit = () => {
+      const val = input.value.trim();
+      if (val) {
+        pushHistory();
+        layer.text = val;
+        syncFieldFromLayer(layer);
+      }
+      state.editingId = null;
+      drawPreview();
+      if (state.tab === 'text') renderToolPanel();
+    };
+
+    input.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        state.editingId = null;
+        drawPreview();
+      } else if (ev.key === 'Enter' && (input.tagName === 'INPUT' || ev.ctrlKey || ev.metaKey)) {
+        ev.preventDefault();
+        commit();
+      }
+    });
+    input.addEventListener('blur', commit);
+
+    layerEl.appendChild(input);
+    input.focus();
+    input.select();
+  }
+
+  function attachLayerInteractions(layer, el, angleBadge) {
+    // Select + Move
+    el.addEventListener('pointerdown', (ev) => {
+      if (ev.target.closest('button') || ev.target.closest('.bp-r06-handle') || ev.target.closest('.bp-r06-rot-knob') || ev.target.closest('.bp-r06-inline-edit')) return;
+      ev.stopPropagation();
+      const wasSelected = state.selectedId === layer.id;
+      state.selectedId = layer.id;
+      if (!wasSelected) {
+        drawPreview();
+      }
+      const startX = ev.clientX;
+      const startY = ev.clientY;
+      const origX = layer.x;
+      const origY = layer.y;
+      let moved = false;
+      const rect = posterBox.getBoundingClientRect();
+
+      const onMove = (m) => {
+        const dxPx = m.clientX - startX;
+        const dyPx = m.clientY - startY;
+        if (!moved && Math.hypot(dxPx, dyPx) < 3) return;
+        if (!moved) {
+          pushHistory();
+          moved = true;
+        }
+        layer.x = clamp(origX + (dxPx / rect.width) * 100, 5, 95);
+        layer.y = clamp(origY + (dyPx / rect.height) * 100, 5, 86);
+        const liveEl = posterBox.querySelector(`[data-layer-id="${layer.id}"]`);
+        if (liveEl) {
+          liveEl.style.left = `${layer.x}%`;
+          liveEl.style.top = `${layer.y}%`;
+        }
+      };
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+
+    // Double-click to edit text inline
+    el.addEventListener('dblclick', (ev) => {
+      ev.stopPropagation();
+      startInlineEdit(layer, el);
+    });
+
+    if (state.selectedId !== layer.id) return;
+
+    // Delete button (×)
+    const rmBtn = document.createElement('button');
+    rmBtn.type = 'button';
+    rmBtn.className = 'bp-r06-sticker-rm';
+    rmBtn.setAttribute('aria-label', uiBn ? 'মুছে ফেলুন' : 'Delete element');
+    rmBtn.innerHTML = UI_ICONS.close;
+    rmBtn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    rmBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      pushHistory();
+      state.layers = state.layers.filter((l) => l.id !== layer.id);
+      state.selectedId = null;
+      drawPreview();
+    });
+    el.appendChild(rmBtn);
+
+    // Rotate handle (top stem + knob)
+    const rotStem = document.createElement('span');
+    rotStem.className = 'bp-r06-rot-stem';
+    rotStem.setAttribute('aria-hidden', 'true');
+    const rotKnob = document.createElement('button');
+    rotKnob.type = 'button';
+    rotKnob.className = 'bp-r06-rot-knob';
+    rotKnob.setAttribute('aria-label', uiBn ? 'ঘোরান' : 'Rotate element');
+    rotKnob.innerHTML = UI_ICONS.rotate;
+    rotKnob.addEventListener('pointerdown', (ev) => {
+      ev.stopPropagation();
+      ev.preventDefault();
+      pushHistory();
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const onMove = (m) => {
+        let deg = Math.atan2(m.clientY - cy, m.clientX - cx) * (180 / Math.PI) + 90;
+        if (m.shiftKey) deg = Math.round(deg / 15) * 15;
+        deg = Math.round(((deg + 180) % 360) - 180);
+        layer.rotation = deg;
+        el.style.transform = `translate(-50%, -50%) rotate(${layer.rotation}deg) scale(${layer.scale})`;
+        if (angleBadge) {
+          angleBadge.hidden = false;
+          angleBadge.textContent = `${deg}°`;
+        }
+      };
+      const onUp = () => {
+        if (angleBadge) angleBadge.hidden = true;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+    el.append(rotStem, rotKnob);
+
+    // 4 corner resize handles (ALL corners resize smoothly bigger & smaller!)
+    ['tl', 'tr', 'bl', 'br'].forEach((pos) => {
+      if (pos === 'tr') return; // tr holds the Delete × button
+      const h = document.createElement('span');
+      h.className = `bp-r06-handle is-${pos}`;
+      h.addEventListener('pointerdown', (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+        pushHistory();
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const startDist = Math.max(12, Math.hypot(ev.clientX - cx, ev.clientY - cy));
+        const startScale = layer.scale;
+        const onMove = (m) => {
+          const curDist = Math.hypot(m.clientX - cx, m.clientY - cy);
+          layer.scale = clamp(startScale * (curDist / startDist), 0.35, 2.8);
+          el.style.transform = `translate(-50%, -50%) rotate(${layer.rotation}deg) scale(${layer.scale})`;
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+      el.appendChild(h);
+    });
+  }
+
   function drawPreview() {
     const r = RATIOS[state.ratio];
     const fg = contrastText(state.bgColor);
     const barFg = contrastText(state.barColor);
-    const copy = getPosterCopy();
+    const font = getPosterFont();
 
     posterBox.style.aspectRatio = r.aspect;
     posterBox.style.maxWidth = r.maxW;
     posterBox.style.color = fg;
-    posterBox.style.fontFamily = copy.font;
+    posterBox.style.fontFamily = font;
     posterBox.style.background = state.template === 'photo' && state.photoDataUrl
       ? `linear-gradient(rgba(102,8,31,0.78), rgba(20,11,13,0.9)), url(${state.photoDataUrl}) center/cover`
       : state.bgColor;
@@ -367,7 +822,6 @@ function renderPoster(main) {
     wm.innerHTML = '<svg viewBox="0 0 180 220" fill="none"><path d="M90 8C90 8 18 92 18 142C18 181.8 50.2 214 90 214C129.8 214 162 181.8 162 142C162 92 90 8 90 8Z" fill="currentColor"/></svg>';
     posterBox.appendChild(wm);
 
-    // Clean top bar strip for "Clean" template
     if (state.template === 'clean') {
       const strip = document.createElement('div');
       strip.className = 'bp-r06-poster__strip';
@@ -375,170 +829,28 @@ function renderPoster(main) {
       posterBox.appendChild(strip);
     }
 
-    const body = document.createElement('div');
-    body.className = 'bp-r06-poster__body';
+    // Live rotation angle pill
+    const angleBadge = document.createElement('div');
+    angleBadge.className = 'bp-r06-angle-pill';
+    angleBadge.hidden = true;
+    posterBox.appendChild(angleBadge);
 
-    // Top row: official logo + "Blood needed today" pill
-    const top = document.createElement('div');
-    top.className = 'bp-r06-poster__top';
-    const brand = document.createElement('div');
-    brand.className = 'bp-r06-poster__brand';
-    const logoWrap = document.createElement('span');
-    logoWrap.className = 'bp-r06-poster__logo-wrap';
-    const logo = document.createElement('img');
-    logo.src = logoUrl;
-    logo.alt = 'BloodPulse';
-    logoWrap.appendChild(logo);
-    const brandName = document.createElement('strong');
-    brandName.textContent = 'BloodPulse';
-    brand.append(logoWrap, brandName);
-
-    const todayPill = document.createElement('span');
-    todayPill.className = 'bp-r06-poster__pill';
-    todayPill.style.background = state.accentColor;
-    todayPill.style.color = contrastText(state.accentColor);
-    todayPill.textContent = copy.today;
-    top.append(brand, todayPill);
-
-    // Hero block: large drop with Blood group + bags + URGENT BLOOD NEEDED
-    const hero = document.createElement('div');
-    hero.className = 'bp-r06-poster__hero';
-    const dropWrap = document.createElement('div');
-    dropWrap.className = 'bp-r06-poster__drop';
-    const dropFill = state.template === 'clean' || state.template === 'hope' ? state.barColor : state.accentColor;
-    dropWrap.appendChild(createDropSvgEl(state.bloodGroup, dropFill, contrastText(dropFill)));
-
-    const headCol = document.createElement('div');
-    headCol.className = 'bp-r06-poster__headcol';
-    if (state.bags.trim()) {
-      const bagBadge = document.createElement('span');
-      bagBadge.className = 'bp-r06-poster__bags';
-      bagBadge.style.background = state.barColor;
-      bagBadge.style.color = barFg;
-      bagBadge.textContent = state.bags;
-      headCol.appendChild(bagBadge);
-    }
-    const headline = document.createElement('p');
-    headline.className = 'bp-r06-poster__headline';
-    headline.textContent = `${copy.urgentTop}\n${copy.urgentBot}`;
-    headCol.appendChild(headline);
-    hero.append(dropWrap, headCol);
-
-    // Key details
-    const details = document.createElement('div');
-    details.className = 'bp-r06-poster__details';
-    [
-      [UI_ICONS.hospital, state.hospital],
-      [UI_ICONS.clock, state.time],
-      ...(state.note.trim() ? [[UI_ICONS.info, state.note]] : []),
-    ].forEach(([ic, txt]) => {
-      const row = document.createElement('div');
-      row.className = 'bp-r06-poster__detail-row';
-      const iconEl = document.createElement('span');
-      iconEl.className = 'bp-r06-poster__det-ic';
-      iconEl.innerHTML = ic;
-      const tEl = document.createElement('span');
-      tEl.textContent = txt;
-      row.append(iconEl, tEl);
-      details.appendChild(row);
+    // Render every interactive layer
+    state.layers.forEach((layer) => {
+      const el = document.createElement('div');
+      el.className = `bp-r06-layer${state.selectedId === layer.id ? ' is-selected' : ''}`;
+      el.dataset.layerId = layer.id;
+      el.style.left = `${layer.x}%`;
+      el.style.top = `${layer.y}%`;
+      el.style.transform = `translate(-50%, -50%) rotate(${layer.rotation}deg) scale(${layer.scale})`;
+      el.appendChild(buildLayerContent(layer, fg, barFg));
+      attachLayerInteractions(layer, el, angleBadge);
+      posterBox.appendChild(el);
     });
 
-    body.append(top, hero, details);
-    posterBox.appendChild(body);
-
-    // Optional draggable / resizable sticker or gallery image with 4 corner handles
-    const activeSticker = STICKERS.find((s) => s.id === state.stickerId);
-    if (activeSticker || state.stickerUrl) {
-      const box = document.createElement('div');
-      box.className = 'bp-r06-sticker-layer';
-      box.style.left = `${state.stickerX}%`;
-      box.style.top = `${state.stickerY}%`;
-      box.style.width = `${state.stickerSize}px`;
-      box.style.height = `${state.stickerSize}px`;
-      box.setAttribute('aria-label', activeSticker ? activeSticker.en : 'Custom image');
-
-      if (state.stickerUrl) {
-        const img = document.createElement('img');
-        img.src = state.stickerUrl;
-        img.alt = '';
-        img.draggable = false;
-        box.appendChild(img);
-      } else if (activeSticker) {
-        box.insertAdjacentHTML('beforeend', activeSticker.svg);
-      }
-
-      // Remove button
-      const rmBtn = document.createElement('button');
-      rmBtn.type = 'button';
-      rmBtn.className = 'bp-r06-sticker-rm';
-      rmBtn.setAttribute('aria-label', uiBn ? 'সরিয়ে ফেলুন' : 'Remove element');
-      rmBtn.innerHTML = UI_ICONS.close;
-      rmBtn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
-      rmBtn.addEventListener('click', () => {
-        state.stickerId = '';
-        state.stickerUrl = '';
-        drawPreview();
-        renderToolPanel();
-      });
-      box.appendChild(rmBtn);
-
-      // 4 corner handles (drag bottom-right to resize)
-      ['tl', 'tr', 'bl', 'br'].forEach((pos) => {
-        const h = document.createElement('span');
-        h.className = `bp-r06-handle is-${pos}`;
-        if (pos === 'br') {
-          h.addEventListener('pointerdown', (ev) => {
-            ev.stopPropagation();
-            ev.preventDefault();
-            const startX = ev.clientX;
-            const startSize = state.stickerSize;
-            const onMove = (m) => {
-              state.stickerSize = Math.max(48, Math.min(180, startSize + (m.clientX - startX)));
-              box.style.width = `${state.stickerSize}px`;
-              box.style.height = `${state.stickerSize}px`;
-            };
-            const onUp = () => {
-              window.removeEventListener('pointermove', onMove);
-              window.removeEventListener('pointerup', onUp);
-            };
-            window.addEventListener('pointermove', onMove);
-            window.addEventListener('pointerup', onUp);
-          });
-        }
-        box.appendChild(h);
-      });
-
-      // Drag sticker to reposition
-      box.addEventListener('pointerdown', (ev) => {
-        if (ev.target.closest('button')) return;
-        ev.preventDefault();
-        const rect = posterBox.getBoundingClientRect();
-        const startX = ev.clientX;
-        const startY = ev.clientY;
-        const origX = state.stickerX;
-        const origY = state.stickerY;
-        const onMove = (m) => {
-          const dx = ((m.clientX - startX) / rect.width) * 100;
-          const dy = ((m.clientY - startY) / rect.height) * 100;
-          state.stickerX = Math.max(12, Math.min(88, origX + dx));
-          state.stickerY = Math.max(16, Math.min(82, origY + dy));
-          box.style.left = `${state.stickerX}%`;
-          box.style.top = `${state.stickerY}%`;
-        };
-        const onUp = () => {
-          window.removeEventListener('pointermove', onMove);
-          window.removeEventListener('pointerup', onUp);
-        };
-        window.addEventListener('pointermove', onMove);
-        window.addEventListener('pointerup', onUp);
-      });
-
-      posterBox.appendChild(box);
-    }
-
-    // Bottom contact bar (phone always shown)
+    // Bottom contact bar (locked safety rule: phone is always shown on the poster)
     const bar = document.createElement('div');
-    bar.className = 'bp-r06-poster__bar';
+    bar.className = 'bp-r06-poster__bar bp-r06-poster__bar--pinned';
     bar.style.background = state.barColor;
     bar.style.color = barFg;
     const phIc = document.createElement('span');
@@ -547,10 +859,14 @@ function renderPoster(main) {
     const phTx = document.createElement('span');
     phTx.textContent = state.phone || '01711-000000';
     bar.append(phIc, phTx);
+    bar.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      setTab('text');
+    });
     posterBox.appendChild(bar);
   }
 
-  // CANVAS EXPORT (PNG / JPG / Print-to-PDF)
+  // HIGH-RES CANVAS EXPORT — mirrors every layer's exact (x%, y%, scale, rotation) transparently!
   async function renderCanvas() {
     const r = RATIOS[state.ratio];
     const scaleFactor = state.quality === 'standard' ? 0.67 : 1;
@@ -558,7 +874,9 @@ function renderPoster(main) {
     const h = Math.round(r.h * scaleFactor);
     const fg = contrastText(state.bgColor);
     const barFg = contrastText(state.barColor);
-    const copy = getPosterCopy();
+    const font = getPosterFont();
+    const previewRefW = posterBox.getBoundingClientRect().width || 496;
+    const unit = r.w / previewRefW; // maps preview px -> export px
 
     const canvas = document.createElement('canvas');
     canvas.width = w;
@@ -587,7 +905,6 @@ function renderPoster(main) {
       }
     }
 
-    // Watermark
     ctx.save();
     ctx.globalAlpha = 0.12;
     ctx.fillStyle = fg;
@@ -600,97 +917,93 @@ function renderPoster(main) {
       ctx.fillRect(0, 0, dw, 22);
     }
 
-    const pad = 72;
     const logoImg = await loadImage(logoUrl);
-    if (logoImg) {
-      drawRoundedRect(ctx, pad, pad - 6, 62, 62, 14);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fill();
-      ctx.drawImage(logoImg, pad + 6, pad, 50, 50);
-    }
-    ctx.fillStyle = fg;
-    ctx.font = `800 40px ${copy.font}`;
-    ctx.textBaseline = 'middle';
-    ctx.fillText('BloodPulse', pad + 82, pad + 26);
 
-    // Top pill
-    ctx.font = `700 28px ${copy.font}`;
-    const pW = Math.min(430, ctx.measureText(copy.today).width + 52);
-    drawRoundedRect(ctx, dw - pad - pW, pad - 4, pW, 56, 28);
-    ctx.fillStyle = state.accentColor;
-    ctx.fill();
-    ctx.fillStyle = contrastText(state.accentColor);
-    ctx.textAlign = 'center';
-    ctx.fillText(fitCanvasText(ctx, copy.today, pW - 28), dw - pad - pW / 2, pad + 25);
-    ctx.textAlign = 'left';
+    for (const layer of state.layers) {
+      ctx.save();
+      ctx.translate((layer.x / 100) * dw, (layer.y / 100) * dh);
+      ctx.rotate((layer.rotation * Math.PI) / 180);
+      ctx.scale(layer.scale, layer.scale);
 
-    // Center blood drop + headline
-    const barH = 158;
-    const cy = dh * 0.43;
-    const dropFill = state.template === 'clean' || state.template === 'hope' ? state.barColor : state.accentColor;
-    drawDropPath(ctx, pad + 112, cy - 52, 4.1);
-    ctx.fillStyle = dropFill;
-    ctx.fill();
-    ctx.fillStyle = contrastText(dropFill);
-    ctx.font = `800 84px ${copy.font}`;
-    ctx.textAlign = 'center';
-    ctx.fillText(state.bloodGroup, pad + 112, cy + 12);
-    ctx.textAlign = 'left';
-
-    const tx = pad + 265;
-    let hy = cy - 115;
-    if (state.bags.trim()) {
-      ctx.font = `700 32px ${copy.font}`;
-      const bText = fitCanvasText(ctx, state.bags, dw - tx - pad - 44);
-      const bW = ctx.measureText(bText).width + 52;
-      drawRoundedRect(ctx, tx, hy, bW, 58, 16);
-      ctx.fillStyle = state.barColor;
-      ctx.fill();
-      ctx.fillStyle = barFg;
-      ctx.fillText(bText, tx + 26, hy + 30);
-      hy += 96;
-    }
-    ctx.fillStyle = fg;
-    ctx.font = `800 72px ${copy.font}`;
-    ctx.fillText(copy.urgentTop, tx, hy);
-    hy += 76;
-    ctx.fillText(copy.urgentBot, tx, hy);
-
-    // Detail rows
-    let detY = Math.max(hy + 108, cy + 112);
-    ctx.font = `600 36px ${copy.font}`;
-    [
-      `✚  ${state.hospital}`,
-      `◷  ${state.time}`,
-      ...(state.note.trim() ? [`ℹ  ${state.note}`] : []),
-    ].forEach((raw) => {
-      wrapCanvasText(ctx, raw, dw - pad * 2, 2).forEach((ln, li) => {
-        if (detY < dh - barH - 42) {
-          ctx.fillText(ln, pad, detY);
-          detY += li === 0 ? 58 : 48;
+      if (layer.type === 'brand') {
+        if (logoImg) {
+          drawRoundedRect(ctx, -108, -28, 56, 56, 12);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.drawImage(logoImg, -102, -22, 44, 44);
         }
-      });
-    });
-
-    // Optional sticker or gallery image
-    const activeSticker = STICKERS.find((s) => s.id === state.stickerId);
-    const stickerSrc = state.stickerUrl || (activeSticker ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(activeSticker.svg)}` : '');
-    if (stickerSrc) {
-      const sImg = await loadImage(stickerSrc);
-      if (sImg) {
-        const sizePx = (state.stickerSize / 520) * dw;
-        const sx = (state.stickerX / 100) * dw - sizePx / 2;
-        const sy = (state.stickerY / 100) * dh - sizePx / 2;
-        ctx.drawImage(sImg, sx, sy, sizePx, sizePx);
+        ctx.fillStyle = fg;
+        ctx.font = `800 ${Math.round(17 * unit)}px ${font}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('BloodPulse', -38, 0);
+      } else if (layer.type === 'pill') {
+        const isBar = layer.variant === 'bar';
+        const bg = isBar ? state.barColor : state.accentColor;
+        const pfg = isBar ? barFg : contrastText(bg);
+        const fz = Math.round((isBar ? 16 : 13) * unit);
+        ctx.font = `800 ${fz}px ${font}`;
+        const tw = ctx.measureText(layer.text).width;
+        const pw = tw + Math.round(28 * unit);
+        const ph = Math.round((isBar ? 34 : 28) * unit);
+        drawRoundedRect(ctx, -pw / 2, -ph / 2, pw, ph, isBar ? 12 : ph / 2);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.fillStyle = pfg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(layer.text, 0, 1);
+      } else if (layer.type === 'dropBadge') {
+        const fill = state.template === 'clean' || state.template === 'hope' ? state.barColor : state.accentColor;
+        drawDropPath(ctx, 0, -10, 4.1);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.fillStyle = contrastText(fill);
+        ctx.font = `800 84px ${font}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(layer.text, 0, 52);
+      } else if (layer.type === 'headline' || layer.type === 'customText') {
+        const fz = Math.round((layer.type === 'headline' ? 35 : 22) * unit);
+        const lines = String(layer.text || '').split('\n');
+        ctx.fillStyle = layer.customColor || fg;
+        ctx.font = `800 ${fz}px ${font}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const maxW = Math.max(...lines.map((l) => ctx.measureText(l).width), 40);
+        const lh = fz * 1.05;
+        const startY = -((lines.length - 1) * lh) / 2;
+        lines.forEach((ln, idx) => ctx.fillText(ln, -maxW / 2, startY + idx * lh));
+      } else if (layer.type === 'detail') {
+        const fz = Math.round(16 * unit);
+        ctx.fillStyle = fg;
+        ctx.font = `700 ${fz}px ${font}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const glyph = layer.icon === 'hospital' ? '✚ ' : layer.icon === 'clock' ? '◷ ' : 'ℹ ';
+        ctx.fillText(`${glyph}${layer.text}`, 0, 0);
+      } else if (layer.type === 'sticker' || layer.type === 'image') {
+        const stk = layer.type === 'sticker' ? STICKERS.find((s) => s.id === layer.stickerId) : null;
+        const src = layer.type === 'image' ? layer.src : (stk ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(stk.svg)}` : '');
+        if (src) {
+          const sImg = await loadImage(src);
+          if (sImg) {
+            const sz = Math.round(92 * unit);
+            ctx.drawImage(sImg, -sz / 2, -sz / 2, sz, sz);
+          }
+        }
       }
+      ctx.restore();
     }
 
     // Bottom contact bar
+    const barH = Math.round(68 * unit);
     ctx.fillStyle = state.barColor;
     ctx.fillRect(0, dh - barH, dw, barH);
     ctx.fillStyle = barFg;
-    ctx.font = `800 60px ${copy.font}`;
+    ctx.font = `800 ${Math.round(28 * unit)}px ${font}`;
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.fillText(fitCanvasText(ctx, `☎  ${state.phone || '01711-000000'}`, dw - 96), dw / 2, dh - barH / 2);
 
     ctx.restore();
@@ -698,6 +1011,9 @@ function renderPoster(main) {
   }
 
   async function handleExport(fmt = state.format) {
+    state.selectedId = null;
+    state.editingId = null;
+    drawPreview();
     const canvas = await renderCanvas();
     if (!canvas) return;
     if (fmt === 'PDF') {
@@ -734,7 +1050,7 @@ function renderPoster(main) {
     if (statusEl) statusEl.textContent = state.statusMsg;
   }
 
-  // RIGHT: 480PX TOOL PANEL (4-tab header + scrollable content + pinned bottom action bar)
+  // RIGHT: 480PX TOOL PANEL
   const toolAside = document.createElement('aside');
   toolAside.className = 'bp-r06-tool-panel';
   toolAside.setAttribute('aria-label', uiBn ? 'পোস্টার ডিজাইন টুল' : 'Poster design tools');
@@ -752,6 +1068,11 @@ function renderPoster(main) {
 
   function setTab(nextTab) {
     state.tab = nextTab;
+    if (nextTab === 'share') {
+      state.selectedId = null;
+      state.editingId = null;
+      drawPreview();
+    }
     const url = new URL(window.location.href);
     url.searchParams.set('tab', nextTab);
     window.history.replaceState({}, '', url);
@@ -789,7 +1110,6 @@ function renderPoster(main) {
     mini.className = 'bp-r06-mini';
     mini.style.background = tpl.bg;
     mini.style.color = contrastText(tpl.bg);
-
     if (selected) {
       const tick = document.createElement('span');
       tick.className = 'bp-r06-tick-badge';
@@ -849,6 +1169,7 @@ function renderPoster(main) {
     lbl.textContent = uiBn ? tpl.bn : tpl.en;
     btn.append(mini, lbl);
     btn.addEventListener('click', () => {
+      pushHistory();
       applyTemplate(tpl.id);
       drawPreview();
       renderToolPanel();
@@ -915,11 +1236,11 @@ function renderPoster(main) {
       }
     }
 
-    // 2) ELEMENTS TAB (Search + Categories + 11 flat SVG stickers + Add from gallery)
+    // 2) ELEMENTS TAB (24 transparent blood-donation SVG stickers!)
     else if (state.tab === 'elements') {
       const h = document.createElement('h2');
       h.className = 'bp-r06-panel-title';
-      h.textContent = uiBn ? 'উপাদান' : 'Elements';
+      h.textContent = uiBn ? 'উপাদান (স্বচ্ছ)' : 'Elements';
 
       const searchWrap = document.createElement('label');
       searchWrap.className = 'bp-r06-search';
@@ -932,8 +1253,7 @@ function renderPoster(main) {
 
       const catRow = document.createElement('div');
       catRow.className = 'bp-r06-cat-row';
-      const CATS = ['All', 'Blood', 'People', 'Medical', 'Urgent', 'Shapes'];
-      CATS.forEach((cat) => {
+      ['All', 'Blood', 'People', 'Medical', 'Urgent', 'Shapes'].forEach((cat) => {
         const cb = document.createElement('button');
         cb.type = 'button';
         cb.className = `bp-r06-cat-chip${state.elCat === cat ? ' is-active' : ''}`;
@@ -956,25 +1276,33 @@ function renderPoster(main) {
         }).forEach((s) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          const selected = state.stickerId === s.id && !state.stickerUrl;
-          btn.className = `bp-r06-el-tile${selected ? ' is-selected' : ''}`;
-          btn.setAttribute('aria-pressed', String(selected));
+          btn.className = 'bp-r06-el-tile';
           const box = document.createElement('div');
-          box.className = 'bp-r06-el-art';
+          box.className = 'bp-r06-el-art is-checker';
           box.innerHTML = s.svg;
           const lbl = document.createElement('span');
           lbl.textContent = uiBn ? s.bn : s.en;
           btn.append(box, lbl);
           btn.addEventListener('click', () => {
-            state.stickerUrl = '';
-            state.stickerId = selected ? '' : s.id;
+            pushHistory();
+            const count = state.layers.filter((l) => l.type === 'sticker' || l.type === 'image').length;
+            const added = {
+              id: nextUid('sticker'),
+              type: 'sticker',
+              stickerId: s.id,
+              x: clamp(78 - (count % 3) * 6, 20, 86),
+              y: clamp(68 - (count % 2) * 8, 20, 78),
+              scale: 1,
+              rotation: 0,
+            };
+            state.layers.push(added);
+            state.selectedId = added.id;
             drawPreview();
-            renderToolPanel();
           });
           elGrid.appendChild(btn);
         });
 
-        // 12th tile: Add from gallery (dashed border)
+        // Dashed upload tile
         const galBtn = document.createElement('button');
         galBtn.type = 'button';
         galBtn.className = 'bp-r06-el-tile is-upload';
@@ -992,10 +1320,16 @@ function renderPoster(main) {
           if (!f) return;
           const reader = new FileReader();
           reader.onload = () => {
-            state.stickerId = '';
-            state.stickerUrl = String(reader.result || '');
+            pushHistory();
+            const added = {
+              id: nextUid('img'),
+              type: 'image',
+              src: String(reader.result || ''),
+              x: 78, y: 68, scale: 1, rotation: 0,
+            };
+            state.layers.push(added);
+            state.selectedId = added.id;
             drawPreview();
-            renderToolPanel();
           };
           reader.readAsDataURL(f);
         });
@@ -1004,17 +1338,14 @@ function renderPoster(main) {
         elGrid.appendChild(galBtn);
       }
 
-      sIn.addEventListener('input', () => {
-        state.elSearch = sIn.value;
-        fillElGrid();
-      });
+      sIn.addEventListener('input', () => { state.elSearch = sIn.value; fillElGrid(); });
       fillElGrid();
 
       const hint = document.createElement('p');
       hint.className = 'bp-r06-hint';
       hint.textContent = uiBn
-        ? 'ছবিটি সরাতে বা বড়-ছোট করতে পোস্টারে ড্র্যাগ করুন।'
-        : 'Drag the image on the poster to move or resize it.';
+        ? 'সব উপাদান স্বচ্ছ (সাদা ব্যাকগ্রাউন্ড নেই)। ক্লিক করে ক্যানভাসে যোগ করুন।'
+        : 'All elements have transparent backgrounds. Tap any item to add it to the poster.';
 
       tabBody.append(h, searchWrap, catRow, elGrid, hint);
     }
@@ -1042,16 +1373,13 @@ function renderPoster(main) {
           inp = document.createElement('select');
           ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].forEach((g) => {
             const o = document.createElement('option');
-            o.value = g;
-            o.textContent = g;
-            o.selected = g === val;
+            o.value = g; o.textContent = g; o.selected = g === val;
             inp.appendChild(o);
           });
           inp.addEventListener('change', () => onChange(inp.value));
         } else {
           inp = document.createElement('input');
-          inp.type = 'text';
-          inp.value = val;
+          inp.type = 'text'; inp.value = val;
           inp.addEventListener('input', () => onChange(inp.value));
         }
         inp.className = 'bp-r06-input';
@@ -1060,9 +1388,29 @@ function renderPoster(main) {
       };
 
       pair.append(
-        makeField(uiBn ? 'রক্তের গ্রুপ' : 'Blood group', state.bloodGroup, (v) => { state.bloodGroup = v; drawPreview(); }, true),
-        makeField(uiBn ? 'ব্যাগ' : 'Bags', state.bags, (v) => { state.bags = v; drawPreview(); })
+        makeField(uiBn ? 'রক্তের গ্রুপ' : 'Blood group', state.bloodGroup, (v) => { state.bloodGroup = v; syncLayerFromField('dropBadge', v); drawPreview(); }, true),
+        makeField(uiBn ? 'ব্যাগ' : 'Bags', state.bags, (v) => { state.bags = v; syncLayerFromField('bagsPill', v); drawPreview(); })
       );
+
+      const addTextBtn = document.createElement('button');
+      addTextBtn.type = 'button';
+      addTextBtn.className = 'bp-r06-add-text-btn';
+      addTextBtn.innerHTML = `<span class="bp-r06-mini-tool__ic">${UI_ICONS.plus}</span>`;
+      const atLbl = document.createElement('span');
+      atLbl.textContent = uiBn ? 'নতুন লেখা যোগ করুন' : 'Add custom text to canvas';
+      addTextBtn.appendChild(atLbl);
+      addTextBtn.addEventListener('click', () => {
+        pushHistory();
+        const added = {
+          id: nextUid('text'),
+          type: 'customText',
+          text: uiBn ? 'এখানে লিখুন' : 'Double-click to edit',
+          x: 50, y: 50, scale: 1, rotation: 0,
+        };
+        state.layers.push(added);
+        state.selectedId = added.id;
+        drawPreview();
+      });
 
       const phoneField = document.createElement('div');
       phoneField.className = 'bp-r06-field';
@@ -1071,8 +1419,7 @@ function renderPoster(main) {
       const pBox = document.createElement('div');
       pBox.className = 'bp-r06-phone-lock';
       const pIn = document.createElement('input');
-      pIn.type = 'tel';
-      pIn.value = state.phone;
+      pIn.type = 'tel'; pIn.value = state.phone;
       pIn.setAttribute('aria-label', uiBn ? 'ফোন নম্বর' : 'Phone number');
       pIn.addEventListener('input', () => { state.phone = pIn.value; drawPreview(); });
       const lockIc = document.createElement('span');
@@ -1098,17 +1445,22 @@ function renderPoster(main) {
         b.setAttribute('aria-pressed', String(state.posterLang === code));
         b.textContent = txt;
         b.addEventListener('click', () => {
+          pushHistory();
           state.posterLang = code;
-          if (code === 'bn' && state.bags === '2 bags needed') {
-            state.bags = '২ ব্যাগ রক্ত প্রয়োজন';
-            state.hospital = 'ঢাকা মেডিকেল কলেজ';
-            state.time = 'আজ সন্ধ্যা ৬:০০ টা';
-            state.note = 'জরুরি বিভাগ, বেড ১৪';
-          } else if (code === 'en' && state.bags === '২ ব্যাগ রক্ত প্রয়োজন') {
-            state.bags = '2 bags needed';
-            state.hospital = 'Dhaka Medical College';
-            state.time = 'Today, 6:00 PM';
-            state.note = 'Emergency ward, Bed 14';
+          if (code === 'bn') {
+            syncLayerFromField('todayPill', 'আজ রক্ত প্রয়োজন');
+            syncLayerFromField('headline', 'জরুরি\nরক্ত প্রয়োজন');
+            if (state.bags === '2 bags needed') { state.bags = '২ ব্যাগ রক্ত প্রয়োজন'; syncLayerFromField('bagsPill', state.bags); }
+            if (state.hospital === 'Dhaka Medical College') { state.hospital = 'ঢাকা মেডিকেল কলেজ'; syncLayerFromField('hospital', state.hospital); }
+            if (state.time === 'Today, 6:00 PM') { state.time = 'আজ সন্ধ্যা ৬:০০ টা'; syncLayerFromField('time', state.time); }
+            if (state.note === 'Emergency ward, Bed 14') { state.note = 'জরুরি বিভাগ, বেড ১৪'; syncLayerFromField('note', state.note); }
+          } else {
+            syncLayerFromField('todayPill', 'Blood needed today');
+            syncLayerFromField('headline', 'URGENT\nBLOOD NEEDED');
+            if (state.bags === '২ ব্যাগ রক্ত প্রয়োজন') { state.bags = '2 bags needed'; syncLayerFromField('bagsPill', state.bags); }
+            if (state.hospital === 'ঢাকা মেডিকেল কলেজ') { state.hospital = 'Dhaka Medical College'; syncLayerFromField('hospital', state.hospital); }
+            if (state.time === 'আজ সন্ধ্যা ৬:০০ টা') { state.time = 'Today, 6:00 PM'; syncLayerFromField('time', state.time); }
+            if (state.note === 'জরুরি বিভাগ, বেড ১৪') { state.note = 'Emergency ward, Bed 14'; syncLayerFromField('note', state.note); }
           }
           drawPreview();
           renderToolPanel();
@@ -1119,16 +1471,17 @@ function renderPoster(main) {
 
       form.append(
         pair,
-        makeField(uiBn ? 'হাসপাতাল' : 'Hospital', state.hospital, (v) => { state.hospital = v; drawPreview(); }),
-        makeField(uiBn ? 'কখন প্রয়োজন' : 'Needed by', state.time, (v) => { state.time = v; drawPreview(); }),
-        makeField(uiBn ? 'সংক্ষিপ্ত বার্তা (ঐচ্ছিক)' : 'Short message (optional)', state.note, (v) => { state.note = v; drawPreview(); }),
+        makeField(uiBn ? 'হাসপাতাল' : 'Hospital', state.hospital, (v) => { state.hospital = v; syncLayerFromField('hospital', v); drawPreview(); }),
+        makeField(uiBn ? 'কখন প্রয়োজন' : 'Needed by', state.time, (v) => { state.time = v; syncLayerFromField('time', v); drawPreview(); }),
+        makeField(uiBn ? 'সংক্ষিপ্ত বার্তা (ঐচ্ছিক)' : 'Short message (optional)', state.note, (v) => { state.note = v; syncLayerFromField('note', v); drawPreview(); }),
+        addTextBtn,
         phoneField,
         langWrap
       );
       tabBody.append(h, form);
     }
 
-    // 4) COLOR TAB (8 Aa swatches + Reset + Custom Background/Accent + Pick)
+    // 4) COLOR TAB
     else if (state.tab === 'color') {
       const head = document.createElement('div');
       head.className = 'bp-flow-between';
@@ -1140,6 +1493,7 @@ function renderPoster(main) {
       resetBtn.className = 'bp-r06-reset-link';
       resetBtn.textContent = uiBn ? 'রিসেট' : 'Reset';
       resetBtn.addEventListener('click', () => {
+        pushHistory();
         applyTemplate(state.template);
         drawPreview();
         renderToolPanel();
@@ -1176,6 +1530,7 @@ function renderPoster(main) {
         bar.style.background = th.bar;
         b.append(top, bar);
         b.addEventListener('click', () => {
+          pushHistory();
           state.themeId = th.id;
           state.bgColor = th.bg;
           state.accentColor = th.dot;
@@ -1215,6 +1570,7 @@ function renderPoster(main) {
         db.style.background = sw.hex;
         db.setAttribute('aria-label', sw.name);
         db.addEventListener('click', () => {
+          pushHistory();
           state.themeId = 'custom';
           if (state.colorTarget === 'bg') state.bgColor = sw.hex;
           else state.accentColor = sw.hex;
@@ -1244,15 +1600,13 @@ function renderPoster(main) {
 
       const autoNote = document.createElement('p');
       autoNote.className = 'bp-r06-hint';
-      autoNote.textContent = uiBn
-        ? 'ভালো পাঠযোগ্যতার জন্য লেখার রঙ স্বয়ংক্রিয়ভাবে পরিবর্তিত হয়।'
-        : 'Text color adjusts automatically for contrast.';
+      autoNote.textContent = uiBn ? 'ভালো পাঠযোগ্যতার জন্য লেখার রঙ স্বয়ংক্রিয়ভাবে পরিবর্তিত হয়।' : 'Text color adjusts automatically for contrast.';
 
       custSec.append(ch, seg, swatchRow, autoNote);
       tabBody.append(head, themeGrid, custSec);
     }
 
-    // 5) EXPORT & SHARE PANEL (matches r06-share.html)
+    // 5) EXPORT & SHARE PANEL
     else {
       const head = document.createElement('div');
       head.className = 'bp-r06-share-head';
@@ -1264,7 +1618,6 @@ function renderPoster(main) {
       sub.textContent = uiBn ? 'মানুষের আপনার সাথে যোগাযোগ করার উপায় দরকার।' : 'People need a way to reach you.';
       head.append(h, sub);
 
-      // Locked contact card
       const phCard = document.createElement('div');
       phCard.className = 'bp-r06-ph-card';
       const phL = document.createElement('div');
@@ -1284,7 +1637,6 @@ function renderPoster(main) {
       lock.innerHTML = UI_ICONS.lock;
       phCard.append(phL, lock);
 
-      // Format selector
       const fmtSec = document.createElement('div');
       fmtSec.className = 'bp-r06-share-sec';
       const fmtLbl = document.createElement('span');
@@ -1303,7 +1655,6 @@ function renderPoster(main) {
       });
       fmtSec.append(fmtLbl, fmtRow);
 
-      // Quality selector
       const qSec = document.createElement('div');
       qSec.className = 'bp-r06-share-sec';
       const qLbl = document.createElement('span');
@@ -1322,7 +1673,6 @@ function renderPoster(main) {
       });
       qSec.append(qLbl, qRow);
 
-      // Share targets
       const sSec = document.createElement('div');
       sSec.className = 'bp-r06-share-sec';
       const sLbl = document.createElement('span');
@@ -1375,7 +1725,6 @@ function renderPoster(main) {
       });
       sSec.append(sLbl, sGrid);
 
-      // Soft-blue status banner (brand rule: soft blue for success/ready, never green)
       const statusBox = document.createElement('div');
       statusBox.className = 'bp-r06-status-box';
       statusBox.setAttribute('role', 'status');
@@ -1407,7 +1756,6 @@ function renderPoster(main) {
       return;
     }
 
-    // Standard bottom bar for Design / Elements / Text / Color tabs
     const dlMain = document.createElement('button');
     dlMain.type = 'button';
     dlMain.className = 'bp-r06-foot-btn is-primary';

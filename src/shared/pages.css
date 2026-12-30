@@ -7514,3 +7514,254 @@ html[lang="bn"] .bp-banner-eyebrow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ============================================================================
+   R06 Canva-style Editable Canvas Layers + Transparent Stickers + Rotate/Resize
+   ============================================================================ */
+.bp-r06-canvas-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.bp-r06-mini-tool {
+  height: 2.25rem;
+  padding: 0 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--heading);
+  font-size: 0.875rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.bp-r06-mini-tool:hover {
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+
+.bp-r06-mini-tool__ic {
+  width: 1rem;
+  height: 1rem;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.bp-r06-mini-tool__ic svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bp-r06-canvas-tip {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--neutral-text);
+  max-width: 34rem;
+}
+
+.bp-r06-layer {
+  position: absolute;
+  z-index: 4;
+  transform-origin: center center;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+  background: transparent;
+  padding: 0.2rem;
+  border: 1.5px dashed transparent;
+  border-radius: 0.5rem;
+  white-space: nowrap;
+}
+
+.bp-r06-layer:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.bp-r06-layer.is-selected {
+  z-index: 12;
+  border: 1.5px solid #2563EB;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+.bp-r06-layer__inner {
+  pointer-events: none;
+}
+
+.bp-r06-poster__sticker {
+  width: 5.75rem;
+  height: 5.75rem;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bp-r06-poster__sticker svg,
+.bp-r06-poster__sticker img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.bp-r06-poster__custom-text {
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: pre-line;
+  padding: 0.125rem 0.25rem;
+}
+
+.bp-r06-poster__bar--pinned {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  cursor: pointer;
+}
+
+.bp-r06-inline-edit {
+  position: absolute;
+  inset: -2px;
+  z-index: 20;
+  width: calc(100% + 4px);
+  min-width: 7rem;
+  min-height: 2.25rem;
+  border: 2px solid #2563EB;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.96);
+  color: #1F1A1A;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.25rem 0.5rem;
+  resize: none;
+  outline: none;
+}
+
+.bp-r06-rot-stem {
+  position: absolute;
+  top: -1.65rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 1.65rem;
+  background: #2563EB;
+  pointer-events: none;
+}
+
+.bp-r06-rot-knob {
+  position: absolute;
+  top: -2.65rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 9999px;
+  border: 2px solid #2563EB;
+  background: #FFFFFF;
+  color: #2563EB;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.bp-r06-rot-knob:active {
+  cursor: grabbing;
+}
+
+.bp-r06-rot-knob svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.bp-r06-angle-pill {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #FFFFFF;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+/* Override older corner handle accent to match selection blue */
+.bp-r06-handle {
+  border-color: #2563EB;
+  background: #FFFFFF;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 9999px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.bp-r06-handle.is-tl { cursor: nwse-resize; top: -0.45rem; left: -0.45rem; }
+.bp-r06-handle.is-bl { cursor: nesw-resize; bottom: -0.45rem; left: -0.45rem; }
+.bp-r06-handle.is-br { cursor: nwse-resize; bottom: -0.45rem; right: -0.45rem; }
+
+.bp-r06-sticker-rm {
+  top: -0.75rem;
+  right: -0.75rem;
+  z-index: 15;
+}
+
+/* Subtle checkerboard tile preview inside Elements tab to show transparency */
+.bp-r06-el-art.is-checker {
+  background-color: #F4ECEE;
+  background-image:
+    linear-gradient(45deg, rgba(0, 0, 0, 0.04) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(0, 0, 0, 0.04) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, 0.04) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, 0.04) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+[data-theme='dark'] .bp-r06-el-art.is-checker {
+  background-color: #24161A;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
+}
+
+.bp-r06-add-text-btn {
+  width: 100%;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  border: 1.5px dashed var(--primary);
+  background: var(--primary-container);
+  color: var(--primary-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.bp-r06-add-text-btn:hover {
+  background: var(--primary);
+  color: #FFFFFF;
+}
