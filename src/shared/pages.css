@@ -2227,7 +2227,23 @@ html[lang="bn"] .bp-banner-eyebrow {
 
 /* R02 Normal Donor Page — exact Stitch desktop/mobile layout */
 .bp-page-give .bp-topbar {
-  background: transparent;
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    var(--bg) calc(env(safe-area-inset-top, 0px) + var(--space-md) + 2.25rem),
+    transparent calc(env(safe-area-inset-top, 0px) + var(--space-md) + 2.25rem)
+  );
+}
+
+@media (max-width: 48rem) {
+  .bp-page-give .bp-topbar {
+    background: linear-gradient(
+      to bottom,
+      var(--bg) 0%,
+      var(--bg) calc(env(safe-area-inset-top, 0px) + var(--space-xs) + 28px),
+      transparent calc(env(safe-area-inset-top, 0px) + var(--space-xs) + 28px)
+    );
+  }
 }
 
 .bp-page-give .bp-main {
