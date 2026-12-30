@@ -1,6 +1,5 @@
 /**
  * My Profile (profile.html) — built from r14_my_profile_signed_out_desktop.
- * No "Preview ... (UI demo)" buttons and no "Release 2" wording.
  */
 import { ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';

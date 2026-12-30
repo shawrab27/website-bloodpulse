@@ -24,7 +24,7 @@ export const STEP3_STRINGS = {
     reqPopupBody: 'BloodPulse takes blood requests in the web app and mobile app — never on this website. Phone numbers stay private.',
     reqPopupWebApp: 'Open Web App',
     reqPopupGetApp: 'Get the App',
-    reqPopupPlayNote: 'Android app coming soon on Google Play.',
+    reqPopupPlayNote: 'Available on BloodPulse Web App.',
     reqPopupClose: 'Close',
 
     // Near You

@@ -782,7 +782,7 @@ function renderNearYou(main) {
   );
   main.appendChild(exploreSec);
 
-  // How BloodPulse works (4 numbered steps; steps 3 & 4 marked Coming soon)
+  // How BloodPulse works (4 numbered steps)
   const howSec = createSection(t('nyHowTitle'), t('nyHowSub'));
   howSec.id = 'how-it-works';
   const howGrid = document.createElement('div');

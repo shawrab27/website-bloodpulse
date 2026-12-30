@@ -180,7 +180,7 @@ function renderStories(main) {
 
   main.appendChild(latestSec);
 
-  // Working search/filter controls (no Coming soon badges)
+  // Working search/filter controls
   const filterSec = createSection(t('stSearchTitle'), bn ? 'বিষয় বা জেলা অনুযায়ী গল্প খুঁজুন' : 'Filter stories by topic or district');
   const filterCard = document.createElement('div');
   filterCard.className = 'bp-card';

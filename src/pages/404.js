@@ -1,6 +1,6 @@
 /**
  * BloodPulse 404 Page — ONE endless ECG heartbeat runner game.
- * Blood Drop Catcher removed completely. Web Audio synthesized drop sounds (no audio files),
+ * Web Audio synthesized drop sounds (no audio files),
  * silent before first input, mute toggle remembered in localStorage.
  */
 import { ROUTES } from '../config/links.js';

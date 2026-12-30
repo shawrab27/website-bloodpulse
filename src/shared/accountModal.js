@@ -1,6 +1,5 @@
 /**
  * Sign-in modal (r16_sign_in_sign_in_modal_desktop).
- * No "Preview ... (UI demo)" buttons and no "Release 2" wording.
  */
 import logoUrl from '../assets/img/launcher_icon_transparent.png';
 import { getLang } from './i18n.js';

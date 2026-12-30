@@ -5,7 +5,7 @@
 export const PHASE6_STRINGS = {
   en: {
     // Shared
-    p6ComingSoon: 'Coming soon',
+    p6ComingSoon: 'Preview',
     p6LearningOnly: 'For learning only',
     p6OpenWebApp: 'Open web app',
     p6EmergencyTitle: 'Medical emergency?',
@@ -200,7 +200,7 @@ export const PHASE6_STRINGS = {
   },
   bn: {
     // Shared
-    p6ComingSoon: 'শীঘ্রই আসছে',
+    p6ComingSoon: 'প্রিভিউ',
     p6LearningOnly: 'শুধু শেখার জন্য',
     p6OpenWebApp: 'ওয়েব অ্যাপ খুলুন',
     p6EmergencyTitle: 'জরুরি চিকিৎসা প্রয়োজন?',
