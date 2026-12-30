@@ -861,7 +861,6 @@ function renderHospitalPage(main) {
     viewAll.addEventListener('click', () => {
       activeArea = '';
       selectedUpazila = 'All areas';
-      selectedDistrict = 'Dhaka';
       ambFilter = 'All';
       hospFilter = 'All';
       searchQuery = '';
@@ -1255,6 +1254,13 @@ function renderHospitalPage(main) {
 
     updateResultsOnly();
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && locationOpen) {
+      locationOpen = false;
+      render();
+    }
+  });
 
   render();
   fetchDirectory();
