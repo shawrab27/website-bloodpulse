@@ -1,6 +1,6 @@
 import { ROUTES } from '../config/links.js';
 import { DISTRICTS } from '../config/districts.js';
-import { DEMO_MODE, DEMO_DONORS, DEMO_CAMPAIGNS } from '../demo/demoData.js';
+import { DEMO_MODE, DEMO_DONORS, DEMO_CAMPAIGNS, DEMO_CLUBS } from '../demo/demoData.js';
 import { searchPublicDonors, getNationalCommunities, getLocalClubs } from '../shared/api.js';
 import { bootPage } from '../shared/pageBoot.js';
 import { createPageHero } from '../shared/PageHero.js';
@@ -463,7 +463,57 @@ function renderNearYou(main) {
         badges.push({ text: dInfo ? distLabel(dInfo, lang) : c.district });
       }
       const desc = c.description || (c.establishedYear ? `${t('nyEstLabel')} ${c.establishedYear}` : t('nyVolComm'));
-      grid.appendChild(createRichCard({ title: c.name, body: desc, badges }));
+      grid.appendChild(createRichCard({
+        title: c.name,
+        body: desc,
+        badges,
+        actions: [{
+          label: lang === 'bn' ? 'বিস্তারিত দেখুন' : 'Club details',
+          variant: 'secondary',
+          onClick: () => {
+            const existing = document.querySelector('.bp-modal-backdrop');
+            if (existing) existing.remove();
+            const backdrop = document.createElement('div');
+            backdrop.className = 'bp-modal-backdrop';
+            const dialog = document.createElement('div');
+            dialog.className = 'bp-modal';
+            dialog.setAttribute('role', 'dialog');
+            dialog.setAttribute('aria-modal', 'true');
+            const head = document.createElement('div');
+            head.className = 'bp-modal__head';
+            const h = document.createElement('h3');
+            h.className = 'bp-card__title';
+            h.style.margin = '0';
+            h.textContent = c.name;
+            const closeX = document.createElement('button');
+            closeX.type = 'button';
+            closeX.className = 'bp-modal__close';
+            closeX.setAttribute('aria-label', 'Close');
+            closeX.textContent = '×';
+            head.append(h, closeX);
+            const body = document.createElement('div');
+            body.className = 'bp-modal__body';
+            const p = document.createElement('p');
+            p.className = 'bp-card__body';
+            p.textContent = `${desc}${c.members_count ? ` · ${c.members_count} members` : ''}`;
+            const safeNote = document.createElement('p');
+            safeNote.className = 'bp-card__body';
+            safeNote.style.margin = '0';
+            safeNote.textContent = lang === 'bn' ? 'স্বেচ্ছায় ও বিনামূল্যে রক্তদান।' : 'Voluntary and free blood donation community.';
+            body.append(p, safeNote);
+            const actions = document.createElement('div');
+            actions.className = 'bp-modal__actions';
+            const close = () => backdrop.remove();
+            closeX.addEventListener('click', close);
+            backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+            actions.append(createButton({ label: lang === 'bn' ? 'বন্ধ করুন' : 'Close', variant: 'primary', onClick: close }));
+            dialog.append(head, body, actions);
+            backdrop.appendChild(dialog);
+            document.body.appendChild(backdrop);
+            closeX.focus();
+          },
+        }],
+      }));
     });
     listHost.appendChild(grid);
   }
@@ -474,12 +524,55 @@ function renderNearYou(main) {
     const reqId = ++commReqId;
     commResults.innerHTML = '';
     if (commTab === 'campus') {
-      commResults.appendChild(
-        createEmptyState({
-          title: t('nyEmptyCampusTitle'),
-          body: t('nyEmptyCampusBody'),
-        })
-      );
+      const bn = lang === 'bn';
+      let campusLevel = 'university';
+      const campusCard = document.createElement('div');
+      campusCard.className = 'bp-card';
+      campusCard.style.display = 'grid';
+      campusCard.style.gap = '0.875rem';
+      const cSearch = createField({
+        id: 'bp-campus-search',
+        label: bn ? 'ক্যাম্পাস খুঁজুন' : 'Search campus',
+        placeholder: bn ? 'বিশ্ববিদ্যালয়, কলেজ বা স্কুলের নাম লিখুন' : 'Search university, college, or school name',
+      });
+      const cList = document.createElement('div');
+      cList.className = 'bp-grid-2';
+      const sampleCampuses = [
+        { level: 'university', name: 'Dhaka University (Sample)', district: 'Dhaka' },
+        { level: 'university', name: 'BUET Blood Circle (Sample)', district: 'Dhaka' },
+        { level: 'college', name: 'Notre Dame College (Sample)', district: 'Dhaka' },
+        { level: 'college', name: 'Chattogram College (Sample)', district: 'Chattogram' },
+        { level: 'school', name: 'Sylhet Govt Pilot High School (Sample)', district: 'Sylhet' },
+      ];
+      function renderCampusList() {
+        cList.innerHTML = '';
+        const q = cSearch.input.value.trim().toLowerCase();
+        const items = (DEMO_MODE ? sampleCampuses : []).filter((it) => it.level === campusLevel && (!q || it.name.toLowerCase().includes(q) || it.district.toLowerCase().includes(q)));
+        if (items.length === 0) {
+          cList.appendChild(createEmptyState({ title: t('nyEmptyCampusTitle'), body: t('nyEmptyCampusBody') }));
+          return;
+        }
+        items.forEach((it) => {
+          cList.appendChild(createRichCard({
+            title: it.name,
+            body: it.district,
+            badges: [{ text: bn ? 'নমুনা' : 'Sample', variant: 'info' }, { text: it.level, variant: 'primary' }],
+          }));
+        });
+      }
+      const cTabs = createSegmentedTabs({
+        tabs: [
+          { id: 'university', label: bn ? 'বিশ্ববিদ্যালয়' : 'University' },
+          { id: 'college', label: bn ? 'কলেজ' : 'College' },
+          { id: 'school', label: bn ? 'স্কুল' : 'School' },
+        ],
+        activeId: campusLevel,
+        onChange: (id) => { campusLevel = id; renderCampusList(); },
+      });
+      cSearch.input.addEventListener('input', renderCampusList);
+      campusCard.append(cTabs, cSearch.el, cList);
+      commResults.appendChild(campusCard);
+      renderCampusList();
       return;
     }
 
@@ -488,7 +581,7 @@ function renderNearYou(main) {
     if (reqId !== commReqId) return;
     commResults.innerHTML = '';
 
-    if (!res.ok) {
+    if (!res.ok && !DEMO_MODE) {
       commResults.appendChild(
         createErrorState({
           title: t('nyErrCommTitle'),
@@ -500,7 +593,7 @@ function renderNearYou(main) {
     }
 
     if (commTab === 'local') {
-      cachedLocalClubs = res.data;
+      cachedLocalClubs = (res.ok && res.data.length > 0) ? res.data : (DEMO_MODE ? DEMO_CLUBS : []);
       const pickerHost = document.createElement('div');
       const listHost = document.createElement('div');
       commResults.append(pickerHost, listHost);

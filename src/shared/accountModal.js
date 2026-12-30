@@ -5,7 +5,7 @@
 import logoUrl from '../assets/img/launcher_icon_transparent.png';
 import { getLang } from './i18n.js';
 import { createButton } from './Button.js';
-import { createBadge, createField } from './ui.js';
+import { createBadge, createField, createSegmentedTabs } from './ui.js';
 
 export function openSignInModal(triggerEl = null) {
   document.querySelector('.bp-signin-backdrop')?.remove();
@@ -49,17 +49,51 @@ export function openSignInModal(triggerEl = null) {
     ? 'আপনার নিরাপদ অ্যাকাউন্ট BloodPulse ওয়েব অ্যাপে পরিচালিত হয়।'
     : 'Your secure account lives in the BloodPulse Web App.';
 
-  const emailF = createField({ id: 'bp-si-email', label: bn ? 'ইমেইল' : 'Email', type: 'email', placeholder: 'name@example.com' });
-  const passF = createField({ id: 'bp-si-pass', label: bn ? 'পাসওয়ার্ড' : 'Password', type: 'password', placeholder: '••••••••' });
+  const contentHost = document.createElement('div');
+  contentHost.style.display = 'grid';
+  contentHost.style.gap = '0.75rem';
 
-  const submitBtn = createButton({
-    label: bn ? 'ওয়েব অ্যাপে সাইন ইন করুন' : 'Sign in on Web App',
-    variant: 'primary',
-    href: 'https://bloodpulse-283dc.web.app/',
-    external: true,
+  function renderMode(mode) {
+    contentHost.innerHTML = '';
+    if (mode === 'forgot') {
+      const emailF = createField({ id: 'bp-si-forgot-email', label: bn ? 'আপনার ইমেইল' : 'Account email', type: 'email', placeholder: 'name@example.com' });
+      const info = document.createElement('p');
+      info.className = 'bp-card__body';
+      info.style.margin = '0';
+      info.textContent = bn ? 'পাসওয়ার্ড রিসেট কোড (OTP) BloodPulse ওয়েব অ্যাপ থেকে পাঠানো হয়।' : 'Password reset OTP codes are sent inside the BloodPulse Web App.';
+      contentHost.append(emailF.el, info, createButton({ label: bn ? 'ওয়েব অ্যাপে রিসেট করুন' : 'Reset on Web App', variant: 'primary', href: 'https://bloodpulse-283dc.web.app/', external: true }));
+      return;
+    }
+    if (mode === 'create') {
+      const nameF = createField({ id: 'bp-si-name', label: bn ? 'পূর্ণ নাম' : 'Full name', placeholder: bn ? 'আপনার নাম' : 'Your name' });
+      const emailF = createField({ id: 'bp-si-new-email', label: bn ? 'ইমেইল' : 'Email', type: 'email', placeholder: 'name@example.com' });
+      contentHost.append(nameF.el, emailF.el, createButton({ label: bn ? 'রক্তদাতা নিবন্ধন ফর্ম খুলুন' : 'Open donor registration form', variant: 'primary', href: './give.html' }));
+      return;
+    }
+    const emailF = createField({ id: 'bp-si-email', label: bn ? 'ইমেইল' : 'Email', type: 'email', placeholder: 'name@example.com' });
+    const passF = createField({ id: 'bp-si-pass', label: bn ? 'পাসওয়ার্ড' : 'Password', type: 'password', placeholder: '••••••••' });
+    const submitBtn = createButton({
+      label: bn ? 'ওয়েব অ্যাপে সাইন ইন করুন' : 'Sign in on Web App',
+      variant: 'primary',
+      href: 'https://bloodpulse-283dc.web.app/',
+      external: true,
+    });
+    contentHost.append(emailF.el, passF.el, submitBtn);
+  }
+
+  const modeTabs = createSegmentedTabs({
+    tabs: [
+      { id: 'signin', label: bn ? 'সাইন ইন' : 'Sign in' },
+      { id: 'create', label: bn ? 'নতুন অ্যাকাউন্ট' : 'Create' },
+      { id: 'forgot', label: bn ? 'পাসওয়ার্ড রিসেট' : 'Forgot' },
+    ],
+    activeId: 'signin',
+    onChange: (m) => renderMode(m),
   });
+  modeTabs.style.marginBottom = '0';
+  renderMode('signin');
 
-  panel.append(closeX, logoWrap, badge, title, sub, emailF.el, passF.el, submitBtn);
+  panel.append(closeX, logoWrap, badge, title, sub, modeTabs, contentHost);
   backdrop.appendChild(panel);
   document.body.appendChild(backdrop);
 

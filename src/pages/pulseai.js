@@ -102,7 +102,34 @@ function renderPulseAI(main) {
     createButton({ label: t('commonOpenWebApp'), variant: 'primary', href: EXTERNAL_LINKS.webApp, external: true })
   );
 
-  chatBox.append(head, sub, promptRow, replyBox, signInBar);
+  const customRow = document.createElement('form');
+  customRow.style.display = 'flex';
+  customRow.style.gap = '0.5rem';
+  const customInput = document.createElement('input');
+  customInput.type = 'text';
+  customInput.className = 'bp-field__input';
+  customInput.placeholder = 'Ask a blood donation question…';
+  customInput.setAttribute('aria-label', 'Ask a blood donation question');
+  const sendBtn = createButton({ label: 'Send →', variant: 'primary' });
+  sendBtn.type = 'submit';
+  customRow.append(customInput, sendBtn);
+  customRow.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const q = customInput.value.trim().toLowerCase();
+    if (!q) return;
+    if (/platelet|dengue|ডেঙ্গু/.test(q)) {
+      replyBox.textContent = 'Platelet donation helps Dengue patients during severe drops. Final eligibility and CBC review are confirmed by the hospital doctor. Open the Web App for live AI guidance.';
+    } else if (/interval|90|day|again|দিন/.test(q)) {
+      replyBox.textContent = 'Standard whole-blood donation requires a 90-day recovery interval (ages 18–65). Always rest, hydrate, and follow hospital screening advice.';
+    } else if (/report|cbc|hb|hemoglobin/.test(q)) {
+      replyBox.textContent = answers.report;
+    } else {
+      replyBox.textContent = answers.ready;
+    }
+    customInput.value = '';
+  });
+
+  chatBox.append(head, sub, promptRow, customRow, replyBox, signInBar);
 
   // Right: Capabilities
   const sideCol = document.createElement('div');

@@ -101,6 +101,8 @@ function renderStories(main) {
     const filtered = source.filter((st) => {
       const catOk = activeCat === 'all'
         || (activeCat === 'donor' && (st.category === 'Starter' || st.category === 'Care'))
+        || (activeCat === 'starter' && st.category === 'Starter')
+        || (activeCat === 'care' && st.category === 'Care')
         || (activeCat === 'thanks' && st.category === 'Platelets')
         || (activeCat === 'articles' && st.category === 'Youth');
       const q = query.trim().toLowerCase();
@@ -125,6 +127,52 @@ function renderStories(main) {
             { text: bn ? 'নমুনা' : 'Sample', variant: 'info' },
             { text: st.category, variant: 'primary' },
           ],
+          actions: [{
+            label: bn ? 'পুরো গল্প পড়ুন' : 'Read story',
+            variant: 'secondary',
+            onClick: () => {
+              const existing = document.querySelector('.bp-modal-backdrop');
+              if (existing) existing.remove();
+              const backdrop = document.createElement('div');
+              backdrop.className = 'bp-modal-backdrop';
+              const dialog = document.createElement('div');
+              dialog.className = 'bp-modal';
+              dialog.setAttribute('role', 'dialog');
+              dialog.setAttribute('aria-modal', 'true');
+              const head = document.createElement('div');
+              head.className = 'bp-modal__head';
+              const h = document.createElement('h3');
+              h.className = 'bp-card__title';
+              h.style.margin = '0';
+              h.textContent = st.title;
+              const closeX = document.createElement('button');
+              closeX.type = 'button';
+              closeX.className = 'bp-modal__close';
+              closeX.setAttribute('aria-label', 'Close');
+              closeX.textContent = '×';
+              head.append(h, closeX);
+              const body = document.createElement('div');
+              body.className = 'bp-modal__body';
+              const meta = document.createElement('p');
+              meta.className = 'bp-card__body';
+              meta.style.fontWeight = '600';
+              meta.textContent = `${st.author} · ${st.district} · ${bn ? 'নমুনা' : 'Sample'}`;
+              const fullP = document.createElement('p');
+              fullP.className = 'bp-card__body';
+              fullP.textContent = `${st.excerpt} ${bn ? 'গোপনীয়তা সুরক্ষার জন্য ফোন নম্বর কখনোই প্রকাশ করা হয় না।' : 'Phone numbers and private details are always removed before publishing.'}`;
+              body.append(meta, fullP);
+              const actions = document.createElement('div');
+              actions.className = 'bp-modal__actions';
+              const close = () => backdrop.remove();
+              closeX.addEventListener('click', close);
+              backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+              actions.append(createButton({ label: bn ? 'বন্ধ করুন' : 'Close', variant: 'primary', onClick: close }));
+              dialog.append(head, body, actions);
+              backdrop.appendChild(dialog);
+              document.body.appendChild(backdrop);
+              closeX.focus();
+            },
+          }],
         })
       );
     });
@@ -166,16 +214,33 @@ function renderStories(main) {
   main.appendChild(filterSec);
   renderWall();
 
-  // Upcoming collection topics (4-card folder layout)
+  // Upcoming collection topics (4-card folder layout — click opens filtered collection)
   const colSec = createSection(t('stColTitle'), t('stColSub'));
   const colGrid = document.createElement('div');
   colGrid.className = 'bp-grid-4';
-  colGrid.append(
-    createRichCard({ title: t('stCol1Title'), body: t('stCol1Body'), badges: [{ text: t('stCol1Badge'), variant: 'info' }] }),
-    createRichCard({ title: t('stCol2Title'), body: t('stCol2Body'), badges: [{ text: t('stCol2Badge'), variant: 'primary' }] }),
-    createRichCard({ title: t('stCol3Title'), body: t('stCol3Body'), badges: [{ text: t('stCol3Badge'), variant: 'primary' }] }),
-    createRichCard({ title: t('stCol4Title'), body: t('stCol4Body'), badges: [{ text: t('stCol4Badge') }] })
-  );
+  [
+    { title: t('stCol1Title'), body: t('stCol1Body'), badge: t('stCol1Badge'), variant: 'info', cat: 'starter' },
+    { title: t('stCol2Title'), body: t('stCol2Body'), badge: t('stCol2Badge'), variant: 'primary', cat: 'care' },
+    { title: t('stCol3Title'), body: t('stCol3Body'), badge: t('stCol3Badge'), variant: 'primary', cat: 'thanks' },
+    { title: t('stCol4Title'), body: t('stCol4Body'), badge: t('stCol4Badge'), variant: 'default', cat: 'all' },
+  ].forEach((col) => {
+    colGrid.appendChild(
+      createRichCard({
+        title: col.title,
+        body: col.body,
+        badges: [{ text: col.badge, variant: col.variant }],
+        actions: [{
+          label: bn ? 'খুলুন' : 'Open collection',
+          variant: 'secondary',
+          onClick: () => {
+            activeCat = col.cat;
+            renderWall();
+            latestSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          },
+        }],
+      })
+    );
+  });
   colSec.appendChild(colGrid);
   main.appendChild(colSec);
 
