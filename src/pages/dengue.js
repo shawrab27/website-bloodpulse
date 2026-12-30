@@ -30,13 +30,17 @@ function createPlateletArt() {
           <stop offset="100%" stop-color="#D97706"/>
         </linearGradient>
       </defs>
-      <circle cx="120" cy="120" r="92" fill="none" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <g class="bp-dengue-orbit">
+        <circle cx="120" cy="120" r="92" fill="none" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <circle cx="188" cy="120" r="6" fill="#F59E0B"/>
+        <circle cx="54" cy="148" r="4.5" fill="#D97706" opacity="0.7"/>
+        <circle cx="164" cy="56" r="4" fill="#F7C948"/>
+      </g>
       <circle cx="120" cy="120" r="68" fill="var(--primary-container)" opacity="0.45"/>
-      <path d="M120 42 C120 42 74 102 74 138 C74 166 94.6 186 120 186 C145.4 186 166 166 166 138 C166 102 120 42 120 42 Z" fill="url(#bp-platelet-grad)"/>
-      <path d="M98 134 C96 150 104 162 114 168" fill="none" stroke="#FFF8E1" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
-      <circle cx="188" cy="120" r="6" fill="#F59E0B"/>
-      <circle cx="54" cy="148" r="4.5" fill="#D97706" opacity="0.7"/>
-      <circle cx="164" cy="56" r="4" fill="#F7C948"/>
+      <g class="bp-dengue-drop">
+        <path d="M120 42 C120 42 74 102 74 138 C74 166 94.6 186 120 186 C145.4 186 166 166 166 138 C166 102 120 42 120 42 Z" fill="url(#bp-platelet-grad)"/>
+        <path d="M98 134 C96 150 104 162 114 168" fill="none" stroke="#FFF8E1" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+      </g>
       <path d="M40 62 C52 54 66 54 78 60" fill="none" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="3 3"/>
       <g transform="translate(30,54)" fill="none" stroke="var(--neutral-text)" stroke-width="1.6" stroke-linecap="round">
         <line x1="0" y1="6" x2="12" y2="10"/>
@@ -48,6 +52,17 @@ function createPlateletArt() {
   `;
   const svg = svgBox.querySelector('svg');
   if (svg) svg.setAttribute('aria-label', t('dengueArtAria'));
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      const visible = entries.some((e) => e.isIntersecting);
+      svgBox.classList.toggle('is-paused', !visible || document.hidden);
+    }, { threshold: 0.05 });
+    io.observe(svgBox);
+  }
+  document.addEventListener('visibilitychange', () => {
+    svgBox.classList.toggle('is-paused', document.hidden);
+  });
 
   const cap = document.createElement('span');
   cap.style.fontSize = '0.9375rem';
