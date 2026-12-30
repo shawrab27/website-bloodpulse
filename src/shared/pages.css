@@ -4345,8 +4345,218 @@ html[lang="bn"] .bp-banner-eyebrow {
   border-bottom: 1px solid rgba(195, 1, 33, 0.14);
   background: linear-gradient(90deg, #FFF6F6 0%, #FDE8EB 100%);
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+}
+
+.bp-r05-chat__head-left {
+  display: flex;
   align-items: center;
   gap: 0.875rem;
+  min-width: 0;
+}
+
+.bp-r05-state-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem;
+  gap: 0.2rem;
+  border-radius: 9999px;
+  border: 1px solid var(--outline-variant);
+  background: var(--bg);
+}
+
+.bp-r05-state-btn {
+  padding: 0.3rem 0.7rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--neutral-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bp-r05-state-btn.is-active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.bp-r05-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1rem;
+  padding: 2rem 1.5rem;
+}
+
+.bp-r05-empty__logo {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--outline-variant);
+  overflow: hidden;
+  display: inline-flex;
+}
+
+.bp-r05-empty__logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bp-r05-empty__title {
+  margin: 0;
+  max-width: 34rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--heading);
+}
+
+.bp-r05-empty__sub {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--neutral-text);
+}
+
+.bp-r05-chip-bar.is-centered {
+  border-top: 0;
+  padding-top: 0.25rem;
+  justify-content: center;
+}
+
+.bp-r05-dim-thread {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bp-r05-limit-banner {
+  border-radius: 1rem;
+  background: var(--primary-container);
+  border: 1px solid rgba(195, 1, 33, 0.25);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--on-primary-container);
+}
+
+.bp-r05-limit-banner p {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.bp-r05-limit-banner__ic {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--primary-text);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.bp-r05-limit-banner__ic svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bp-r05-composer.is-disabled {
+  opacity: 0.6;
+}
+
+.bp-r05-composer.is-disabled .bp-r05-send-btn,
+.bp-r05-composer.is-disabled .bp-r05-attach-btn,
+.bp-r05-composer.is-disabled .bp-r05-input {
+  cursor: not-allowed;
+}
+
+.bp-r05-signedout-sug {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0 1rem;
+}
+
+.bp-r05-sug-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 32rem;
+}
+
+.bp-r05-sug-row {
+  height: 3.5rem;
+  padding: 0 1.25rem;
+  border-radius: 1rem;
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--heading);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.bp-r05-gate-card {
+  border-radius: 1.5rem;
+  background: var(--bg);
+  border: 1px solid var(--outline-variant);
+  padding: 1.75rem;
+  box-shadow: 0 12px 32px rgba(43, 43, 43, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.bp-r05-sign-btn {
+  min-height: 3.25rem;
+  padding: 0 2.5rem;
+}
+
+.bp-r05-thread {
+  max-height: 20rem;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  padding-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline-variant) transparent;
+}
+
+.bp-r05-thread::-webkit-scrollbar {
+  width: 6px;
+}
+
+.bp-r05-thread::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bp-r05-thread::-webkit-scrollbar-thumb {
+  background: var(--outline-variant);
+  border-radius: 9999px;
 }
 
 [data-theme='dark'] .bp-r05-chat__head {
@@ -4415,16 +4625,6 @@ html[lang="bn"] .bp-banner-eyebrow {
 
 .bp-r05-thread-wrap {
   position: relative;
-}
-
-.bp-r05-thread {
-  max-height: 20rem;
-  overflow-y: auto;
-  padding-right: 0.5rem;
-  padding-bottom: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
 }
 
 .bp-r05-thread-fade {
