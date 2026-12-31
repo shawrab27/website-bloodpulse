@@ -53,6 +53,8 @@
   --surface-raised: #FFFFFF;
   --surface-footer: #FFF8F7;
   --surface-modal: #FFFFFF;
+  --card: #FFFFFF;
+  --line: #E6D8D6;
   --border-subtle: #D6C2C4;
   --card-shadow: 0 8px 24px rgba(102, 8, 31, 0.05);
   --modal-shadow: 0 24px 64px rgba(42, 10, 18, 0.18);
@@ -105,6 +107,7 @@
 }
 
 [data-theme='dark'] {
+  color-scheme: dark;
   --bg: #140B0D;
   --surface: #140B0D;
   --surface-container: #1F1215;
@@ -149,6 +152,8 @@
   --surface-raised: #29181C;
   --surface-footer: #1B0F12;
   --surface-modal: #241418;
+  --card: #1F1215;
+  --line: #4D3338;
   --border-subtle: #4D3338;
   --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.045);
   --modal-shadow: 0 28px 72px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.06);

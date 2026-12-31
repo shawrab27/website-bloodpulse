@@ -633,6 +633,7 @@ function renderPoster(main) {
   }
 
   function fitPosterBox() {
+    if (stageArea.clientWidth < 40 || stageArea.clientHeight < 40) return;
     const r = RATIOS[state.ratio];
     const sw = Math.max(180, stageArea.clientWidth - 16);
     const sh = Math.max(220, stageArea.clientHeight - 16);
@@ -649,6 +650,11 @@ function renderPoster(main) {
   window.addEventListener('resize', () => {
     fitPosterBox();
   });
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => fitPosterBox());
+    ro.observe(stageArea);
+  }
+  requestAnimationFrame(() => fitPosterBox());
 
   function applyTemplate(tplId) {
     const tpl = TEMPLATES.find((t) => t.id === tplId) || TEMPLATES[0];
