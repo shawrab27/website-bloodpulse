@@ -1,7 +1,10 @@
 import { createButton } from '../shared/Button.js';
 import { ICONS } from '../shared/icons.js';
-import { t } from '../shared/i18n.js';
+import { getLang, t } from '../shared/i18n.js';
+import { DEMO_MODE, DEMO_LABS, DEMO_APHERESIS_CENTERS } from '../demo/demoData.js';
+import { openRequestPopup } from '../shared/requestPopup.js';
 import { buildCalculatorsView } from './healthCalculators.js';
+import { buildAiAnalysisFlow } from './healthAiFlow.js';
 import {
   createSection,
   createBadge,
@@ -270,88 +273,26 @@ export function buildReadinessBlock() {
 }
 
 export function renderHealthSubView(container, viewId, navigateTo) {
+  const bn = getLang() === 'bn';
+  const reviewedEl = () => {
+    const p = document.createElement('p');
+    p.className = 'bp-r12-reviewed';
+    p.textContent = bn ? 'সর্বশেষ পর্যালোচিত: ১৫ ডিসেম্বর ২০২৬' : 'Last reviewed: 15 Dec 2026';
+    return p;
+  };
+
   if (viewId === 'ai-analysis') {
-    const banner = document.createElement('div');
-    banner.className = 'bp-soft-banner';
-    const bText = document.createElement('div');
-    const bH = document.createElement('h2');
-    bH.className = 'bp-card__title';
-    bH.textContent = t('aiBannerTitle');
-    const bP = document.createElement('p');
-    bP.className = 'bp-card__body';
-    bP.textContent = t('aiBannerBody');
-    bText.append(bH, bP);
-    banner.append(bText);
-
-    const grid = document.createElement('div');
-    grid.className = 'bp-grid-2';
-    grid.style.marginTop = '1.5rem';
-    grid.append(
-      createRichCard({
-        title: t('aiHowTitle'),
-        body: t('aiHowBody'),
-        actions: [{ label: t('aiPreviewBtn'), variant: 'secondary', href: './pulseai.html' }],
-      }),
-      createRichCard({
-        title: t('aiPrivTitle'),
-        body: t('aiPrivBody'),
-      })
-    );
-
-    // Interactive Confirm Values -> Analysis Result preview (no files uploaded)
-    const flowCard = document.createElement('section');
-    flowCard.className = 'bp-card';
-    flowCard.style.display = 'grid';
-    flowCard.style.gap = '1rem';
-    flowCard.style.marginTop = '1.5rem';
-
-    const flowHead = document.createElement('h3');
-    flowHead.className = 'bp-card__title';
-    flowHead.textContent = 'Confirm CBC values & preview analysis';
-
-    const valsGrid = document.createElement('div');
-    valsGrid.className = 'bp-grid-3';
-    const hbF = createField({ id: 'ai-hb', label: 'Hemoglobin (g/dL)', value: '13.4' });
-    const wbcF = createField({ id: 'ai-wbc', label: 'WBC (/µL)', value: '6800' });
-    const pltF = createField({ id: 'ai-plt', label: 'Platelets (/µL)', value: '240000' });
-    valsGrid.append(hbF.el, wbcF.el, pltF.el);
-
-    const outBox = document.createElement('div');
-    const analyzeBtn = createButton({
-      label: 'Preview Analysis Result →',
-      variant: 'primary',
-      onClick: () => {
-        const hb = Number(hbF.input.value);
-        const wbc = Number(wbcF.input.value);
-        const plt = Number(pltF.input.value);
-        const notes = [];
-        if (hb > 0 && hb < 12.5) notes.push(`Hemoglobin (${hb} g/dL) is below typical donation threshold (12.5+ g/dL).`);
-        else notes.push(`Hemoglobin (${hb} g/dL) looks within typical baseline range.`);
-        if (wbc > 11000 || (wbc > 0 && wbc < 4000)) notes.push(`WBC (${wbc}/µL) is outside typical range (4,000–11,000).`);
-        else notes.push(`WBC (${wbc}/µL) is within typical range.`);
-        if (plt > 0 && plt < 150000) notes.push(`Platelets (${plt}/µL) are low — consult a physician promptly.`);
-        else notes.push(`Platelets (${plt}/µL) are within typical range.`);
-        outBox.innerHTML = '';
-        outBox.appendChild(createCallout({
-          variant: hb < 12.5 || plt < 150000 ? 'warn' : 'info',
-          title: 'Plain-language summary (guidance only)',
-          text: `${notes.join(' ')} PulseAI does not provide a medical diagnosis — always confirm with a doctor.`,
-        }));
-      },
-    });
-    flowCard.append(flowHead, valsGrid, analyzeBtn, outBox);
-
-    container.append(banner, grid, flowCard);
+    container.append(buildAiAnalysisFlow(navigateTo), reviewedEl());
     return;
   }
 
   if (viewId === 'calculators') {
-    container.appendChild(buildCalculatorsView(buildReadinessBlock(), navigateTo));
+    container.append(buildCalculatorsView(buildReadinessBlock(), navigateTo), reviewedEl());
     return;
   }
 
   if (viewId === 'compatibility') {
-    container.appendChild(buildCompatibilityBlock());
+    container.append(buildCompatibilityBlock(), reviewedEl());
     return;
   }
 
@@ -361,34 +302,46 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     const bText = document.createElement('div');
     const bH = document.createElement('h2');
     bH.className = 'bp-card__title';
-    bH.textContent = t('accBannerTitle');
+    bH.textContent = bn ? 'BloodPulse ডোনার কিট' : 'BloodPulse Donor Kit';
     const bP = document.createElement('p');
     bP.className = 'bp-card__body';
-    bP.textContent = t('accBannerBody');
+    bP.textContent = bn ? 'নিয়মিত রক্তদাতা ও ব্লাড ক্লাবের জন্য প্রয়োজনীয় কিট ও সামগ্রী' : 'Gear & kits for regular donors and blood clubs';
     bText.append(bH, bP);
-    banner.append(bText, createBadge('Web App', 'info'));
+    banner.append(bText, createBadge(bn ? 'ওয়েব অ্যাপ' : 'Web App', 'info'));
+
+    const kits = [
+      {
+        title: bn ? 'ডোনার আইডি কার্ড ও ল্যানিয়ার্ড' : 'Donor ID Card & Lanyard',
+        body: bn ? 'QR যাচাইসহ অফিসিয়াল BloodPulse ডোনার কার্ড।' : 'Official verified BloodPulse donor card with QR check.',
+        cta: bn ? 'প্রোফাইলে দেখুন →' : 'Open Profile kit →',
+        href: './profile.html?view=share-kit',
+      },
+      {
+        title: bn ? 'হাইড্রেশন ও রিকভারি প্যাক' : 'Hydration & Recovery Pack',
+        body: bn ? '৫০০ মি.লি. ডোনার বোতল, ওরস্যালাইন ও আয়রনসমৃদ্ধ খাবারের গাইড।' : '500 ml donor bottle + ORS + iron-rich snack guide.',
+        cta: bn ? 'রিকভারি গাইড →' : 'View recovery guide →',
+        onClick: () => navigateTo('recovery-aftercare'),
+      },
+      {
+        title: bn ? 'ক্যাম্পাস ক্লাব ড্রাইভ কিট' : 'Campus Club Drive Kit',
+        body: bn ? 'শিক্ষার্থী ক্লাবের জন্য ব্যানার, ডোনার ব্যাজ ও স্ক্রিনিং ফর্ম।' : 'Banners, donor badges, and screening forms for student clubs.',
+        cta: bn ? 'ক্যাম্পাস ক্লাব →' : 'Browse clubs →',
+        href: './near-you.html?view=clubs',
+      },
+    ];
 
     const grid = document.createElement('div');
     grid.className = 'bp-grid-3';
     grid.style.marginTop = '1.5rem';
-    grid.append(
-      createRichCard({
-        title: t('acc1Title'),
-        body: t('acc1Body'),
-        badges: [{ text: 'App feature', variant: 'info' }],
-      }),
-      createRichCard({
-        title: t('acc2Title'),
-        body: t('acc2Body'),
-        badges: [{ text: 'App feature', variant: 'info' }],
-      }),
-      createRichCard({
-        title: t('acc3Title'),
-        body: t('acc3Body'),
-        badges: [{ text: 'App feature', variant: 'info' }],
-      })
-    );
-    container.append(banner, grid);
+    kits.forEach((k) => {
+      grid.appendChild(createRichCard({
+        title: k.title,
+        body: k.body,
+        badges: [{ text: bn ? 'ওয়েব অ্যাপ প্রিভিউ' : 'Kit preview', variant: 'info' }],
+        actions: [{ label: k.cta, variant: 'secondary', href: k.href, onClick: k.onClick }],
+      }));
+    });
+    container.append(banner, grid, reviewedEl());
     return;
   }
 
@@ -496,7 +449,7 @@ export function renderHealthSubView(container, viewId, navigateTo) {
     });
     split.append(left, right);
     loopCard.appendChild(split);
-    container.append(grid, infoGrid, loopCard);
+    container.append(grid, infoGrid, loopCard, reviewedEl());
     return;
   }
 
@@ -537,7 +490,7 @@ export function renderHealthSubView(container, viewId, navigateTo) {
       createButton({ label: t('guideCheckBtn'), variant: 'primary', onClick: () => navigateTo('calculators') })
     );
 
-    container.append(grid, banner);
+    container.append(grid, banner, reviewedEl());
     return;
   }
 
@@ -620,7 +573,82 @@ export function renderHealthSubView(container, viewId, navigateTo) {
       })
     );
 
-    container.append(topGrid, mergedCard, linksGrid);
+    // Searchable Sample Blood Test Labs directory (DEMO_MODE only)
+    const labSec = createSection(bn ? 'রক্ত পরীক্ষার ল্যাব' : 'Blood test labs');
+    labSec.style.marginTop = '1.5rem';
+    const labSearch = createField({
+      id: 'bp-r12-lab-q',
+      label: bn ? 'জেলা দিয়ে খুঁজুন' : 'Filter by district',
+      type: 'search',
+      placeholder: bn ? 'যেমন: Dhaka, Chattogram, Rangpur' : 'Try Dhaka, Chattogram, or Rangpur',
+    });
+    const labGrid = document.createElement('div');
+    labGrid.className = 'bp-grid-3';
+    labGrid.style.marginTop = '1rem';
+
+    function paintLabs() {
+      labGrid.innerHTML = '';
+      const q = labSearch.input.value.trim().toLowerCase();
+      const rows = DEMO_LABS.filter((l) => !q || `${l.name} ${l.district} ${l.area} ${l.services}`.toLowerCase().includes(q));
+      if (rows.length === 0) {
+        const empty = createEmptyState({
+          title: bn ? 'কোনো ল্যাব পাওয়া যায়নি' : 'No labs match that district',
+          body: bn ? 'Dhaka, Chattogram বা Rangpur লিখে চেষ্টা করুন।' : 'Try Dhaka, Chattogram, or Rangpur.',
+        });
+        empty.style.gridColumn = '1 / -1';
+        labGrid.appendChild(empty);
+        return;
+      }
+      rows.forEach((lab) => {
+        const c = createRichCard({
+          title: lab.name,
+          body: `${lab.area} · ${lab.services}`,
+          badges: [{ text: bn ? 'নমুনা' : 'Sample', variant: 'info' }],
+          actions: [{ label: bn ? 'অ্যাপে দেখুন' : 'Request info', variant: 'secondary', onClick: () => openRequestPopup(c) }],
+        });
+        labGrid.appendChild(c);
+      });
+    }
+    labSearch.input.addEventListener('input', paintLabs);
+    paintLabs();
+    if (DEMO_MODE) {
+      labSec.append(labSearch.el, labGrid);
+    } else {
+      labSec.appendChild(createEmptyState({
+        title: bn ? 'কোনো যাচাইকৃত ল্যাব যুক্ত হয়নি' : 'No verified labs listed yet',
+        body: bn ? 'শীঘ্রই জেলাভিত্তিক তালিকা যোগ করা হবে।' : 'District lab directory entries will appear here once verified.',
+      }));
+    }
+
+    // Apheresis directory (DEMO_MODE only)
+    const aphSec = createSection(
+      bn ? 'অ্যাফেরেসিস ডিরেক্টরি' : 'Apheresis directory',
+      bn ? 'প্লেটলেট ও প্লাজমা দানের কেন্দ্রসমূহ' : 'Centers for platelet and plasma donation'
+    );
+    aphSec.style.marginTop = '1.5rem';
+    const aphGrid = document.createElement('div');
+    aphGrid.className = 'bp-grid-3';
+    if (DEMO_MODE && DEMO_APHERESIS_CENTERS.length > 0) {
+      DEMO_APHERESIS_CENTERS.forEach((aph) => {
+        const c = createRichCard({
+          title: aph.name,
+          body: `${aph.area} · ${aph.hours}`,
+          badges: [{ text: bn ? 'নমুনা' : 'Sample', variant: 'info' }],
+          actions: [{ label: bn ? 'অ্যাপে এগিয়ে যান' : 'Request info', variant: 'secondary', onClick: () => openRequestPopup(c) }],
+        });
+        aphGrid.appendChild(c);
+      });
+    } else {
+      const empty = createEmptyState({
+        title: bn ? 'কোনো অ্যাফেরেসিস কেন্দ্র যুক্ত হয়নি' : 'No apheresis centers listed yet',
+        body: bn ? 'হাসপাতাল ও ব্লাড ব্যাংক পৃষ্ঠা থেকে খুঁজুন।' : 'Browse verified centers from the Hospital & ambulance directory.',
+      });
+      empty.style.gridColumn = '1 / -1';
+      aphGrid.appendChild(empty);
+    }
+    aphSec.appendChild(aphGrid);
+
+    container.append(topGrid, labSec, aphSec, mergedCard, linksGrid, reviewedEl());
     return;
   }
 
@@ -754,6 +782,6 @@ export function renderHealthSubView(container, viewId, navigateTo) {
       })
     );
 
-    container.append(grid, trackerCard, actSec, docWrap, row, hbRow);
+    container.append(grid, trackerCard, actSec, docWrap, row, hbRow, reviewedEl());
   }
 }

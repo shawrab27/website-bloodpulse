@@ -1,4 +1,5 @@
-import { t } from '../shared/i18n.js';
+import { getLang, t } from '../shared/i18n.js';
+import { createButton } from '../shared/Button.js';
 import {
   createSection,
   createBadge,
@@ -291,8 +292,10 @@ function buildPreScreenCard() {
 }
 
 function buildThreeSecCard() {
+  const bn = getLang() === 'bn';
   const card = document.createElement('div');
-  card.className = 'bp-card';
+  card.className = 'bp-card bp-r12-ready-card';
+
   const head = document.createElement('div');
   head.style.display = 'flex';
   head.style.justifyContent = 'space-between';
@@ -302,18 +305,27 @@ function buildThreeSecCard() {
   const h = document.createElement('h2');
   h.className = 'bp-card__title';
   h.style.margin = '0';
-  h.textContent = t('calcCheckTitle');
-  const scoreBadge = createBadge(`0/3`, 'default');
+  h.textContent = bn ? 'আজ কি আমি রক্তদানের জন্য প্রস্তুত?' : 'Am I ready today?';
+  const scoreBadge = createBadge(bn ? '০/৩' : '0/3 checks', 'default');
   scoreBadge.id = 'bp-3sec-badge';
   head.append(h, scoreBadge);
 
   const p = document.createElement('p');
   p.className = 'bp-card__body';
   p.style.margin = '0.375rem 0 1rem';
-  p.textContent = t('calcCheckSub');
+  p.textContent = bn ? 'রক্তদানের আগে ৩টি দ্রুত প্রশ্নের উত্তর দিন।' : 'Quick 3-question check on sleep, recent meal, and how you feel.';
 
   const state = [null, null, null];
-  const labels = [t('calcCheckQ1'), t('calcCheckQ2'), t('calcCheckQ3')];
+  const labels = [
+    bn ? 'গত রাতে ৬ ঘণ্টার বেশি ঘুমিয়েছেন?' : 'Did you sleep 6+ hours last night?',
+    bn ? 'গত ৩ ঘণ্টার মধ্যে খেয়েছেন?' : 'Did you eat in the last 3 hours?',
+    bn ? 'আজ কি সুস্থ বোধ করছেন (জ্বর/সর্দি নেই)?' : 'Do you feel well today (no fever/cold)?',
+  ];
+  const waitReasons = [
+    bn ? 'গত রাতে ৬ ঘণ্টার কম ঘুম হয়েছে — কম ঘুমে মাথা ঘোরা বাড়তে পারে।' : 'Slept less than 6 hours last night — low sleep increases dizziness after donating.',
+    bn ? 'গত ৩ ঘণ্টার মধ্যে খাওয়া হয়নি — খালি পেটে রক্তদান করবেন না।' : 'Haven’t eaten in the last 3 hours — never donate on an empty stomach.',
+    bn ? 'আজ সুস্থ বোধ করছেন না — পুরোপুরি সুস্থ হওয়া পর্যন্ত অপেক্ষা করুন।' : 'Not feeling well today — wait until you fully recover from fever or cold.',
+  ];
   const listWrap = document.createElement('div');
   listWrap.className = 'bp-yesno-list';
   const out = document.createElement('div');
@@ -323,23 +335,105 @@ function buildThreeSecCard() {
 
   function paint() {
     const yesCount = state.filter((v) => v === true).length;
-    scoreBadge.textContent = `${yesCount}/3 ${t('calcCheckScoreLabel')}`;
+    const noIdx = state.map((v, i) => (v === false ? i : -1)).filter((i) => i >= 0);
+    scoreBadge.textContent = `${yesCount}/3 ${bn ? 'সম্পন্ন' : 'checks'}`;
     listWrap.innerHTML = '';
     labels.forEach((lbl, idx) => {
-      listWrap.appendChild(createYesNoRow(lbl, state[idx], (val) => {
+      const qHead = document.createElement('div');
+      qHead.className = 'bp-r12-q-wrap';
+      const qNum = document.createElement('span');
+      qNum.className = 'bp-r12-q-num';
+      qNum.textContent = bn ? `প্রশ্ন ${idx + 1} / ৩` : `Question ${idx + 1} of 3`;
+      qHead.append(qNum, createYesNoRow(lbl, state[idx], (val) => {
         state[idx] = val;
         paint();
       }, `chk-${idx}`));
+      listWrap.appendChild(qHead);
     });
     out.innerHTML = '';
     if (state.some((v) => v === null)) {
-      out.appendChild(createCallout({ title: t('calcCheckEmptyTitle'), text: t('calcCheckEmptyText'), variant: 'info' }));
+      scoreBadge.className = 'bp-badge bp-badge--default';
+      const demoNotToday = createButton({
+        label: bn ? '“আজ নয়” অবস্থা দেখুন' : 'View "Not today" state',
+        variant: 'secondary',
+        onClick: () => {
+          state[0] = false;
+          state[1] = true;
+          state[2] = true;
+          paint();
+        },
+      });
+      const row = document.createElement('div');
+      row.style.marginTop = '0.75rem';
+      row.appendChild(demoNotToday);
+      out.append(
+        createCallout({ title: t('calcCheckEmptyTitle'), text: t('calcCheckEmptyText'), variant: 'info' }),
+        row
+      );
     } else if (yesCount === 3) {
       scoreBadge.className = 'bp-badge bp-badge--info';
-      out.appendChild(createCallout({ title: t('calcCheckPassTitle'), text: t('calcCheckPassText'), variant: 'info' }));
+      const resBox = document.createElement('div');
+      resBox.className = 'bp-r12-result-banner is-ok';
+      const copy = document.createElement('div');
+      const rt = document.createElement('strong');
+      rt.textContent = bn ? '৩/৩ সব যাচাই সম্পন্ন · আপনি প্রস্তুত মনে হচ্ছে' : 'All checks passed · You look ready';
+      const rp = document.createElement('p');
+      rp.className = 'bp-card__body';
+      rp.style.margin = '4px 0 0';
+      rp.textContent = bn ? 'রক্তদানের আগে ৫০০ মি.লি. পানি পান করুন এবং ছবিসহ পরিচয়পত্র সাথে রাখুন।' : 'Drink 500 ml of water before donating and carry your photo ID.';
+      copy.append(rt, rp);
+      resBox.append(copy, createBadge(bn ? 'প্রস্তুত' : '3/3 Ready', 'info'));
+
+      const act = document.createElement('div');
+      act.className = 'bp-r12-ai-actions';
+      act.style.marginTop = '0.75rem';
+      act.append(
+        createButton({ label: bn ? 'রক্তদানের জায়গা খুঁজুন' : 'Find a donation spot', variant: 'primary', href: './near-you.html' }),
+        createButton({
+          label: bn ? '“আজ নয়” অবস্থা দেখুন' : 'View "Not today" state',
+          variant: 'secondary',
+          onClick: () => {
+            state[0] = false;
+            paint();
+          },
+        })
+      );
+      out.append(resBox, act);
     } else {
       scoreBadge.className = 'bp-badge bp-badge--primary';
-      out.appendChild(createCallout({ title: t('calcCheckFailTitle'), text: t('calcCheckFailText'), variant: 'warn' }));
+      const resBox = document.createElement('div');
+      resBox.className = 'bp-r12-result-banner is-warn';
+      const copy = document.createElement('div');
+      const rt = document.createElement('strong');
+      rt.textContent = bn ? `আজ নয় (${yesCount}/৩) · রক্তদানের আগে অপেক্ষা করুন` : `Not today (${yesCount}/3) · Wait before donating`;
+      const ul = document.createElement('ul');
+      ul.className = 'bp-r12-wait-list';
+      noIdx.forEach((idx) => {
+        const li = document.createElement('li');
+        li.textContent = waitReasons[idx];
+        ul.appendChild(li);
+      });
+      const tip = document.createElement('p');
+      tip.className = 'bp-card__body';
+      tip.style.margin = '6px 0 0';
+      tip.textContent = bn ? 'বিশ্রাম নিন, খাবার ও পানি খান, তারপর আবার চেষ্টা করুন।' : 'Rest, eat and drink water, then try again.';
+      copy.append(rt, ul, tip);
+      resBox.append(copy, createBadge(bn ? 'আজ নয়' : 'Not today', 'warn'));
+
+      const act = document.createElement('div');
+      act.className = 'bp-r12-ai-actions';
+      act.style.marginTop = '0.75rem';
+      act.append(
+        createButton({
+          label: bn ? 'আবার যাচাই করুন' : 'Reset check',
+          variant: 'primary',
+          onClick: () => {
+            state[0] = null; state[1] = null; state[2] = null;
+            paint();
+          },
+        })
+      );
+      out.append(resBox, act);
     }
   }
   paint();
@@ -470,6 +564,36 @@ export function buildCalculatorsView(readyBlock, navigateTo) {
   );
   linksSec.appendChild(linksGrid);
 
-  wrap.append(tablist, panelHost, linksSec);
+  const bn = getLang() === 'bn';
+  const quickHub = document.createElement('div');
+  quickHub.className = 'bp-grid-3';
+  [
+    {
+      title: bn ? 'আজ কি আমি প্রস্তুত?' : 'Am I ready today?',
+      body: bn ? 'ঘুম, খাবার ও সুস্থতার ওপর ৩টি দ্রুত প্রশ্ন।' : 'Quick 3-question check on sleep, recent meal, and how you feel.',
+      cta: bn ? 'যাচাই শুরু করুন →' : 'Start check →',
+      onClick: () => selectTool('checklist'),
+    },
+    {
+      title: bn ? 'রক্তের মিল' : 'Compatibility',
+      body: bn ? '৮টি রক্তের গ্রুপে কাকে দিতে ও কার থেকে নিতে পারবেন।' : 'Who you can give to and receive from across all 8 ABO/Rh blood types.',
+      cta: bn ? 'মিল দেখুন →' : 'Check match →',
+      onClick: () => navigateTo('compatibility'),
+    },
+    {
+      title: bn ? 'সুস্থতা ও পরবর্তী সময়' : 'Recovery & Aftercare',
+      body: bn ? 'শরীর কীভাবে রক্ত পূরণ করে ও পরবর্তী রক্তদানের সময়।' : 'What your body rebuilds and when, plus next-donation timeline.',
+      cta: bn ? 'সময়রেখা দেখুন →' : 'View timeline →',
+      onClick: () => navigateTo('recovery-aftercare'),
+    },
+  ].forEach((item) => {
+    quickHub.appendChild(createRichCard({
+      title: item.title,
+      body: item.body,
+      actions: [{ label: item.cta, variant: 'secondary', onClick: item.onClick }],
+    }));
+  });
+
+  wrap.append(quickHub, tablist, panelHost, linksSec);
   return wrap;
 }

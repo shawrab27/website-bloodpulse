@@ -283,7 +283,10 @@ function renderHealth(main) {
         text: t('commonGuidanceOnly'),
       })
     );
-    bodyWrap.appendChild(noteSec);
+    const rev = document.createElement('p');
+    rev.className = 'bp-r12-reviewed';
+    rev.textContent = bn ? 'সর্বশেষ পর্যালোচিত: ১৫ ডিসেম্বর ২০২৬' : 'Last reviewed: 15 Dec 2026';
+    bodyWrap.append(noteSec, rev);
     main.appendChild(bodyWrap);
   }
 

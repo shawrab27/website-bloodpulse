@@ -555,3 +555,61 @@ export const DEMO_AMBULANCES = DEMO_MODE
       },
     ]
   : [];
+
+export const DEMO_LABS = DEMO_MODE
+  ? [
+      {
+        id: 'lab-dhaka',
+        name: 'Sample Diagnostic Centre',
+        district: 'Dhaka',
+        area: 'Dhanmondi, Dhaka',
+        services: 'CBC & Cross-match',
+        isSample: true,
+      },
+      {
+        id: 'lab-ctg',
+        name: 'Sample Clinical Laboratory',
+        district: 'Chattogram',
+        area: 'Panchlaish, Chattogram',
+        services: '24/7 Screening',
+        isSample: true,
+      },
+      {
+        id: 'lab-rangpur',
+        name: 'Sample Diagnostic Lab',
+        district: 'Rangpur',
+        area: 'Jail Road, Rangpur',
+        services: 'CBC & Grouping',
+        isSample: true,
+      },
+    ]
+  : [];
+
+export const DEMO_APHERESIS_CENTERS = DEMO_MODE
+  ? [
+      {
+        id: 'aph-shahbagh',
+        name: 'Sample Transfusion Medicine Unit',
+        district: 'Dhaka',
+        area: 'Shahbagh, Dhaka',
+        hours: 'Mon–Sat · 8 AM–4 PM',
+        isSample: true,
+      },
+      {
+        id: 'aph-bashundhara',
+        name: 'Sample Blood Bank',
+        district: 'Dhaka',
+        area: 'Bashundhara R/A, Dhaka',
+        hours: '24/7 Apheresis Unit',
+        isSample: true,
+      },
+      {
+        id: 'aph-chawkbazar',
+        name: 'Sample Transfusion Department',
+        district: 'Chattogram',
+        area: 'Chawkbazar, Chattogram',
+        hours: 'Sun–Thu · 9 AM–2 PM',
+        isSample: true,
+      },
+    ]
+  : [];
