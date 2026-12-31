@@ -5,6 +5,7 @@ import { getLang, toggleLang, t } from './i18n.js';
 import { getTheme, toggleTheme, getTextSize, setTextSize } from './theme.js';
 import { setupLiquidNavPill, spreadThemeTransition } from './motion.js';
 import { openSignInModal } from './accountModal.js';
+import { openSettingsModal, openLogoutDialog } from './accountMenuDialogs.js';
 
 const TABS = [
   { id: 'blood', labelKey: 'navBlood', icon: ICONS.blood, href: ROUTES.blood, anim: 'drop' },
@@ -134,17 +135,23 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   const playLink = document.createElement('a');
   playLink.className = 'bp-account-menu__item';
   playLink.href = ROUTES.playAndLearn;
-  const settingsLink = document.createElement('a');
+  const settingsLink = document.createElement('button');
+  settingsLink.type = 'button';
   settingsLink.className = 'bp-account-menu__item';
-  settingsLink.href = `${ROUTES.profile}#settings`;
+  const langItem = document.createElement('button');
+  langItem.type = 'button';
+  langItem.className = 'bp-account-menu__item';
   const privacyLink = document.createElement('a');
   privacyLink.className = 'bp-account-menu__item';
   privacyLink.href = ROUTES.privacy;
   const termsLink = document.createElement('a');
   termsLink.className = 'bp-account-menu__item';
   termsLink.href = ROUTES.terms;
+  const logoutItem = document.createElement('button');
+  logoutItem.type = 'button';
+  logoutItem.className = 'bp-account-menu__item';
 
-  accountLinks.append(profileLink, signInItem, playLink, settingsLink, privacyLink, termsLink);
+  accountLinks.append(profileLink, signInItem, playLink, settingsLink, langItem, privacyLink, termsLink, logoutItem);
   menu.append(sliderLabel, sliderTrack, menuDivider, accountLinks);
   personWrap.append(personBtn, menu);
   actions.append(langBtn, themeBtn, personWrap);
@@ -185,8 +192,10 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
     signInItem.textContent = lang === 'bn' ? 'সাইন ইন' : 'Sign in';
     playLink.textContent = t('playAndLearn', lang);
     settingsLink.textContent = lang === 'bn' ? 'সেটিংস ও টেক্সট সাইজ' : 'Settings & Text Size';
+    langItem.textContent = lang === 'bn' ? 'ভাষা (EN / বাংলা)' : 'Language (EN / BN)';
     privacyLink.textContent = lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy Policy';
     termsLink.textContent = lang === 'bn' ? 'শর্তাবলী' : 'Terms of Service';
+    logoutItem.textContent = lang === 'bn' ? 'লগ আউট (প্রিভিউ)' : 'Log out (preview)';
   }
 
   function setMenuOpen(open) {
@@ -232,6 +241,21 @@ export function createTopBar({ activeTab = 'blood' } = {}) {
   signInItem.addEventListener('click', () => {
     setMenuOpen(false);
     openSignInModal(personBtn);
+  });
+
+  settingsLink.addEventListener('click', () => {
+    setMenuOpen(false);
+    openSettingsModal(personBtn, 'settings');
+  });
+
+  langItem.addEventListener('click', () => {
+    setMenuOpen(false);
+    openSettingsModal(personBtn, 'language');
+  });
+
+  logoutItem.addEventListener('click', () => {
+    setMenuOpen(false);
+    openLogoutDialog();
   });
 
   personBtn.addEventListener('click', (e) => {

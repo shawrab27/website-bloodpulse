@@ -29,16 +29,23 @@ function buildEmergencyCard() {
 }
 
 function renderSafety(main) {
-  const heroBand = document.createElement('div');
-  heroBand.className = 'bp-hero-band';
-  heroBand.append(
+  document.body.classList.add('bp-page-r12');
+  const heroBand = document.createElement('section');
+  heroBand.className = 'bp-r12-hero';
+  const heroInner = document.createElement('div');
+  heroInner.className = 'bp-r12-hero__inner';
+  heroInner.append(
     createBreadcrumb(t('sfTitle'), { label: t('commonHome'), href: ROUTES.home }),
     createPageHero({
       title: t('sfTitle'),
       lead: t('sfLead'),
     }).el
   );
+  heroBand.appendChild(heroInner);
   main.appendChild(heroBand);
+
+  const bodyWrap = document.createElement('div');
+  bodyWrap.className = 'bp-r12-body';
 
   const rulesSec = createSection(t('sfRulesTitle'));
   const grid = document.createElement('div');
@@ -61,7 +68,7 @@ function renderSafety(main) {
     })
   );
   rulesSec.appendChild(grid);
-  main.appendChild(rulesSec);
+  bodyWrap.appendChild(rulesSec);
 
   const reportSec = createSection(t('sfReportSecTitle'));
   const reportGrid = document.createElement('div');
@@ -79,7 +86,7 @@ function renderSafety(main) {
     buildEmergencyCard()
   );
   reportSec.appendChild(reportGrid);
-  main.appendChild(reportSec);
+  bodyWrap.appendChild(reportSec);
 
   const noteSec = createSection('');
   noteSec.appendChild(
@@ -88,7 +95,8 @@ function renderSafety(main) {
       text: t('sfNoteText'),
     })
   );
-  main.appendChild(noteSec);
+  bodyWrap.appendChild(noteSec);
+  main.appendChild(bodyWrap);
 }
 
 bootPage({ activeTab: 'blood', render: renderSafety });

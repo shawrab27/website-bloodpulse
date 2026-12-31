@@ -14,16 +14,23 @@ const PRIVACY_ITEMS = [
 ];
 
 function renderPrivacy(main) {
-  const heroBand = document.createElement('div');
-  heroBand.className = 'bp-hero-band';
-  heroBand.append(
+  document.body.classList.add('bp-page-r12');
+  const heroBand = document.createElement('section');
+  heroBand.className = 'bp-r12-hero';
+  const heroInner = document.createElement('div');
+  heroInner.className = 'bp-r12-hero__inner';
+  heroInner.append(
     createBreadcrumb(t('prTitle'), { label: t('commonHome'), href: ROUTES.home }),
     createPageHero({
       title: t('prTitle'),
       lead: t('prLead'),
     }).el
   );
+  heroBand.appendChild(heroInner);
   main.appendChild(heroBand);
+
+  const bodyWrap = document.createElement('div');
+  bodyWrap.className = 'bp-r12-body';
 
   const banner = document.createElement('div');
   banner.className = 'bp-card bp-maroon-banner';
@@ -49,13 +56,13 @@ function renderPrivacy(main) {
   dateP.appendChild(small);
 
   banner.append(eyebrow, h2, body, dateP);
-  main.appendChild(banner);
+  bodyWrap.appendChild(banner);
 
   const listSec = createSection(t('prCommitTitle'));
   listSec.appendChild(
     createNumberedAccordion(PRIVACY_ITEMS.map((item) => ({ title: t(item.titleKey), body: t(item.bodyKey) })))
   );
-  main.appendChild(listSec);
+  bodyWrap.appendChild(listSec);
 
   const contactSec = createSection('');
   contactSec.appendChild(
@@ -64,7 +71,8 @@ function renderPrivacy(main) {
       text: t('prContactBody'),
     })
   );
-  main.appendChild(contactSec);
+  bodyWrap.appendChild(contactSec);
+  main.appendChild(bodyWrap);
 }
 
 bootPage({ activeTab: 'blood', render: renderPrivacy });

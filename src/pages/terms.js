@@ -13,22 +13,29 @@ const TERMS_ITEMS = [
 ];
 
 function renderTerms(main) {
-  const heroBand = document.createElement('div');
-  heroBand.className = 'bp-hero-band';
-  heroBand.append(
+  document.body.classList.add('bp-page-r12');
+  const heroBand = document.createElement('section');
+  heroBand.className = 'bp-r12-hero';
+  const heroInner = document.createElement('div');
+  heroInner.className = 'bp-r12-hero__inner';
+  heroInner.append(
     createBreadcrumb(t('tmTitle'), { label: t('commonHome'), href: ROUTES.home }),
     createPageHero({
       title: t('tmTitle'),
       lead: t('tmLead'),
     }).el
   );
+  heroBand.appendChild(heroInner);
   main.appendChild(heroBand);
+
+  const bodyWrap = document.createElement('div');
+  bodyWrap.className = 'bp-r12-body';
 
   const sec = createSection(t('tmSecTitle'));
   sec.appendChild(
     createNumberedAccordion(TERMS_ITEMS.map((item) => ({ title: t(item.titleKey), body: t(item.bodyKey) })))
   );
-  main.appendChild(sec);
+  bodyWrap.appendChild(sec);
 
   const noteSec = createSection('');
   const note = document.createElement('div');
@@ -57,7 +64,8 @@ function renderTerms(main) {
   body.append(title, text);
   note.appendChild(body);
   noteSec.appendChild(note);
-  main.appendChild(noteSec);
+  bodyWrap.appendChild(noteSec);
+  main.appendChild(bodyWrap);
 }
 
 bootPage({ activeTab: 'blood', render: renderTerms });
