@@ -14234,3 +14234,110 @@ html[lang="bn"] .bp-banner-eyebrow {
     transition: none;
   }
 }
+
+/* Professional Dark Mode Layering, Rim-Light Elevation & Unguarded Pill Fixes */
+[data-theme="dark"] .bp-r04-amber-pill,
+[data-theme="dark"] .bp-flow-status-pill.is-warn,
+[data-theme="dark"] .bp-flow-warn-bar {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-color: var(--warn-border);
+}
+
+[data-theme="dark"] .bp-r08-amb-icon.is-icu,
+[data-theme="dark"] .bp-r08-pill.is-primary,
+[data-theme="dark"] .bp-r08-pill.is-icu,
+[data-theme="dark"] .bp-r08-empty-banner__ic,
+[data-theme="dark"] .bp-r09-div-pill,
+[data-theme="dark"] .bp-r09-empty-box__ic {
+  background: var(--primary-container);
+  color: var(--primary-text);
+  border-color: rgba(255, 90, 110, 0.32);
+}
+
+[data-theme="dark"] .bp-r08-amb-icon.is-nonac,
+[data-theme="dark"] .bp-r08-pill.is-nonac {
+  background: var(--cool-bg);
+  color: var(--cool-ink);
+  border-color: var(--cool-border);
+}
+
+/* Elevated Dark cards with crisp dark-plum borders & subtle top rim highlight */
+[data-theme="dark"] .bp-card,
+[data-theme="dark"] .bp-nyv-search-card,
+[data-theme="dark"] .bp-nyv-dcard,
+[data-theme="dark"] .bp-r13-game-card,
+[data-theme="dark"] .bp-r13-tf-card,
+[data-theme="dark"] .bp-r13-media-stage,
+[data-theme="dark"] .bp-hub-tile {
+  border-color: var(--border-subtle);
+  box-shadow: var(--card-shadow);
+}
+
+/* Fix nested surface inversion: controls/panels inside cards lift instead of sinking */
+[data-theme="dark"] .bp-nyv-search-pill,
+[data-theme="dark"] .bp-nyv-pill-dd,
+[data-theme="dark"] .bp-nyv-dcard__btn.is-secondary,
+[data-theme="dark"] .bp-nyv-tag-pill,
+[data-theme="dark"] .bp-nyv-bg-pill.is-muted,
+[data-theme="dark"] .bp-nyv-avail:not(.is-avail),
+[data-theme="dark"] .bp-r12-upload-zone,
+[data-theme="dark"] .bp-r12-sample-card,
+[data-theme="dark"] .bp-r12-confirm-row,
+[data-theme="dark"] .bp-r12-unit-input,
+[data-theme="dark"] .bp-r13-xp-tag,
+[data-theme="dark"] .bp-r13-tf-btn,
+[data-theme="dark"] .bp-r13-thumb,
+[data-theme="dark"] .bp-r13-hunt-tile:not(.is-cleared),
+[data-theme="dark"] .bp-r13-patient-box,
+[data-theme="dark"] .bp-r13-tube-pick {
+  background: var(--surface-raised);
+  border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .bp-nyv-pill-dd:hover,
+[data-theme="dark"] .bp-r13-hunt-tile:hover:not(:disabled),
+[data-theme="dark"] .bp-r13-tube-pick:hover,
+[data-theme="dark"] .bp-r13-learn-card:hover {
+  border-color: var(--primary-text);
+}
+
+[data-theme="dark"] .bp-r13-game-foot {
+  background: var(--surface-footer);
+  border-top-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .bp-r13-game-frame {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .bp-r12-unit {
+  border-left-color: var(--border-subtle);
+  color: var(--neutral-text);
+}
+
+[data-theme="dark"] .bp-r12-result-banner.is-ok {
+  border-color: rgba(166, 204, 255, 0.22);
+}
+
+[data-theme="dark"] .bp-r12-result-banner.is-warn {
+  border-color: rgba(255, 90, 110, 0.36);
+}
+
+[data-theme="dark"] .bp-modal {
+  background: var(--surface-modal);
+  border-color: var(--border-subtle);
+  box-shadow: var(--modal-shadow);
+}
+
+[data-theme="dark"] .bp-nyv-search-pill:focus-within {
+  border-color: var(--primary-text);
+  box-shadow: 0 0 0 2px rgba(255, 90, 110, 0.2);
+}
+
+/* Refine Dark mode hero ambience for R11/R12/R13 */
+[data-theme="dark"] .bp-r13-hero,
+[data-theme="dark"] .bp-r12-hero {
+  background: radial-gradient(ellipse 85% 95% at 85% 15%, rgba(195, 1, 33, 0.22) 0%, rgba(45, 17, 24, 0.72) 48%, var(--bg) 92%);
+}

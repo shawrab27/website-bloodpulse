@@ -49,6 +49,20 @@
   --glass-bg: rgba(255, 251, 255, 0.84);
   --glass-border: rgba(142, 125, 127, 0.32);
 
+  /* Elevation & Layer Tokens (Light) */
+  --surface-raised: #FFFFFF;
+  --surface-footer: #FFF8F7;
+  --surface-modal: #FFFFFF;
+  --border-subtle: #D6C2C4;
+  --card-shadow: 0 8px 24px rgba(102, 8, 31, 0.05);
+  --modal-shadow: 0 24px 64px rgba(42, 10, 18, 0.18);
+  --warn-bg: #FEF3C7;
+  --warn-ink: #92400E;
+  --warn-border: #F59E0B;
+  --cool-bg: #F1F5F9;
+  --cool-ink: #334155;
+  --cool-border: #CBD5E1;
+
   /* Typography */
   --font-heading: 'Anek Latin', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Anek Latin', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -130,4 +144,18 @@
   --smoke-red: rgba(195, 1, 33, 0.10);
   --glass-bg: rgba(31, 18, 21, 0.84);
   --glass-border: rgba(138, 106, 111, 0.38);
+
+  /* Elevation & Layer Tokens (Dark — fixes surface inversion & flat borders) */
+  --surface-raised: #29181C;
+  --surface-footer: #1B0F12;
+  --surface-modal: #241418;
+  --border-subtle: #4D3338;
+  --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --modal-shadow: 0 28px 72px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --warn-bg: #3A2508;
+  --warn-ink: #FCD34D;
+  --warn-border: rgba(245, 158, 11, 0.48);
+  --cool-bg: #232A35;
+  --cool-ink: #CBD5E1;
+  --cool-border: rgba(148, 163, 184, 0.35);
 }
