@@ -120,11 +120,11 @@ function makeSubHero({ bn, plain, pre, post, lead, crumbs, action, withArt = fal
     copy.appendChild(actWrap);
   }
   row.appendChild(copy);
-  if (withArt) row.appendChild(buildCampaignHeroSvg());
-  else if (action) row.appendChild(action);
+  if (!withArt && action) row.appendChild(action);
 
   inner.append(crumbRow, row);
   hero.appendChild(inner);
+  if (withArt) hero.appendChild(buildCampaignHeroSvg());
   return hero;
 }
 
@@ -226,39 +226,55 @@ export function renderNearYouSubView(main, view, lang) {
 
     const filterPills = document.createElement('div');
     filterPills.className = 'bp-nyv-filter-pills';
-    const bgSel = document.createElement('select');
-    bgSel.className = 'bp-nyv-pill-select';
-    BLOOD_GROUPS.forEach((g) => {
-      const o = document.createElement('option');
-      o.value = g;
-      o.textContent = g === 'All' ? (bn ? 'রক্তের গ্রুপ' : 'Blood Group') : g;
-      bgSel.appendChild(o);
-    });
-    const divSel = document.createElement('select');
-    divSel.className = 'bp-nyv-pill-select';
-    const dvAll = document.createElement('option');
-    dvAll.value = '';
-    dvAll.textContent = bn ? 'বিভাগ' : 'Division';
-    divSel.appendChild(dvAll);
-    DIVISIONS.forEach((dv) => {
-      const o = document.createElement('option');
-      o.value = dv;
-      o.textContent = divisionLabel(dv, lang);
-      divSel.appendChild(o);
-    });
-    const distSel = document.createElement('select');
-    distSel.className = 'bp-nyv-pill-select';
-    const dAll = document.createElement('option');
-    dAll.value = '';
-    dAll.textContent = bn ? 'জেলা' : 'District';
-    distSel.appendChild(dAll);
-    DISTRICTS.forEach((d) => {
-      const o = document.createElement('option');
-      o.value = d.nameEn;
-      o.textContent = bn && d.nameBn ? d.nameBn : d.nameEn;
-      distSel.appendChild(o);
-    });
-    filterPills.append(bgSel, divSel, distSel);
+    const CHEV_SVG = '<svg viewBox="0 0 12 8" width="11" height="7" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 1.6L6 6.4l4.8-4.8"/></svg>';
+    function makePillSelect(ariaLabel, options) {
+      const wrap = document.createElement('div');
+      wrap.className = 'bp-nyv-pill-dd';
+      const face = document.createElement('span');
+      face.className = 'bp-nyv-pill-dd__face';
+      face.setAttribute('aria-hidden', 'true');
+      const labelEl = document.createElement('span');
+      labelEl.className = 'bp-nyv-pill-dd__label';
+      const chev = document.createElement('span');
+      chev.className = 'bp-nyv-pill-dd__chev';
+      chev.innerHTML = CHEV_SVG;
+      face.append(labelEl, chev);
+
+      const sel = document.createElement('select');
+      sel.className = 'bp-nyv-pill-dd__native';
+      sel.setAttribute('aria-label', ariaLabel);
+      options.forEach(({ value, label }) => {
+        const o = document.createElement('option');
+        o.value = value;
+        o.textContent = label;
+        sel.appendChild(o);
+      });
+      const sync = () => {
+        const cur = sel.options[sel.selectedIndex];
+        labelEl.textContent = cur ? cur.textContent : '';
+      };
+      sync();
+      sel.addEventListener('change', sync);
+      wrap.append(face, sel);
+      return { wrap, sel, sync };
+    }
+
+    const bgCtrl = makePillSelect(
+      bn ? 'রক্তের গ্রুপ' : 'Blood Group',
+      BLOOD_GROUPS.map((g) => ({ value: g, label: g === 'All' ? (bn ? 'রক্তের গ্রুপ' : 'Blood Group') : g }))
+    );
+    const divCtrl = makePillSelect(
+      bn ? 'বিভাগ' : 'Division',
+      [{ value: '', label: bn ? 'বিভাগ' : 'Division' }, ...DIVISIONS.map((dv) => ({ value: dv, label: divisionLabel(dv, lang) }))]
+    );
+    const distCtrl = makePillSelect(
+      bn ? 'জেলা' : 'District',
+      [{ value: '', label: bn ? 'জেলা' : 'District' }, ...DISTRICTS.map((d) => ({ value: d.nameEn, label: bn && d.nameBn ? d.nameBn : d.nameEn }))]
+    );
+    const bgSel = bgCtrl.sel;
+    const divSel = divCtrl.sel;
+    const distSel = distCtrl.sel;
+    filterPills.append(bgCtrl.wrap, divCtrl.wrap, distCtrl.wrap);
     metaRow.append(hint, filterPills);
     searchCard.append(form, metaRow);
 
@@ -360,6 +376,9 @@ export function renderNearYouSubView(main, view, lang) {
           bgSel.value = 'All';
           divSel.value = '';
           distSel.value = '';
+          bgCtrl.sync();
+          divCtrl.sync();
+          distCtrl.sync();
           paintList();
         });
         empty.append(eh, ep, er);
