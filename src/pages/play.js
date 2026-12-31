@@ -1,141 +1,91 @@
 import { ROUTES } from '../config/links.js';
 import { bootPage } from '../shared/pageBoot.js';
-import { createPageHero } from '../shared/PageHero.js';
 import { createButton } from '../shared/Button.js';
 import { getLang, t } from '../shared/i18n.js';
 import {
-  createBreadcrumb,
   createSection,
-  createRichCard,
   createCallout,
   createBadge,
   createSegmentedTabs,
 } from '../shared/ui.js';
+import { QUIZ_DECKS, buildTrueFalseDeck, openSaveXpModal } from './playDecks.js';
+import { LEARN_TOPICS, buildGuideDetailView } from './playLearnViews.js';
 
-function getQuizQuestions() {
-  return [
-    { q: t('plQ1'), answer: true, explain: t('plQ1Ex') },
-    { q: t('plQ2'), answer: false, explain: t('plQ2Ex') },
-    { q: t('plQ3'), answer: true, explain: t('plQ3Ex') },
-  ];
-}
+const GAME_VISUALS = {
+  mosquito: '<svg viewBox="0 0 280 120" width="280" height="120" aria-hidden="true" fill="none"><rect width="280" height="120" rx="14" fill="var(--primary-container)"/><circle cx="140" cy="60" r="34" fill="var(--surface)" stroke="var(--primary)" stroke-width="2" stroke-opacity="0.3"/><path d="M124 62c8-10 24-10 32 0" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"/><path d="M140 42v36M116 48l16 10M164 48l-16 10" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"/><circle cx="76" cy="40" r="10" fill="var(--bp-soft-blue-bg)"/><circle cx="212" cy="80" r="14" fill="var(--bp-soft-blue-bg)"/></svg>',
+  tubes: '<svg viewBox="0 0 280 120" width="280" height="120" aria-hidden="true" fill="none"><rect width="280" height="120" rx="14" fill="var(--surface-container)" stroke="var(--outline-variant)"/><g><rect x="64" y="24" width="38" height="72" rx="19" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/><rect x="68" y="56" width="30" height="36" rx="15" fill="var(--primary)"/><text x="83" y="79" text-anchor="middle" font-family="Anek Latin,sans-serif" font-size="11" font-weight="800" fill="#FFF">O+</text></g><g><rect x="121" y="18" width="38" height="78" rx="19" fill="var(--surface)" stroke="#2F5D8C" stroke-width="2"/><rect x="125" y="48" width="30" height="44" rx="15" fill="#2F5D8C"/><text x="140" y="74" text-anchor="middle" font-family="Anek Latin,sans-serif" font-size="10.5" font-weight="800" fill="#FFF">AB+</text></g><g><rect x="178" y="24" width="38" height="72" rx="19" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/><rect x="182" y="56" width="30" height="36" rx="15" fill="var(--primary)"/><text x="197" y="79" text-anchor="middle" font-family="Anek Latin,sans-serif" font-size="11" font-weight="800" fill="#FFF">A+</text></g></svg>',
+  stairs: '<svg viewBox="0 0 280 120" width="280" height="120" aria-hidden="true" fill="none"><rect width="280" height="120" rx="14" fill="var(--bp-soft-blue-bg)"/><rect x="46" y="84" width="44" height="16" rx="5" fill="var(--bp-soft-blue-ink)" opacity="0.35"/><rect x="86" y="68" width="44" height="32" rx="5" fill="var(--bp-soft-blue-ink)" opacity="0.52"/><rect x="126" y="52" width="44" height="48" rx="5" fill="var(--bp-soft-blue-ink)" opacity="0.7"/><rect x="166" y="36" width="44" height="64" rx="5" fill="var(--bp-soft-blue-ink)"/><path d="M188 18l4 8 8 1-6 6 1.5 8-7.5-4-7.5 4 1.5-8-6-6 8-1z" fill="var(--primary)"/></svg>',
+};
 
-function buildMiniQuiz() {
-  const questions = getQuizQuestions();
-  const miniSec = createSection(t('plMiniTitle'), t('plMiniSub'));
-  const miniCard = document.createElement('div');
-  miniCard.className = 'bp-card';
-  miniCard.style.display = 'grid';
-  miniCard.style.gap = '1rem';
-
-  let idx = 0;
-  let score = 0;
-  let answered = false;
-  let done = false;
-
-  const meta = document.createElement('div');
-  meta.className = 'bp-card__meta';
-  const progressBadge = createBadge('', 'default');
-  const scoreBadge = createBadge('', 'info');
-  meta.append(progressBadge, scoreBadge);
-
-  const qText = document.createElement('h3');
-  qText.className = 'bp-card__title';
-  const feedback = document.createElement('p');
-  feedback.className = 'bp-card__body';
-  feedback.setAttribute('role', 'status');
-  feedback.setAttribute('aria-live', 'polite');
-
-  const btnRow = document.createElement('div');
-  btnRow.className = 'bp-hero__actions';
-  btnRow.style.marginBottom = '0';
-
-  const trueBtn = createButton({
-    label: t('plTrue'),
-    variant: 'primary',
-    onClick: () => submitAnswer(true),
-  });
-  const falseBtn = createButton({
-    label: t('plFalse'),
-    variant: 'secondary',
-    onClick: () => submitAnswer(false),
-  });
-  const nextBtn = createButton({
-    label: t('plNextQ'),
-    variant: 'secondary',
-    onClick: () => {
-      if (idx + 1 < questions.length) {
-        idx += 1;
-        answered = false;
-        paint();
-      } else {
-        done = true;
-        paint();
-      }
-    },
-  });
-  const restartBtn = createButton({
-    label: t('plRestart'),
-    variant: 'primary',
-    onClick: () => {
-      idx = 0;
-      score = 0;
-      answered = false;
-      done = false;
-      feedback.textContent = '';
-      paint();
-    },
-  });
-
-  function submitAnswer(choice) {
-    if (answered || done) return;
-    answered = true;
-    const item = questions[idx];
-    const ok = item.answer === choice;
-    if (ok) score += 1;
-    feedback.textContent = `${ok ? t('plCorrect') : t('plNotQuite')} ${item.explain}`;
-    paint();
-  }
-
-  function paint() {
-    scoreBadge.textContent = `${t('plScoreBadge')} ${score}/${questions.length}`;
-    if (done) {
-      progressBadge.textContent = t('plDoneTitle');
-      qText.textContent = t('plDoneTitle');
-      feedback.textContent = t('plDoneBody')
-        .replace('{score}', String(score))
-        .replace('{total}', String(questions.length));
-      trueBtn.hidden = true;
-      falseBtn.hidden = true;
-      nextBtn.hidden = true;
-      restartBtn.hidden = false;
-      return;
-    }
-
-    const item = questions[idx];
-    progressBadge.textContent = `${idx + 1}/${questions.length}`;
-    qText.textContent = item.q;
-    if (!answered) feedback.textContent = '';
-
-    trueBtn.hidden = false;
-    falseBtn.hidden = false;
-    trueBtn.disabled = answered;
-    falseBtn.disabled = answered;
-    nextBtn.hidden = !answered;
-    nextBtn.textContent = idx + 1 < questions.length ? t('plNextQ') : t('plSeeResult');
-    restartBtn.hidden = true;
-  }
-
-  btnRow.append(trueBtn, falseBtn, nextBtn, restartBtn);
-  miniCard.append(meta, qText, btnRow, feedback);
-  miniSec.appendChild(miniCard);
-  paint();
-  return miniSec;
+function openRulesModal(title, bodyText, bn) {
+  const prevFocus = document.activeElement;
+  const existing = document.querySelector('.bp-modal-backdrop');
+  if (existing) existing.remove();
+  const backdrop = document.createElement('div');
+  backdrop.className = 'bp-modal-backdrop';
+  const dialog = document.createElement('div');
+  dialog.className = 'bp-modal';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  const head = document.createElement('div');
+  head.className = 'bp-modal__head';
+  const h = document.createElement('h3');
+  h.className = 'bp-card__title';
+  h.style.margin = '0';
+  h.textContent = title;
+  const closeX = document.createElement('button');
+  closeX.type = 'button';
+  closeX.className = 'bp-modal__close';
+  closeX.setAttribute('aria-label', bn ? 'বন্ধ করুন' : 'Close');
+  closeX.textContent = '×';
+  head.append(h, closeX);
+  const body = document.createElement('div');
+  body.className = 'bp-modal__body';
+  const p = document.createElement('p');
+  p.className = 'bp-card__body';
+  p.textContent = bodyText;
+  body.appendChild(p);
+  const actions = document.createElement('div');
+  actions.className = 'bp-modal__actions';
+  const close = () => {
+    document.removeEventListener('keydown', onKey);
+    backdrop.remove();
+    if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+  };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  closeX.addEventListener('click', close);
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+  actions.append(
+    createButton({ label: bn ? 'XP সংরক্ষণ করুন' : 'Save XP', variant: 'secondary', onClick: () => { close(); openSaveXpModal(); } }),
+    createButton({ label: bn ? 'বন্ধ করুন' : 'Close', variant: 'primary', onClick: close })
+  );
+  dialog.append(head, body, actions);
+  backdrop.appendChild(dialog);
+  document.body.appendChild(backdrop);
+  closeX.focus();
 }
 
 function renderPlay(main) {
   const bn = getLang() === 'bn';
   document.body.classList.add('bp-page-r13');
+
+  const params = new URLSearchParams(window.location.search);
+  let activeTab = ['games', 'quizzes', 'learn'].includes(params.get('tab')) ? params.get('tab') : 'games';
+  let activeDeck = params.get('deck') || '';
+  let activeGuide = params.get('guide') || '';
+  let activeMode = params.get('mode') || '';
+
+  function syncUrl() {
+    const q = new URLSearchParams();
+    q.set('tab', activeTab);
+    if (activeTab === 'quizzes' && activeDeck) q.set('deck', activeDeck);
+    if (activeTab === 'learn' && activeGuide) {
+      q.set('guide', activeGuide);
+      if (activeMode) q.set('mode', activeMode);
+    }
+    history.replaceState({}, '', `./play.html?${q.toString()}`);
+  }
 
   const heroBand = document.createElement('section');
   heroBand.className = 'bp-r13-hero';
@@ -181,240 +131,194 @@ function renderPlay(main) {
   bodyWrap.className = 'bp-r13-body';
   main.appendChild(bodyWrap);
 
-  let activeTab = 'games';
   const contentWrap = document.createElement('div');
-  contentWrap.style.marginTop = '0';
+
+  function renderGames() {
+    const grid = document.createElement('div');
+    grid.className = 'bp-grid-3';
+    const games = [
+      {
+        art: GAME_VISUALS.mosquito,
+        levels: bn ? '৫টি লেভেল' : '5 levels',
+        xp: '+50 XP',
+        title: bn ? 'মশা তাড়াও (Mosquito Hunt)' : 'Mosquito Hunt',
+        body: bn ? 'কোণা, ছাদের টব ও পুরোনো টায়ারে জমে থাকা পানি খুঁজে পরিষ্কার করুন।' : 'Find and clear standing water in corners, rooftop pots, and old tires.',
+        rules: bn ? 'ডেঙ্গু মৌসুমে এডিস মশার প্রজননস্থল চিনুন এবং প্লাটিলেট রক্তদানের সময় জানুন।' : 'Spot Aedes mosquito breeding risks and learn when Dengue patients need platelets.',
+      },
+      {
+        art: GAME_VISUALS.tubes,
+        levels: bn ? '৫টি লেভেল' : '5 levels',
+        xp: '+75 XP',
+        title: bn ? 'ব্লাড গ্রুপ চ্যালেঞ্জ' : 'Blood Group Challenge',
+        body: bn ? 'জরুরি অবস্থায় কোন গ্রুপ কাকে রক্ত দিতে পারে তা টেস্টটিউব মিলিয়ে শিখুন।' : 'Match test tubes to learn which blood group can donate to whom in emergencies.',
+        rules: bn ? 'A+, A-, B+, B-, AB+, AB-, O+, O- গ্রুপের সঠিক সামঞ্জস্য যাচাই করুন।' : 'Match compatible A/B/AB/O donor groups accurately; hospitals always cross-match before transfusion.',
+      },
+      {
+        art: GAME_VISUALS.stairs,
+        levels: bn ? '৫টি ধাপ' : '5 steps',
+        xp: '+60 XP',
+        title: bn ? 'সাহসের সিঁড়ি (Courage Stairs)' : 'Courage Stairs',
+        body: bn ? 'ধাপে ধাপে সুইয়ের ভয় কাটিয়ে প্রথম রক্তদানের আত্মবিশ্বাস তৈরি করুন।' : 'Overcome needle fear step by step and feel confident before your first donation.',
+        rules: bn ? 'রক্তদান সম্পর্কে প্রচলিত ভুল ধারণা দূর করে প্রতিটি ধাপ অতিক্রম করুন।' : 'Answer short myth-busting prompts step by step to build first-time donor confidence.',
+      },
+    ];
+    games.forEach((g) => {
+      const card = document.createElement('article');
+      card.className = 'bp-card bp-r13-game-card';
+      const art = document.createElement('div');
+      art.className = 'bp-r13-game-art';
+      art.innerHTML = g.art;
+      const meta = document.createElement('div');
+      meta.className = 'bp-card__meta';
+      meta.append(createBadge(g.levels, 'default'), createBadge(g.xp, 'info'));
+      const h = document.createElement('h3');
+      h.className = 'bp-card__title';
+      h.style.margin = '0';
+      h.textContent = g.title;
+      const bd = document.createElement('p');
+      bd.className = 'bp-card__body';
+      bd.style.margin = '0';
+      bd.textContent = g.body;
+      const btn = createButton({
+        label: bn ? 'খেলুন / নিয়ম →' : 'Play →',
+        variant: 'primary',
+        onClick: () => openRulesModal(g.title, g.rules, bn),
+      });
+      btn.style.marginTop = 'auto';
+      btn.style.alignSelf = 'flex-start';
+      card.append(art, meta, h, bd, btn);
+      grid.appendChild(card);
+    });
+
+    const guestRow = document.createElement('div');
+    guestRow.className = 'bp-r13-guest-bar';
+    const gp = document.createElement('p');
+    gp.className = 'bp-card__body';
+    gp.style.margin = '0';
+    gp.textContent = bn
+      ? 'প্রথম রাউন্ড অতিথি হিসেবে খেলুন। শুধু সব ডিভাইসে XP সেভ করতে চাইলে সাইন-ইন করুন।'
+      : 'Play the first round as a guest. Sign in only when you want to save your XP across devices.';
+    guestRow.append(gp, createButton({ label: bn ? 'XP সংরক্ষণ করুন' : 'Save XP', variant: 'secondary', onClick: openSaveXpModal }));
+
+    contentWrap.append(grid, guestRow);
+  }
+
+  function renderQuizzes() {
+    if (activeDeck) {
+      contentWrap.appendChild(
+        buildTrueFalseDeck(
+          activeDeck,
+          () => {
+            activeDeck = '';
+            syncUrl();
+            renderTab();
+          },
+          openSaveXpModal
+        )
+      );
+      return;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'bp-grid-3';
+    QUIZ_DECKS.forEach((d) => {
+      const card = document.createElement('article');
+      card.className = 'bp-card bp-r13-deck-card';
+      const meta = document.createElement('div');
+      meta.className = 'bp-card__meta';
+      meta.append(
+        createBadge(bn ? 'শুধু শেখার জন্য' : 'For learning only', 'info'),
+        createBadge(bn ? '১০টি কার্ড' : '10 cards', 'default')
+      );
+      const h = document.createElement('h3');
+      h.className = 'bp-card__title';
+      h.style.margin = '0';
+      h.textContent = bn ? d.titleBn : d.titleEn;
+      const bd = document.createElement('p');
+      bd.className = 'bp-card__body';
+      bd.style.margin = '0';
+      bd.textContent = bn ? d.descBn : d.descEn;
+      const btn = createButton({
+        label: bn ? 'ডেক শুরু করুন →' : 'Start deck →',
+        variant: 'secondary',
+        onClick: () => {
+          activeDeck = d.id;
+          syncUrl();
+          renderTab();
+        },
+      });
+      btn.style.marginTop = 'auto';
+      btn.style.alignSelf = 'flex-start';
+      card.append(meta, h, bd, btn);
+      grid.appendChild(card);
+    });
+    contentWrap.appendChild(grid);
+  }
+
+  function renderLearn() {
+    if (activeGuide) {
+      const idx = LEARN_TOPICS.findIndex((x) => x.id === activeGuide);
+      const nextTopic = LEARN_TOPICS[(idx + 1) % LEARN_TOPICS.length];
+      contentWrap.appendChild(
+        buildGuideDetailView(
+          activeGuide,
+          activeMode,
+          () => {
+            activeGuide = '';
+            activeMode = '';
+            syncUrl();
+            renderTab();
+          },
+          () => {
+            activeGuide = nextTopic.id;
+            activeMode = nextTopic.mode;
+            syncUrl();
+            renderTab();
+          },
+          openSaveXpModal
+        )
+      );
+      return;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'bp-grid-3';
+    LEARN_TOPICS.forEach((topic) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'bp-card bp-r13-learn-card';
+      const topR = document.createElement('div');
+      topR.className = 'bp-r13-learn-top';
+      const playPill = document.createElement('span');
+      playPill.className = 'bp-r13-mini-play';
+      playPill.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+      const mLabel = topic.mode === 'doc' ? (bn ? 'ডকুমেন্টারি' : 'Documentary') : topic.mode === 'images' ? (bn ? 'চিত্র গাইড' : 'Images') : (bn ? 'ভিডিও' : 'Video');
+      topR.append(createBadge(mLabel, 'info'), playPill);
+      const h = document.createElement('h3');
+      h.className = 'bp-card__title';
+      h.style.margin = '0';
+      h.textContent = bn ? topic.titleBn : topic.titleEn;
+      const bd = document.createElement('p');
+      bd.className = 'bp-card__body';
+      bd.style.margin = '0';
+      bd.textContent = bn ? topic.subBn : topic.subEn;
+      card.append(topR, h, bd);
+      card.addEventListener('click', () => {
+        activeGuide = topic.id;
+        activeMode = topic.mode;
+        syncUrl();
+        renderTab();
+      });
+      grid.appendChild(card);
+    });
+    contentWrap.appendChild(grid);
+  }
 
   function renderTab() {
     contentWrap.innerHTML = '';
-
-    if (activeTab === 'quizzes') {
-      const quizGrid = document.createElement('div');
-      quizGrid.className = 'bp-grid-3';
-      quizGrid.append(
-        createRichCard({
-          title: t('plDeck5FearsTitle'),
-          body: t('plDeck5FearsBody'),
-          badges: [{ text: t('p6LearningOnly'), variant: 'info' }],
-          actions: [{ label: t('plGuideCta'), variant: 'secondary', href: './health.html?view=donation-guide' }],
-        }),
-        createRichCard({
-          title: t('plDeckGroupsTitle'),
-          body: t('plDeckGroupsBody'),
-          badges: [{ text: t('p6LearningOnly'), variant: 'info' }],
-          actions: [{ label: t('plDeckGroupsCta'), variant: 'secondary', href: './health.html?view=compatibility' }],
-        }),
-        createRichCard({
-          title: t('plDeckScamsTitle'),
-          body: t('plDeckScamsBody'),
-          badges: [{ text: t('p6LearningOnly'), variant: 'primary' }],
-          actions: [{ label: t('plDeckScamsCta'), variant: 'secondary', href: './safety.html' }],
-        }),
-        createRichCard({
-          title: t('plDeckCanDonateTitle'),
-          body: t('plDeckCanDonateBody'),
-          badges: [{ text: t('p6LearningOnly'), variant: 'info' }],
-          actions: [{ label: t('plDeckCanDonateCta'), variant: 'secondary', href: './health.html?view=calculators' }],
-        }),
-        createRichCard({
-          title: t('plDeckWeeklyTitle'),
-          body: t('plDeckWeeklyBody'),
-          badges: [{ text: t('p6LearningOnly'), variant: 'info' }],
-          actions: [{ label: t('plDeckCanDonateCta'), variant: 'secondary', href: './health.html?view=calculators' }],
-        }),
-        createRichCard({
-          title: t('plDeckTfTitle'),
-          body: t('plDeckTfBody'),
-          badges: [{ text: t('p6LearningOnly'), variant: 'info' }],
-        })
-      );
-
-      contentWrap.append(quizGrid, buildMiniQuiz());
-    } else if (activeTab === 'learn') {
-      const learnGrid = document.createElement('div');
-      learnGrid.className = 'bp-grid-3';
-      learnGrid.append(
-        createRichCard({
-          title: t('plLearnWhatTitle'),
-          body: t('plLearnWhatBody'),
-          actions: [{ label: t('plGuideCta'), variant: 'secondary', href: './health.html?view=donation-guide' }],
-        }),
-        createRichCard({
-          title: t('plLearnBeforeTitle'),
-          body: t('plLearnBeforeBody'),
-          actions: [{ label: t('plGuideCta'), variant: 'secondary', href: './health.html?view=donation-guide' }],
-        }),
-        createRichCard({
-          title: t('plLearnAfterTitle'),
-          body: t('plLearnAfterBody'),
-          actions: [{ label: t('plRecoveryCta'), variant: 'secondary', href: './health.html?view=recovery-aftercare' }],
-        }),
-        createRichCard({
-          title: t('plLearnWhereTitle'),
-          body: t('plLearnWhereBody'),
-          actions: [{ label: t('plGuideCta'), variant: 'secondary', href: './health.html?view=blood-science' }],
-        }),
-        createRichCard({
-          title: t('plLearnCompatTitle'),
-          body: t('plLearnCompatBody'),
-          actions: [{ label: t('plDeckGroupsCta'), variant: 'secondary', href: './health.html?view=compatibility' }],
-        }),
-        createRichCard({
-          title: t('plLearnScamsTitle'),
-          body: t('plLearnScamsBody'),
-          actions: [{ label: t('plDeckScamsCta'), variant: 'secondary', href: './safety.html' }],
-        })
-      );
-      const bn = getLang() === 'bn';
-      const mediaDefs = [
-        {
-          title: bn ? 'ডকুমেন্টারি: রক্তদানের যাত্রা' : 'Documentary: Journey of a Drop',
-          body: bn ? 'সংগ্রহ থেকে নিরাপদ ট্রান্সফিউশন পর্যন্ত প্রতিটি ধাপ জানুন।' : 'Walk through collection, testing, storage, and safe hospital transfusion.',
-          badge: bn ? 'ডকুমেন্টারি' : 'Documentary',
-        },
-        {
-          title: bn ? 'ছবি গ্যালারি: প্রস্তুতি ও যত্ন' : 'Visual Guide: Before & After Care',
-          body: bn ? 'রক্তদানের আগে ও পরে করণীয় সহজ চিত্র-নির্দেশিকা।' : 'Illustrated hydration, meal, and 90-day recovery cards.',
-          badge: bn ? 'চিত্র গাইড' : 'Images',
-        },
-        {
-          title: bn ? 'ভিডিও গাইড: প্রথমবার রক্তদান' : 'Video Guide: First-Time Donor',
-          body: bn ? 'কীভাবে মাত্র ১০ মিনিটে নিরাপদে রক্তদান করবেন।' : 'Step-by-step walkthrough for calm, confident first-time donors.',
-          badge: bn ? 'ভিডিও গাইড' : 'Video',
-        },
-      ];
-      mediaDefs.forEach((m) => {
-        learnGrid.appendChild(
-          createRichCard({
-            title: m.title,
-            body: m.body,
-            badges: [{ text: m.badge, variant: 'info' }],
-            actions: [{
-              label: bn ? 'প্রিভিউ দেখুন' : 'Open preview',
-              variant: 'secondary',
-              onClick: () => {
-                const existing = document.querySelector('.bp-modal-backdrop');
-                if (existing) existing.remove();
-                const backdrop = document.createElement('div');
-                backdrop.className = 'bp-modal-backdrop';
-                const dialog = document.createElement('div');
-                dialog.className = 'bp-modal';
-                dialog.setAttribute('role', 'dialog');
-                dialog.setAttribute('aria-modal', 'true');
-                const head = document.createElement('div');
-                head.className = 'bp-modal__head';
-                const h = document.createElement('h3');
-                h.className = 'bp-card__title';
-                h.style.margin = '0';
-                h.textContent = m.title;
-                const closeX = document.createElement('button');
-                closeX.type = 'button';
-                closeX.className = 'bp-modal__close';
-                closeX.setAttribute('aria-label', 'Close');
-                closeX.textContent = '×';
-                head.append(h, closeX);
-                const body = document.createElement('div');
-                body.className = 'bp-modal__body';
-                const p = document.createElement('p');
-                p.className = 'bp-card__body';
-                p.textContent = m.body;
-                body.appendChild(p);
-                const actions = document.createElement('div');
-                actions.className = 'bp-modal__actions';
-                const close = () => backdrop.remove();
-                closeX.addEventListener('click', close);
-                backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
-                actions.append(createButton({ label: bn ? 'বন্ধ করুন' : 'Close', variant: 'primary', onClick: close }));
-                dialog.append(head, body, actions);
-                backdrop.appendChild(dialog);
-                document.body.appendChild(backdrop);
-                closeX.focus();
-              },
-            }],
-          })
-        );
-      });
-      contentWrap.appendChild(learnGrid);
-    } else {
-      const bn = getLang() === 'bn';
-      const gamesGrid = document.createElement('div');
-      gamesGrid.className = 'bp-grid-3';
-      const gameDefs = [
-        {
-          title: bn ? 'মশা তাড়াও (Mosquito Hunt)' : 'Mosquito Hunt',
-          body: bn ? 'ডেঙ্গু মৌসুমে প্লাটিলেট সচেতনতা নিয়ে দ্রুত ট্যাপ গেম।' : 'Tap-to-clear mosquito awareness challenge for Dengue platelet season.',
-          badge: bn ? 'খেলার প্রিভিউ' : 'Preview',
-          cta: bn ? 'নিয়ম দেখুন' : 'View rules',
-          rules: bn ? 'ডেঙ্গু মৌসুমে এডিস মশার প্রজননস্থল চিনুন এবং প্লাটিলেট রক্তদানের সময় জানুন।' : 'Spot Aedes mosquito breeding risks and learn when Dengue patients need platelets.',
-        },
-        {
-          title: bn ? 'ব্লাড গ্রুপ চ্যালেঞ্জ' : 'Blood Group Challenge',
-          body: bn ? 'সঠিক রোগীর সাথে সঠিক রক্তের গ্রুপ মিলিয়ে দেখুন।' : 'Match compatible donor and patient blood groups under time pressure.',
-          badge: bn ? 'খেলার প্রিভিউ' : 'Preview',
-          cta: bn ? 'নিয়ম দেখুন' : 'View rules',
-          rules: bn ? 'A+, A-, B+, B-, AB+, AB-, O+, O- গ্রুপের সঠিক সামঞ্জস্য যাচাই করুন।' : 'Match compatible A/B/AB/O donor groups accurately; hospitals always cross-match before transfusion.',
-        },
-        {
-          title: bn ? 'সাহসের সিঁড়ি (Shahosher Sinri)' : 'Courage Ladder (Shahosher Sinri)',
-          body: bn ? 'প্রথমবার রক্তদানের ভয় কাটাতে ধাপে ধাপে মজার কুইজ-সিঁড়ি।' : 'Climb each step by answering myth-busting first-time donor prompts.',
-          badge: bn ? 'খেলার প্রিভিউ' : 'Preview',
-          cta: bn ? 'নিয়ম দেখুন' : 'View rules',
-          rules: bn ? 'রক্তদান সম্পর্কে প্রচলিত ভুল ধারণা দূর করে প্রতিটি ধাপ অতিক্রম করুন।' : 'Answer short myth-busting prompts step by step to build first-time donor confidence.',
-        },
-      ];
-      gameDefs.forEach((g) => {
-        gamesGrid.appendChild(
-          createRichCard({
-            title: g.title,
-            body: g.body,
-            badges: [{ text: g.badge, variant: 'info' }],
-            actions: [{
-              label: g.cta,
-              variant: 'primary',
-              onClick: () => {
-                const existing = document.querySelector('.bp-modal-backdrop');
-                if (existing) existing.remove();
-                const backdrop = document.createElement('div');
-                backdrop.className = 'bp-modal-backdrop';
-                const dialog = document.createElement('div');
-                dialog.className = 'bp-modal';
-                dialog.setAttribute('role', 'dialog');
-                dialog.setAttribute('aria-modal', 'true');
-                const head = document.createElement('div');
-                head.className = 'bp-modal__head';
-                const h = document.createElement('h3');
-                h.className = 'bp-card__title';
-                h.style.margin = '0';
-                h.textContent = g.title;
-                const closeX = document.createElement('button');
-                closeX.type = 'button';
-                closeX.className = 'bp-modal__close';
-                closeX.setAttribute('aria-label', 'Close');
-                closeX.textContent = '×';
-                head.append(h, closeX);
-                const body = document.createElement('div');
-                body.className = 'bp-modal__body';
-                const p = document.createElement('p');
-                p.className = 'bp-card__body';
-                p.textContent = g.rules;
-                body.appendChild(p);
-                const actions = document.createElement('div');
-                actions.className = 'bp-modal__actions';
-                const close = () => backdrop.remove();
-                closeX.addEventListener('click', close);
-                backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
-                actions.append(createButton({ label: bn ? 'বন্ধ করুন' : 'Close', variant: 'primary', onClick: close }));
-                dialog.append(head, body, actions);
-                backdrop.appendChild(dialog);
-                document.body.appendChild(backdrop);
-                closeX.focus();
-              },
-            }],
-          })
-        );
-      });
-      contentWrap.appendChild(gamesGrid);
-    }
+    if (activeTab === 'quizzes') renderQuizzes();
+    else if (activeTab === 'learn') renderLearn();
+    else renderGames();
   }
 
   const tabs = createSegmentedTabs({
@@ -426,6 +330,10 @@ function renderPlay(main) {
     activeId: activeTab,
     onChange: (id) => {
       activeTab = id;
+      activeDeck = '';
+      activeGuide = '';
+      activeMode = '';
+      syncUrl();
       renderTab();
     },
   });
