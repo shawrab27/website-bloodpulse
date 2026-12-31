@@ -24,6 +24,7 @@ import { fuzzyMatchDistricts } from '../shared/fuzzyMatch.js';
 import { loadDistrictAreas } from '../shared/geoAreas.js';
 import { openRequestPopup } from '../shared/requestPopup.js';
 import { divisionLabel } from '../shared/i18nStep3.js';
+import { buildCampaignHeroSvg } from './nearYouHeroArt.js';
 
 const DIVISIONS = ['Dhaka', 'Chattogram', 'Rajshahi', 'Khulna', 'Barishal', 'Sylhet', 'Rangpur', 'Mymensingh'];
 const BLOOD_GROUPS = ['All', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -63,9 +64,9 @@ function makeDropTitle(bn, plain, pre, post) {
   return h1;
 }
 
-function makeSubHero({ bn, plain, pre, post, lead, crumbs, action }) {
+function makeSubHero({ bn, plain, pre, post, lead, crumbs, action, withArt = false }) {
   const hero = document.createElement('section');
-  hero.className = 'bp-r11-hero';
+  hero.className = `bp-r11-hero${withArt ? ' bp-nyv-hero-with-art' : ''}`;
   const inner = document.createElement('div');
   inner.className = 'bp-r11-hero__inner';
 
@@ -104,7 +105,7 @@ function makeSubHero({ bn, plain, pre, post, lead, crumbs, action }) {
   crumbRow.append(back, nav);
 
   const row = document.createElement('div');
-  row.className = 'bp-r11-hero__row';
+  row.className = `bp-r11-hero__row${withArt ? ' bp-nyv-hero-split' : ''}`;
   const copy = document.createElement('div');
   copy.className = 'bp-r11-hero__copy';
   copy.appendChild(makeDropTitle(bn, plain, pre, post));
@@ -112,8 +113,15 @@ function makeSubHero({ bn, plain, pre, post, lead, crumbs, action }) {
   p.className = 'bp-r11-hero__lead';
   p.textContent = lead;
   copy.appendChild(p);
+  if (action && withArt) {
+    const actWrap = document.createElement('div');
+    actWrap.className = 'bp-nyv-hero-act';
+    actWrap.appendChild(action);
+    copy.appendChild(actWrap);
+  }
   row.appendChild(copy);
-  if (action) row.appendChild(action);
+  if (withArt) row.appendChild(buildCampaignHeroSvg());
+  else if (action) row.appendChild(action);
 
   inner.append(crumbRow, row);
   hero.appendChild(inner);
@@ -166,57 +174,83 @@ export function renderNearYouSubView(main, view, lang) {
   const body = document.createElement('div');
   body.className = 'bp-r11-body';
 
-  // ===== 1. SEARCH (R11 Near You - Search + Empty Search) =====
+  // ===== 1. SEARCH (Exact Stitch R11 Visual — BLOOD CAMPAIGN hero + 3-col cards) =====
   if (view === 'search') {
-    const reqAll = document.createElement('button');
-    reqAll.type = 'button';
-    reqAll.className = 'bp-st-btn is-primary';
-    reqAll.innerHTML = ICONS.mega;
-    const rat = document.createElement('span');
-    rat.textContent = bn ? 'সবার কাছে অনুরোধ' : 'Request to All';
-    reqAll.appendChild(rat);
-    reqAll.addEventListener('click', () => openRequestPopup(reqAll));
-
     main.appendChild(
       makeSubHero({
         bn,
         plain: bn ? 'কাছাকাছি রক্তদাতা খুঁজুন' : 'Find a donor near you',
         pre: 'F',
         post: 'nd a donor near you',
-        lead: bn ? 'ক্যাম্পাস, জেলা বা এলাকা লিখে খুঁজুন।' : 'Search your nearest donor by campus, district, or area.',
+        lead: bn ? 'আপনার সবচেয়ে কাছের রক্তদাতা খুঁজুন' : 'Search your nearest donor',
         crumbs: [
           { label: bn ? 'রক্ত' : 'Blood', href: ROUTES.home },
           { label: bn ? 'কাছাকাছি' : 'Near You', href: './near-you.html' },
           { label: bn ? 'অনুসন্ধান' : 'Search' },
         ],
-        action: reqAll,
+        withArt: true,
       })
     );
 
-    const toolbar = document.createElement('div');
-    toolbar.className = 'bp-nyv-search-bar';
-    const sBox = document.createElement('div');
-    sBox.className = 'bp-st-search bp-nyv-search-grow';
-    sBox.innerHTML = ICONS.search;
+    const searchCard = document.createElement('div');
+    searchCard.className = 'bp-nyv-search-card';
+
+    const form = document.createElement('form');
+    form.className = 'bp-nyv-search-pill';
+    const sIc = document.createElement('span');
+    sIc.className = 'bp-nyv-search-ic';
+    sIc.innerHTML = ICONS.search;
     const qIn = document.createElement('input');
     qIn.type = 'search';
     qIn.className = 'bp-st-search__input';
-    qIn.placeholder = bn ? 'ক্যাম্পাস, জেলা বা এলাকা…' : 'Search by Campus, District, or Location';
-    sBox.appendChild(qIn);
+    qIn.placeholder = bn ? 'ক্যাম্পাস, জেলা বা এলাকা লিখুন…' : 'Search by Campus, District, or Location';
+    qIn.value = DEMO_MODE ? 'Boust Saidpur' : '';
+    const sBtn = document.createElement('button');
+    sBtn.type = 'submit';
+    sBtn.className = 'bp-r08-search__btn';
+    sBtn.textContent = bn ? 'খুঁজুন' : 'Search';
+    form.append(sIc, qIn, sBtn);
 
+    const metaRow = document.createElement('div');
+    metaRow.className = 'bp-nyv-search-meta';
+    const hint = document.createElement('p');
+    hint.className = 'bp-nyv-hint';
+    const hintLink = document.createElement('a');
+    hintLink.href = './near-you.html?view=campus&level=university';
+    hintLink.className = 'bp-nyv-hint__link';
+    hintLink.textContent = 'BAUST, Saidpur?';
+    const hintLbl = document.createElement('span');
+    hintLbl.textContent = bn ? 'আপনি কি খুঁজছেন: ' : 'Did you mean: ';
+    hint.append(hintLbl, hintLink);
+    if (!DEMO_MODE) hint.hidden = true;
+
+    const filterPills = document.createElement('div');
+    filterPills.className = 'bp-nyv-filter-pills';
     const bgSel = document.createElement('select');
-    bgSel.className = 'bp-r08-select';
+    bgSel.className = 'bp-nyv-pill-select';
     BLOOD_GROUPS.forEach((g) => {
       const o = document.createElement('option');
       o.value = g;
-      o.textContent = g === 'All' ? (bn ? 'সব রক্তের গ্রুপ' : 'Blood Group') : g;
+      o.textContent = g === 'All' ? (bn ? 'রক্তের গ্রুপ' : 'Blood Group') : g;
       bgSel.appendChild(o);
     });
+    const divSel = document.createElement('select');
+    divSel.className = 'bp-nyv-pill-select';
+    const dvAll = document.createElement('option');
+    dvAll.value = '';
+    dvAll.textContent = bn ? 'বিভাগ' : 'Division';
+    divSel.appendChild(dvAll);
+    DIVISIONS.forEach((dv) => {
+      const o = document.createElement('option');
+      o.value = dv;
+      o.textContent = divisionLabel(dv, lang);
+      divSel.appendChild(o);
+    });
     const distSel = document.createElement('select');
-    distSel.className = 'bp-r08-select';
+    distSel.className = 'bp-nyv-pill-select';
     const dAll = document.createElement('option');
     dAll.value = '';
-    dAll.textContent = bn ? 'সব জেলা' : 'District';
+    dAll.textContent = bn ? 'জেলা' : 'District';
     distSel.appendChild(dAll);
     DISTRICTS.forEach((d) => {
       const o = document.createElement('option');
@@ -224,24 +258,70 @@ export function renderNearYouSubView(main, view, lang) {
       o.textContent = bn && d.nameBn ? d.nameBn : d.nameEn;
       distSel.appendChild(o);
     });
-    toolbar.append(sBox, bgSel, distSel);
+    filterPills.append(bgSel, divSel, distSel);
+    metaRow.append(hint, filterPills);
+    searchCard.append(form, metaRow);
 
-    const hint = document.createElement('p');
-    hint.className = 'bp-pr-muted';
-    hint.hidden = true;
+    // Header row: Available Donors + maroon Request to All
+    const secHead = document.createElement('div');
+    secHead.className = 'bp-nyv-sec-head';
+    const secLeft = document.createElement('div');
+    const secH2 = document.createElement('h2');
+    secH2.className = 'bp-st-sec-title';
+    secH2.textContent = bn ? 'পাওয়া যাচ্ছে এমন রক্তদাতা' : 'Available Donors';
+    const countP = document.createElement('p');
+    countP.className = 'bp-pr-muted';
+    secLeft.append(secH2, countP);
 
-    const listHost = document.createElement('div');
-    listHost.className = 'bp-nyv-list';
+    const reqAll = document.createElement('button');
+    reqAll.type = 'button';
+    reqAll.className = 'bp-nyv-req-all';
+    reqAll.innerHTML = ICONS.mega;
+    const rat = document.createElement('span');
+    rat.textContent = bn ? 'সবার কাছে অনুরোধ' : 'Request to All';
+    reqAll.appendChild(rat);
+    reqAll.addEventListener('click', () => openRequestPopup(reqAll));
+    secHead.append(secLeft, reqAll);
 
+    const grid3 = document.createElement('div');
+    grid3.className = 'bp-nyv-grid-3';
+
+    const moreWrap = document.createElement('div');
+    moreWrap.className = 'bp-nyv-more-wrap';
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'bp-st-btn is-secondary';
+    moreBtn.textContent = bn ? 'আরও দেখুন ⌄' : 'See more ⌄';
+    moreWrap.appendChild(moreBtn);
+
+    let showAll = false;
     let apiRows = [];
-    async function paintList() {
-      listHost.innerHTML = '';
+    const STITCH_SAMPLE_DONORS = DEMO_MODE
+      ? [
+          { name: 'Arif Hossain', bloodGroup: 'AB+', district: 'Saidpur, Nilphamari', badge: 'Sample', available: true },
+          { name: 'Sumaiya Akter', bloodGroup: 'O+', district: 'Dhaka', badge: 'Sample', available: true },
+          { name: 'Tanvir Ahmed', bloodGroup: 'A+', district: 'Rangpur', badge: 'Sample', available: false },
+          { name: 'Nusrat Jahan', bloodGroup: 'B+', district: 'Sylhet', badge: 'Sample', available: true },
+          { name: 'Mahbub Hasan', bloodGroup: 'O-', district: 'Dinajpur', badge: 'Sample', available: true },
+          { name: 'Farhana Yasmin', bloodGroup: 'A-', district: 'Rajshahi', badge: 'Sample', available: true },
+          { name: 'Rakibul Islam', bloodGroup: 'B-', district: 'Bogura', badge: 'Sample', available: true },
+          { name: 'Tasnim Chowdhury', bloodGroup: 'AB-', district: 'Chattogram', badge: 'Sample', available: true },
+        ]
+      : [];
+
+    function paintList() {
+      grid3.innerHTML = '';
       const q = qIn.value.trim();
-      if (q) {
+      if (q && q.toLowerCase().includes('boust')) {
+        hint.hidden = false;
+        hintLink.textContent = 'BAUST, Saidpur?';
+        hintLink.href = './near-you.html?view=campus&level=university';
+      } else if (q) {
         const m = fuzzyMatchDistricts(q, DISTRICTS);
         if (m.length > 0) {
           hint.hidden = false;
-          hint.textContent = `${bn ? 'আপনি কি খুঁজছেন:' : 'Did you mean:'} ${bn && m[0].nameBn ? m[0].nameBn : m[0].nameEn}?`;
+          hintLink.textContent = `${bn && m[0].nameBn ? m[0].nameBn : m[0].nameEn}?`;
+          hintLink.href = `./near-you.html?district=${encodeURIComponent(m[0].id)}#donors`;
         } else {
           hint.hidden = true;
         }
@@ -249,17 +329,23 @@ export function renderNearYouSubView(main, view, lang) {
         hint.hidden = true;
       }
 
-      const pool = apiRows.length > 0 ? apiRows : (DEMO_MODE ? DEMO_DONORS : []);
+      const pool = apiRows.length > 0 ? apiRows : STITCH_SAMPLE_DONORS;
+      const useQueryFilter = q && !q.toLowerCase().includes('boust');
       const filtered = pool.filter((d) => {
         const bgOk = bgSel.value === 'All' || (d.bloodGroup || d.blood_group) === bgSel.value;
-        const dOk = !distSel.value || (d.district || '').toLowerCase() === distSel.value.toLowerCase();
-        const qOk = !q || `${d.name || ''} ${d.district || ''}`.toLowerCase().includes(q.toLowerCase());
-        return bgOk && dOk && qOk;
+        const dOk = !distSel.value || (d.district || '').toLowerCase().includes(distSel.value.toLowerCase());
+        const dvOk = !divSel.value || DISTRICTS.some((x) => x.division === divSel.value && (d.district || '').toLowerCase().includes(x.nameEn.toLowerCase()));
+        const qOk = !useQueryFilter || `${d.name || ''} ${d.district || ''}`.toLowerCase().includes(q.toLowerCase());
+        return bgOk && dOk && dvOk && qOk;
       });
+
+      countP.textContent = bn
+        ? `আপনার কাছাকাছি ${filtered.length} জন পাওয়া গেছে`
+        : `${filtered.length} found near you`;
 
       if (filtered.length === 0) {
         const empty = document.createElement('div');
-        empty.className = 'bp-pr-locked-box';
+        empty.className = 'bp-pr-locked-box bp-nyv-span-all';
         const eh = document.createElement('strong');
         eh.textContent = bn ? 'কোনো রক্তদাতা পাওয়া যায়নি' : 'No matching donors found';
         const ep = document.createElement('p');
@@ -272,24 +358,78 @@ export function renderNearYouSubView(main, view, lang) {
         er.addEventListener('click', () => {
           qIn.value = '';
           bgSel.value = 'All';
+          divSel.value = '';
           distSel.value = '';
           paintList();
         });
         empty.append(eh, ep, er);
-        listHost.appendChild(empty);
+        grid3.appendChild(empty);
+        moreWrap.hidden = true;
         return;
       }
-      filtered.forEach((d) => listHost.appendChild(buildDonorRowCard(d, bn)));
+
+      const shown = showAll ? filtered : filtered.slice(0, 6);
+      shown.forEach((d) => {
+        const isAvail = d.available !== false;
+        const card = document.createElement('article');
+        card.className = 'bp-nyv-dcard';
+
+        const top = document.createElement('div');
+        top.className = 'bp-nyv-dcard__top';
+        const bgChip = document.createElement('span');
+        bgChip.className = `bp-nyv-bg-pill${isAvail ? '' : ' is-muted'}`;
+        bgChip.textContent = d.bloodGroup || d.blood_group || 'O+';
+        const tag = document.createElement('span');
+        tag.className = 'bp-nyv-tag-pill';
+        tag.textContent = d.badge || (bn ? 'নমুনা' : 'Sample');
+        top.append(bgChip, tag);
+
+        const nm = document.createElement('h3');
+        nm.className = 'bp-nyv-dcard__name';
+        nm.textContent = d.name || (bn ? 'স্বেচ্ছা রক্তদাতা' : 'Donor');
+
+        const loc = document.createElement('p');
+        loc.className = 'bp-nyv-muted-row';
+        loc.innerHTML = ICONS.pin;
+        const lt = document.createElement('span');
+        lt.textContent = d.district || 'Bangladesh';
+        loc.appendChild(lt);
+
+        const st = document.createElement('span');
+        st.className = `bp-nyv-avail${isAvail ? ' is-avail' : ''}`;
+        st.textContent = isAvail ? (bn ? 'পাওয়া যাচ্ছে' : 'Available') : (bn ? 'এখন নেই' : 'Not available');
+
+        const reqBtn = document.createElement('button');
+        reqBtn.type = 'button';
+        reqBtn.className = `bp-st-btn bp-nyv-dcard__btn ${isAvail ? 'is-primary' : 'is-secondary'}`;
+        reqBtn.textContent = bn ? 'অনুরোধ' : 'Request';
+        reqBtn.addEventListener('click', () => openRequestPopup(reqBtn));
+
+        card.append(top, nm, loc, st, reqBtn);
+        grid3.appendChild(card);
+      });
+
+      moreWrap.hidden = filtered.length <= 6;
+      moreBtn.textContent = showAll ? (bn ? 'কম দেখুন ⌃' : 'Show less ⌃') : (bn ? 'আরও দেখুন ⌄' : 'See more ⌄');
     }
 
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      paintList();
+    });
+    moreBtn.addEventListener('click', () => {
+      showAll = !showAll;
+      paintList();
+    });
     qIn.addEventListener('input', paintList);
     bgSel.addEventListener('change', paintList);
+    divSel.addEventListener('change', paintList);
     distSel.addEventListener('change', paintList);
-    body.append(toolbar, hint, listHost);
+    body.append(searchCard, secHead, grid3, moreWrap);
     main.appendChild(body);
     paintList();
     searchPublicDonors({ limit: 30 }).then((res) => {
-      if (res.ok && res.data.results.length > 0) {
+      if (!DEMO_MODE && res.ok && res.data.results.length > 0) {
         apiRows = res.data.results;
         paintList();
       }
@@ -390,6 +530,7 @@ export function renderNearYouSubView(main, view, lang) {
             { label: levelLabel },
           ],
           action: createCampusBtn,
+          withArt: true,
         })
       );
 
